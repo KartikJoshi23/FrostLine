@@ -6,6 +6,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 - **Master laptop:** the laptop this repository was set up on. It holds the official data copy and alone runs the official steps (main BigQuery pull, analysis lock, Test scoring, daily live lists, sealing). See plan 9.5. Confirmed on 1 December 2026 (Kartik): the master laptop is the official laptop for all runs and steps.
 - **From 1 December 2026, development continues on a collaborator's laptop** (Kartik's decision). That laptop downloads its own copy of the public data with `collaborator-setup.md`; data never goes through git, and its runs are for development and checks only. The BigQuery sandbox step of P0 may be completed there; the main pull runs on the master laptop. Hand-over steps: section 5.
 - **Plan:** `implementation-plan.md`, version 2.3 (26 November 2026). The plan wins over this file, unless this file records a later group decision.
+- **Do not build from the explainer page.** `Before-the-Freeze.html` shows the design as presented on 26 November 2026, before plan versions 2.1 to 2.3, and has not been updated since. Where it differs from the plan, the plan wins. The known differences are listed in section 5, "Explainer page against the plan".
 - **Brief:** `Before-the-freeze-Problem-Statement.md`. **Audit:** `audit-log.md`. **Data sources:** `data/raw/SOURCES.md`.
 - **Prompt for every new Claude Code session:** `collaborator-prompt.md`.
 - **Final presentation: Tuesday 15 December 2026.** Day-by-day schedule: plan 9.2.
@@ -24,7 +25,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about four days: P2 and P3 were due by 30 November and have not started, so the analysis lock target of 4 December (latest 6 December) is at risk. Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
 | Blockers | TronGrid key and BigQuery sandbox (plan 13.2) |
-| Last updated | 1 December 2026, master laptop, Claude Code session (handover to the collaborator's laptop) |
+| Last updated | 1 December 2026, master laptop, Claude Code session (hand-over to the collaborator's laptop; explainer page checked against the plan) |
 
 ## 2. Gates and approvals
 
@@ -122,6 +123,27 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 2. Set the laptop up with `collaborator-setup.md`, sections 1 to 3. Put your own TronGrid key in `.env` (never commit it); the P1 pull and P10 use it.
 3. Data is not in git. Download it with `collaborator-setup.md`, section 5: twelve manual links, then the P1 commands, which pull TronGrid and the OFAC history and build the rest. The pull reads TronGrid up to the new date, so `frostline.manifest verify` lists changed files on this laptop; that is expected (the build still checks the audited numbers at the 24 November cut-off). The official data copy stays on the master laptop.
 4. P0 on this laptop: the BigQuery sandbox (`collaborator-setup.md`, section 4; one Google Cloud account per person; the sandbox has 10 GiB of lifetime storage), the sizing query and the BigQuery delay check. Record the bytes scanned in section 7. Then prepare P3's dry run and show its size for approval. ⛔ The main pull needs that approval and runs on the master laptop.
+5. Build from the plan, never from `Before-the-Freeze.html`. The table below lists where the page is out of date.
+
+**Explainer page against the plan (checked 1 December 2026)**
+
+The page was presented on 26 November 2026 and has not changed since. In each row, build what the right-hand column says.
+
+| # | The page says | Build this instead (plan section) |
+|---|---|---|
+| 1 | Name "Before the Freeze" | FrostLine (plan 13.1, row 17) |
+| 2 | The public vote is "when the vote started" | S is the **earliest** proposal to freeze the wallet, **executed or not**; 18 wallets move earlier, up to 34 days. P1's registry already does this; keep it (plan 2.2) |
+| 3 | Live trial: new payments read once a week for four weeks, only if the past tests pass, then a 30-day wait (about two months) | One sealed list **every day** from the analysis lock (target 4 December, latest 6 December) to 14 December, after two rehearsal runs. Daily run on the master laptop: BigQuery screen of at most 3,000 wallets, 180 days of TronGrid history each, score (about 33 a day), seal and publish. The lists run even if the four checks fail, labelled as a demonstration; results on 15 December are labelled "so far" (plan 6.9; 13.1, rows 22 and 23) |
+| 4 | Only a fingerprint of each list is published | Each entry gets its own 32-byte random salt; the salted entries form a Merkle tree hashed as in RFC 6962; only the root is pushed to the repository, within an hour, and stamped with OpenTimestamps; an entry is revealed, with its proof, only after Tether freezes that wallet (plan 6.9) |
+| 5 | One fingerprint of the ten rules and the trained model goes onto Bitcoin | The lock file lists the ten rules, features, models, the kept model, the warning line, the live screen, metrics, thresholds and success rules; its SHA-256 is stamped with OpenTimestamps, and the trained model file is fingerprinted too (plan 6.6). Stamp through the `opentimestamps` library: the `ots` command fails on Windows (P0 finding 2 above) |
+| 6 | Data splits: Learn, Tune, Test, then "Live: four weeks, later" | There is also a **held-out** period, 1 November 2026 to the lock (178 wallets in 58 batches by 23 November), pulled and scored only after the lock (plan 2.7, 6.9) |
+| 7 | Models: checklist, logistic regression, decision trees, neural network | Also random and activity-only rankings as the floor, and GraphSAGE (PyTorch Geometric, on Colab), kept only if it beats LightGBM on the Tune months (plan 3.3) |
+| 8 | RQ5 follows the money one step to exchange wallets | One hop, and two hops through deposit-like wallets (plan 4, RQ5) |
+| 9 | Taiwan court data: 638 TRON wallets | 640 valid TRON wallets (480 fraud platform, 160 pseudo broker), from the P1 recount (plan 0, version 2.3) |
+| 10 | Nine-step technology chart; "Dashboard, later", designed in the last stage | The flow in plan 7.1 adds the evidence graph in DuckDB (plan 3.7; base tables built in P1), the live service with TronGrid watchers, quota guard, recorder and Server-Sent Events (plan 7.2) and the daily live lists. The dashboard is already specified (plan 7.3: story mode and console mode), and its skeleton is built (P11) |
+| 11 | "Parquet files: raw copies, never changed" | Raw data are the original downloads and append-only JSON lines in `data/raw/trongrid/`, listed with SHA-256 in `data/MANIFEST.csv`. Built tables (Parquet or CSV) go in `data/interim/` and `data/final/`. Never rewrite raw files |
+| 12 | The tool list | Also uv with Python 3.12, pnpm with a 14-day release-age rule, pre-commit with Ruff and Biome, marimo notebooks (Jupyter only on Colab), Hypothesis, httpx with tenacity, sse-starlette and the dashboard tools of plan 7.3.4. Versions and licences: plan 8.1; add a dependency only under plan 8.3 |
+| 13 | AI helpers run on "Qwen3, about 2.5 GB" | Default Qwen3 4B, tested against two candidates in P9 (plan 3.8). ⛔ The model download needs approval first (section 2) |
 
 ## 6. Data state
 
@@ -167,7 +189,7 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 
 ### 30 November and 1 December 2026 · master laptop · Claude Code sessions · Submission 1 and hand-over
 
-- **Done:** Submission 1 (project proposal) written in LaTeX, compiled and audited on the master laptop. The proposal folder (`submission-*/`) and the course rubric file stay local; `.gitignore` now excludes them. No pipeline code changed. P1 merged into `main` (fast-forward) so the collaborator's laptop starts from the current state.
+- **Done:** Submission 1 (project proposal) written in LaTeX, compiled and audited on the master laptop. The proposal folder (`submission-*/`) and the course rubric file stay local; `.gitignore` now excludes them. No pipeline code changed. P1 merged into `main` (fast-forward) so the collaborator's laptop starts from the current state. Later on 1 December the proposal was cut to the rubric's sections, and the explainer page was checked against the plan: it is out of date in 13 places, listed in section 5 so that nobody builds from it.
 - **Checks run:** the proposal's registry figure was recomputed from the P1 tables and matches the audited numbers (split counts and batches; 1,508 freeze batches with median vote-to-freeze gaps of 68 minutes overall, 103 in 2024–25 and 23 in 2026; 78.3% of wallets in batches of five or more; 447 releases on 14 May 2026 within 25.7 minutes). `uv run python -m frostline.manifest verify`: manifest OK. The new `frostline.nbctf` rebuilt `nbctf_tron_addresses.csv` from the OpenSanctions file of 24 November byte for byte (same MD5 as the official copy, 688 addresses). All twelve download links in `collaborator-setup.md` answered on 1 December.
 - **Decisions (Kartik):** team roles for Submission 1 (section 4); development continues on a collaborator's laptop, where the BigQuery sandbox may be completed; the master laptop is the official laptop for runs and steps; the collaborator downloads the data with the setup guide instead of receiving a copy.
 - **Files:** `progress.md`, `.gitignore`, `collaborator-setup.md` (new), `src/frostline/nbctf.py` (new: extracts the NBCTF TRON addresses, which had been made by a one-off script on 24 November), `collaborator-prompt.md` (points to the guide).
