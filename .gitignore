@@ -18,6 +18,10 @@ trial_store/
 *.pdf
 archive/
 
+# Course submissions and course documents (kept local, never pushed)
+submission-*/
+AIF_Project_Description_and_Rubric.md
+
 # Secrets and local settings
 .env
 .env.*

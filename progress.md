@@ -4,6 +4,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 - **Repository:** https://github.com/KartikJoshi23/FrostLine (public).
 - **Master laptop:** the laptop this repository was set up on. It holds the official data copy and alone runs the official steps (main BigQuery pull, analysis lock, Test scoring, daily live lists, sealing). See plan 9.5.
+- **From 1 December 2026, development continues on a collaborator's laptop** (Kartik's decision). The BigQuery sandbox step of P0 may be completed there. Which laptop holds the official data copy and runs the official steps from P3 onwards is for Kartik to confirm before the main pull (section 9). Hand-over steps: section 5.
 - **Plan:** `implementation-plan.md`, version 2.3 (26 November 2026). The plan wins over this file, unless this file records a later group decision.
 - **Brief:** `Before-the-freeze-Problem-Statement.md`. **Audit:** `audit-log.md`. **Data sources:** `data/raw/SOURCES.md`.
 - **Prompt for every new Claude Code session:** `collaborator-prompt.md`.
@@ -16,13 +17,14 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 | Item | Now |
 |---|---|
-| Stage | Development, started 26 November 2026 |
+| Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
-| Current phase | **P1 done** on branch `p1/registry` (not merged yet): registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0** still waits for the TronGrid key, the BigQuery sandbox, the sizing query and the BigQuery delay check |
-| Next step | (1) Review and merge P1. (2) BigQuery sandbox on the master laptop, then the sizing query and the main pull's dry run, so the size can be approved by 28 November. (3) TronGrid key for P10. P2, P10 and P11 can start in parallel from 27 November |
-| Owners | To be assigned by the team (section 4) |
+| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0** still waits for the TronGrid key, the BigQuery sandbox, the sizing query and the BigQuery delay check. No pipeline work since 26 November |
+| Next step | On the collaborator's laptop: (1) set it up and copy the data (section 5, hand-over); (2) BigQuery sandbox, sizing query and delay check, then the main pull's dry run, shown for approval (P3); (3) own TronGrid key in `.env` (needed for P10). P2, P10 and P11 can start in parallel |
+| Schedule | Behind plan 9.2 by about four days: P2 and P3 were due by 30 November and have not started, so the analysis lock target of 4 December (latest 6 December) is at risk. Revised dates are a team decision (section 9) |
+| Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
 | Blockers | TronGrid key and BigQuery sandbox (plan 13.2) |
-| Last updated | 26 November 2026, master laptop, Claude Code session |
+| Last updated | 1 December 2026, master laptop, Claude Code session (handover to the collaborator's laptop) |
 
 ## 2. Gates and approvals
 
@@ -41,6 +43,10 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 26 Nov 2026 | Decisions about team members belong to the team only | Master laptop session | "you are not allowed to do any such thing, leave that to me, I will tell such information, do not assume anything like that" |
 | 26 Nov 2026 | Public GitHub repository | Master laptop session | "https://github.com/KartikJoshi23/FrostLine - github repo, will keep it public as of now" |
 | 26 Nov 2026 | P1 started | Master laptop session | "Start P1" |
+| 30 Nov 2026 | Submission 1 (project proposal) prepared in LaTeX and compiled on the master laptop; kept outside the repository | Master laptop session | Course submission, not pipeline work |
+| 1 Dec 2026 | Team roles in Submission 1's division of responsibility | Master laptop session | Decided by Kartik; recorded in section 4 |
+| 1 Dec 2026 | Development continues on a collaborator's laptop; the BigQuery sandbox may be completed there | Master laptop session | "next is will continue the development in collaborator's laptop ... If needed than sandbox part can also be completed in his laptop" |
+| 1 Dec 2026 | P1 merged into `main` (fast-forward), so a fresh clone starts from the current state | Master laptop session | "update and push in such a way that the collaborator picks up properly" |
 | – | Main BigQuery pull (about 640 GB, after a dry run) | – | Not given; target 28 November |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
@@ -50,26 +56,35 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 | Phase | Work | Owner | Dates | Status | Notes |
 |---|---|---|---|---|---|
-| P0 | Setup | To be assigned | 26–27 Nov | In progress | Waiting: TronGrid key, BigQuery sandbox, sizing query, BigQuery delay check |
-| P1 | Registry and lists | To be assigned | 26 Nov | Done | Branch `p1/registry`, not merged. All 2.2 checks pass; split counts settled |
-| P2 | Benchmark | To be assigned | 27–29 Nov | Not started | |
-| P3 | Main pull | To be assigned | 28–30 Nov | Not started | ⛔ needs approval after the dry run |
+| P0 | Setup | To be assigned | 26–27 Nov | In progress | Waiting: TronGrid key, BigQuery sandbox (may be done on the collaborator's laptop), sizing query, BigQuery delay check. Behind schedule |
+| P1 | Registry and lists | To be assigned | 26 Nov | Done | Merged into `main` on 1 Dec. All 2.2 checks pass; split counts settled |
+| P2 | Benchmark | To be assigned | 27–29 Nov | Not started | Behind schedule |
+| P3 | Main pull | To be assigned | 28–30 Nov | Not started | ⛔ needs approval after the dry run. Behind schedule; December's free BigQuery allowance applies |
 | P4 | Features and controls | To be assigned | 1–2 Dec | Not started | |
 | P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | Not started | ⛔ analysis lock |
 | P6 | D2 freeze types | To be assigned | 5–8 Dec | Not started | |
 | P7 | D3 cost to frame | To be assigned | 5–8 Dec | Not started | |
 | P8 | Networks and list F | To be assigned | 1–8 Dec | Not started | |
 | P9 | Serving and AI helpers | To be assigned | 1–9 Dec | Not started | |
-| P10 | Live service | To be assigned | 27 Nov–3 Dec | Not started | Sample recording on 27 Nov for the dashboard |
+| P10 | Live service | To be assigned | 27 Nov–3 Dec | Not started | Sample recording for the dashboard (planned for 27 Nov) not made yet |
 | P11 | Dashboard | To be assigned | 27 Nov–12 Dec | Not started | Skeleton from P0 builds and passes its tests |
 | P12 | Live lists | To be assigned | 2–14 Dec | Not started | Rehearsals 2 and 3 Dec; first list 5 Dec |
 | P13 | Quality and final pack | To be assigned | 5–13 Dec | Not started | |
 
-Status words: Not started, In progress, Blocked, In review, Done.
+Status words: Not started, In progress, Blocked, In review, Done. The dates are the original schedule of plan 9.2; see the Schedule row in section 1.
 
-## 4. Work packages
+## 4. Team roles and work packages
 
-The groups of work are in plan 9.3. Owners are written here by the team.
+**Team roles, as decided by Kartik for Submission 1's division of responsibility (1 December 2026).** These are the team's own words; do not change them without the team.
+
+| Member | Area | Oversees | Main work |
+|---|---|---|---|
+| Kartik Joshi | Project Lead, Solution Architect and Lead Developer | Formulation; the system architecture; the build of the core system | Research design; end-to-end architecture; point-in-time feature pipeline (Full, Clean, Owner-only); all models, including the neural networks (multilayer perceptron, GraphSAGE); network analyses; AI helpers; evaluation framework; cost-to-frame simulation; analysis lock and daily sealed lists; integration |
+| Prem Kukreja | Dashboard and DevOps | The live-service and dashboard phases (P10, P11) | Recorder and recorded mode of the live service; the dashboard's console mode with the system-health panel; team environments and CI (uv and pnpm lock files, pre-commit, GitHub Actions); scripts for report tables and figures |
+| Samuel Alex | Research and Quality Assurance | Literature survey; testing and verification | Literature review; reproduction of the Early Detection benchmark; test suite (leakage checks L1 to L14, data and robustness tests, the never-frozen check, verification of the sealed lists' proofs); review of outputs against the wording and safeguard rules |
+| Gagandeep Singh | Data Engineering | Data and the data pipeline | All data acquisition (freeze and vote events, the BigQuery pull within the free quota, sanctions lists, court labels); preprocessing and cleaning (one address format, planted transfers, registry, seed list); comparison-wallet samples and exchange-wallet list; data-quality checks; data dictionary, licence records and SHA-256 manifest; daily data refresh for the live lists |
+
+The groups of work are in plan 9.3. Phase and work-package owners are written here by the team; they are still to be assigned.
 
 | Package | Owner |
 |---|---|
@@ -101,6 +116,13 @@ The groups of work are in plan 9.3. Owners are written here by the team.
 
 **Set up another laptop:** clone the repository; `uv sync --all-extras`; `uv run pre-commit install`; in `dashboard/`, `pnpm install --frozen-lockfile`; copy `.env.example` to `.env` and add your own TronGrid key; `uv run pytest` and `pnpm test` must pass.
 
+**Hand-over to the collaborator's laptop (1 December 2026)**
+1. Clone https://github.com/KartikJoshi23/FrostLine and stay on `main`, which now includes P1. Start each new phase on its own branch (for example `p2/benchmark`).
+2. Set the laptop up as in "Set up another laptop" above.
+3. Data is not in git. Copy `data/raw`, `data/interim` and `data/final` (about 100 MB together) from the master laptop through a private shared folder, then run `uv run python -m frostline.manifest verify`; it must print "manifest OK". Rerunning P1 instead reads TronGrid up to the new date, so the P1 files would no longer match the manifest (the build still checks the audited numbers at the 24 November cut-off).
+4. Finish P0 on this laptop: the BigQuery sandbox (one Google Cloud account per person; the sandbox has 10 GiB of lifetime storage), the sizing query and the BigQuery delay check. Record the bytes scanned in section 7. Then prepare P3's dry run and show its size for approval: ⛔ the main pull needs that approval.
+5. Put your own TronGrid key in `.env` (never commit it); P10 needs it.
+
 ## 6. Data state
 
 | Item | State |
@@ -121,6 +143,7 @@ The groups of work are in plan 9.3. Owners are written here by the team.
 | Month | BigQuery scanned (of 1 TiB free) | TronGrid calls, peak day | Notes |
 |---|---|---|---|
 | November 2026 | 0 | 26 Nov: 316 TronGrid calls without a key (P1 pull), plus a few test calls; GitHub: about 10 API calls and 38 files (OFAC history) | The free BigQuery month ends on 30 November |
+| December 2026 | 0 so far | – | The free monthly allowance of 1 TiB starts again on 1 December |
 
 ## 8. Locks, seals and live lists
 
@@ -136,10 +159,20 @@ The groups of work are in plan 9.3. Owners are written here by the team.
 | Decision | Who decides |
 |---|---|
 | Owners of the work packages and phases (sections 3 and 4) | The team |
+| Which laptop holds the official data copy and runs the official steps from P3 on (the master laptop) | Kartik, before the main pull |
+| Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
 | Who keeps the encrypted backup of the trial store | The team |
 | Interim report date, if there is one | The team |
 
 ## 10. Session log (newest first)
+
+### 30 November and 1 December 2026 · master laptop · Claude Code sessions · Submission 1 and hand-over
+
+- **Done:** Submission 1 (project proposal) written in LaTeX, compiled and audited on the master laptop. The proposal folder (`submission-*/`) and the course rubric file stay local; `.gitignore` now excludes them. No pipeline code changed. P1 merged into `main` (fast-forward) so the collaborator's laptop starts from the current state.
+- **Checks run:** the proposal's registry figure was recomputed from the P1 tables and matches the audited numbers (split counts and batches; 1,508 freeze batches with median vote-to-freeze gaps of 68 minutes overall, 103 in 2024–25 and 23 in 2026; 78.3% of wallets in batches of five or more; 447 releases on 14 May 2026 within 25.7 minutes). `uv run python -m frostline.manifest verify`: manifest OK.
+- **Decisions (Kartik):** team roles for Submission 1 (section 4); development continues on a collaborator's laptop, where the BigQuery sandbox may be completed; which laptop runs the official steps is still open (section 9).
+- **Files:** `progress.md`, `.gitignore`.
+- **Next step:** on the collaborator's laptop, the hand-over steps in section 5, then P0's remaining items and P3's dry run for approval; P2, P10 and P11 can run in parallel.
 
 ### 26 November 2026, night · master laptop · Claude Code session · P1
 
