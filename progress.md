@@ -3,8 +3,8 @@
 This is the handover file. Read it first. Update it at the end of every session, even if nothing worked. The newest log entry goes at the top of section 10.
 
 - **Repository:** https://github.com/KartikJoshi23/FrostLine (public).
-- **Master laptop:** the laptop this repository was set up on. It holds the official data copy and alone runs the official steps (main BigQuery pull, analysis lock, Test scoring, daily live lists, sealing). See plan 9.5.
-- **From 1 December 2026, development continues on a collaborator's laptop** (Kartik's decision). The BigQuery sandbox step of P0 may be completed there. Which laptop holds the official data copy and runs the official steps from P3 onwards is for Kartik to confirm before the main pull (section 9). Hand-over steps: section 5.
+- **Master laptop:** the laptop this repository was set up on. It holds the official data copy and alone runs the official steps (main BigQuery pull, analysis lock, Test scoring, daily live lists, sealing). See plan 9.5. Confirmed on 1 December 2026 (Kartik): the master laptop is the official laptop for all runs and steps.
+- **From 1 December 2026, development continues on a collaborator's laptop** (Kartik's decision). That laptop downloads its own copy of the public data with `collaborator-setup.md`; data never goes through git, and its runs are for development and checks only. The BigQuery sandbox step of P0 may be completed there; the main pull runs on the master laptop. Hand-over steps: section 5.
 - **Plan:** `implementation-plan.md`, version 2.3 (26 November 2026). The plan wins over this file, unless this file records a later group decision.
 - **Brief:** `Before-the-freeze-Problem-Statement.md`. **Audit:** `audit-log.md`. **Data sources:** `data/raw/SOURCES.md`.
 - **Prompt for every new Claude Code session:** `collaborator-prompt.md`.
@@ -20,7 +20,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
 | Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0** still waits for the TronGrid key, the BigQuery sandbox, the sizing query and the BigQuery delay check. No pipeline work since 26 November |
-| Next step | On the collaborator's laptop: (1) set it up and copy the data (section 5, hand-over); (2) BigQuery sandbox, sizing query and delay check, then the main pull's dry run, shown for approval (P3); (3) own TronGrid key in `.env` (needed for P10). P2, P10 and P11 can start in parallel |
+| Next step | On the collaborator's laptop: (1) set it up and download the data with `collaborator-setup.md` (section 5, hand-over); (2) BigQuery sandbox, sizing query and delay check, then the main pull's dry run, shown for approval (P3); (3) own TronGrid key in `.env` (needed for P10). P2, P10 and P11 can start in parallel |
 | Schedule | Behind plan 9.2 by about four days: P2 and P3 were due by 30 November and have not started, so the analysis lock target of 4 December (latest 6 December) is at risk. Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
 | Blockers | TronGrid key and BigQuery sandbox (plan 13.2) |
@@ -47,6 +47,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 1 Dec 2026 | Team roles in Submission 1's division of responsibility | Master laptop session | Decided by Kartik; recorded in section 4 |
 | 1 Dec 2026 | Development continues on a collaborator's laptop; the BigQuery sandbox may be completed there | Master laptop session | "next is will continue the development in collaborator's laptop ... If needed than sandbox part can also be completed in his laptop" |
 | 1 Dec 2026 | P1 merged into `main` (fast-forward), so a fresh clone starts from the current state | Master laptop session | "update and push in such a way that the collaborator picks up properly" |
+| 1 Dec 2026 | The master laptop is the official laptop for runs and steps; the collaborator's laptop downloads its own data copy with `collaborator-setup.md` (data stays out of git) | Master laptop session | "This laptop will be the official for runs and steps"; "you only download the data in the collaborator and give the links which needs to be downloaded manually" |
 | – | Main BigQuery pull (about 640 GB, after a dry run) | – | Not given; target 28 November |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
@@ -114,20 +115,19 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 
 **Rerun P1 on the master laptop:** `uv run python -m frostline.registry.pull`, then `frostline.registry.build`, `frostline.ofac_history`, `frostline.lists`, `frostline.seeds` and `frostline.kg` (each with `uv run python -m`). Or run them all in order, with the blocking checks, from Dagster: `uv run dagster dev -m pipelines.definitions`.
 
-**Set up another laptop:** clone the repository; `uv sync --all-extras`; `uv run pre-commit install`; in `dashboard/`, `pnpm install --frozen-lockfile`; copy `.env.example` to `.env` and add your own TronGrid key; `uv run pytest` and `pnpm test` must pass.
+**Set up another laptop:** follow `collaborator-setup.md` (tools, code, TronGrid key, BigQuery sandbox, data downloads and checks).
 
 **Hand-over to the collaborator's laptop (1 December 2026)**
 1. Clone https://github.com/KartikJoshi23/FrostLine and stay on `main`, which now includes P1. Start each new phase on its own branch (for example `p2/benchmark`).
-2. Set the laptop up as in "Set up another laptop" above.
-3. Data is not in git. Copy `data/raw`, `data/interim` and `data/final` (about 100 MB together) from the master laptop through a private shared folder, then run `uv run python -m frostline.manifest verify`; it must print "manifest OK". Rerunning P1 instead reads TronGrid up to the new date, so the P1 files would no longer match the manifest (the build still checks the audited numbers at the 24 November cut-off).
-4. Finish P0 on this laptop: the BigQuery sandbox (one Google Cloud account per person; the sandbox has 10 GiB of lifetime storage), the sizing query and the BigQuery delay check. Record the bytes scanned in section 7. Then prepare P3's dry run and show its size for approval: ⛔ the main pull needs that approval.
-5. Put your own TronGrid key in `.env` (never commit it); P10 needs it.
+2. Set the laptop up with `collaborator-setup.md`, sections 1 to 3. Put your own TronGrid key in `.env` (never commit it); the P1 pull and P10 use it.
+3. Data is not in git. Download it with `collaborator-setup.md`, section 5: twelve manual links, then the P1 commands, which pull TronGrid and the OFAC history and build the rest. The pull reads TronGrid up to the new date, so `frostline.manifest verify` lists changed files on this laptop; that is expected (the build still checks the audited numbers at the 24 November cut-off). The official data copy stays on the master laptop.
+4. P0 on this laptop: the BigQuery sandbox (`collaborator-setup.md`, section 4; one Google Cloud account per person; the sandbox has 10 GiB of lifetime storage), the sizing query and the BigQuery delay check. Record the bytes scanned in section 7. Then prepare P3's dry run and show its size for approval. ⛔ The main pull needs that approval and runs on the master laptop.
 
 ## 6. Data state
 
 | Item | State |
 |---|---|
-| `data/raw` | Downloaded on 24 November 2026; `data/MANIFEST.csv` lists 29 files with SHA-256 and verifies (`uv run python -m frostline.manifest verify`). Other laptops get the files through a private shared folder, then run the same check |
+| `data/raw` | Downloaded on 24 November 2026; `data/MANIFEST.csv` lists 29 files with SHA-256 and verifies (`uv run python -m frostline.manifest verify`). Other laptops download their own copy with `collaborator-setup.md`; there, files from sources that update daily differ from the manifest, which is expected |
 | BigQuery | Nothing queried. Main pull about 640 GB, best run by 30 November in November's allowance (plan 2.3) |
 | TronGrid | Event census to the end of 23 November 2026 from the audit (temporary scripts; rebuilt in P1) |
 | Registry (P1) | `data/interim/registry/`: 11,728 freeze, release and destroy events to 26 Nov 2026 15:16 UTC; 12,052 votes, 11,918 executions; 9,416 wallets (frozen or voted on). Every audited number reproduced at the 24 November cut-off (`summary.json`) |
@@ -159,7 +159,6 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 | Decision | Who decides |
 |---|---|
 | Owners of the work packages and phases (sections 3 and 4) | The team |
-| Which laptop holds the official data copy and runs the official steps from P3 on (the master laptop) | Kartik, before the main pull |
 | Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
 | Who keeps the encrypted backup of the trial store | The team |
 | Interim report date, if there is one | The team |
@@ -169,9 +168,9 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 ### 30 November and 1 December 2026 · master laptop · Claude Code sessions · Submission 1 and hand-over
 
 - **Done:** Submission 1 (project proposal) written in LaTeX, compiled and audited on the master laptop. The proposal folder (`submission-*/`) and the course rubric file stay local; `.gitignore` now excludes them. No pipeline code changed. P1 merged into `main` (fast-forward) so the collaborator's laptop starts from the current state.
-- **Checks run:** the proposal's registry figure was recomputed from the P1 tables and matches the audited numbers (split counts and batches; 1,508 freeze batches with median vote-to-freeze gaps of 68 minutes overall, 103 in 2024–25 and 23 in 2026; 78.3% of wallets in batches of five or more; 447 releases on 14 May 2026 within 25.7 minutes). `uv run python -m frostline.manifest verify`: manifest OK.
-- **Decisions (Kartik):** team roles for Submission 1 (section 4); development continues on a collaborator's laptop, where the BigQuery sandbox may be completed; which laptop runs the official steps is still open (section 9).
-- **Files:** `progress.md`, `.gitignore`.
+- **Checks run:** the proposal's registry figure was recomputed from the P1 tables and matches the audited numbers (split counts and batches; 1,508 freeze batches with median vote-to-freeze gaps of 68 minutes overall, 103 in 2024–25 and 23 in 2026; 78.3% of wallets in batches of five or more; 447 releases on 14 May 2026 within 25.7 minutes). `uv run python -m frostline.manifest verify`: manifest OK. The new `frostline.nbctf` rebuilt `nbctf_tron_addresses.csv` from the OpenSanctions file of 24 November byte for byte (same MD5 as the official copy, 688 addresses). All twelve download links in `collaborator-setup.md` answered on 1 December.
+- **Decisions (Kartik):** team roles for Submission 1 (section 4); development continues on a collaborator's laptop, where the BigQuery sandbox may be completed; the master laptop is the official laptop for runs and steps; the collaborator downloads the data with the setup guide instead of receiving a copy.
+- **Files:** `progress.md`, `.gitignore`, `collaborator-setup.md` (new), `src/frostline/nbctf.py` (new: extracts the NBCTF TRON addresses, which had been made by a one-off script on 24 November), `collaborator-prompt.md` (points to the guide).
 - **Next step:** on the collaborator's laptop, the hand-over steps in section 5, then P0's remaining items and P3's dry run for approval; P2, P10 and P11 can run in parallel.
 
 ### 26 November 2026, night · master laptop · Claude Code session · P1
