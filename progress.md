@@ -10,7 +10,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 - **Brief:** `Before-the-freeze-Problem-Statement.md`. **Audit:** `audit-log.md`. **Data sources:** `data/raw/SOURCES.md`.
 - **Prompt for every new Claude Code session:** `collaborator-prompt.md`.
 - **Final presentation: Tuesday 15 December 2026.** Day-by-day schedule: plan 9.2.
-- **Who does what** is decided by the team and written here. Claude never assigns it.
+- **Decisions are Kartik's alone** (2 December 2026): who does what, every row of section 9, and the OPEN items of the analysis lock draft. The team, and the collaborator laptop, do development only: keep each open choice as a setting, do not decide it, and list any choice the plan does not fix in the session log for Kartik. Claude never assigns who does what.
 
 ---
 
@@ -21,10 +21,10 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
 | Current phase | **P1 done** (merged 1 December 2026): registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0 done**: merged into `main` on 2 December (pull request #2). **P2 done**: merged on 2 December (pull request #5): every AUC the Zenodo benchmark reports was rebuilt to three decimals, and without the features that rebuild the balance its AUROC falls by 0.017. **P3 done** on the master laptop on 2 December: the query, its dry run and the plan 2.8 checks were merged (pull request #3), and the approved pull ran under Kartik's own BigQuery sandbox project (34 months, 22,186,484 transfers, 666.3 GB billed); all eight quality checks pass. **P4 done** on the master laptop on 2 December: code merged (pull request #4) and run on the real pull; all fourteen leakage checks pass. After P2's change (pull request #5) the features were rebuilt on 2 December, and all fourteen leakage checks pass again. **P5 Tune done** on the master laptop on 2 December (code merged, pull request #6; results merged, pull request #10): the kept model is LightGBM on the set with balance (num_leaves 15), its line 0.9585 (about 816 warnings a month in the Tune replay), and the screen is the USDT moved in the last 7 days (`reports/p5_tune.json`). Two findings for the team before the lock are in section 10 (2 December, P5 Tune). **Analysis lock drafted** on 2 December (`docs/analysis-lock.md`, pull request #11): not recorded, so the Test months stay shut; its OPEN items wait for the team (section 9). The Test step, the four checks, the verdict, RQ1, RQ2 and waterfall steps 3 to 7 refuse to run until the analysis lock is recorded. **P10**: the live service merged on 2 December (pull request #7); a two-minute recording against TronGrid passed its checks, and a one-hour sample recording for the dashboard was started. **P12**: the sealing code (RFC 6962 tree, one sealed list a day, OpenTimestamps, reveals) was merged on 2 December (pull request #9); the daily list job (screen, history, score) is not built yet |
-| Next step | (1) The team reads the lock draft, `docs/analysis-lock.md` (pull request #11), and decides its OPEN items (section 9): the live screen and its cap, the method choices of P4 and P5, the rank bands, the three Learn start dates and the other rows marked "lock draft". (2) Master laptop: the team finishes the lock, records its SHA-256 in section 8 and stamps it (⛔ plan 6.6; target 4 December, latest 6 December); then `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7 and the held-out pull (⛔). (3) Collaborator laptop: section 5, "Work the collaborator laptop can continue (2 December 2026)": first the daily list job of plan 6.9, then the rest of P12, P11, and P6 to P8. Owners are still to be assigned |
+| Next step | (1) Kartik alone decides the OPEN items of the lock draft (`docs/analysis-lock.md`, pull request #11, merged) (section 9): the live screen and its cap, the method choices of P4 and P5, the rank bands, the three Learn start dates and the other rows marked "lock draft". (2) Master laptop: Kartik finishes the lock, records its SHA-256 in section 8 and stamps it (⛔ plan 6.6; target 4 December, latest 6 December); then `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7 and the held-out pull (⛔). (3) Collaborator laptop, development only: first fix CI (section 5, "Known errors", row 1), then section 5, "Work the collaborator laptop can continue (2 December 2026)": first the daily list job of plan 6.9, then the rest of P12, P11, and P6 to P8. Owners are still to be assigned |
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. P5 comes before the analysis lock (target 4 December, latest 6 December), so the lock date is at risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
-| Blockers | None recorded. The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
+| Blockers | CI's python job fails on `main` since 2 December, 17:42 UTC (PyTorch not installed in CI; section 5, "Known errors"). The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
 | Last updated | 2 December 2026, master laptop, Claude Code session (analysis lock draft; work list for the collaborator laptop) |
 
 ## 2. Gates and approvals
@@ -63,6 +63,8 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 2 Dec 2026 | The main pull and the daily screens run on the master laptop under a new BigQuery sandbox project in Kartik's own Google account, not in Samuel Alex's project | Master laptop session | Kartik chose "My own new project" when asked which Google Cloud project the pull should run under |
 | 2 Dec 2026 | Pull requests #5 to #7 merged, then #8 and #9 | Kartik | "PR merged, proceed ahead"; then "Proceed." |
 | 2 Dec 2026 | Pull request #10 (P5 Tune results) opened and merged; the analysis lock drafted with its open choices marked and put in its own pull request (pull request #11) for the team; this file lists the work the collaborator laptop can continue | Master laptop session | "Proceed ahead."; then "Open a pr, remaining work will continue after limit resets, meanwhile update progress.md file that if collaborator continues the work then the part which can be done in other laptop can be continued." |
+| 2 Dec 2026 | Pull request #11 (lock draft, work list) merged on GitHub by KartikJoshi23, 19:00 UTC | Kartik | GitHub |
+| 2 Dec 2026 | **Decisions are Kartik's alone**: the lock draft's OPEN items and every decision in section 9. The team, and the collaborator laptop, do development only | Master laptop session | "Team won't decide OPEN items, leave all such decisions on me only, let the team or say collaborator just focus on development part." |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
 | – | Live lists count as a trial | – | Only if the verdict is "Useful early warning" |
@@ -76,7 +78,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | P2 | Benchmark | To be assigned | 27–29 Nov | Done | "Done when" met on 2 Dec and merged into `main` (pull request #5): every AUC that Zenodo 24031003 reports rebuilt to three decimals (the headline 0.9653 against 0.965); step 2, without the features that rebuild the balance, lowers AUROC by 0.017 (95% batch-bootstrap interval 0.013 to 0.022). Report: `reports/p2_benchmark.json` (`uv run python -m frostline.evaluate.benchmark`). Steps 3 to 7 run in P5 on the main pull. Behind schedule |
 | P3 | Main pull | To be assigned | 28–30 Nov | Done | Code merged on 2 Dec (pull request #3). Pull run on the master laptop on 2 Dec under Kartik's sandbox project: 34 monthly files, 22,186,484 transfers, 1,532,996 recipient summaries, 316 guard summaries; 666.3 GB billed. All eight plan 2.8 checks pass (`data/interim/bigquery/p3_quality.json`). A billing-cap bug was fixed first (BigQuery bills whole MiB; branch `p3/main-pull-run`). Finished 2 days late |
 | P4 | Features and controls | To be assigned | 1–2 Dec | Done | Merged on 2 Dec (pull request #4) and run on the master laptop the same night: 21,925,096 transfers cleaned, 3,036,486 transfer facts, observations, Set A, Set B and 87 features in both versions; L1 to L14 all pass (`data/interim/features/p4_leakage.json`). Rebuilt on 2 Dec after P2's change to the set without balance (pull request #5); L1 to L14 pass again. Method choices for the team: section 10, 2 December, P4 |
-| P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | In progress | Tune step run on the master laptop on 2 Dec (39 minutes): kept model LightGBM with balance (num_leaves 15), line 0.9585, screen usdt_7d (`reports/p5_tune.json`). Code merged into `main` on 2 Dec (pull request #6), tested on made-up data: before the lock, `frostline.models.p5 tune` (models on Learn, tuned on Tune, the Tune replay, the line for 1,000 warnings a month, the kept model, the screen); after it, `p5 test` (the four checks, the verdict, RQ1, RQ2) and `frostline.evaluate.waterfall` (steps 3 to 7), both refused until the lock is recorded. Runs on the master laptop on the rebuilt features. GraphSAGE (Colab) not built. Results merged on 2 Dec (pull request #10). Analysis lock drafted on 2 Dec (`docs/analysis-lock.md`, pull request #11), not recorded; it waits for the team's decisions (section 9). ⛔ analysis lock |
+| P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | In progress | Tune step run on the master laptop on 2 Dec (39 minutes): kept model LightGBM with balance (num_leaves 15), line 0.9585, screen usdt_7d (`reports/p5_tune.json`). Code merged into `main` on 2 Dec (pull request #6), tested on made-up data: before the lock, `frostline.models.p5 tune` (models on Learn, tuned on Tune, the Tune replay, the line for 1,000 warnings a month, the kept model, the screen); after it, `p5 test` (the four checks, the verdict, RQ1, RQ2) and `frostline.evaluate.waterfall` (steps 3 to 7), both refused until the lock is recorded. Runs on the master laptop on the rebuilt features. GraphSAGE (Colab) not built. Results merged on 2 Dec (pull request #10). Analysis lock drafted on 2 Dec (`docs/analysis-lock.md`, pull request #11), not recorded; it waits for Kartik's decisions (section 9). ⛔ analysis lock |
 | P6 | D2 freeze types | To be assigned | 5–8 Dec | Not started | |
 | P7 | D3 cost to frame | To be assigned | 5–8 Dec | Not started | |
 | P8 | Networks and list F | To be assigned | 1–8 Dec | Not started | |
@@ -144,14 +146,30 @@ Only the master laptop holds the main pull, the features and the models. On the 
 
 | # | Work | Plan | Notes |
 |---|---|---|---|
-| 1 | Read the lock draft, `docs/analysis-lock.md` (pull request #11), and bring the team's decisions on its OPEN items (section 9) | 6.6 | No code. The draft is not the lock: never write its SHA-256 in this file; recording it is a ⛔ step on the master laptop |
+| 1 | Read the lock draft, `docs/analysis-lock.md` (pull request #11), for reference only: its OPEN items are Kartik's decisions (section 9) | 6.6 | No code. The draft is not the lock: never write its SHA-256 in this file; recording it is a ⛔ step on the master laptop |
 | 2 | The daily list job, steps 1 to 3: the screen as a BigQuery query, the 180-day TronGrid history of each kept wallet, and scoring with the locked features, set-asides, skips and line. Its output is the CSV that `frostline.trial seal` reads (wallet, rank_band) | 6.9 | Keep the screen number and its cap as settings, since both are OPEN. BigQuery: dry runs only; a charged query needs approval (section 2). The job's features must equal `frostline.features.build`'s for the same wallet and cut-off; test that on made-up data. Days from 1 November 2026 stay untouched until the lock: `bq.check_window` refuses them, so the job needs a path that opens only once the lock is recorded, and TronGrid tests use an older window (for example the Tune months) |
 | 3 | The rest of P12: the seal time (the time of the Bitcoin block that confirms a root, from the upgraded `.ots` proof) and the judging of hits (votes after the seal time, 30-day windows) | 6.9, RQ2 | Sealing and reveals are built (pull request #9). Lists, salts and trees never leave the master laptop |
 | 4 | P11, the dashboard | 7.3 | The skeleton builds; scenes can use P10's recorded mode |
 | 5 | P6 (D2 freeze types), P7 (D3 cost to frame), P8 (networks and list F) | 3.4, 4, 5.2, 5.3 | Code and tests on made-up data. Their runs on real data, and all Test work, come after the lock, on the master laptop |
-| 6 | P10's 24-hour run, if the team chooses this laptop | 7.2 | `uv run python -m frostline.live serve`, with this laptop's own TronGrid key |
+| 6 | P10's 24-hour run, if Kartik chooses this laptop | 7.2 | `uv run python -m frostline.live serve`, with this laptop's own TronGrid key |
+| 7 | Make CI pass again. Since 2 December (17:42 UTC) the python job on `main` fails: it runs `uv sync --locked` without the `nn` extra, so the tests of P5's network stop at `import torch` | – | For example, install the extra in `.github/workflows/ci.yml`, or skip those tests when PyTorch is missing. Pull request #11 fails the same way, though it changes no code |
 
 Stays on the master laptop: recording and stamping the lock, `p5 test`, waterfall steps 3 to 7, the held-out pull, the rehearsals, the daily live lists and their sealing, and every run on the main pull's data. Still waiting for approval: the Ollama download (P9) and the FATF report (section 9).
+
+**Known errors and how to handle them (2 December 2026)**
+
+| # | Where | Error | What to do |
+|---|---|---|---|
+| 1 | CI, python job, step "Tests" | Red on `main` since 2 December, 17:42 UTC (pull request #10 was merged red): `ModuleNotFoundError: No module named 'torch'` at `src/frostline/models/zoo.py:221`. 1 failed (`tests/test_models.py::test_each_candidate_learns_a_clear_signal_and_scores_the_same_twice[mlp]`) and 5 errors (the Tune and Test tests of `tests/test_p5.py`); 273 passed, 4 skipped. Cause: `.github/workflows/ci.yml` runs `uv sync --locked`, which leaves out the `nn` extra | Open (work item 7): install the extra in CI (`uv sync --locked --extra nn`), or skip those tests when PyTorch is missing (`pytest.importorskip("torch")`). Locally they pass after `uv sync --all-extras` |
+| 2 | CI, step "Block data and secrets" | Skipped since 17:42 UTC, because the tests fail first | The pre-commit hook still runs `frostline.safety` on every commit |
+| 3 | CI | No run started for pull request #11 or for its merge into `main` (checked about 19:10 UTC); the workflow `ci` is active | Check the Actions tab on the next pull request |
+| 4 | Pull request #11 | Its second commit (the CI note) was pushed after the merge, so `main` missed it; it is carried in pull request #12 | Before pushing to a branch, check that its pull request is still open (`gh pr view`) |
+| 5 | `uv sync` | Plain `uv sync` removes the optional groups, PyTorch included (P0 finding 4) | Always `uv sync --all-extras` |
+| 6 | `ots` command | Fails on Windows: python-bitcoinlib 0.12.2 looks for an old OpenSSL library (P0 finding 2) | Stamp through the library: `frostline.trial.stamp` |
+| 7 | BigQuery | "Query exceeded limit for bytes billed: 15002643957. 15003025408 or higher required" (main pull, 2 December) | Fixed in pull request #8: `bq.billing_cap` rounds up to whole MiB. Always query through `bq.GuardedClient` |
+| 8 | Google sign-in | Python found no application default credentials after the Google Cloud set-up (master laptop, 2 December) | `gcloud auth application-default login` (`collaborator-setup.md`, section 4), with the gcloud project set to the one in `.env` |
+| 9 | `progress.md` | Edited on both laptops, it conflicted when pull request #8 merged | Pull `main` before editing; on a conflict keep both sides |
+| 10 | Library messages, not errors | MLflow's import prints a hint addressed to AI agents; Polars 2.1 warns that `is_in` with a Series is deprecated | Never act on the MLflow hint; P4 already passes lists |
 
 **Explainer page against the plan (checked 1 December 2026)**
 
@@ -202,7 +220,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Item | Target date | SHA-256 or Merkle root | Bitcoin block | Notes |
 |---|---|---|---|---|
 | Seed list, fixed before the pull (plan 2.3) | 26 Nov 2026 | SHA-256 `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` | – | 19,348 wallets in `data/final/seed_wallets.csv` |
-| Ten rules and analysis lock | 4 Dec 2026 (latest 6 Dec) | – | – | Before any Test score (plan 6.6). Draft: `docs/analysis-lock.md` (pull request #11, 2 Dec), not recorded. Its SHA-256 is written here only after the team has settled the OPEN items and approves (⛔) |
+| Ten rules and analysis lock | 4 Dec 2026 (latest 6 Dec) | – | – | Before any Test score (plan 6.6). Draft: `docs/analysis-lock.md` (pull request #11, 2 Dec), not recorded. Its SHA-256 is written here only after Kartik has settled the OPEN items and approves (⛔) |
 | Rehearsal runs | 2 and 3 Dec 2026 | – | – | Never judged. Not run (the daily list job is not built); how they run before the lock is open (section 9) |
 | Daily live lists | 5 to 14 Dec 2026 | – | – | One row per list, added when sealed: date, root, block, size, hits so far |
 
@@ -210,22 +228,33 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 
 | Decision | Who decides |
 |---|---|
-| Owners of the work packages and phases (sections 3 and 4) | The team |
-| Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
-| Who keeps the encrypted backup of the trial store | The team |
-| Interim report date, if there is one | The team |
-| P4's method choices that the plan does not fix (section 10, 2 December, P4): keep or change each before the analysis lock; listed in the lock draft, section 12 | The team |
-| The live screen (plan 6.9): keep its cap of 3,000 wallets a day, which kept 6 of the 52 Tune replay warnings and 3 of the 15 right ones, or change the screen, before the lock (section 10, 2 December, P5 Tune; lock draft, section 6) | The team |
-| P5's method choices that the plan does not fix (section 10, 2 December, P5): keep or change each before the analysis lock; listed in the lock draft, section 12 | The team |
-| The rank bands each sealed entry carries (plan 6.9 does not define them; lock draft, section 11) | The team |
-| The three Learn start dates of the robustness repeat (plan 6.5 does not name them; lock draft, section 7) | The team |
-| Keep or drop the repeat with half as many comparison wallets, which the explainer page promises but plan 6.5 does not list (lock draft, section 7) | The team |
-| Whether GraphSAGE is tried on the Tune months before the lock (plan 3.3); it needs the master laptop's features on Colab. If not, the lock reports it as not tested | The team |
-| Whether `p5 test` checks the nine model files against their SHA-256 in code before scoring; the lock draft has it as a manual step (section 0) | The team |
-| How the two rehearsals run before the lock: plan 6.9 has them read the latest days, which plan 6.6 keeps untouched until the lock (for example, rehearse with a cut-off in the Tune months) | The team |
-| ⛔ Download the FATF report (2026, targeted report on stablecoins and unhosted wallets; the brief cites it), so that the checklist baseline's rules can be checked against the wording of its Annex A. Until then they follow the plan's mapping only (3.1) | The team |
+| Owners of the work packages and phases (sections 3 and 4) | Kartik |
+| Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | Kartik |
+| Who keeps the encrypted backup of the trial store | Kartik |
+| Interim report date, if there is one | Kartik |
+| P4's method choices that the plan does not fix (section 10, 2 December, P4): keep or change each before the analysis lock; listed in the lock draft, section 12 | Kartik |
+| The live screen (plan 6.9): keep its cap of 3,000 wallets a day, which kept 6 of the 52 Tune replay warnings and 3 of the 15 right ones, or change the screen, before the lock (section 10, 2 December, P5 Tune; lock draft, section 6) | Kartik |
+| P5's method choices that the plan does not fix (section 10, 2 December, P5): keep or change each before the analysis lock; listed in the lock draft, section 12 | Kartik |
+| The rank bands each sealed entry carries (plan 6.9 does not define them; lock draft, section 11) | Kartik |
+| The three Learn start dates of the robustness repeat (plan 6.5 does not name them; lock draft, section 7) | Kartik |
+| Keep or drop the repeat with half as many comparison wallets, which the explainer page promises but plan 6.5 does not list (lock draft, section 7) | Kartik |
+| Whether GraphSAGE is tried on the Tune months before the lock (plan 3.3); it needs the master laptop's features on Colab. If not, the lock reports it as not tested | Kartik |
+| Whether `p5 test` checks the nine model files against their SHA-256 in code before scoring; the lock draft has it as a manual step (section 0) | Kartik |
+| How the two rehearsals run before the lock: plan 6.9 has them read the latest days, which plan 6.6 keeps untouched until the lock (for example, rehearse with a cut-off in the Tune months) | Kartik |
+| ⛔ Download the FATF report (2026, targeted report on stablecoins and unhosted wallets; the brief cites it), so that the checklist baseline's rules can be checked against the wording of its Annex A. Until then they follow the plan's mapping only (3.1) | Kartik |
 
 ## 10. Session log (newest first)
+
+### 2 December 2026, late night · master laptop · Claude Code session · decisions to Kartik; known errors
+
+- **Asked:** "Team won't decide OPEN items, leave all such decisions on me only, let the team or say collaborator just focus on development part. Make sure the errors(pr errors of cli and so on) are mentioned in progress.md so collaborator picks it up, as collaborator will continue ahead now."
+- **Done:** every decision in this file now names Kartik (header, snapshot, sections 2, 3, 5, 8 and 9); section 5 has "Known errors and how to handle them"; the CI note that missed pull request #11 is carried here.
+- **Correction:** older entries, and the lock draft as merged in pull request #11, say the team decides; from 2 December, Kartik decides (section 2).
+- **Not done:** the lock draft's own wording ("team decision") and `collaborator-prompt.md` ("come only from the team") still say the team; this file wins.
+- **Checks run:** CI's last run on `main` (18:39 UTC): 1 failed, 273 passed, 4 skipped, 5 errors, all from the missing PyTorch. `pytest` not run (no code changed). The lock is not recorded.
+- **Decisions:** Kartik: all decisions are his; the collaborator laptop does development only.
+- **Files:** `progress.md` (branch `docs/collaborator-handover`, pull request #12).
+- **Next step:** collaborator laptop: fix CI (section 5, work item 7), then work items 2 to 6. Kartik: section 9.
 
 ### 2 December 2026, late night · master laptop · Claude Code session · analysis lock draft and hand-over
 
@@ -233,7 +262,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 - **Done:** `docs/analysis-lock.md` drafted from plan 6.6, 6.7 and 6.9, the explainer's ten rules, `config/settings.toml`, `reports/p5_tune.json`, the code and the method choices in this section. It holds the ten rules with their values, the 87 features and the set without balance, the models and the kept model, the screen, the measures, the four checks, the six verdicts, the judging rules, the held-out check, the live-list rules, and SHA-256 fingerprints of the code, settings, Tune report, seed list, seven data files and the nine model files the Test step loads. What the team must decide is marked OPEN. Section 5 now lists the work the collaborator laptop can continue.
 - **Not done:** the draft is not the lock. Its SHA-256 is not in this file and it is not stamped, so the Test months stay shut (`lock_recorded()` is false).
 - **Checks run:** a script compared the draft's 19 SHA-256 values and every number it quotes with `reports/p5_tune.json`, `data/MANIFEST.csv`, `config/settings.toml` and the feature code: all match. `pytest` not run (no code changed).
-- **Found:** (1) `p5 test` loads the nine model files without checking their SHA-256; the draft adds a manual check. (2) The explainer page promises a repeat with half as many comparison wallets, which plan 6.5 does not list. (3) Plan 6.9's rehearsals would read days from 1 November before the lock, which plan 6.6 keeps untouched, and `bq.check_window` refuses such reads. (4) Plan 6.9 does not define the rank bands of sealed entries, and plan 6.5 does not name the three Learn start dates. All four are in section 9.
+- **Found:** (1) `p5 test` loads the nine model files without checking their SHA-256; the draft adds a manual check. (2) The explainer page promises a repeat with half as many comparison wallets, which plan 6.5 does not list. (3) Plan 6.9's rehearsals would read days from 1 November before the lock, which plan 6.6 keeps untouched, and `bq.check_window` refuses such reads. (4) Plan 6.9 does not define the rank bands of sealed entries, and plan 6.5 does not name the three Learn start dates. All four are in section 9. (5) CI on `main` has failed since 2 December (17:42 UTC), because CI installs no PyTorch (section 5, item 7).
 - **Quotas:** BigQuery 0. TronGrid 0.
 - **Decisions:** none by the team on method. Kartik merged pull request #10.
 - **Files:** `docs/analysis-lock.md` (new), `progress.md` (branch `p5/lock-draft`, pull request #11).
