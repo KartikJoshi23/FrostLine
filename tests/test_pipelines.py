@@ -56,3 +56,44 @@ def test_every_plan_2_8_check_is_a_blocking_dagster_check_on_the_pull(tmp_path, 
     }
     assert not results["zenodo_gap_explained"].passed
     assert results["zenodo_gap_explained"].severity == dg.AssetCheckSeverity.WARN
+
+
+def test_the_p4_steps_follow_the_pull_and_the_evidence_graph():
+    from pipelines.definitions import defs
+
+    deps = {
+        a.key.to_user_string(): {k.to_user_string() for k in a.dependency_keys} for a in defs.assets
+    }
+    assert deps["cleaned_transfers"] == {"main_pull"}
+    assert deps["transfer_facts"] == {"cleaned_transfers", "evidence_graph"}
+    assert deps["features"] == {"cleaned_transfers", "transfer_facts", "freeze_registry"}
+
+
+def test_every_leakage_check_is_a_blocking_dagster_check_on_the_features(tmp_path, monkeypatch):
+    import json
+
+    import dagster as dg
+    from pipelines.definitions import defs
+
+    from frostline.features import leakage
+
+    specs = {
+        spec.name: spec
+        for checks in defs.asset_checks
+        for spec in checks.check_specs
+        if spec.asset_key == dg.AssetKey("features")
+    }
+    assert set(specs) == set(leakage.CHECKS) == {f"L{i}" for i in range(1, 15)}
+    assert all(spec.blocking for spec in specs.values())
+
+    # Each check reads its own entry of the report the asset wrote.
+    report = {"checks": {n: {"passed": n != "L7"} for n in leakage.CHECKS}}
+    path = tmp_path / "p4_leakage.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    monkeypatch.setattr(leakage, "REPORT", path)
+    results = {}
+    for checks in defs.asset_checks:
+        spec = next(iter(checks.check_specs))
+        if spec.asset_key == dg.AssetKey("features"):
+            results[spec.name] = checks(dg.build_asset_check_context())
+    assert {n: r.passed for n, r in results.items()} == {n: n != "L7" for n in leakage.CHECKS}
