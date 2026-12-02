@@ -57,21 +57,30 @@ class TronGrid:
         return response.json()
 
     def events(
-        self, contract: str, event_name: str, min_ts: int = 0, max_ts: int | None = None
+        self,
+        contract: str,
+        event_name: str | None,
+        min_ts: int = 0,
+        max_ts: int | None = None,
+        max_pages: int | None = None,
     ) -> Iterator[dict]:
-        """All confirmed events of one kind, oldest first, following TronGrid's pages."""
+        """All confirmed events of one kind (every kind when event_name is None), oldest first,
+        following TronGrid's pages, at most max_pages of them when given."""
         params: dict[str, Any] | None = {
-            "event_name": event_name,
             "limit": 200,
             "order_by": "block_timestamp,asc",
             "only_confirmed": "true",
             "min_block_timestamp": min_ts,
         }
+        if event_name is not None:
+            params["event_name"] = event_name
         if max_ts is not None:
             params["max_block_timestamp"] = max_ts
         url: str | None = f"/v1/contracts/{contract}/events"
-        while url:
+        pages = 0
+        while url and (max_pages is None or pages < max_pages):
             page = self._request("GET", url, params=params)
+            pages += 1
             yield from page.get("data", [])
             url = ((page.get("meta") or {}).get("links") or {}).get("next")
             params = None
