@@ -28,7 +28,7 @@ from frostline.clean import transfers as clean
 from frostline.config import settings
 from frostline.controls import sets as controls
 from frostline.features import build
-from frostline.features.columns import FEATURES, GROUPS, HISTORY, feature_columns
+from frostline.features.columns import FEATURES, GROUPS, HISTORY, WINDOWS, feature_columns
 from frostline.tron import is_address
 
 REPORT = build.OUT / "p4_leakage.json"
@@ -67,7 +67,7 @@ CHECKS = {
     "L12": "Voted-but-unexecuted wallets as normals: they leave the pool at their vote, not "
     "before.",
     "L13": "Balance at freeze as a shortcut: every feature set exists with and without "
-    "balance-type features.",
+    "balance-type features and the inflow and outflow totals that rebuild net flow.",
     "L14": "Choosing the analysis after seeing test results: nothing held out is touched, and "
     "Test features stay shut until the analysis lock.",
 }
@@ -452,21 +452,34 @@ def l12(obs: pl.DataFrame, registry: pl.DataFrame) -> dict:
     }
 
 
+def _net_flow_pairs() -> list[set[str]]:
+    """Pairs of features that give net flow together: inflow minus outflow, or either total with
+    the pass-through of the same window."""
+    pairs = []
+    for w in WINDOWS:
+        i, o, p = f"in_usdt_{w}d", f"out_usdt_{w}d", f"pass_through_{w}d"
+        pairs += [{i, o}, {i, p}, {o, p}]
+    return pairs
+
+
 def l13() -> dict:
     balance = {n for n, f in FEATURES.items() if f.balance == "balance"}
+    totals = {n for n, f in FEATURES.items() if f.balance == "rebuilds"}
     windowed = {n for n, f in FEATURES.items() if f.balance == "pass_through"}
     problems = 0
     for moment, _ in controls.moment_offsets():
         without = set(feature_columns(False, moment))
         early = controls.moment_hours(moment) >= 7 * 24
-        problems += bool(balance & without)
+        problems += bool((balance | totals) & without)
+        problems += any(pair <= without for pair in _net_flow_pairs())
         problems += early and not windowed <= without
         problems += (not early) and bool(windowed & without)
-        problems += not balance <= set(feature_columns(True, moment))
+        problems += not (balance | totals) <= set(feature_columns(True, moment))
         problems += not without
     return {
-        "passed": problems == 0 and bool(balance) and bool(windowed),
+        "passed": problems == 0 and bool(balance) and bool(totals) and bool(windowed),
         "balance_type_features": len(balance),
+        "totals_that_rebuild_net_flow": len(totals),
         "windowed_pass_through_features": len(windowed),
         "problems": int(problems),
     }

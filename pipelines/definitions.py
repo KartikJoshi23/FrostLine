@@ -1,5 +1,6 @@
-"""Dagster runs the P1 steps, the P3 checks and the P4 steps in order; a failed blocking check
-stops the line (plan 7.1).
+"""Dagster runs the P1 steps, the P2 benchmark, the P3 checks and the P4 and P5 steps in order; a
+failed blocking check stops the line (plan 7.1). The P5 Test steps refuse to run until the analysis
+lock is recorded (plan 6.6).
 
 uv run dagster dev -m pipelines.definitions
 """
@@ -13,8 +14,10 @@ import dagster as dg
 from frostline import kg, lists, seeds
 from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
+from frostline.evaluate import benchmark, waterfall
 from frostline.features import build as features_build
 from frostline.features import leakage
+from frostline.models import p5
 from frostline.pull import quality
 from frostline.registry import build as registry_build
 from frostline.registry import pull as registry_pull
@@ -202,6 +205,92 @@ def _leakage_check(name: str, description: str) -> dg.AssetChecksDefinition:
     return _check
 
 
+@dg.asset(
+    deps=[freeze_registry],
+    group_name="benchmark",
+    description=(
+        "P2, plan 6.1 steps 1 and 2 on the Zenodo 24031003 table: the reported AUC rebuilt, then "
+        "without the features that rebuild the balance, with batch-bootstrap intervals (6.4). "
+        "Writes reports/p2_benchmark.json."
+    ),
+)
+def zenodo_benchmark() -> dg.MaterializeResult:
+    report = benchmark.run()
+    benchmark.write_report(report)
+    return dg.MaterializeResult(
+        metadata={
+            "step_1_auroc": report["step_1"]["auroc"]["value"],
+            "step_2_auroc": report["step_2"]["auroc"]["value"],
+        }
+    )
+
+
+@dg.asset_check(
+    asset=zenodo_benchmark,
+    description=(
+        "Plan 9.2, P2: every reported AUC rebuilt to three decimals. A warning, not a stop: a "
+        "difference is reported and explained (plan 11, risk 11)."
+    ),
+)
+def zenodo_auc_reproduced() -> dg.AssetCheckResult:
+    report = benchmark.read_report()
+    return dg.AssetCheckResult(
+        passed=benchmark.reproduced(report),
+        severity=dg.AssetCheckSeverity.WARN,
+        metadata={"claims": dg.MetadataValue.json(report["step_1"]["claims"])},
+    )
+
+
+@dg.asset(
+    deps=[features],
+    group_name="models",
+    description=(
+        "P5, before the lock: models fitted on Learn and tuned on Tune, the Tune replay, the "
+        "warning line for 1,000 warnings a month, the kept model and the live-scoring screen "
+        "(plan 3.3, 6.7, 6.9). Writes reports/p5_tune.json."
+    ),
+)
+def p5_tune() -> dg.MaterializeResult:
+    report = p5.tune()
+    p5.write_report(report)
+    kept = report["kept_model"]
+    return dg.MaterializeResult(
+        metadata={
+            "kept_model": kept["name"],
+            "line": kept["line"],
+            "screen": report["screen"]["choice"],
+        }
+    )
+
+
+@dg.asset(
+    deps=[p5_tune],
+    group_name="models",
+    description=(
+        "P5, after the lock only: Test scoring, the four checks, the verdict, RQ1 and RQ2 (plan "
+        "6.7). Refuses to run until the analysis lock is recorded in progress.md (6.6, L14)."
+    ),
+)
+def p5_test() -> dg.MaterializeResult:
+    report = p5.test()
+    p5.write_report(report, p5.TEST_REPORT)
+    return dg.MaterializeResult(metadata={"verdict": str(report["verdict"])})
+
+
+@dg.asset(
+    deps=[p5_test, zenodo_benchmark],
+    group_name="models",
+    description=(
+        "P5, after the lock only: waterfall steps 3 to 7 (plan 6.1) on our own pull. Refuses to "
+        "run until the analysis lock is recorded."
+    ),
+)
+def waterfall_steps() -> dg.MaterializeResult:
+    if waterfall.main() != 0:
+        raise PermissionError("waterfall steps 3 to 7 wait for the analysis lock (plan 6.6)")
+    return dg.MaterializeResult()
+
+
 defs = dg.Definitions(
     assets=[
         trongrid_events,
@@ -209,14 +298,19 @@ defs = dg.Definitions(
         official_lists,
         seed_wallets,
         evidence_graph,
+        zenodo_benchmark,
         main_pull,
         cleaned_transfers,
         transfer_facts,
         features,
+        p5_tune,
+        p5_test,
+        waterfall_steps,
     ],
     asset_checks=[
         registry_matches_audit,
         lists_match_audit,
+        zenodo_auc_reproduced,
         *(_pull_check(name, text) for name, text in PULL_CHECKS.items()),
         zenodo_gap_explained,
         *(_leakage_check(name, text) for name, text in leakage.CHECKS.items()),

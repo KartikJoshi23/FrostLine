@@ -265,6 +265,20 @@ def test_l13_a_model_that_cannot_drop_balance_type_features(monkeypatch):
     assert not r["passed"] and r["problems"] > 0
 
 
+def test_l13_a_set_that_keeps_the_totals_that_rebuild_net_flow(monkeypatch):
+    r = leakage.l13()
+    assert r["totals_that_rebuild_net_flow"] == 8 and r["balance_type_features"] == 5
+    original = leakage.feature_columns
+
+    def keeps_totals(balance=True, moment=None):
+        cols = original(balance, moment)
+        return cols if balance else [*cols, "in_usdt_30d", "out_usdt_30d"]
+
+    monkeypatch.setattr(leakage, "feature_columns", keeps_totals)
+    r = leakage.l13()
+    assert not r["passed"] and r["problems"] > 0
+
+
 def test_l14_held_out_data_test_detail_and_the_test_reader(w, p4, monkeypatch, tmp_path):
     obs, tr = w["obs"], w["transfers"]
     lock, progress = tmp_path / "analysis-lock.md", tmp_path / "progress.md"
