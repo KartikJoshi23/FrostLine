@@ -94,7 +94,7 @@ def test_the_feature_list_is_written_in_one_place():
     assert len(FEATURES) == 87
     assert {f.group for f in FEATURES.values()} == set(GROUPS)
     assert {f.writer for f in FEATURES.values()} == {"owner", "stranger", "mixed"}
-    assert {f.balance for f in FEATURES.values()} == {None, "balance", "pass_through"}
+    assert {f.balance for f in FEATURES.values()} == {None, "balance", "rebuilds", "pass_through"}
     assert all(f.text for f in FEATURES.values())
 
 
@@ -106,7 +106,13 @@ def test_every_model_can_be_built_with_and_without_balance_type_features():
     assert "pass_through_30d" in early and "pass_through_7d" in early
     assert "pass_through_180d" not in early and "net_flow_usdt_30d" not in early
     assert feature_columns(False, "3d") == near == feature_columns(False)
-    assert (len(FEATURES) - len(near), len(FEATURES) - len(early)) == (8, 5)
+    # The inflow and outflow totals give net flow together, so neither is in the second set
+    # (decided on 2 December 2026); the rest of the size group stays.
+    for w in (7, 30, 90, 180):
+        for gone in (f"in_usdt_{w}d", f"out_usdt_{w}d"):
+            assert gone not in near and gone not in early
+    assert "median_usdt_30d" in near and "max_usdt_30d" in early
+    assert (len(FEATURES) - len(near), len(FEATURES) - len(early)) == (16, 13)
 
 
 # --- Values worked out by hand -------------------------------------------------------------------
