@@ -427,8 +427,17 @@ def history(
     listed = listed_before(list_date, rehearsal=rehearsal, store=store)
     todo = [w for w in screened if w not in voted and w not in listed]
     transfers, statuses, counts = read_history(todo, tron, quota, t, choices)
+    skipped = pl.DataFrame(
+        [
+            (w, "skipped_voted" if w in voted else "skipped_listed")
+            for w in screened
+            if w not in todo
+        ],
+        schema={"wallet": pl.String, "read": pl.String},
+        orient="row",
+    )
     transfers.write_parquet(folder / "history.parquet")
-    statuses.write_parquet(folder / "history_status.parquet")
+    pl.concat([statuses, skipped]).write_parquet(folder / "history_status.parquet")
     counts = {
         "skipped_voted": sum(w in voted for w in screened),
         "skipped_listed": sum(w in listed and w not in voted for w in screened),
@@ -510,6 +519,30 @@ def above_line(
     return entries, {**counts, "above_line": len(entries)}
 
 
+def write_statuses(
+    folder: Path, obs: pl.DataFrame, history: pl.DataFrame, listed: set[str]
+) -> Path:
+    """Each screened wallet's status on the day, never its score: listed, below_line, a set-aside
+    status (not_enough_history, very_busy, history_cut, not_read) or skipped. The judging counts
+    set-aside wallets apart from misses (plan 6.9). Private, like every file of the job."""
+    on_list = pl.Series(sorted(listed), dtype=pl.String).implode()
+    read = obs.select(
+        "wallet",
+        pl.when(pl.col("status") != "scored")
+        .then(pl.col("status"))
+        .when(pl.col("wallet").is_in(on_list))
+        .then(pl.lit("listed"))
+        .otherwise(pl.lit("below_line"))
+        .alias("status"),
+    )
+    others = history.filter(pl.col("read") != "read").select(
+        "wallet", pl.col("read").alias("status")
+    )
+    path = folder / "statuses.parquet"
+    pl.concat([read, others]).sort("wallet").write_parquet(path)
+    return path
+
+
 def write_list(folder: Path, entries: list[tuple[str, str]]) -> Path:
     path = folder / "list.csv"
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -543,6 +576,7 @@ def score(
     obs, features = features_at(wallets, transfers, facts, t)
     entries, counts = above_line(obs, features, model, feature_set, line, choices)
     write_list(folder, entries)
+    write_statuses(folder, obs, statuses, {w for w, _ in entries})
     counts = {"rank_band_edges": list(choices.rank_band_edges), **counts}
     _merge_funnel(folder, counts)
     return {"step": "score", **counts}

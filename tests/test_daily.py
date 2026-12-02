@@ -368,6 +368,15 @@ def test_the_day_list_skips_voted_and_listed_wallets_and_keeps_those_at_the_line
     assert entries == [(W, "1-1")]
     funnel = (folder / "funnel.json").read_text("utf-8")
     assert not ADDRESS.search(funnel) and "score" not in funnel.replace("status_scored", "")
+    statuses = pl.read_parquet(folder / "statuses.parquet")
+    assert statuses.columns == ["wallet", "status"]  # each wallet's status, never its score
+    assert dict(statuses.iter_rows()) == {
+        W: "listed",
+        X: "below_line",
+        S: "not_enough_history",
+        Y: "skipped_listed",
+        Z: "skipped_voted",
+    }
 
     sealed = lists.seal(entries, DAY, rehearsal=True, now=T, public=public, store=store)
     assert sealed["size"] == 1 and sealed["kind"] == "rehearsal"

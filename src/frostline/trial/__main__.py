@@ -6,10 +6,13 @@
     uv run python -m frostline.trial upgrade --date YYYY-MM-DD [--rehearsal]
     uv run python -m frostline.trial reveal --date YYYY-MM-DD --wallet T... --approved
     uv run python -m frostline.trial verify trial/YYYY-MM-DD/reveals/T....json
+    uv run python -m frostline.trial seal-time --date YYYY-MM-DD [--rehearsal]
+    uv run python -m frostline.trial judge [--approved]
     uv run python -m frostline.trial status
 
-Printouts hold dates, sizes, roots and block heights only; a wallet appears only in a reveal,
-which is made only for a wallet Tether has frozen.
+The day's list comes from the daily job (frostline.trial.daily). Printouts hold dates, sizes,
+roots, block heights and counts only; a wallet appears only in a reveal, which is made only for
+a wallet Tether has frozen, and in the judged summary's hits, which are frozen wallets too.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from pathlib import Path
 import polars as pl
 
 from frostline.config import INTERIM
-from frostline.trial import lists, stamp
+from frostline.trial import blocks, judge, lists, stamp
 from frostline.trial.reveal import RevealRefused, reveal, verify_reveal
 
 REGISTRY = INTERIM / "registry" / "wallets.parquet"
@@ -60,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("seal", "stamp", "reveal"):
         sub.choices[name].add_argument("--approved", action="store_true")
     sub.add_parser("verify").add_argument("reveal_file", type=Path)
+    seal_time = sub.add_parser("seal-time")
+    seal_time.add_argument("--date", type=date.fromisoformat, required=True)
+    seal_time.add_argument("--rehearsal", action="store_true")
+    sub.add_parser("judge").add_argument("--approved", action="store_true")
     sub.add_parser("status")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
 
@@ -93,6 +100,19 @@ def main(argv: list[str] | None = None) -> int:
         print(path)
         return 0
 
+    if args.cmd == "seal-time":
+        try:
+            record = blocks.write_seal(args.date, rehearsal=args.rehearsal)
+        except blocks.SealTimeError as exc:
+            raise SystemExit(f"no seal time: {exc}") from exc
+        print(json.dumps(record))
+        return 0
+
+    if args.cmd == "judge":
+        summary = judge.run(write=args.approved)
+        print(json.dumps(judge.counts_only(summary)))
+        return 0
+
     if args.cmd == "verify":
         revealed = json.loads(args.reveal_file.read_text(encoding="utf-8"))
         root_record = json.loads(
@@ -108,9 +128,16 @@ def main(argv: list[str] | None = None) -> int:
         heights = stamp.proof_summary(proof)["bitcoin_heights"] if proof.exists() else None
         reveals = len(list((root_file.parent / "reveals").glob("*.json")))
         stamped = "no" if heights is None else (heights or "pending")
+        seal_file = root_file.parent / "seal.json"
+        sealed = (
+            json.loads(seal_file.read_text(encoding="utf-8"))["seal_utc"]
+            if seal_file.is_file()
+            else "not read yet"
+        )
         print(
             f"{record['list_date']} {record['kind']:9} size {record['size']:>4} "
-            f"root {record['root'][:16]}... stamped: {stamped} reveals: {reveals}"
+            f"root {record['root'][:16]}... stamped: {stamped} seal time: {sealed} "
+            f"reveals: {reveals}"
         )
     return 0
 
