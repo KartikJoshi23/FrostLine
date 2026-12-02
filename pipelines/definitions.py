@@ -1,5 +1,5 @@
-"""Dagster runs the P1 steps and the P3 checks in order; a failed blocking check stops the line
-(plan 7.1).
+"""Dagster runs the P1 steps, the P3 checks and the P4 steps in order; a failed blocking check
+stops the line (plan 7.1).
 
 uv run dagster dev -m pipelines.definitions
 """
@@ -11,7 +11,10 @@ import json
 import dagster as dg
 
 from frostline import kg, lists, seeds
+from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
+from frostline.features import build as features_build
+from frostline.features import leakage
 from frostline.pull import quality
 from frostline.registry import build as registry_build
 from frostline.registry import pull as registry_pull
@@ -142,6 +145,63 @@ def zenodo_gap_explained() -> dg.AssetCheckResult:
     )
 
 
+@dg.asset(
+    deps=[main_pull],
+    group_name="features",
+    description=(
+        "Plan 2.4: the pull in one address format (L10), zero-value records kept apart, and the "
+        "planted-transfer marks judged at t."
+    ),
+)
+def cleaned_transfers() -> dg.MaterializeResult:
+    s = clean_transfers.build()
+    return dg.MaterializeResult(
+        metadata={
+            "transfers": s["transfers"],
+            "zero_value": s["zero_value"],
+            "small_inbound": s["small_inbound"],
+        }
+    )
+
+
+@dg.asset(
+    deps=[cleaned_transfers, evidence_graph],
+    group_name="evidence_graph",
+    description="Plan 3.7: dated facts from the cleaned transfers that touch a registry wallet.",
+)
+def transfer_facts() -> dg.MaterializeResult:
+    s = kg.build_transfer_facts()
+    return dg.MaterializeResult(metadata={"edges": s["edges"]})
+
+
+@dg.asset(
+    deps=[cleaned_transfers, transfer_facts, freeze_registry],
+    group_name="features",
+    description=(
+        "Plan 2.5, 2.6, 3.1 and 3.2: moments, Sets A and B, statuses and features at t; then the "
+        "leakage checks L1 to L14. Test features stay shut until the analysis lock."
+    ),
+)
+def features() -> dg.MaterializeResult:
+    features_build.run()
+    report = leakage.run_checks()
+    leakage.write_report(report)
+    return dg.MaterializeResult(metadata={"failed": ", ".join(report["failed"]) or "none"})
+
+
+def _leakage_check(name: str, description: str) -> dg.AssetChecksDefinition:
+    @dg.asset_check(
+        asset=features, name=name, blocking=True, description=f"Plan 2.6, {name}. {description}"
+    )
+    def _check() -> dg.AssetCheckResult:
+        result = leakage.read_report()["checks"][name]
+        return dg.AssetCheckResult(
+            passed=bool(result["passed"]), metadata={"result": dg.MetadataValue.json(result)}
+        )
+
+    return _check
+
+
 defs = dg.Definitions(
     assets=[
         trongrid_events,
@@ -150,11 +210,15 @@ defs = dg.Definitions(
         seed_wallets,
         evidence_graph,
         main_pull,
+        cleaned_transfers,
+        transfer_facts,
+        features,
     ],
     asset_checks=[
         registry_matches_audit,
         lists_match_audit,
         *(_pull_check(name, text) for name, text in PULL_CHECKS.items()),
         zenodo_gap_explained,
+        *(_leakage_check(name, text) for name, text in leakage.CHECKS.items()),
     ],
 )

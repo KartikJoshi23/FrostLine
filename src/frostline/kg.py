@@ -1,23 +1,33 @@
-"""Base tables of the evidence graph (plan 3.7): dated facts in two tables.
+"""The evidence graph (plan 3.7): dated facts in two tables.
 
 Every fact carries known_from, the first moment it was public, and its source.
 Facts without a date are kept for description only and never pass the as-of filter.
 
-    uv run python -m frostline.kg
+    uv run python -m frostline.kg            # base facts from P1: votes, freezes, lists, labels
+    uv run python -m frostline.kg transfers  # P4: facts from the cleaned main pull
+
+The transfer facts (P4) cover the transfers that touch a registry wallet, that is, frozen
+wallets plus one hop: "paid" and "paid_by_stranger" as daily totals, and "looks_like". A daily
+total is known from its last transfer, so it is never known before all of it happened.
 """
 
 from __future__ import annotations
 
 import json
+import sys
+from collections.abc import Iterable
 from datetime import UTC, datetime, time
+from pathlib import Path
 
 import polars as pl
 
+from frostline.clean import transfers as clean
 from frostline.config import INTERIM
 
 REGISTRY = INTERIM / "registry"
 LISTS = INTERIM / "lists"
 OUT = INTERIM / "kg"
+TRANSFER_EDGES = OUT / "transfer_edges.parquet"
 EDGE_SCHEMA = {
     "src": pl.String,
     "dst": pl.String,
@@ -27,13 +37,140 @@ EDGE_SCHEMA = {
 }
 
 
+def known_at(known_from: pl.Expr, t: pl.Expr | datetime | int) -> pl.Expr:
+    """The one as-of rule (plan 3.7): a fact counts at t only if it has a date that is not after
+    t. Undated facts never count. facts_as_of and the local-network features both use it."""
+    return known_from.is_not_null() & (known_from <= t)
+
+
 def facts_as_of(edges: pl.DataFrame, node: str, t: datetime) -> pl.DataFrame:
     """The one as-of filter (plan 3.7): facts about a node that were public at time t."""
     return edges.filter(
-        ((pl.col("src") == node) | (pl.col("dst") == node))
-        & pl.col("known_from").is_not_null()
-        & (pl.col("known_from") <= t)
+        ((pl.col("src") == node) | (pl.col("dst") == node)) & known_at(pl.col("known_from"), t)
     )
+
+
+def load_edges(base: Path = OUT / "edges.parquet", transfer: Path = TRANSFER_EDGES) -> pl.DataFrame:
+    """All facts: the P1 base facts, and the P4 transfer facts once they are built."""
+    frames = [pl.read_parquet(base)]
+    if transfer.is_file():
+        frames.append(pl.read_parquet(transfer))
+    return pl.concat(frames, how="diagonal_relaxed")
+
+
+def _wallet(col: str) -> pl.Expr:
+    return pl.col(col).str.strip_prefix("wallet:")
+
+
+def frozen_from(edges: pl.DataFrame) -> pl.DataFrame:
+    """wallet, frozen_from: when each wallet's first freeze became public."""
+    return (
+        edges.filter((pl.col("relation") == "froze") & pl.col("known_from").is_not_null())
+        .group_by("dst")
+        .agg(pl.col("known_from").min().alias("frozen_from"))
+        .select(_wallet("dst").alias("wallet"), "frozen_from")
+    )
+
+
+def funded_frozen_from(edges: pl.DataFrame) -> pl.DataFrame:
+    """wallet, funded_frozen_from: the first moment at which it was public both that the wallet
+    had paid some wallet and that this wallet was frozen ("shared funders", plan 3.1)."""
+    paid = (
+        edges.filter((pl.col("relation") == "paid") & pl.col("known_from").is_not_null())
+        .group_by("src", "dst")
+        .agg(pl.col("known_from").min().alias("paid_from"))
+        .select(_wallet("src").alias("wallet"), _wallet("dst").alias("payee"), "paid_from")
+    )
+    return (
+        paid.join(frozen_from(edges).rename({"wallet": "payee"}), on="payee")
+        .group_by("wallet")
+        .agg(pl.max_horizontal("paid_from", "frozen_from").min().alias("funded_frozen_from"))
+    )
+
+
+def transfer_edges(
+    transfers: pl.DataFrame,
+    registry_wallets: Iterable[str],
+    file_sha256: dict[str, str],
+    run_id: str,
+    line: int | None = None,
+) -> pl.DataFrame:
+    """Facts from the cleaned transfers that touch a registry wallet (plan 3.7). Zero-value
+    records never become facts (plan 2.4). A transfer planted at its own time (2.4) is
+    "paid_by_stranger" and kept apart from "paid"."""
+    line = clean.line_micro() if line is None else line
+    has_marks = set(clean.MARKS) <= set(transfers.columns)
+    marked = (
+        transfers if has_marks and line == clean.line_micro() else clean.classify(transfers, line)
+    )
+    registry = list(registry_wallets)
+    reg = pl.Series(registry, dtype=pl.String).implode()
+    touch = marked.filter(pl.col("src").is_in(reg) | pl.col("dst").is_in(reg))
+    sources = pl.DataFrame(
+        {"_month": list(file_sha256), "_sha": list(file_sha256.values())},
+        schema={"_month": pl.String, "_sha": pl.String},
+    )
+    paid = (
+        touch.with_columns(
+            pl.when(clean.planted_at(pl.col("ts")))
+            .then(pl.lit("paid_by_stranger"))
+            .otherwise(pl.lit("paid"))
+            .alias("relation"),
+            pl.col("ts").dt.date().alias("_day"),
+            pl.col("ts").dt.strftime("%Y-%m").alias("_month"),
+        )
+        .group_by("src", "dst", "relation", "_day", "_month")
+        .agg(
+            pl.col("ts").max().alias("known_from"),
+            pl.col("amount_micro").sum(),
+            pl.len().alias("transfers"),
+        )
+        .join(sources, on="_month", how="left")
+        .select(
+            (pl.lit("wallet:") + pl.col("src")).alias("src"),
+            (pl.lit("wallet:") + pl.col("dst")).alias("dst"),
+            "relation",
+            "known_from",
+            pl.format("main pull {} (sha256 {})", "_month", "_sha").alias("source"),
+            "amount_micro",
+            "transfers",
+        )
+    )
+    looks = clean.lookalike_pairs(transfers.select(clean.COLUMNS), line, receivers=registry).select(
+        (pl.lit("wallet:") + pl.col("sender")).alias("src"),
+        (pl.lit("wallet:") + pl.col("copied")).alias("dst"),
+        pl.lit("looks_like").alias("relation"),
+        "known_from",
+        pl.lit("lookalike rule (plan 2.4) on the main pull").alias("source"),
+    )
+    return (
+        pl.concat([paid, looks], how="diagonal_relaxed")
+        .with_columns(pl.lit(run_id).alias("run_id"))
+        .sort("known_from", "src", "dst", "relation")
+    )
+
+
+def build_transfer_facts(
+    transfers_dir: Path | None = None,
+    registry_path: Path = REGISTRY / "wallets.parquet",
+    out: Path = TRANSFER_EDGES,
+) -> dict:
+    """P4: write the transfer facts next to the base facts."""
+    folder = transfers_dir or clean.OUT
+    tr = pl.read_parquet(folder / "transfers.parquet")
+    sha = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["file_sha256"]
+    registry = pl.read_parquet(registry_path, columns=["wallet"])["wallet"].to_list()
+    run = datetime.now(UTC).isoformat(timespec="seconds")
+    frame = transfer_edges(tr, registry, sha, run)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    frame.write_parquet(out)
+    summary = {
+        "run_id": run,
+        "edges": frame.height,
+        "edges_by_relation": dict(frame.group_by("relation").len().sort("relation").iter_rows()),
+    }
+    (out.parent / "transfer_summary.json").write_text(json.dumps(summary, indent=1), "utf-8")
+    return summary
 
 
 def build() -> dict:
@@ -126,8 +263,15 @@ def build() -> dict:
     return summary
 
 
-def main() -> int:
-    print(json.dumps(build(), indent=1))
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args == ["transfers"]:
+        print(json.dumps(build_transfer_facts(), indent=1))
+    elif not args:
+        print(json.dumps(build(), indent=1))
+    else:
+        print("usage: python -m frostline.kg [transfers]")
+        return 2
     return 0
 
 

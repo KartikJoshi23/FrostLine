@@ -20,12 +20,12 @@ This is the handover file. Read it first. Update it at the end of every session,
 |---|---|
 | Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
-| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0**: a collaborator laptop was set up on 2 December 2026 (same lock files, its own TronGrid key and data copy; P1 rebuilt there, every audited number reproduced), and the BigQuery sandbox, the sizing query and the delay check were done on it the same day, so P0's "done when" is met (in review). **P3** started on 2 December: the main pull's query is written, and its dry run is 669.6 GB in 34 monthly queries; the plan 2.8 quality checks are written and tested on made-up data (`frostline.pull.quality`). ⛔ The pull waits for approval and for Kartik's decision on where it runs |
-| Next step | (1) Kartik: approve the main pull's 669.6 GB or not, and decide where it runs and under whose Google Cloud project (sections 2 and 9). Samuel Alex asked on 2 December that it use his Google Cloud project (section 9 lists what that needs). (2) On the master laptop, with the seed list fixed on 26 November (the code refuses any other): `uv run python -m frostline.pull.transfers dry-run`, then `run --approved-bytes <approved total>`. (3) `uv run python -m frostline.pull.quality`: every plan 2.8 check must pass before P4. (4) In parallel: P2 (needs only the Zenodo files), P10 and P11. Owners are still to be assigned |
-| Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November); P2 and P3 were due by 30 November and P4 by 2 December, and none has started; the first rehearsal (2 December) has not run. P3, P4 and P5 all come before the analysis lock (target 4 December, latest 6 December), so the lock date is at high risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
+| Current phase | **P1 done** (merged 1 December 2026): registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0 done**: merged into `main` on 2 December (pull request #2). **P3**: the main pull's query, its dry run (669.6 GB in 34 monthly queries) and the plan 2.8 quality checks were merged on 2 December (pull request #3); ⛔ the pull itself waits for Kartik's approval. **P4** was written and tested on made-up data on 2 December (branch `p4/features-controls`, in review): cleaning, moments and comparison sets, features at t, transfer facts, and the leakage checks L1 to L14 as blocking Dagster checks. It runs on real data after the pull and its quality checks |
+| Next step | (1) Kartik: approve the main pull's 669.6 GB or not. Kartik runs the sandbox part (section 2); the Google Cloud project it uses is not recorded (section 9). (2) There, with the seed list fixed on 26 November (the code refuses any other): `uv run python -m frostline.pull.transfers dry-run`, then `run --approved-bytes <approved total>`, then `uv run python -m frostline.pull.quality`: every plan 2.8 check must pass. (3) Then P4 on that data: `uv run python -m frostline.clean.transfers`, `uv run python -m frostline.kg transfers` and `uv run python -m frostline.features.build`; every leakage check must pass. (4) The team reviews the P4 pull request and its method choices (section 10, 2 December, P4). (5) Here, the parts that need neither the master laptop nor the sandbox: P2 (needs only the Zenodo files), P10 and P11. Owners are still to be assigned |
+| Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November); P3's pull (due by 30 November) has not run; P4 (due 1–2 December) is written but cannot run before it; P2 has not started; the first rehearsal (2 December) has not run. P3, P4 and P5 all come before the analysis lock (target 4 December, latest 6 December), so the lock date is at high risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
-| Blockers | ⛔ The main pull's approval, and where it runs and under whose Google Cloud project (sections 2 and 9). A TronGrid key is in place on the collaborator laptop; none is recorded for the master laptop yet |
-| Last updated | 2 December 2026, collaborator laptop, Claude Code session (P3: the plan 2.8 quality checks) |
+| Blockers | ⛔ The main pull's approval (Kartik), and the Google Cloud project it runs under (section 9). A TronGrid key is in place on the collaborator laptop; none is recorded for the master laptop yet |
+| Last updated | 2 December 2026, collaborator laptop, Claude Code session (P4: features, comparison sets and leakage checks) |
 
 ## 2. Gates and approvals
 
@@ -52,6 +52,9 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 2 Dec 2026 | Collaborator laptop set up with `collaborator-setup.md`: tools, packages, its own data downloads and TronGrid pull | Collaborator laptop session | Plan approved ("Go ahead"); downloads approved ("Approve gate 1"); the remaining set-up steps approved in the session |
 | 2 Dec 2026 | BigQuery sandbox and the P0 checks on the collaborator laptop | Kartik, relayed in the collaborator laptop session | "Yes yes", to "should I set up the sandbox on my laptop and run the P0 checks" |
 | 2 Dec 2026 | Pull request #1 merged; continue with the next task | Kartik, relayed in the collaborator laptop session | "Pull request merged. Continue ahead." |
+| 2 Dec 2026 | P4 started | Collaborator laptop session | "Yes, start P4" |
+| 2 Dec 2026 | Pull requests #2 (P0) and #3 (P3 code) merged into `main`; checked on GitHub in the session | Relayed in the collaborator laptop session | "pull request has been merged pls check" |
+| 2 Dec 2026 | Kartik runs the sandbox part, so it stays on a single laptop; work on the collaborator laptop continues with the parts that need neither the master laptop nor the sandbox | Relayed by Samuel Alex in the collaborator laptop session | "Kartik will run the sandbox part so it stays in a single laptop, we will continue ahead with the other parts that can be built independently here without any requirement of masters laptop or sandbox." |
 | – | Main BigQuery pull: dry run of 2 December, 669.6 GB in 34 monthly queries (plan: about 640 GB) | – | Not given; shown for approval on 2 December. The target of 28 November has passed |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
@@ -61,11 +64,11 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 | Phase | Work | Owner | Dates | Status | Notes |
 |---|---|---|---|---|---|
-| P0 | Setup | To be assigned | 26–27 Nov | In review | "Done when" met on 2 Dec: collaborator laptop set up (same lock files, own TronGrid key, own data copy); BigQuery sandbox, sizing query and delay check done there; download route tested. No TronGrid key recorded for the master laptop. Done once the pull request is merged |
+| P0 | Setup | To be assigned | 26–27 Nov | Done | Merged into `main` on 2 Dec (pull request #2): collaborator laptop set up (same lock files, own TronGrid key, own data copy); BigQuery sandbox, sizing query and delay check done there; download route tested. No TronGrid key recorded for the master laptop |
 | P1 | Registry and lists | To be assigned | 26 Nov | Done | Merged into `main` on 1 Dec. All 2.2 checks pass; split counts settled. Rebuilt on the collaborator laptop on 2 Dec; all checks pass |
 | P2 | Benchmark | To be assigned | 27–29 Nov | Not started | Behind schedule |
-| P3 | Main pull | To be assigned | 28–30 Nov | In progress | Query written and dry-run on 2 Dec: 669.6 GB in 34 monthly queries (largest 24.8 GB), about 61% of December's 1 TiB; the hash rule runs on the `T…` text in SQL (checked 500 of 500). The plan 2.8 checks are written and tested on made-up data (`frostline.pull.quality`; blocking Dagster checks on `main_pull`); they run after the pull. ⛔ The pull waits for approval and for Kartik's decision on where it runs. Behind schedule |
-| P4 | Features and controls | To be assigned | 1–2 Dec | Not started | Behind schedule |
+| P3 | Main pull | To be assigned | 28–30 Nov | In progress | Code merged into `main` on 2 Dec (pull request #3). Query dry-run on 2 Dec: 669.6 GB in 34 monthly queries (largest 24.8 GB), about 61% of December's 1 TiB; the hash rule runs on the `T…` text in SQL (checked 500 of 500). The plan 2.8 checks are tested on made-up data (`frostline.pull.quality`; blocking Dagster checks on `main_pull`); they run after the pull. ⛔ The pull waits for Kartik's approval; Kartik runs the sandbox part (section 2). Behind schedule |
+| P4 | Features and controls | To be assigned | 1–2 Dec | In review | Written and tested on made-up data on 2 Dec (branch `p4/features-controls`): cleaning (2.4), moments and comparison sets (2.5–2.7), features at t (3.1, 3.2), transfer facts (3.7), and L1 to L14 as blocking Dagster checks on `features`. All pass on the made-up world, and each fails when its leak is put in. "Done when" (all L checks pass) needs the real pull. Method choices for the team: section 10, 2 December, P4. Behind schedule |
 | P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | Not started | ⛔ analysis lock |
 | P6 | D2 freeze types | To be assigned | 5–8 Dec | Not started | |
 | P7 | D3 cost to frame | To be assigned | 5–8 Dec | Not started | |
@@ -159,7 +162,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Lists (P1) | `data/interim/lists/`: OFAC 352 (348 dated from the mirror's history), UK 49, EU 3, NBCTF 688 (590 active); 1,038 distinct; 993 of them frozen by the cut-off. Court labels: 640 TRON wallets (480 fraud platform, 160 pseudo broker) |
 | Seed list (P1) | `data/final/seed_wallets.csv`: 19,348 wallets (registry, lists, court labels, 9,249 Early Detection normals). Fingerprint in section 8 |
 | Evidence graph (P1) | `data/interim/kg/`: 21,427 nodes, 32,285 dated facts (644 undated: court labels and 4 OFAC entries) |
-| Transfer store, features, models | None yet |
+| Transfer store, features, models | None yet. P4's code (cleaning, transfer facts, features) is written; it runs after the main pull |
 | `archive/` | Local only (git-ignored): the original brief |
 | Third-party PDFs in the root folder | Local only (git-ignored) |
 
@@ -168,7 +171,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Month | BigQuery scanned (of 1 TiB free) | TronGrid calls, peak day | Notes |
 |---|---|---|---|
 | November 2026 | 0 | 26 Nov: 316 TronGrid calls without a key (P1 pull), plus a few test calls; GitHub: about 10 API calls and 38 files (OFAC history) | The free BigQuery month ends on 30 November |
-| December 2026 | 15.7 GB so far (2 Dec, collaborator laptop's sandbox: P0 checks and P3 probes, 12 queries; 127 dry runs, not charged) | 2 Dec: 323 TronGrid calls with the collaborator laptop's own key (318 for the P1 pull; 5 to check the formats the P3 spot check reads); GitHub: 38 OFAC history snapshots; 19 data files downloaded (81.8 MB) | The free monthly allowance of 1 TiB started again on 1 December |
+| December 2026 | 15.7 GB so far (2 Dec, collaborator laptop's sandbox: P0 checks and P3 probes, 12 queries; 127 dry runs, not charged) | 2 Dec: 323 TronGrid calls with the collaborator laptop's own key (318 for the P1 pull; 5 to check the formats the P3 spot check reads); GitHub: 38 OFAC history snapshots; 19 data files downloaded (81.8 MB) | The free monthly allowance of 1 TiB started again on 1 December. P4 (2 Dec) used no BigQuery and no TronGrid |
 
 ## 8. Locks, seals and live lists
 
@@ -187,10 +190,52 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
 | Who keeps the encrypted backup of the trial store | The team |
 | Interim report date, if there is one | The team |
-| Where the main BigQuery pull and the daily screens run, and under whose Google Cloud project. The only sandbox so far is on the collaborator laptop; plan 2.3 asks for one account, and plan 9.5 and section 2 keep official runs on the master laptop. Samuel Alex asked on 2 December that the pull use his Google Cloud project ("put it into my google cloud project"). Run from the master laptop, that needs Kartik's Google account to hold three roles on that project, per Google's role pages: BigQuery Job User (run queries), BigQuery Read Session User (the Storage Read API download) and Service Usage Consumer (set it as the quota project). Kartik's own dry run there would confirm it works | Kartik |
+| Where the main BigQuery pull and the daily screens run, and under whose Google Cloud project. The only sandbox so far is on the collaborator laptop; plan 2.3 asks for one account, and plan 9.5 and section 2 keep official runs on the master laptop. Samuel Alex asked on 2 December that the pull use his Google Cloud project ("put it into my google cloud project"). Run from the master laptop, that needs Kartik's Google account to hold three roles on that project, per Google's role pages: BigQuery Job User (run queries), BigQuery Read Session User (the Storage Read API download) and Service Usage Consumer (set it as the quota project). Kartik's own dry run there would confirm it works. On 2 December it was relayed that Kartik will run the sandbox part, so it stays on a single laptop (section 2); the Google Cloud project it uses is not recorded | Kartik |
 | ⛔ Approval of the main pull: 669.6 GB by dry run, 34 monthly queries (plan 2.3; `collaborator-setup.md` section 4) | Kartik |
+| P4's method choices that the plan does not fix (section 10, 2 December, P4): keep or change each before the analysis lock | The team |
 
 ## 10. Session log (newest first)
+
+### 2 December 2026, late night · collaborator laptop · Claude Code session · P4: cleaning, comparison sets, features and leakage checks
+
+- **Who and where:** Samuel Alex (signed-in GitHub account), with Claude Code, on the collaborator laptop. Asked: "Yes, start P4". Later in the session: "pull request has been merged pls check" (checked on GitHub: #2 and #3 are in `main`, and its CI passed), and "Kartik will run the sandbox part so it stays in a single laptop, we will continue ahead with the other parts that can be built independently here without any requirement of masters laptop or sandbox."
+- **Done (branch `p4/features-controls`):** P4's code, tested on made-up data only. It runs on the pull's monthly files once the plan 2.8 checks pass.
+  - Cleaning, `uv run python -m frostline.clean.transfers` (plan 2.4, L10): every address converted to `T…` on load and the pull's helper columns dropped; rows from 1 November 2026, before 2024, twice or with an empty key are refused; zero-value records kept apart and counted. Each small inflow (10 USDT or less) carries the moment it stops counting as planted (its sender sent more than 10, or the wallet paid the sender) and the moment its sender became a lookalike; both are only ever compared with t. Line repeats at 1 and 100 USDT: `clean.line_micro`.
+  - Transfer facts, `uv run python -m frostline.kg transfers` (plan 3.7): daily totals of the transfers that touch a registry wallet ("paid", and "paid_by_stranger" for planted ones), each known from the day's last transfer, and "looks_like" facts. One as-of rule, `kg.known_at`, serves the per-node filter and the features.
+  - Moments and comparison sets (`frostline.controls.sets`; plan 2.5 to 2.7): eight moments per later-frozen wallet of Learn, Tune and Test; Set A by risk-set sampling from the hash sample; Set B from Set A; statuses (output guard, very busy, not enough history, scored) and the "not warnable" flag, counted openly.
+  - Features (`frostline.features.columns` and `frostline.features.build`, `uv run python -m frostline.features.build`; plan 3.1, 3.2): 87 features in 8 groups, over 7, 30, 90 and 180 days before t, in the Full and Clean versions. Each feature records who can write it (owner, stranger or mixed) for P7's Owner-only version, and whether it is balance-type (net flow, 180-day pass-through) or windowed pass-through, so every model exists with and without them (L13). Windows near 1 January 2024 are cut to the data and marked `left_cut`. Planted and lookalike counts go to a separate diagnostics table, never into the features.
+  - Leakage checks (`frostline.features.leakage`), each a blocking Dagster asset check on `features`; the report holds counts only:
+    - L1: frozen moments no later than S minus 1 hour; no observation uses a transfer at or after t; 200 observations recounted straight from the transfer table.
+    - L2: no moment at or after the freeze, and no transfer used from it on.
+    - L3: Set A only from the hash sample and its split's part, never the case's own wallet, with a real transfer in the 30 days before t, weighted; 5 cases drawn again from data cut at t must match.
+    - L4: no comparison row at or after its wallet's first vote, executed or not, or its freeze.
+    - L5 and L8: the frozen-neighbour and shared-funder shares of 200 observations recomputed through the evidence graph's per-node as-of filter.
+    - L6: no feature named for releases, destructions, votes, freezes, splits or batches.
+    - L7: undated facts never pass the as-of filter, and the features' graph inputs are the same with every undated, list and label fact removed.
+    - L9 (P4's part): 20 observations computed again one at a time give the same values, so nothing is scaled across observations; no Test moment before Learn ends. Fitting on Learn and tuning on Tune are P5's.
+    - L10: one address format with valid checksums; only the cleaned columns.
+    - L11: no batch, comparison wallet or Set B pair in two splits.
+    - L12: no voted-only wallet in Set A at or after its vote.
+    - L13: every moment's feature list exists with and without balance-type features.
+    - L14: nothing from 1 November 2026 on; Test only as a total in `p4_summary.json`; Test features are read through `build.read_features`, which refuses until the analysis lock's SHA-256 is written in this file.
+  - Dagster: new assets `cleaned_transfers`, `transfer_facts` and `features`.
+- **Method choices the plan does not fix (Claude; the team keeps or changes each before the analysis lock):**
+  1. One split per comparison wallet (2.7): the hash sample is cut into three fixed parts by bytes 4 to 7 of the same SHA-256, one part for each of Learn, Tune and Test. It uses nothing after t, unlike dropping wallets once used.
+  2. Set A's draw: each wallet has a fixed place on a ring (bytes 8 to 15); the draw starts at a hash of the frozen wallet and the moment and takes the first 20 members of the pool at t. Weight: 200 × 3 × pool size ÷ wallets drawn, so a moment's weights add up to the estimated number of active wallets.
+  3. Set B: from Set A rows of the same split, matched on days since the last real transfer (under 1, 1 to 7, 7 or more), real transfers in the 180 days before t (under 10, 10 to 99, 100 to 999, 1,000 or more), USDT moved in those 180 days (under 100, under 10,000, under 1,000,000, more) and the first-seen month; nearest in time first, at most 7 days apart, each row used once.
+  4. "Real" (non-zero and not planted at t) in every count: the pool, the statuses, Set B's bands, the first-seen month and the warnable flag. "So far" (2.5) is from the data start, 1 January 2024.
+  5. A status "output_guard" for observations whose 180 days before t overlap a wallet-month the pull returned as a summary only.
+  6. "Not warnable" (2.7): a later-frozen wallet with no real transfer in the data before S minus 1 hour.
+  7. Planted transfers (2.4): "never sent more than 10" means no single transfer over 10 USDT, judged on what the pull shows (seed and sample wallets in full; other wallets only where they touch one). A real counterparty, for lookalikes, is one the wallet paid or one that paid it more than 10 USDT.
+  8. A shared funder (3.1) is a sender known by t to have paid a wallet whose freeze was public by t.
+  9. Transfer facts cover only transfers that touch a registry wallet; a daily total is known from its last transfer.
+- **Checks run:** `uv run python -m pytest`: 203 passed (70 new, on made-up data only; about 50 s). The made-up world (`tests/p4world.py`) has planted and lookalike transfers, zero-value records, transfers after S minus 1 hour and after a freeze, a wallet voted on later, a voted-only wallet, a wallet frozen without a vote, frozen wallets in the hash sample, a guarded month, a very busy wallet, a thin one and left-edge moments. All 14 checks pass on it, and each fails when its leak is put in. Hand-computed values for one wallet match every feature group. `ruff check`, `ruff format --check` and pre-commit (six hooks): clean.
+- **Quotas:** BigQuery 0. TronGrid 0.
+- **Not verified:** P4 has not run on real data (the pull has not run), so its run time and the real counts are unknown. Polars 2.1 warns that `is_in` with a Series is deprecated; P4 passes lists or imploded Series instead.
+- **Decisions:** Samuel Alex: P4 started; work here continues on the parts that need neither the master laptop nor the sandbox (section 2). Claude: the method choices above.
+- **Files:** `src/frostline/clean/`, `src/frostline/controls/` and `src/frostline/features/` (new); `src/frostline/kg.py`; `pipelines/definitions.py`; `tests/p4world.py`, `tests/conftest.py`, `tests/test_clean.py`, `tests/test_controls.py`, `tests/test_features.py` and `tests/test_leakage.py` (new); `tests/test_pipelines.py`; `progress.md`.
+- **Blockers:** ⛔ the main pull's approval (Kartik), and the Google Cloud project it runs under (section 9).
+- **Next step:** the team reviews the P4 pull request and the choices above. After the pull and its quality checks: `uv run python -m frostline.clean.transfers`, `uv run python -m frostline.kg transfers` and `uv run python -m frostline.features.build` (it writes `data/interim/features/` and runs L1 to L14; every check must pass), or the same from Dagster. Here, P2, P10 and P11 can go ahead; owners are still to be assigned.
 
 ### 2 December 2026, night · collaborator laptop · Claude Code session · P3: the plan 2.8 quality checks
 
