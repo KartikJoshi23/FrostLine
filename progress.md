@@ -20,12 +20,12 @@ This is the handover file. Read it first. Update it at the end of every session,
 |---|---|
 | Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
-| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0**: a collaborator laptop was set up on 2 December 2026 (same lock files, its own TronGrid key and data copy; P1 rebuilt there, every audited number reproduced). P0 still waits for the BigQuery sandbox, the sizing query and the BigQuery delay check. No pipeline code changed since 1 December |
-| Next step | (1) BigQuery: the sandbox, the sizing query and the delay check, on the master laptop or, when Kartik asks, on a collaborator's laptop (`collaborator-setup.md` section 4); then P3's pull query and its dry run, shown for approval. (2) In parallel: P2 (needs only the Zenodo files), P10 and P11. Owners are still to be assigned |
-| Schedule | Behind plan 9.2 by about five days (2 December): P0's BigQuery items were due by 27 November, P2 and P3 by 30 November and P4 by 2 December, and none has started; the first rehearsal (2 December) has not run. P3, P4 and P5 all come before the analysis lock (target 4 December, latest 6 December), so the lock date is at high risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
+| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0**: a collaborator laptop was set up on 2 December 2026 (same lock files, its own TronGrid key and data copy; P1 rebuilt there, every audited number reproduced), and the BigQuery sandbox, the sizing query and the delay check were done on it the same day, so P0's "done when" is met (in review). P3 has not started |
+| Next step | (1) P3: write the main pull's query, which must turn BigQuery's `0x` addresses into `T…` text before the hash rule (session log, 2 December), and show its dry-run size for approval. Before the pull runs, Kartik decides where it and the daily screens run, and under whose Google Cloud project (section 9). (2) In parallel: P2 (needs only the Zenodo files), P10 and P11. Owners are still to be assigned |
+| Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November); P2 and P3 were due by 30 November and P4 by 2 December, and none has started; the first rehearsal (2 December) has not run. P3, P4 and P5 all come before the analysis lock (target 4 December, latest 6 December), so the lock date is at high risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
-| Blockers | BigQuery sandbox (plan 13.2). A TronGrid key is in place on the collaborator laptop; none is recorded for the master laptop yet |
-| Last updated | 2 December 2026, collaborator laptop, Claude Code session (collaborator laptop set up; P1 rebuilt from its own data copy) |
+| Blockers | None for P3's query and dry run. Before the main pull: where it runs and under whose Google Cloud project (section 9). A TronGrid key is in place on the collaborator laptop; none is recorded for the master laptop yet |
+| Last updated | 2 December 2026, collaborator laptop, Claude Code session (BigQuery sandbox and the P0 checks) |
 
 ## 2. Gates and approvals
 
@@ -50,7 +50,9 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 1 Dec 2026 | P1 merged into `main` (fast-forward), so a fresh clone starts from the current state | Master laptop session | "update and push in such a way that the collaborator picks up properly" |
 | 1 Dec 2026 | The master laptop is the official laptop for runs and steps; the collaborator's laptop downloads its own data copy with `collaborator-setup.md` (data stays out of git) | Master laptop session | "This laptop will be the official for runs and steps"; "you only download the data in the collaborator and give the links which needs to be downloaded manually" |
 | 2 Dec 2026 | Collaborator laptop set up with `collaborator-setup.md`: tools, packages, its own data downloads and TronGrid pull | Collaborator laptop session | Plan approved ("Go ahead"); downloads approved ("Approve gate 1"); the remaining set-up steps approved in the session |
-| – | Main BigQuery pull (about 640 GB, after a dry run) | – | Not given; target 28 November |
+| 2 Dec 2026 | BigQuery sandbox and the P0 checks on the collaborator laptop | Kartik, relayed in the collaborator laptop session | "Yes yes", to "should I set up the sandbox on my laptop and run the P0 checks" |
+| 2 Dec 2026 | Pull request #1 merged; continue with the next task | Kartik, relayed in the collaborator laptop session | "Pull request merged. Continue ahead." |
+| – | Main BigQuery pull (about 640 GB; the dry-run sweep of 2 December gives 668.7 GB) | – | Not given; the target of 28 November has passed |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
 | – | Live lists count as a trial | – | Only if the verdict is "Useful early warning" |
@@ -59,10 +61,10 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 | Phase | Work | Owner | Dates | Status | Notes |
 |---|---|---|---|---|---|
-| P0 | Setup | To be assigned | 26–27 Nov | In progress | Collaborator laptop set up on 2 Dec (same lock files, own TronGrid key, own data copy). Waiting: BigQuery sandbox (on the master laptop, or on a collaborator's laptop when Kartik asks), sizing query, BigQuery delay check. Behind schedule |
+| P0 | Setup | To be assigned | 26–27 Nov | In review | "Done when" met on 2 Dec: collaborator laptop set up (same lock files, own TronGrid key, own data copy); BigQuery sandbox, sizing query and delay check done there; download route tested. No TronGrid key recorded for the master laptop. Done once the pull request is merged |
 | P1 | Registry and lists | To be assigned | 26 Nov | Done | Merged into `main` on 1 Dec. All 2.2 checks pass; split counts settled. Rebuilt on the collaborator laptop on 2 Dec; all checks pass |
 | P2 | Benchmark | To be assigned | 27–29 Nov | Not started | Behind schedule |
-| P3 | Main pull | To be assigned | 28–30 Nov | Not started | ⛔ needs approval after the dry run. Behind schedule; December's free BigQuery allowance applies |
+| P3 | Main pull | To be assigned | 28–30 Nov | Not started | ⛔ needs approval after the dry run. Behind schedule; December's free BigQuery allowance applies. From P0: addresses are `0x` hex, so the hash rule needs a `T…` conversion in SQL; dry-run sweep 668.7 GB, about 61% of December's 1 TiB |
 | P4 | Features and controls | To be assigned | 1–2 Dec | Not started | Behind schedule |
 | P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | Not started | ⛔ analysis lock |
 | P6 | D2 freeze types | To be assigned | 5–8 Dec | Not started | |
@@ -151,7 +153,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Item | State |
 |---|---|
 | `data/raw` | Downloaded on 24 November 2026; `data/MANIFEST.csv` lists 29 files with SHA-256 and verifies (`uv run python -m frostline.manifest verify`). Other laptops download their own copy with `collaborator-setup.md`; there, files from sources that update daily differ from the manifest, which is expected |
-| BigQuery | Nothing queried. Main pull about 640 GB, best run by 30 November in November's allowance (plan 2.3) |
+| BigQuery | P0 checks on 2 December, in the collaborator laptop's sandbox project: 15.7 GB billed (session log). Main pull not run; its dry-run sweep says 668.7 GB, so it falls in December's allowance (plan 2.3) |
 | TronGrid | Event census to the end of 23 November 2026 from the audit (temporary scripts; rebuilt in P1) |
 | Registry (P1) | `data/interim/registry/`: 11,728 freeze, release and destroy events to 26 Nov 2026 15:16 UTC; 12,052 votes, 11,918 executions; 9,416 wallets (frozen or voted on). Every audited number reproduced at the 24 November cut-off (`summary.json`) |
 | Lists (P1) | `data/interim/lists/`: OFAC 352 (348 dated from the mirror's history), UK 49, EU 3, NBCTF 688 (590 active); 1,038 distinct; 993 of them frozen by the cut-off. Court labels: 640 TRON wallets (480 fraud platform, 160 pseudo broker) |
@@ -166,7 +168,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Month | BigQuery scanned (of 1 TiB free) | TronGrid calls, peak day | Notes |
 |---|---|---|---|
 | November 2026 | 0 | 26 Nov: 316 TronGrid calls without a key (P1 pull), plus a few test calls; GitHub: about 10 API calls and 38 files (OFAC history) | The free BigQuery month ends on 30 November |
-| December 2026 | 0 so far | 2 Dec: 318 TronGrid calls with the collaborator laptop's own key (P1 pull); GitHub: 38 OFAC history snapshots; 19 data files downloaded (81.8 MB) | The free monthly allowance of 1 TiB started again on 1 December |
+| December 2026 | 15.7 GB so far (2 Dec, collaborator laptop's sandbox: P0 checks, 9 queries; 87 dry runs, not charged) | 2 Dec: 318 TronGrid calls with the collaborator laptop's own key (P1 pull); GitHub: 38 OFAC history snapshots; 19 data files downloaded (81.8 MB) | The free monthly allowance of 1 TiB started again on 1 December |
 
 ## 8. Locks, seals and live lists
 
@@ -185,9 +187,31 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
 | Who keeps the encrypted backup of the trial store | The team |
 | Interim report date, if there is one | The team |
-| Where the BigQuery sandbox, sizing query and delay check run: the master laptop, or a collaborator's laptop (`collaborator-setup.md` section 4) | Kartik |
+| Where the main BigQuery pull and the daily screens run, and under whose Google Cloud project. The only sandbox so far is on the collaborator laptop; plan 2.3 asks for one account, and plan 9.5 and section 2 keep official runs on the master laptop | Kartik |
 
 ## 10. Session log (newest first)
+
+### 2 December 2026, later · collaborator laptop · Claude Code session · P0: BigQuery sandbox and checks
+
+- **Who and where:** Samuel Alex (signed-in GitHub account), with Claude Code, on the collaborator laptop. Kartik approved the sandbox and the P0 checks there ("Yes yes") and merged pull request #1.
+- **Done:**
+  - Google Cloud CLI 594.0.0 (17 Nov 2026; 594.0.1 was under 14 days old) installed for the Windows user, usage reporting off; plan 8.1 has its row. A Google Cloud project with the BigQuery sandbox (no billing) was created in the console and signed in with application default credentials. Its ID is only in `.env`.
+  - `src/frostline/bq.py`: every query is dry-run first, refused above the per-query cap in `.env` (25 GB), run with `maximum_bytes_billed`, and logged locally (`data/raw/bigquery/queries.jsonl`: bytes and a hash of the SQL). `check_window` refuses any read from 1 November 2026 onward before the lock; only a timestamps-only read (the delay check) may look at recent days.
+  - `src/frostline/pull/p0.py`: `metadata`, `delay` and `sizing` (`uv run python -m frostline.pull.p0 ...`). `tron.bigquery_form()` gives BigQuery's form of an address. `config/settings.toml` gains `[pull] output_guard_per_wallet_month = 5000` (plan 2.3).
+- **Findings (BigQuery, 2 December 2026):**
+  1. The dataset is a linked dataset; all five tables are views on another project's tables (`cw3-squid-data:tron_us`). BigQuery reports that source as not partitioned, although Google's schema page says every table is partitioned by month. Time filters on `decoded_events` are pruned all the same (dry runs agreed with billed bytes).
+  2. Addresses are `0x` + 40 lowercase hex, never `T…` text. USDT is `0xa614f803b6fd780986a42c78ec9c7f77e6ded13c`; a transfer is `Transfer(address,address,uint256)` with `args` = [from, to, value as a decimal string]. The hash rule (plan 2.3) is defined on the `T…` text, so P3 must convert each address in SQL first.
+  3. Tether's freeze, release and destroy events are not decoded (empty `event_signature`): 346 undecoded USDT events in September 2025, against 344 in the registry (316 freezes, 9 releases, 19 destructions). Labels stay with TronGrid, as planned.
+  4. Freshness: the newest `decoded_events` row was at most 4.7 s old (risk 27). Google's note that the TRON listings stopped updating after 31 October 2026 does not apply to this dataset.
+  5. Size: the dry-run sweep of `decoded_events` for January 2024 to October 2026, with the pull's six columns, is 668.7 GB (2024: 223.3; 2025: 240.9; 2026 to October: 204.5 GB). `logs` would be 1,026.8 GB. The plan's ~640 GB holds.
+  6. September 2025, the last Learn month (no Test month was read): 71,480,053 USDT transfers (80,723 zero-value); 684.5 billion USDT in transfers, every hop counted; 11,885,074 active addresses, of which 10,365,620 sent a non-zero transfer. That fits the sponsored "10 million or more monthly active" figure (plan 6.7), though it counts addresses, not people. 1,019 wallets passed the output guard. A 1-in-200 sample gives about 59,400 wallets and 715,000 rows a month before the guard (497,000 after), so 24.3 million rows over 34 months if every month were alike (plan: about 23 million).
+  7. Download route: the BigQuery Storage Read API works in the sandbox (9,608 rows in 2.7 s, from a stand-in sample by `FARM_FINGERPRINT`; only a hashed key was downloaded).
+- **Checks run:** `uv run python -m pytest`: 87 passed (30 new: the query guard, the held-out window rule with a Hypothesis test, BigQuery's address form, the P0 checks). `ruff check` and `ruff format --check`: clean.
+- **Quotas:** BigQuery 15.69 GB billed in 9 queries (the sizing query 14.73 GB), 87 dry runs not charged, none refused. TronGrid: 0 calls. Downloads: the Google Cloud CLI archive (105.8 MB).
+- **Decisions:** Kartik: the sandbox and the P0 checks on this laptop. Claude, a method choice within the plan: the sizing month is September 2025, the last Learn month, so no Test month was read, and the month falls in the sponsored figure's period (second half of 2025).
+- **Files:** `src/frostline/bq.py`, `src/frostline/pull/__init__.py` and `src/frostline/pull/p0.py` (new); `src/frostline/tron.py`; `config/settings.toml`; `tests/test_bq.py` and `tests/test_pull_p0.py` (new); `tests/test_tron.py`; `implementation-plan.md` (8.1 row); `progress.md`.
+- **Blockers:** none for P3's query and dry run. Before the main pull: where it runs and under whose Google Cloud project (section 9).
+- **Next step:** P3 on a new branch (`p3/main-pull`): build the seed and hash-sample query on `decoded_events`, with the `0x` → `T…` conversion for the hash rule, the output guard, and the monthly summaries for direct recipients of frozen wallets; dry-run it and show the size for approval. ⛔ The pull itself waits for that approval and for Kartik's decision on where it runs.
 
 ### 2 December 2026 · collaborator laptop · Claude Code session · P0: collaborator laptop set up
 

@@ -30,6 +30,9 @@ hash_rate = 0.005                              # [2.3] 1 in 200
 set_a_per_frozen = 20                          # [2.5]
 set_b_per_frozen = 5                           # [2.5]
 
+[pull]                                         # [2.3]
+output_guard_per_wallet_month = 5000           # more transfers in a wallet-month: summary only
+
 [warnings]                                     # [6.7, RQ2]
 per_month = 1000
 per_month_variants = [100, 500]
