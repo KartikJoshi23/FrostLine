@@ -1,4 +1,5 @@
-"""Dagster runs the P1 steps in order; a failed blocking check stops the line (plan 7.1).
+"""Dagster runs the P1 steps and the P3 checks in order; a failed blocking check stops the line
+(plan 7.1).
 
 uv run dagster dev -m pipelines.definitions
 """
@@ -11,6 +12,7 @@ import dagster as dg
 
 from frostline import kg, lists, seeds
 from frostline.config import load_env
+from frostline.pull import quality
 from frostline.registry import build as registry_build
 from frostline.registry import pull as registry_pull
 from frostline.trongrid import TronGrid
@@ -75,7 +77,84 @@ def evidence_graph() -> dg.MaterializeResult:
     return dg.MaterializeResult(metadata={"nodes": s["nodes"], "edges": s["edges"]})
 
 
+@dg.asset(
+    deps=[seed_wallets, freeze_registry],
+    group_name="pull",
+    description=(
+        "The main pull's monthly files (plan 2.3). Only the gated command "
+        "`frostline.pull.transfers run` writes them; this asset never queries BigQuery. It runs "
+        "the plan 2.8 checks on them, with about 200 TronGrid calls."
+    ),
+)
+def main_pull() -> dg.MaterializeResult:
+    load_env()
+    tron = TronGrid()
+    report = quality.run_checks(tron=tron)
+    report["trongrid_calls"] = tron.calls
+    quality.write_report(report)
+    return dg.MaterializeResult(
+        metadata={
+            "months": report["checks"]["months"]["found"],
+            "failed": ", ".join(report["failed"]) or "none",
+        }
+    )
+
+
+PULL_CHECKS = {
+    "schema": "Each part of each month file against its Pandera schema.",
+    "months": "All 34 months, each logged by the run with the seed list fixed before the pull.",
+    "window": "Every transfer inside its month, and none from the held-out period.",
+    "row_counts": "Rows against each month's totals and the hash sample's size; September 2025 "
+    "against the sizing query.",
+    "duplicates": "No transfer twice, and no wallet twice in a month's summaries.",
+    "balances": "Balances rebuilt from the pull against Tether's destroyed amounts.",
+    "trongrid_spot": "200 transfers compared with TronGrid.",
+    "zenodo_gap": "The 1,061 wallets the Zenodo table lacks: found again, all in the seed list.",
+}
+
+
+def _pull_check(name: str, description: str) -> dg.AssetChecksDefinition:
+    @dg.asset_check(
+        asset=main_pull, name=name, blocking=True, description=f"Plan 2.8. {description}"
+    )
+    def _check() -> dg.AssetCheckResult:
+        result = quality.read_report()["checks"][name]
+        return dg.AssetCheckResult(
+            passed=bool(result["passed"]), metadata={"result": dg.MetadataValue.json(result)}
+        )
+
+    return _check
+
+
+@dg.asset_check(
+    asset=main_pull,
+    description=(
+        "Plan 2.7. Gap wallets with real transfers from 2024 to their freeze. A warning, not a "
+        "stop: it describes the benchmark table, not the pull."
+    ),
+)
+def zenodo_gap_explained() -> dg.AssetCheckResult:
+    result = quality.read_report()["checks"]["zenodo_gap"]
+    return dg.AssetCheckResult(
+        passed=bool(result["explained_passed"]),
+        severity=dg.AssetCheckSeverity.WARN,
+        metadata={"unexplained": result["unexplained"]},
+    )
+
+
 defs = dg.Definitions(
-    assets=[trongrid_events, freeze_registry, official_lists, seed_wallets, evidence_graph],
-    asset_checks=[registry_matches_audit, lists_match_audit],
+    assets=[
+        trongrid_events,
+        freeze_registry,
+        official_lists,
+        seed_wallets,
+        evidence_graph,
+        main_pull,
+    ],
+    asset_checks=[
+        registry_matches_audit,
+        lists_match_audit,
+        *(_pull_check(name, text) for name, text in PULL_CHECKS.items()),
+        zenodo_gap_explained,
+    ],
 )

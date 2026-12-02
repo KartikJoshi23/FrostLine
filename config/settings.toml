@@ -32,6 +32,8 @@ set_b_per_frozen = 5                           # [2.5]
 
 [pull]                                         # [2.3]
 output_guard_per_wallet_month = 5000           # more transfers in a wallet-month: summary only
+# The seed list fixed before the pull, 26 Nov 2026 (progress.md, section 8). The pull refuses any other.
+seed_sha256 = "546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c"
 
 [warnings]                                     # [6.7, RQ2]
 per_month = 1000

@@ -76,6 +76,18 @@ class TronGrid:
             url = ((page.get("meta") or {}).get("links") or {}).get("next")
             params = None
 
+    def transaction_events(self, txid: str) -> list[dict]:
+        """Every event of one transaction, following pages (the P3 spot check, plan 2.8)."""
+        url: str | None = f"/v1/transactions/{txid}/events"
+        params: dict[str, Any] | None = {"limit": 200}
+        found: list[dict] = []
+        while url:
+            page = self._request("GET", url, params=params)
+            found.extend(page.get("data", []))
+            url = ((page.get("meta") or {}).get("links") or {}).get("next")
+            params = None
+        return found
+
     def transaction(self, txid: str) -> dict:
         return self._request(
             "POST", "/wallet/gettransactionbyid", json={"value": txid, "visible": True}
