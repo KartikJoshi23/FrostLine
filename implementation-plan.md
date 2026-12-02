@@ -784,6 +784,7 @@ Versions, release dates and licences as read on 26 November 2026. The exact vers
 | uv | 0.13.10 (24 Nov 2026) | MIT or Apache-2.0 | Python versions, environments, `uv.lock` | **New.** One lock file, so every laptop gets the same versions. The laptop has 0.11.28; update in P0 |
 | pnpm | 10.30.3 (installed) | MIT | Dashboard packages, `pnpm-lock.yaml` | **New.** Its `minimumReleaseAge` setting enforces the 14-day rule (8.3) |
 | Node.js | 22.21.1 (installed) | MIT | Runs the dashboard tools | Keep |
+| Google Cloud CLI | 594.0.1 (22 Nov 2026); 594.0.0 (17 Nov 2026) installed under 8.3 | Apache-2.0 | Sign-in for BigQuery (application default credentials), `collaborator-setup.md` section 4 | **New** (2 Dec 2026), setup only: the code never imports it. Usage reporting off |
 
 **Data and pipeline**
 

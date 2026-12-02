@@ -32,6 +32,11 @@ def base58_to_hex(address: str) -> str:
     return raw[1:].hex()
 
 
+def bigquery_form(address: str) -> str:
+    """'T...' -> '0x' + 40 lowercase hex, the form BigQuery's TRON tables use (P0 check)."""
+    return "0x" + base58_to_hex(address)
+
+
 def is_address(value: str) -> bool:
     try:
         base58_to_hex(value)
@@ -59,7 +64,9 @@ def normalize(value: str) -> str | None:
 def hash_bucket(address: str, buckets: int = 200) -> int:
     """A fixed hash of the address text (plan 2.3): SHA-256, first 4 bytes, modulo buckets.
 
-    In BigQuery: MOD(CAST(CONCAT('0x', TO_HEX(SUBSTR(SHA256(address), 1, 4))) AS INT64), 200).
+    In BigQuery: MOD(CAST(CONCAT('0x', TO_HEX(SUBSTR(SHA256(t), 1, 4))) AS INT64), 200),
+    where t is the 'T...' text. BigQuery's TRON tables store '0x' + hex (P0 check,
+    2 December 2026), so the pull must convert each address to 'T...' before hashing.
     """
     digest = hashlib.sha256(address.encode("ascii")).digest()
     return int.from_bytes(digest[:4], "big") % buckets
