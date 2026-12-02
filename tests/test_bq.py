@@ -7,8 +7,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from frostline.bq import (
+    MIB,
     GuardedClient,
     QueryRefused,
+    billing_cap,
     check_window,
     max_bytes_from_env,
     project_from_env,
@@ -61,17 +63,30 @@ def test_query_within_the_cap_runs_after_a_dry_run_and_with_the_cap_set(tmp_path
     dry, real = fake.configs
     assert dry.dry_run is True
     assert not real.dry_run
-    assert real.maximum_bytes_billed == CAP
+    assert real.maximum_bytes_billed == billing_cap(CAP)
 
 
 def test_a_lower_limit_wins_and_a_higher_one_never_lifts_the_cap(tmp_path):
     client, fake = guarded(1_000, tmp_path)
     client.run("SELECT 1", purpose="test", limit_bytes=5_000)
-    assert fake.configs[-1].maximum_bytes_billed == 5_000
+    assert fake.configs[-1].maximum_bytes_billed == billing_cap(5_000)
     client.run("SELECT 1", purpose="test", limit_bytes=CAP * 10)
-    assert fake.configs[-1].maximum_bytes_billed == CAP
+    assert fake.configs[-1].maximum_bytes_billed == billing_cap(CAP)
     with pytest.raises(QueryRefused):
         client.run("SELECT 1", purpose="test", limit_bytes=999)
+
+
+def test_billing_cap_is_what_bigquery_asked_for_in_the_first_pull_month():
+    # 2 December 2026, 2024-01: "Query exceeded limit for bytes billed: 15002643957.
+    # 15003025408 or higher required."
+    assert billing_cap(15_002_643_957) == 15_003_025_408
+
+
+@given(st.integers(min_value=1, max_value=10**13))
+def test_billing_cap_rounds_up_to_whole_mib_and_adds_less_than_one_mib(limit):
+    cap = billing_cap(limit)
+    assert cap % MIB == 0
+    assert limit <= cap < limit + MIB
 
 
 def test_the_log_records_bytes_but_not_the_sql_text(tmp_path):
