@@ -20,12 +20,12 @@ This is the handover file. Read it first. Update it at the end of every session,
 |---|---|
 | Stage | Development, started 26 November 2026. Submission 1 (project proposal) was finalised on 1 December 2026 and is kept outside the repository |
 | Development gate | **Given** on 26 November 2026 (section 2) |
-| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0** still waits for the TronGrid key, the BigQuery sandbox, the sizing query and the BigQuery delay check. No pipeline work since 26 November |
-| Next step | On the collaborator's laptop: (1) set it up and download the data with `collaborator-setup.md` (section 5, hand-over); (2) BigQuery sandbox, sizing query and delay check, then the main pull's dry run, shown for approval (P3); (3) own TronGrid key in `.env` (needed for P10). P2, P10 and P11 can start in parallel |
-| Schedule | Behind plan 9.2 by about four days: P2 and P3 were due by 30 November and have not started, so the analysis lock target of 4 December (latest 6 December) is at risk. Revised dates are a team decision (section 9) |
+| Current phase | **P1 done** and merged into `main` on 1 December 2026: registry, votes, list dates, court labels, seed list, evidence-graph base tables, batch rule; every audited number reproduced. **P0**: a collaborator laptop was set up on 2 December 2026 (same lock files, its own TronGrid key and data copy; P1 rebuilt there, every audited number reproduced). P0 still waits for the BigQuery sandbox, the sizing query and the BigQuery delay check. No pipeline code changed since 1 December |
+| Next step | (1) BigQuery: the sandbox, the sizing query and the delay check, on the master laptop or, when Kartik asks, on a collaborator's laptop (`collaborator-setup.md` section 4); then P3's pull query and its dry run, shown for approval. (2) In parallel: P2 (needs only the Zenodo files), P10 and P11. Owners are still to be assigned |
+| Schedule | Behind plan 9.2 by about five days (2 December): P0's BigQuery items were due by 27 November, P2 and P3 by 30 November and P4 by 2 December, and none has started; the first rehearsal (2 December) has not run. P3, P4 and P5 all come before the analysis lock (target 4 December, latest 6 December), so the lock date is at high risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
-| Blockers | TronGrid key and BigQuery sandbox (plan 13.2) |
-| Last updated | 1 December 2026, master laptop, Claude Code session (hand-over to the collaborator's laptop; explainer page checked against the plan) |
+| Blockers | BigQuery sandbox (plan 13.2). A TronGrid key is in place on the collaborator laptop; none is recorded for the master laptop yet |
+| Last updated | 2 December 2026, collaborator laptop, Claude Code session (collaborator laptop set up; P1 rebuilt from its own data copy) |
 
 ## 2. Gates and approvals
 
@@ -49,6 +49,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 1 Dec 2026 | Development continues on a collaborator's laptop; the BigQuery sandbox may be completed there | Master laptop session | "next is will continue the development in collaborator's laptop ... If needed than sandbox part can also be completed in his laptop" |
 | 1 Dec 2026 | P1 merged into `main` (fast-forward), so a fresh clone starts from the current state | Master laptop session | "update and push in such a way that the collaborator picks up properly" |
 | 1 Dec 2026 | The master laptop is the official laptop for runs and steps; the collaborator's laptop downloads its own data copy with `collaborator-setup.md` (data stays out of git) | Master laptop session | "This laptop will be the official for runs and steps"; "you only download the data in the collaborator and give the links which needs to be downloaded manually" |
+| 2 Dec 2026 | Collaborator laptop set up with `collaborator-setup.md`: tools, packages, its own data downloads and TronGrid pull | Collaborator laptop session | Plan approved ("Go ahead"); downloads approved ("Approve gate 1"); the remaining set-up steps approved in the session |
 | – | Main BigQuery pull (about 640 GB, after a dry run) | – | Not given; target 28 November |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
@@ -58,11 +59,11 @@ This is the handover file. Read it first. Update it at the end of every session,
 
 | Phase | Work | Owner | Dates | Status | Notes |
 |---|---|---|---|---|---|
-| P0 | Setup | To be assigned | 26–27 Nov | In progress | Waiting: TronGrid key, BigQuery sandbox (may be done on the collaborator's laptop), sizing query, BigQuery delay check. Behind schedule |
-| P1 | Registry and lists | To be assigned | 26 Nov | Done | Merged into `main` on 1 Dec. All 2.2 checks pass; split counts settled |
+| P0 | Setup | To be assigned | 26–27 Nov | In progress | Collaborator laptop set up on 2 Dec (same lock files, own TronGrid key, own data copy). Waiting: BigQuery sandbox (on the master laptop, or on a collaborator's laptop when Kartik asks), sizing query, BigQuery delay check. Behind schedule |
+| P1 | Registry and lists | To be assigned | 26 Nov | Done | Merged into `main` on 1 Dec. All 2.2 checks pass; split counts settled. Rebuilt on the collaborator laptop on 2 Dec; all checks pass |
 | P2 | Benchmark | To be assigned | 27–29 Nov | Not started | Behind schedule |
 | P3 | Main pull | To be assigned | 28–30 Nov | Not started | ⛔ needs approval after the dry run. Behind schedule; December's free BigQuery allowance applies |
-| P4 | Features and controls | To be assigned | 1–2 Dec | Not started | |
+| P4 | Features and controls | To be assigned | 1–2 Dec | Not started | Behind schedule |
 | P5 | D1 models, lock, Test results | To be assigned | 3–4 Dec | Not started | ⛔ analysis lock |
 | P6 | D2 freeze types | To be assigned | 5–8 Dec | Not started | |
 | P7 | D3 cost to frame | To be assigned | 5–8 Dec | Not started | |
@@ -70,7 +71,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | P9 | Serving and AI helpers | To be assigned | 1–9 Dec | Not started | |
 | P10 | Live service | To be assigned | 27 Nov–3 Dec | Not started | Sample recording for the dashboard (planned for 27 Nov) not made yet |
 | P11 | Dashboard | To be assigned | 27 Nov–12 Dec | Not started | Skeleton from P0 builds and passes its tests |
-| P12 | Live lists | To be assigned | 2–14 Dec | Not started | Rehearsals 2 and 3 Dec; first list 5 Dec |
+| P12 | Live lists | To be assigned | 2–14 Dec | Not started | Rehearsals 2 and 3 Dec; first list 5 Dec. The 2 Dec rehearsal has not run (it needs P3 to P5) |
 | P13 | Quality and final pack | To be assigned | 5–13 Dec | Not started | |
 
 Status words: Not started, In progress, Blocked, In review, Done. The dates are the original schedule of plan 9.2; see the Schedule row in section 1.
@@ -165,7 +166,7 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Month | BigQuery scanned (of 1 TiB free) | TronGrid calls, peak day | Notes |
 |---|---|---|---|
 | November 2026 | 0 | 26 Nov: 316 TronGrid calls without a key (P1 pull), plus a few test calls; GitHub: about 10 API calls and 38 files (OFAC history) | The free BigQuery month ends on 30 November |
-| December 2026 | 0 so far | – | The free monthly allowance of 1 TiB starts again on 1 December |
+| December 2026 | 0 so far | 2 Dec: 318 TronGrid calls with the collaborator laptop's own key (P1 pull); GitHub: 38 OFAC history snapshots; 19 data files downloaded (81.8 MB) | The free monthly allowance of 1 TiB started again on 1 December |
 
 ## 8. Locks, seals and live lists
 
@@ -184,8 +185,24 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | Revised dates for the phases that slipped (P0, P2, P3) and for the analysis lock | The team |
 | Who keeps the encrypted backup of the trial store | The team |
 | Interim report date, if there is one | The team |
+| Where the BigQuery sandbox, sizing query and delay check run: the master laptop, or a collaborator's laptop (`collaborator-setup.md` section 4) | Kartik |
 
 ## 10. Session log (newest first)
+
+### 2 December 2026 · collaborator laptop · Claude Code session · P0: collaborator laptop set up
+
+- **Who and where:** Samuel Alex (signed-in GitHub account), with Claude Code, on a collaborator laptop (Windows 11; not the master laptop). Commits from it use the account's GitHub noreply email, set for this repository only.
+- **Done:** the laptop was set up with `collaborator-setup.md`, sections 1, 2, 3 and 5.
+  - Environment: pnpm 10.30.3; Python 3.12.13 through uv 0.13.9, as on the master laptop. `uv sync --locked --all-extras` installs 219 packages on Windows, and the dry run then says "Would make no changes". `pnpm install --frozen-lockfile`: all 40 entries of `package.json` match. Node 26.13.0 is kept on this laptop (the master laptop and CI use Node 22); the dashboard's tests, lint and build pass with it.
+  - Data: the files of section 5.2 were fetched with `curl` (19 files, 81.8 MB). The Mendeley zip has a direct public link, https://data.mendeley.com/public-api/zip/62dmsngtfb/download/3, so no file had to be downloaded by hand. `entities.ftm.json` stayed outside `data/` and was deleted after `frostline.nbctf` wrote 688 TRON addresses. The 11 Zenodo files match the records' published MD5 and the master copy; the Mendeley zip, both OFAC lists and the UAE paper match the master copy byte for byte.
+  - P1 rebuilt from this laptop's data: `registry.pull` (318 calls with the key; events to 1 December 22:22 UTC: 9,518 freezes, 1,008 releases, 1,318 destructions, 12,168 submissions, 12,034 executions, 134 proposal transactions), then `registry.build`, `ofac_history` (38 snapshots; 348 of 352 OFAC wallets dated), `lists`, `seeds` and `kg` (21,654 nodes, 32,613 facts, 644 undated). List counts are the same as on the master laptop: OFAC 352, UK 49, EU 3, NBCTF 688 (590 active), 1,038 distinct; court labels 640. No batch crosses a split edge.
+  - This laptop's seed list has 19,454 wallets, because the registry has grown since 26 November. It is for development only; the official seed list stays the master laptop's (section 8).
+- **Checks run:** `registry.build`: "all audited numbers reproduced at the 24 November cut-off". `uv run python -m pytest`: 57 passed (the three P1 data tests now run on this laptop's data). `ruff check` and `ruff format --check`: clean. `pre-commit run --all-files`: all six hooks pass. Dashboard: `pnpm test` 4 passed; `pnpm lint` and `pnpm build` clean. `frostline.manifest verify`: 22 changed files, all in the groups the setup guide expects (the UK, EU and OpenSanctions lists, the TronGrid pull and every table built from them); no Zenodo or Mendeley file differs.
+- **Finding: Windows Smart App Control.** It is on for this laptop and blocks some program files that have no reputation yet: uv's launchers for `pytest` and `pre-commit`, and NetworKit's compiled `graph` module (blocked on three tries). One NumPy module and one pre-commit hook were blocked on first load only and passed on the next run. Work-around on this laptop: start Python tools as `uv run python -m ...`, for example `python -m pytest`, `python -m pre_commit` and `python -m dagster dev -m pipelines.definitions`. NetworKit is optional (plan 3.4). Smart App Control was left on.
+- **Decisions (Samuel Alex, this session):** the project folder was chosen in the session (a first clone elsewhere was moved there); Node 26 kept; Claude fetched the data files; commits use the GitHub noreply email. The BigQuery sandbox was not set up here: no request from Kartik is recorded.
+- **Files:** `progress.md` only. Data, `.env` and the environments are git-ignored and stay on the laptop.
+- **Blockers:** BigQuery sandbox (plan 13.2).
+- **Next step:** Kartik decides where the BigQuery sandbox step runs (the master laptop, or this laptop under `collaborator-setup.md` section 4). Then the sizing query (about 19 GB) and the delay check, then P3's pull query and its dry run, shown for approval. P2, P10 and P11 can start in parallel; owners are still to be assigned.
 
 ### 30 November and 1 December 2026 · master laptop · Claude Code sessions · Submission 1 and hand-over
 
