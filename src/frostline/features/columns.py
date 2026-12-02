@@ -9,8 +9,10 @@ names end in the window, for example in_usdt_30d.
   outflows), "stranger" for records anyone can send it, "mixed" for both. P7 builds the
   Owner-only version from this.
 - balance (plan 3.2): "balance" marks balance-type features (net flow, and pass-through over the
-  whole 180 days), which the second set of every headline leaves out; "pass_through" marks
-  windowed pass-through, which that set keeps only at seven days or more before S.
+  whole 180 days), and "rebuilds" the inflow and outflow totals, which give net flow together
+  (decided on 2 December 2026, progress.md). The second set of every headline leaves out both.
+  "pass_through" marks windowed pass-through, which that set keeps only at seven days or more
+  before S; without the totals, it cannot give net flow either.
 
 No feature is scaled or fitted here (L9), none comes from a release or destruction (L6), and
 none from a list or label (L7). The planted-transfer counts are diagnostics for D3 only and sit
@@ -52,8 +54,8 @@ def _features() -> dict[str, Feature]:
     for w in WINDOWS:
         x, span = f"_{w}d", f"in the {w} days before t"
         whole = "balance" if w == HISTORY else "pass_through"
-        f["in_usdt" + x] = Feature("size", "stranger", None, f"USDT received {span}")
-        f["out_usdt" + x] = Feature("size", "owner", None, f"USDT sent {span}")
+        f["in_usdt" + x] = Feature("size", "stranger", "rebuilds", f"USDT received {span}")
+        f["out_usdt" + x] = Feature("size", "owner", "rebuilds", f"USDT sent {span}")
         f["median_usdt" + x] = Feature("size", "mixed", None, f"Median transfer in USDT {span}")
         f["max_usdt" + x] = Feature("size", "mixed", None, f"Largest transfer in USDT {span}")
         f["n_in" + x] = Feature("tempo", "stranger", None, f"Transfers received {span}")
@@ -134,13 +136,16 @@ def _features() -> dict[str, Feature]:
 FEATURES: dict[str, Feature] = _features()
 
 
+LEFT_OUT = ("balance", "rebuilds")
+
+
 def feature_columns(balance: bool = True, moment: str | None = None) -> list[str]:
     """The columns of one model (plan 3.2, L13). With balance: every feature. Without: no
-    balance-type feature, and windowed pass-through only at seven days or more before S. With
-    no moment given, windowed pass-through is left out too."""
+    balance-type feature and no inflow or outflow total, and windowed pass-through only at seven
+    days or more before S. With no moment given, windowed pass-through is left out too."""
     early = moment is not None and moment_hours(moment) >= 7 * 24
     return [
         name
         for name, f in FEATURES.items()
-        if balance or not (f.balance == "balance" or (f.balance == "pass_through" and not early))
+        if balance or not (f.balance in LEFT_OUT or (f.balance == "pass_through" and not early))
     ]

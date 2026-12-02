@@ -1,5 +1,5 @@
-"""Dagster runs the P1 steps, the P3 checks and the P4 steps in order; a failed blocking check
-stops the line (plan 7.1).
+"""Dagster runs the P1 steps, the P2 benchmark, the P3 checks and the P4 steps in order; a failed
+blocking check stops the line (plan 7.1).
 
 uv run dagster dev -m pipelines.definitions
 """
@@ -13,6 +13,7 @@ import dagster as dg
 from frostline import kg, lists, seeds
 from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
+from frostline.evaluate import benchmark
 from frostline.features import build as features_build
 from frostline.features import leakage
 from frostline.pull import quality
@@ -202,6 +203,42 @@ def _leakage_check(name: str, description: str) -> dg.AssetChecksDefinition:
     return _check
 
 
+@dg.asset(
+    deps=[freeze_registry],
+    group_name="benchmark",
+    description=(
+        "P2, plan 6.1 steps 1 and 2 on the Zenodo 24031003 table: the reported AUC rebuilt, then "
+        "without the features that rebuild the balance, with batch-bootstrap intervals (6.4). "
+        "Writes reports/p2_benchmark.json."
+    ),
+)
+def zenodo_benchmark() -> dg.MaterializeResult:
+    report = benchmark.run()
+    benchmark.write_report(report)
+    return dg.MaterializeResult(
+        metadata={
+            "step_1_auroc": report["step_1"]["auroc"]["value"],
+            "step_2_auroc": report["step_2"]["auroc"]["value"],
+        }
+    )
+
+
+@dg.asset_check(
+    asset=zenodo_benchmark,
+    description=(
+        "Plan 9.2, P2: every reported AUC rebuilt to three decimals. A warning, not a stop: a "
+        "difference is reported and explained (plan 11, risk 11)."
+    ),
+)
+def zenodo_auc_reproduced() -> dg.AssetCheckResult:
+    report = benchmark.read_report()
+    return dg.AssetCheckResult(
+        passed=benchmark.reproduced(report),
+        severity=dg.AssetCheckSeverity.WARN,
+        metadata={"claims": dg.MetadataValue.json(report["step_1"]["claims"])},
+    )
+
+
 defs = dg.Definitions(
     assets=[
         trongrid_events,
@@ -209,6 +246,7 @@ defs = dg.Definitions(
         official_lists,
         seed_wallets,
         evidence_graph,
+        zenodo_benchmark,
         main_pull,
         cleaned_transfers,
         transfer_facts,
@@ -217,6 +255,7 @@ defs = dg.Definitions(
     asset_checks=[
         registry_matches_audit,
         lists_match_audit,
+        zenodo_auc_reproduced,
         *(_pull_check(name, text) for name, text in PULL_CHECKS.items()),
         zenodo_gap_explained,
         *(_leakage_check(name, text) for name, text in leakage.CHECKS.items()),

@@ -58,6 +58,34 @@ def test_every_plan_2_8_check_is_a_blocking_dagster_check_on_the_pull(tmp_path, 
     assert results["zenodo_gap_explained"].severity == dg.AssetCheckSeverity.WARN
 
 
+def test_the_benchmark_is_in_the_line_with_a_warning_check(tmp_path, monkeypatch):
+    import json
+
+    import dagster as dg
+    from pipelines.definitions import defs
+
+    from frostline.evaluate import benchmark
+
+    deps = {
+        a.key.to_user_string(): {k.to_user_string() for k in a.dependency_keys} for a in defs.assets
+    }
+    assert deps["zenodo_benchmark"] == {"freeze_registry"}
+    checks = {
+        spec.name: (spec, c)
+        for c in defs.asset_checks
+        for spec in c.check_specs
+        if spec.asset_key == dg.AssetKey("zenodo_benchmark")
+    }
+    spec, check = checks["zenodo_auc_reproduced"]
+    assert not spec.blocking
+    claims = [{"name": "behavioral_auc", "same_to_three_decimals": False}]
+    path = tmp_path / "p2_benchmark.json"
+    path.write_text(json.dumps({"step_1": {"claims": claims}}), encoding="utf-8")
+    monkeypatch.setattr(benchmark, "REPORT", path)
+    result = check(dg.build_asset_check_context())
+    assert not result.passed and result.severity == dg.AssetCheckSeverity.WARN
+
+
 def test_the_p4_steps_follow_the_pull_and_the_evidence_graph():
     from pipelines.definitions import defs
 
