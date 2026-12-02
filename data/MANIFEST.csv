@@ -4,9 +4,21 @@ final/seed_wallets.csv,677187,546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8
 final/seed_wallets.parquet,493233,b410fbb1c7e8233a6565fd59e2d874e8f8819072525bb01e4ffa9ed14ea26c79,19348,pipeline,2026-11-26T18:53:30Z
 interim/bigquery/p3_dry_run.json,1198,1e9eb052d4185cb5849c7b49407f68804798c808476700392c951019b2061d2c,,pipeline,2026-12-02T15:29:10Z
 interim/bigquery/p3_quality.json,15608,204fd0d5ad18aa230f42927e3c70f9cd8bc6b9c3ae2a69ffaf60e07eb5458136,,pipeline,2026-12-02T16:32:36Z
+interim/features/diagnostics-learn.parquet,1404168,c427e1849d51d61685eda9ed08e596d3626cda6a52eac7bf2a7462d283ba9a2f,621768,pipeline,2026-12-02T17:10:55Z
+interim/features/diagnostics-test.parquet,1048590,8a1ca0a871a24f28f0fb265eb021c2d2ec977c804ae73c1ed53324adeec1020e,637392,pipeline,2026-12-02T17:10:57Z
+interim/features/diagnostics-tune.parquet,180216,7041af6bc2d3bc1c1e3ece38d886460e4b5dd05597b5a3bc5dad897b98248360,96264,pipeline,2026-12-02T17:10:56Z
+interim/features/features-learn.parquet,102002896,2282a8c4a06a142e3c29213fb121443c82618a11a5b3f13ffa9a5cb37860c99d,1243536,pipeline,2026-12-02T17:10:55Z
+interim/features/features-test.parquet,104422830,a9a7c5711b0a5c8da1647dbe345572bc783b0871916b361857fc64fcb62cb7b2,1274784,pipeline,2026-12-02T17:10:57Z
+interim/features/features-tune.parquet,17176647,444062aa06a947766321515fcc6e6b60cdb63ec11a6e9bab0260b37dc37790a3,192528,pipeline,2026-12-02T17:10:56Z
+interim/features/observations.parquet,29490454,eee7429d82b7717b32afae4ee342bccd87df8fad82edc4306ac9bafe06f865b9,1355424,pipeline,2026-12-02T17:10:54Z
+interim/features/p4_leakage.json,2671,cc1c4996b34ab3219862efd3a84518a13486bdaeeafd2b843d19807f0b396272,,pipeline,2026-12-02T17:15:34Z
+interim/features/p4_summary.json,1365,69d6c81ea8ad22129514a26bf3400edd5e778b0dfd0dd57b2df1a496c1e36631,,pipeline,2026-12-02T17:10:57Z
+interim/features/set_b.parquet,472867,2794d21bca7ef072a2f8132db58b7f5d6fe4c04a83ef512a1a717bc0e41a6e53,67741,pipeline,2026-12-02T17:10:54Z
 interim/kg/edges.parquet,1527013,5f65063d6d9e97ee476356c87c41b8f7d126ff8a6be7875bbfb2209cc67192c8,32285,pipeline,2026-11-26T18:53:32Z
 interim/kg/nodes.parquet,268641,9deccd4c90c8046e7991f312eaf9d9bf32508938a70112b84eae276305372598,21427,pipeline,2026-11-26T18:53:32Z
 interim/kg/summary.json,293,a30e5fa7bab6447428d12b92ea56de9154226777b90940f9f282953f54d64f96,,pipeline,2026-11-26T18:53:32Z
+interim/kg/transfer_edges.parquet,68878229,9a4af832a18cc64db43a1f87811fae42596d19ea31d371d1b191957637d2f204,3036486,pipeline,2026-12-02T17:08:43Z
+interim/kg/transfer_summary.json,168,d932868ad5c6ae21405b900b786967342b37f892588a30b7ad51fbf88f9a8df0,,pipeline,2026-12-02T17:08:43Z
 interim/lists/court_labels.parquet,17233,7ec0c25a007aa49a752b090bb77155d3cccc80cc6bdd048a5adc1c0ffe23de21,640,pipeline,2026-11-26T18:53:16Z
 interim/lists/list_entries.parquet,28846,d0120ec4ed6ca51c4ac31b54b429fdedd1b4827471e06f70608ac1a328094c09,1092,pipeline,2026-11-26T18:53:16Z
 interim/lists/summary.json,313,09f360dc4904ef039ea2d5d447228f83ceff652779a798efbe3d652f0d0a1b8a,,pipeline,2026-11-26T18:53:16Z
@@ -15,6 +27,11 @@ interim/registry/events.parquet,722925,ab94971aa0b34509d938f47d1472e32670f2218af
 interim/registry/proposals.parquet,1195327,edca60b5184b105762b5e593035ac7bf57823dfe8fa3322309aea792a80715c2,12052,pipeline,2026-11-26T18:49:30Z
 interim/registry/summary.json,2217,2d9d459eea6e9d4d80025099c509b37fb351caa985998c63247ac33fe0b75cda,,pipeline,2026-11-26T18:49:32Z
 interim/registry/wallets.parquet,515210,73c18cc83be25da5563b64cca437c4ffe5b0801ca040107d85ef0b441722120a,9416,pipeline,2026-11-26T18:49:31Z
+interim/transfers/addresses.parquet,196514967,b8983eb63405f901f06fc5689fff0b56e85a8508240b270885707d33c935542d,4334378,pipeline,2026-12-02T17:07:32Z
+interim/transfers/guarded.parquet,3523,62de543beb604f72d1b3e8f209b926c09abdcc059873abb190efff257fffc024,316,pipeline,2026-12-02T17:07:30Z
+interim/transfers/summary.json,3094,c7a29391c1955ada360d360ce9c8e5510db6fee3abdbf9d0f875b2bca599848f,,pipeline,2026-12-02T17:07:32Z
+interim/transfers/transfers.parquet,1397603861,6c87aa5eab723e9aeaba814451cbc1034a07d4098d374f1f24b8a5adf6ae5e0b,21925096,pipeline,2026-12-02T17:07:30Z
+interim/transfers/zero_value.parquet,15264285,0cc98ea52d9a38907a73aafd9ea489673bbe76a760974a556f753f2ba28467ad,261388,pipeline,2026-12-02T17:07:30Z
 raw/bigquery/pull/2024-01.parquet,73221822,9e8e8a912d9155b6b4111a930e79c2b87c7d628a1e1f608d55dcb114a3085923,568076,"download, see data/raw/SOURCES.md",2026-12-02T15:34:00Z
 raw/bigquery/pull/2024-02.parquet,69182692,c2e73dce5cc47942f88f77ce7af09d5d49c344d96732bd9a5f827f19c58f8d98,543085,"download, see data/raw/SOURCES.md",2026-12-02T15:47:13Z
 raw/bigquery/pull/2024-03.parquet,87261558,174cfcb01b9fb3d3f82923ef1b33499dacb285bc601637d33fc7ee8f8b3be5d4,677242,"download, see data/raw/SOURCES.md",2026-12-02T15:48:30Z
