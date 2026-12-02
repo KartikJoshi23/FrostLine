@@ -2,7 +2,8 @@
 
 Every query is dry-run first and runs only if the dry run fits the per-query cap
 from .env (BIGQUERY_MAX_BYTES_BILLED). The real run carries the same cap as
-maximum_bytes_billed, so BigQuery itself refuses anything larger. Each dry run, run
+maximum_bytes_billed, rounded up to whole MiB because BigQuery bills whole MiB, so
+BigQuery itself refuses anything larger. Each dry run, run
 and refusal is appended to data/raw/bigquery/queries.jsonl (bytes and a hash of the
 SQL, never the SQL text) for the quota table in progress.md.
 
@@ -29,6 +30,18 @@ from frostline.jsonl import append_jsonl
 DATASET = "bigquery-public-data.goog_blockchain_tron_mainnet_us"
 LOCATION = "US"
 QUERY_LOG = RAW / "bigquery" / "queries.jsonl"
+MIB = 1024 * 1024
+
+
+def billing_cap(limit: int) -> int:
+    """The maximum_bytes_billed that lets a query of exactly `limit` bytes run.
+
+    BigQuery rounds the bytes it bills up to the next MiB, so a cap of exactly the
+    dry-run bytes is refused (first month of the main pull, 2 December 2026:
+    "15002643957. 15003025408 or higher required"). The dry run is still checked
+    against the exact limit; this adds less than 1 MiB per query.
+    """
+    return -(-limit // MIB) * MIB
 
 
 class QueryRefused(RuntimeError):
@@ -123,7 +136,7 @@ class GuardedClient:
                 f"{limit / 1e9:.2f} GB; it did not run"
             )
         config = bigquery.QueryJobConfig(
-            maximum_bytes_billed=limit,
+            maximum_bytes_billed=billing_cap(limit),
             query_parameters=list(params),
             labels={"frostline": _label(purpose)},
         )
