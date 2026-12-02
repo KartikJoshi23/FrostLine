@@ -2,6 +2,8 @@ path,bytes,sha256,rows,made_by,modified_utc
 final/seed_summary.json,2043,cef9f94dc59d111f7db89aa9c5261d405763bdb630833875d3849722f8da4cee,,pipeline,2026-11-26T18:53:30Z
 final/seed_wallets.csv,677187,546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c,19348,pipeline,2026-11-26T18:53:30Z
 final/seed_wallets.parquet,493233,b410fbb1c7e8233a6565fd59e2d874e8f8819072525bb01e4ffa9ed14ea26c79,19348,pipeline,2026-11-26T18:53:30Z
+interim/bigquery/p3_dry_run.json,1198,1e9eb052d4185cb5849c7b49407f68804798c808476700392c951019b2061d2c,,pipeline,2026-12-02T15:29:10Z
+interim/bigquery/p3_quality.json,15608,204fd0d5ad18aa230f42927e3c70f9cd8bc6b9c3ae2a69ffaf60e07eb5458136,,pipeline,2026-12-02T16:32:36Z
 interim/kg/edges.parquet,1527013,5f65063d6d9e97ee476356c87c41b8f7d126ff8a6be7875bbfb2209cc67192c8,32285,pipeline,2026-11-26T18:53:32Z
 interim/kg/nodes.parquet,268641,9deccd4c90c8046e7991f312eaf9d9bf32508938a70112b84eae276305372598,21427,pipeline,2026-11-26T18:53:32Z
 interim/kg/summary.json,293,a30e5fa7bab6447428d12b92ea56de9154226777b90940f9f282953f54d64f96,,pipeline,2026-11-26T18:53:32Z
@@ -13,6 +15,42 @@ interim/registry/events.parquet,722925,ab94971aa0b34509d938f47d1472e32670f2218af
 interim/registry/proposals.parquet,1195327,edca60b5184b105762b5e593035ac7bf57823dfe8fa3322309aea792a80715c2,12052,pipeline,2026-11-26T18:49:30Z
 interim/registry/summary.json,2217,2d9d459eea6e9d4d80025099c509b37fb351caa985998c63247ac33fe0b75cda,,pipeline,2026-11-26T18:49:32Z
 interim/registry/wallets.parquet,515210,73c18cc83be25da5563b64cca437c4ffe5b0801ca040107d85ef0b441722120a,9416,pipeline,2026-11-26T18:49:31Z
+raw/bigquery/pull/2024-01.parquet,73221822,9e8e8a912d9155b6b4111a930e79c2b87c7d628a1e1f608d55dcb114a3085923,568076,"download, see data/raw/SOURCES.md",2026-12-02T15:34:00Z
+raw/bigquery/pull/2024-02.parquet,69182692,c2e73dce5cc47942f88f77ce7af09d5d49c344d96732bd9a5f827f19c58f8d98,543085,"download, see data/raw/SOURCES.md",2026-12-02T15:47:13Z
+raw/bigquery/pull/2024-03.parquet,87261558,174cfcb01b9fb3d3f82923ef1b33499dacb285bc601637d33fc7ee8f8b3be5d4,677242,"download, see data/raw/SOURCES.md",2026-12-02T15:48:30Z
+raw/bigquery/pull/2024-04.parquet,81706699,623bc6fc66c6e34b435f3de6a18c11f368a21916f6f4caa99133ee3b83540953,632483,"download, see data/raw/SOURCES.md",2026-12-02T15:49:45Z
+raw/bigquery/pull/2024-05.parquet,87450549,21359bbe28388c16496231d2687ed7dfeb2219142c1d722985374ce8f6c43fc6,677086,"download, see data/raw/SOURCES.md",2026-12-02T15:51:07Z
+raw/bigquery/pull/2024-06.parquet,94322840,3573ba148ca1b6eac16d1ccda6271f21e8ad204925dcd5883b15c8c7bbc7c452,728714,"download, see data/raw/SOURCES.md",2026-12-02T15:52:26Z
+raw/bigquery/pull/2024-07.parquet,99172382,628f31dc6fb660fe7aeed421f207ded085b618702ae84d958e004aa7a5273e95,771619,"download, see data/raw/SOURCES.md",2026-12-02T15:53:42Z
+raw/bigquery/pull/2024-08.parquet,92040558,83fcea6de7b5d4d3273317f433a403ec675f81481f5dbb48eb9d5d27ea236f75,716063,"download, see data/raw/SOURCES.md",2026-12-02T15:54:56Z
+raw/bigquery/pull/2024-09.parquet,94887841,9d1ab1308ad67a20aa33203594bf72febe957939154f2ce9d5efbf99fce7258c,751214,"download, see data/raw/SOURCES.md",2026-12-02T15:56:09Z
+raw/bigquery/pull/2024-10.parquet,104661966,aeeb5b30e8e3aeefc62ceb6d5f9f75aaaa37367def43d4d48ac1b7d8f854207a,818115,"download, see data/raw/SOURCES.md",2026-12-02T15:57:26Z
+raw/bigquery/pull/2024-11.parquet,101993493,96aa462ee43ab4fff94ce63c344b5835a17e66bc5e2b590eaea11a56ae936bc5,796540,"download, see data/raw/SOURCES.md",2026-12-02T15:58:40Z
+raw/bigquery/pull/2024-12.parquet,96320559,307ae1588247439ae630e322fb157c37e4e8920d248f7ef6fa2dbf63fb94093a,756200,"download, see data/raw/SOURCES.md",2026-12-02T15:59:55Z
+raw/bigquery/pull/2025-01.parquet,84420254,1a1a88eedfb5501544e5055a8c8ff2c9267bba3eb3210b21520ffcbfb147ff52,658664,"download, see data/raw/SOURCES.md",2026-12-02T16:01:11Z
+raw/bigquery/pull/2025-02.parquet,79184958,54ee50d9535c8fc739c1679e4dcbfff4de81403726bbc59dd1a8cf944a58b076,614183,"download, see data/raw/SOURCES.md",2026-12-02T16:02:38Z
+raw/bigquery/pull/2025-03.parquet,95623195,09b41594d17c6abca69399d46ee7cdb8789fb0a82186f35608b493f8c54cce8a,728209,"download, see data/raw/SOURCES.md",2026-12-02T16:03:55Z
+raw/bigquery/pull/2025-04.parquet,89876808,7a740c18db2d97791e4815d0a24895a882ef366a5a93aeca00945a96b430af4d,681004,"download, see data/raw/SOURCES.md",2026-12-02T16:05:09Z
+raw/bigquery/pull/2025-05.parquet,94943523,7f98150ab7cea17c745fbc5cbebdb48293ccc101015cfcd61cf7f4d94025455a,724175,"download, see data/raw/SOURCES.md",2026-12-02T16:06:27Z
+raw/bigquery/pull/2025-06.parquet,94310918,09feb1fde450661c3209039dc62021afec08d0324b5e4edc6d40307dc10e8b61,724980,"download, see data/raw/SOURCES.md",2026-12-02T16:07:40Z
+raw/bigquery/pull/2025-07.parquet,95927936,e72d428398c316a5645771d8d411a633bf42c21fb2b0614364abe3342ebcfe1f,742157,"download, see data/raw/SOURCES.md",2026-12-02T16:08:55Z
+raw/bigquery/pull/2025-08.parquet,92893530,309385a8dd6c4dd6b063847a5a4862da2b7f40ba0fb45ee41a576377a2d8dbb7,717826,"download, see data/raw/SOURCES.md",2026-12-02T16:10:17Z
+raw/bigquery/pull/2025-09.parquet,103817327,dd206316928f70cdfba66fa8611280d531294c014abd74892633cc83aa7a3f29,817960,"download, see data/raw/SOURCES.md",2026-12-02T16:11:41Z
+raw/bigquery/pull/2025-10.parquet,100842823,fa412317dc4dc18b7c623be4a5066626dd6ff71c97bd1b603c7b58ebc3e56f2f,766544,"download, see data/raw/SOURCES.md",2026-12-02T16:12:53Z
+raw/bigquery/pull/2025-11.parquet,95393844,347ff632d4d5a0bc6db38a67ee055cf1f60b30f8951ca511a4e2b96e4459b58a,721819,"download, see data/raw/SOURCES.md",2026-12-02T16:14:05Z
+raw/bigquery/pull/2025-12.parquet,99245608,cabdc09b74763e8bef32226653c766edec4310b8ad4e87fe5669854e4084c091,751573,"download, see data/raw/SOURCES.md",2026-12-02T16:15:23Z
+raw/bigquery/pull/2026-01.parquet,96254393,3dd797d05851902026b6e7fc96d83380d3ca2d5448d63c39cc521a3f6f28a6a5,731795,"download, see data/raw/SOURCES.md",2026-12-02T16:16:37Z
+raw/bigquery/pull/2026-02.parquet,84101858,a1356978de5e3f7f74836c905b7872874fa705456ea9bc8c89be748949baa8f5,643751,"download, see data/raw/SOURCES.md",2026-12-02T16:17:51Z
+raw/bigquery/pull/2026-03.parquet,96495908,027dfa84098f311941a3a19e80adfd3b620ecb3fbf48bedb2a4f7d396abd6ea0,731021,"download, see data/raw/SOURCES.md",2026-12-02T16:19:12Z
+raw/bigquery/pull/2026-04.parquet,91090193,36ae09b24a904bfb8d577264c46e96b5c20b79deb88e0f0d83291aabdd1c0c6e,695292,"download, see data/raw/SOURCES.md",2026-12-02T16:20:27Z
+raw/bigquery/pull/2026-05.parquet,88092332,7eacb440672c2350baa3e6f29baa8a6343beb0d289ff0046343783b19e913756,664254,"download, see data/raw/SOURCES.md",2026-12-02T16:21:44Z
+raw/bigquery/pull/2026-06.parquet,87420697,e40cdc8b79d36e84ffdb3fa6129f5613dbcc475720a6a065f110c61af843087d,658674,"download, see data/raw/SOURCES.md",2026-12-02T16:23:01Z
+raw/bigquery/pull/2026-07.parquet,85803221,54911b103f7d7ccf575f0b06bd76f4b19ef6bccdba841ad28c69aa7089976a0d,650474,"download, see data/raw/SOURCES.md",2026-12-02T16:24:19Z
+raw/bigquery/pull/2026-08.parquet,85587270,bb57e995889851dfd8b97fb986ad362a475a622b9bf6a5d8437acfaa76f7797b,656985,"download, see data/raw/SOURCES.md",2026-12-02T16:25:38Z
+raw/bigquery/pull/2026-09.parquet,83060590,3e3d9dc677677fd881ba2e190f0ea6ed5df1181c00bc85352302c70ab96e2f40,626003,"download, see data/raw/SOURCES.md",2026-12-02T16:26:57Z
+raw/bigquery/pull/2026-10.parquet,76606885,7220e378a5152f58c9ea04b84fbfe0cc2041970bf284093df2e2aa9f2a00bf15,576050,"download, see data/raw/SOURCES.md",2026-12-02T16:28:09Z
+raw/bigquery/pull/pulls.jsonl,12867,a9a00df7ce63f14d5b7676217d7f937392b5e87471328182be27e7c4376b500f,,"download, see data/raw/SOURCES.md",2026-12-02T16:28:09Z
+raw/bigquery/queries.jsonl,29754,4e7c896d048a5f6b6c1b640c6457b4b67f04b74137fd38720785a72252185382,,"download, see data/raw/SOURCES.md",2026-12-02T16:28:02Z
 raw/checksums.md5,3131,4071178863b9074affa397115a3d931b9223d705d78740719ac1b7522b23a575,,"download, see data/raw/SOURCES.md",2026-11-24T17:17:53Z
 raw/eu_sanctions/csvFullSanctionsList_1_1.csv,25458787,87dc9e74a6730e718f19e1779c9eb417548e21f6a02cbb4efab9298c336f68c0,44286,"download, see data/raw/SOURCES.md",2026-11-24T16:33:43Z
 raw/mendeley_62dmsngtfb_v3/dataset.zip,133392,45aeffdb55fc9e77eff595a5fdf5991bc630eeedd4927058a66a043215908494,,"download, see data/raw/SOURCES.md",2026-11-24T16:32:43Z
