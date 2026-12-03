@@ -9,7 +9,7 @@ from pathlib import Path
 
 from frostline.config import load_env
 from frostline.live import messages as msg
-from frostline.live import recorded
+from frostline.live import recorded, trial_link
 from frostline.live.hub import Hub
 from frostline.live.quota import DailyQuota
 from frostline.live.service import PORT, create_app
@@ -20,7 +20,13 @@ from frostline.trongrid import TronGrid
 
 def _watcher(hub: Hub) -> Watcher:
     load_env()
-    return Watcher(TronGrid(), DailyQuota(LIVE / "quota.json"), hub.publish)
+    return Watcher(
+        TronGrid(),
+        DailyQuota(LIVE / "quota.json"),
+        hub.publish,
+        lists=trial_link.lists_lookup(),
+        reveals=trial_link.RevealFeed(),
+    )
 
 
 def serve(host: str, port: int) -> None:

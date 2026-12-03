@@ -1,0 +1,227 @@
+// Shared parts: frosted glass, the scene frame, numbers that show their exact value and source on
+// hover (plan 7.3.3), the standard sentence (10.2) and the sample-data badge.
+
+import { CircleDashed, Info } from "lucide-react";
+import { animate, motion } from "motion/react";
+import { Tooltip } from "radix-ui";
+import {
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { STANDARD_SENTENCE } from "../data/facts";
+import { SAMPLE_LABEL, SOME_SAMPLE_LABEL } from "../data/sample";
+import { useReducedMotion } from "../lib/motion";
+import type { SceneDef, Variant } from "../scenes/types";
+
+function followCursor(e: PointerEvent<HTMLElement>): void {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
+/** A frosted-glass panel that crystallises in (blur to sharp, 500 ms) and lifts on hover. */
+export function Glass({
+  children,
+  className = "",
+  delay = 0,
+  lift = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  lift?: boolean;
+}) {
+  const still = useReducedMotion();
+  return (
+    <motion.div
+      className={`glass ${className}`}
+      onPointerMove={followCursor}
+      initial={still ? false : { opacity: 0, filter: "blur(14px)", scale: 0.985 }}
+      animate={{ opacity: 1, filter: "blur(0px)", scale: 1, transitionEnd: { filter: "none" } }}
+      transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      whileHover={still || !lift ? undefined : { y: -3 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StandardSentence({ small = false }: { small?: boolean }) {
+  return (
+    <p className={`standard ${small ? "text-xs" : "text-sm"}`}>
+      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>{STANDARD_SENTENCE}</span>
+    </p>
+  );
+}
+
+/** With some, the scene mixes results and sample data, and each panel of sample data carries
+ * its own badge. */
+export function SampleBadge({ small = false, some = false }: { small?: boolean; some?: boolean }) {
+  return (
+    <span className={`sample-badge ${small ? "text-[0.7rem]" : "text-xs"}`}>
+      <CircleDashed aria-hidden="true" className="size-3.5" />
+      {some ? SOME_SAMPLE_LABEL : SAMPLE_LABEL}
+    </span>
+  );
+}
+
+/** A number with its exact value and its source on hover or focus. */
+export function Num({
+  value,
+  text,
+  source,
+  className = "",
+}: {
+  value: number | string;
+  text?: string;
+  source: string;
+  className?: string;
+}) {
+  const exact =
+    typeof value === "number" ? value.toLocaleString("en-GB", { maximumFractionDigits: 6 }) : value;
+  return (
+    <Tooltip.Root delayDuration={120}>
+      <Tooltip.Trigger asChild>
+        <button type="button" className={`num ${className}`}>
+          {text ?? exact}
+        </button>
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content className="tip" sideOffset={8} collisionPadding={12}>
+          <span className="block font-mono text-snow">{exact}</span>
+          <span className="mt-1 block text-mist">Source: {source}</span>
+          <Tooltip.Arrow className="tip-arrow" />
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
+/** The pixel size of an element, kept up to date, so charts draw at their real size. */
+export function useSize<T extends HTMLElement>(): [RefObject<T | null>, { w: number; h: number }] {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const w = Math.round(entry.contentRect.width);
+      const h = Math.round(entry.contentRect.height);
+      setSize((s) => (s.w === w && s.h === h ? s : { w, h }));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, size];
+}
+
+/** A number that rolls up like a counter (plan 7.3.2, scene 5); still when motion is reduced. */
+export function useRolling(target: number, duration = 1.1): number {
+  const still = useReducedMotion();
+  const [shown, setShown] = useState(still ? target : 0);
+  useEffect(() => {
+    if (still) {
+      setShown(target);
+      return;
+    }
+    const controls = animate(0, target, {
+      duration,
+      ease: [0.2, 0.7, 0.2, 1],
+      onUpdate: (v) => setShown(v),
+    });
+    return () => controls.stop();
+  }, [target, duration, still]);
+  return shown;
+}
+
+/** The frame every scene sits in: its title, and the sentence and badge its data calls for. */
+export function Scene({
+  def,
+  variant,
+  sample = false,
+  lead,
+  children,
+}: {
+  def: SceneDef;
+  variant: Variant;
+  sample?: boolean | "some";
+  lead?: string;
+  children: ReactNode;
+}) {
+  const heading = `scene-${def.id}-${variant}`;
+  if (variant === "console") {
+    return (
+      <section aria-labelledby={heading} className="@container flex h-full flex-col gap-3">
+        <header className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id={heading} className="font-display text-xl tracking-tight">
+            {def.title}
+          </h2>
+          {sample && <SampleBadge small some={sample === "some"} />}
+        </header>
+        <div className="min-h-0 flex-1">{children}</div>
+        {def.results && <StandardSentence small />}
+      </section>
+    );
+  }
+  return (
+    <section aria-labelledby={heading} className="@container flex h-full flex-col">
+      <header className="max-w-5xl">
+        <p className="kicker">
+          Scene {def.id} of 10 · {def.source}
+        </p>
+        <h1 id={heading} className="mt-2 font-display text-5xl tracking-tight xl:text-6xl">
+          {def.title}
+        </h1>
+        {lead && <p className="mt-3 max-w-3xl text-lg text-mist">{lead}</p>}
+      </header>
+      <div className="mt-6 min-h-0 flex-1">{children}</div>
+      {(def.results || sample) && (
+        <footer className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          {def.results ? <StandardSentence /> : <span />}
+          {sample && <SampleBadge some={sample === "some"} />}
+        </footer>
+      )}
+    </section>
+  );
+}
+
+/** A labelled figure: icon and word as well as colour (plan 7.3.3). */
+export function Stat({
+  label,
+  value,
+  text,
+  source,
+  tone,
+  icon,
+  big = false,
+}: {
+  label: string;
+  value: number | string;
+  text?: string;
+  source: string;
+  tone: string;
+  icon: ReactNode;
+  big?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="flex items-center gap-2 text-sm text-mist">
+        <span className={tone}>{icon}</span>
+        {label}
+      </span>
+      <Num
+        value={value}
+        text={text}
+        source={source}
+        className={`font-mono tracking-tight ${tone} ${big ? "text-6xl" : "text-3xl"}`}
+      />
+    </div>
+  );
+}
