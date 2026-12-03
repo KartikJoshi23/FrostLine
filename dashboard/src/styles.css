@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /* Colour roles from plan 7.3.3. Each colour means one thing everywhere.
-   Starting values: P11 checks contrast and colour-blind separation and may change them. */
+   Checked by the palette validator (src/lib/palette.ts); slate and ice were changed in P11. */
 @theme {
   --color-night-900: #05070d;
   --color-night-800: #0a0f1c;
   --color-night-700: #121a2e;
   --color-snow: #eef3ff;
   --color-mist: #a9b4c9;
-  --color-steel: #5c6a85;
-  --color-freeze: #8be9ff;
+  --color-steel: #74839f;
+  --color-freeze: #a5ecfe;
   --color-flow: #4be3a6;
   --color-warning: #ffb648;
   --color-vote: #b193ff;
@@ -19,10 +19,444 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
+@property --frost {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 html {
   color-scheme: dark;
   background: var(--color-night-900);
   color: var(--color-snow);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-freeze);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Component classes sit in a layer, so Tailwind's utilities on the same element win. */
+@layer components {
+  /* --- The night: backdrop and grain (7.3.3) --- */
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .backdrop canvas {
+    display: block;
+  }
+
+  .backdrop-still {
+    background:
+      radial-gradient(
+        60% 45% at 25% 18%,
+        color-mix(in oklab, var(--color-flow) 13%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 40% at 78% 10%,
+        color-mix(in oklab, var(--color-vote) 11%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 50% at 50% 100%,
+        color-mix(in oklab, var(--color-freeze) 7%, transparent),
+        transparent 70%
+      ),
+      var(--color-night-900);
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* --- Glass: blur 20 px, a 1 px light edge, a 7% white fill, a soft inner glow (7.3.3) --- */
+
+  .glass {
+    position: relative;
+    border-radius: 1.25rem;
+    background-color: rgb(255 255 255 / 0.07);
+    background-image: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, -40%),
+      rgb(255 255 255 / 0.07),
+      transparent 45%
+    );
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 0 32px rgb(165 236 254 / 0.04),
+      0 24px 60px rgb(0 0 0 / 0.35);
+    backdrop-filter: blur(20px) saturate(1.15);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  }
+
+  /* --- Story mode --- */
+
+  .story-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    padding: 4.5rem 3.5rem 5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .story-layer > section {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .story-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 20;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .story-dot {
+    display: block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.22);
+    transition:
+      background 0.3s,
+      transform 0.3s;
+  }
+
+  .story-dot.is-on {
+    background: var(--color-snow);
+    transform: scale(1.35);
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+
+  /* The opening: a dark screen, one block pulse, the name forms out of frost (7.3.3). */
+  .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    background: var(--color-night-900);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .open-ring {
+    position: absolute;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-block);
+  }
+
+  .open-name {
+    font-size: clamp(3rem, 9vw, 8rem);
+    background: linear-gradient(180deg, var(--color-snow), var(--color-freeze));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 40px rgb(165 236 254 / 0.25);
+  }
+
+  /* --- Shared parts --- */
+
+  .statusbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(180deg, rgb(5 7 13 / 0.85), transparent);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-mist);
+    background: rgb(255 255 255 / 0.04);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+
+  .chip:hover:not(:disabled),
+  .chip[data-state="on"],
+  .chip.is-on {
+    color: var(--color-snow);
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .chip:disabled {
+    opacity: 0.4;
+  }
+
+  .badge-recorded {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.75rem;
+    color: var(--color-snow);
+    background: rgb(255 255 255 / 0.1);
+    border: 1px dashed rgb(255 255 255 / 0.4);
+  }
+
+  .standard {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 56rem;
+    color: var(--color-mist);
+  }
+
+  .sample-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    color: var(--color-snow);
+    border: 1px dashed var(--color-steel);
+    white-space: nowrap;
+  }
+
+  .num {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: help;
+  }
+
+  .tip {
+    z-index: 70;
+    max-width: 22rem;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    background: var(--color-night-700);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+
+  .tip-arrow {
+    fill: var(--color-night-700);
+  }
+
+  .slider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 1.25rem;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .slider-track {
+    position: relative;
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .slider-range {
+    position: absolute;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-mist);
+  }
+
+  .slider-thumb {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--color-snow);
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.1);
+  }
+
+  /* Frost grows across a freeze card from its edges (7.3.2, scene 2). */
+  .frost::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgb(165 236 254 / 0.32),
+      rgb(238 243 255 / 0.06) 45%,
+      rgb(165 236 254 / 0.28)
+    );
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc((1 - var(--frost)) * 100%),
+      #000 100%
+    );
+    mask: radial-gradient(farthest-side, transparent calc((1 - var(--frost)) * 100%), #000 100%);
+    animation: frost-grow 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  }
+
+  /* The warning line pulses once per block, every 3 seconds (7.3.3). */
+  .warning-line {
+    animation: line-pulse 3s ease-in-out infinite;
+  }
+
+  /* Planted payments as sparks; with the Clean version they slide off a glass shield (scene 7). */
+  .spark {
+    animation-duration: 3.2s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in;
+  }
+
+  .spark-hit {
+    animation-name: spark-hit;
+  }
+
+  .spark-deflect {
+    animation-name: spark-deflect;
+  }
+
+  /* Points regroup when the type filter changes (scene 6). */
+  .star {
+    transition:
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.6s;
+  }
+
+  /* --- Console mode --- */
+
+  .console {
+    position: relative;
+    min-height: 100dvh;
+    padding: 4.5rem 1.25rem 1.5rem;
+  }
+
+  .console-grid {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 80rem) {
+    .console-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  .sigma-frost {
+    --sigma-background-color: transparent;
+  }
+}
+
+@keyframes frost-grow {
+  to {
+    --frost: 0.6;
+  }
+}
+@keyframes line-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    filter: drop-shadow(0 0 2px var(--color-warning));
+  }
+  12% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px var(--color-warning));
+  }
+}
+@keyframes spark-hit {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(430px, var(--dy));
+    opacity: 0.2;
+  }
+}
+@keyframes spark-deflect {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(345px, calc(var(--dy) * 0.6));
+  }
+  100% {
+    transform: translate(390px, var(--slide));
+    opacity: 0;
+  }
+}
+
+/* With "reduce motion" on, scenes become still images with the same numbers (7.3.6). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must win over every animation */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: and over every transition */
+    transition: none !important;
+  }
+
+  .frost::after {
+    --frost: 0.6;
+  }
+
+  /* The sparks as a still image: strung out from the left towards the wallet or the shield. */
+  .spark-hit {
+    transform: translate(calc(40px + var(--k) * 44px), calc(var(--dy) * var(--k) * 0.11));
+  }
+
+  .spark-deflect {
+    transform: translate(calc(40px + var(--k) * 36px), calc(var(--dy) * var(--k) * 0.07));
+  }
 }

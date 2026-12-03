@@ -1,7 +1,14 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.7/schema.json",
   "files": {
-    "includes": ["src/**", "*.ts", "*.json", "!pnpm-lock.yaml"]
+    "includes": [
+      "src/**",
+      "e2e/**",
+      "*.ts",
+      "*.json",
+      "!pnpm-lock.yaml",
+      "!src/lib/api-schema.d.ts"
+    ]
   },
   "css": {
     "parser": {
