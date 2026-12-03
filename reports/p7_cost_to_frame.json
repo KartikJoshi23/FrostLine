@@ -1,0 +1,157 @@
+{
+ "cost_to_frame_tune": {
+  "moment": "7d",
+  "targets_drawn": 200,
+  "versions": {
+   "Full": {
+    "data": "full",
+    "features": 87,
+    "line": 0.9584987427279826,
+    "workload_share": 0.00014603600581296753,
+    "recall_at_line": 0.013986013986013986,
+    "targets_below_line": 200
+   },
+   "Clean": {
+    "data": "clean",
+    "features": 87,
+    "line": 0.9250154307972064,
+    "workload_share": 0.00014603600581296753,
+    "recall_at_line": 0.05944055944055944,
+    "targets_below_line": 200
+   },
+   "Owner-only": {
+    "data": "full",
+    "features": 12,
+    "line": 0.9172036093809158,
+    "workload_share": 0.00014603600581296753,
+    "recall_at_line": 0.03496503496503497,
+    "targets_below_line": 200
+   }
+  },
+  "framed_share": {
+   "Full": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   },
+   "Clean": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   },
+   "Owner-only": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   }
+  },
+  "median_cost_usdt": {
+   "Full": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   },
+   "Clean": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   },
+   "Owner-only": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   }
+  },
+  "success_test": {
+   "Clean": {
+    "cut_at_100_usdt": null,
+    "halved": null,
+    "recall_loss": -0.045454545454545456
+   },
+   "Owner-only": {
+    "cut_at_100_usdt": null,
+    "halved": null,
+    "recall_loss": -0.020979020979020983
+   }
+  },
+  "rules": "Simulated offline on a copy of the data. Nothing is sent on-chain, no method is published, results are aggregates, and simulated records never enter learning."
+ }
+}

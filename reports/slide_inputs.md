@@ -59,7 +59,8 @@ Terms to use (plan 10.2):
 
 ## Slide 7. How much is sanctions
 
-- Table 9, RQ4: freezes matched to dated public lists, as a range: Not run yet: `uv run python -m frostline.evaluate.freeze_types types` (P6).
+- Between 7.5% and 10.6% of ever-frozen wallets were matched to dated public lists. (Table 9)
+- Figure for this slide: `reports/figures/rq4_range.png` (Table 9)
 - Table 10, D2: learn on one freeze origin, test on another (Test months): Not run yet: it waits for the analysis lock (plan 6.6).
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

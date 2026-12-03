@@ -85,10 +85,24 @@ def test_red_flags_compare_later_frozen_wallets_with_their_set_b_matches(p4):
     assert got["later_frozen_rows"] > 0 and got["set_b_rows"] > 0
     assert len(got["flags"]) == 7
     for flag in got["flags"].values():
+        assert 0 <= flag["later_frozen_share"] <= 1 and flag["annex_a"].startswith("T")
+        if flag["odds_ratio"] is None:  # it fires in neither group
+            assert flag["later_frozen_share"] == flag["set_b_share"] == 0
+            continue
         lo, hi = flag["odds_ratio_95"]
         assert flag["odds_ratio"] > 0 and 0 < lo <= hi
-        assert 0 <= flag["later_frozen_share"] <= 1 and flag["annex_a"].startswith("T")
     assert not ADDRESS.search(json.dumps(got))
+
+
+def test_a_flag_that_fires_in_neither_group_gets_no_odds_ratio(p4):
+    """A share's 90th percentile on Learn can be 1.0, the most it can be, and then "above it"
+    never fires; half a count in each cell would turn the two groups' sizes into an odds ratio."""
+    learn = tables(p4, "learn").with_columns(pl.lit(1.0).alias("new_share_30d"))
+    got = networks.red_flags(learn, learn, p4.set_b(), resamples=20)
+    flag = got["flags"]["new_share_30d (high)"]
+    assert flag["cut_off"] == 1.0
+    assert flag["later_frozen_share"] == flag["set_b_share"] == 0
+    assert flag["odds_ratio"] is None and flag["odds_ratio_95"] is None
 
 
 def test_networks_wait_for_the_lock_for_test_months(tmp_path):

@@ -256,6 +256,18 @@ def red_flags(
     flags = {}
     for rule in rules:
         x, y = fires(cases, rule), fires(matched, rule)
+        name = f"{rule[0]} ({rule[1]})"
+        shares = {
+            "annex_a": rule[2],
+            "cut_off": rule[3],
+            "later_frozen_share": float(x.mean()),
+            "set_b_share": float(y.mean()),
+        }
+        if not x.any() and not y.any():
+            # It fires in neither group (a share's cut-off can be the most it can be, 1.0); with
+            # half a count in each cell the odds ratio would only reflect the groups' sizes.
+            flags[name] = shares | {"odds_ratio": None, "odds_ratio_95": None}
+            continue
         point = _odds(x.sum(), (~x).sum(), y.sum(), (~y).sum())
         draws = []
         for pick in picks:
@@ -263,13 +275,7 @@ def red_flags(
             my = np.concatenate([y[match_unit == u] for u in pick])
             draws.append(np.log(_odds(cx.sum(), (~cx).sum(), my.sum(), (~my).sum())))
         lo, hi = np.exp(np.percentile(draws, [2.5, 97.5]))
-        flags[f"{rule[0]} ({rule[1]})"] = {
-            "annex_a": rule[2],
-            "later_frozen_share": float(x.mean()),
-            "set_b_share": float(y.mean()),
-            "odds_ratio": float(point),
-            "odds_ratio_95": [float(lo), float(hi)],
-        }
+        flags[name] = shares | {"odds_ratio": float(point), "odds_ratio_95": [float(lo), float(hi)]}
     return out | {"flags": flags}
 
 

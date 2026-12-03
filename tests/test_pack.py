@@ -253,6 +253,19 @@ def test_each_table_with_a_report_gets_its_figure_and_a_rerun_gives_the_same_fil
     assert {f.name: f.read_bytes() for f in sorted(out.iterdir())} == first
 
 
+def test_close_bounds_of_a_range_keep_their_labels_apart():
+    """Bounds three points apart, as P6's list range on 3 December (7.5% and 10.6%), print side
+    by side with one decimal, as in Table 9, not over each other."""
+    fig = figures.rq4_range(
+        {"types": {"list_range": {"ever_frozen": {"lower_share": 0.075, "upper_share": 0.106}}}}
+    )
+    fig.canvas.draw()
+    labels = [t for t in fig.axes[0].texts if t.get_text().endswith("%")]
+    assert [t.get_text() for t in labels] == ["7.5%", "10.6%"]
+    lower, upper = (t.get_window_extent() for t in labels)
+    assert lower.x1 <= upper.x0
+
+
 def test_a_figure_with_a_banned_word_or_text_off_the_page_is_refused():
     fig, _ = figures._frame("A suspicious title")
     with pytest.raises(ValueError, match="banned words"):

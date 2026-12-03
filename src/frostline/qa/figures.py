@@ -364,9 +364,11 @@ def _ranges(
         ax.plot(100 * hi, i, marker="o", markersize=7, color=UPPER, markeredgecolor="#ffffff",
                 markeredgewidth=1.2, linestyle="none", zorder=3,
                 label=bounds[1] if i == 0 else None)  # fmt: skip
-        for x in (lo, hi):
-            ax.annotate(f"{100 * x:.0f}%", (100 * x, i), xytext=(0, 8), textcoords="offset points",
-                        ha="center", fontsize=8, color=INK)  # fmt: skip
+        # The lower bound's label ends at its dot and the upper's starts at its own, so close
+        # bounds never print over each other; one decimal, as in the tables.
+        for x, dx, ha in ((lo, -3, "right"), (hi, 3, "left")):
+            ax.annotate(f"{100 * x:.1f}%", (100 * x, i), xytext=(dx, 8),
+                        textcoords="offset points", ha=ha, fontsize=8, color=INK)  # fmt: skip
     ax.set_yticks(range(len(rows)), [_wrap(name, 22) for name, _, _ in rows])
     ax.set_ylim(len(rows) - 0.3, -0.7)  # the first row at the top
     ax.set_xlim(0, 100)

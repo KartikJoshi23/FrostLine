@@ -1,0 +1,256 @@
+{
+ "learn": {
+  "network": {
+   "later_frozen_wallets": 3701,
+   "nodes": 170473,
+   "edges": 222937,
+   "measures": {
+    "in_degree": {
+     "n": 3701,
+     "median": 2.0,
+     "p25": 1.0,
+     "p75": 12.0
+    },
+    "out_degree": {
+     "n": 3701,
+     "median": 1.0,
+     "p25": 0.0,
+     "p75": 15.0
+    },
+    "reciprocity": {
+     "n": 2785,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.0625
+    },
+    "concentration": {
+     "n": 2785,
+     "median": 0.4192808651514424,
+     "p25": 0.21458229445748497,
+     "p75": 0.5762653756443057
+    },
+    "shared_funders": {
+     "n": 3701,
+     "median": 1.0,
+     "p25": 0.0,
+     "p75": 6.0
+    }
+   },
+   "within_two_hops_of_another": 0.6803566603620643,
+   "campaign_test": {
+    "communities": 439,
+    "frozen_in_graph": 2785,
+    "batches": 580,
+    "ari": 0.30903176231533613,
+    "p": 0.000999000999000999
+   }
+  },
+  "red_flags": {
+   "later_frozen_rows": 1319,
+   "set_b_rows": 475,
+   "flags": {
+    "per_day_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 0.8571428571428571,
+     "later_frozen_share": 0.4746019711902957,
+     "set_b_share": 0.16,
+     "odds_ratio": 4.717696066650645,
+     "odds_ratio_95": [
+      3.08389098042145,
+      6.995438768831344
+     ]
+    },
+    "max_per_hour_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 2.0,
+     "later_frozen_share": 0.4139499620924943,
+     "set_b_share": 0.11368421052631579,
+     "odds_ratio": 5.464254579742977,
+     "odds_ratio_95": [
+      3.8335143321810254,
+      7.494261484251027
+     ]
+    },
+    "dwell_median_hours_7d (low)": {
+     "annex_a": "T4",
+     "cut_off": 0.047499999999999994,
+     "later_frozen_share": 0.012130401819560273,
+     "set_b_share": 0.02526315789473684,
+     "odds_ratio": 0.46936708860759496,
+     "odds_ratio_95": [
+      0.2500792317130032,
+      0.9454790059718597
+     ]
+    },
+    "pass_through_7d (near_one)": {
+     "annex_a": "T4",
+     "cut_off": null,
+     "later_frozen_share": 0.2221379833206975,
+     "set_b_share": 0.3157894736842105,
+     "odds_ratio": 0.6183916899828952,
+     "odds_ratio_95": [
+      0.48145838211446246,
+      0.8257821575381586
+     ]
+    },
+    "counterparties_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 8.0,
+     "later_frozen_share": 0.5989385898407885,
+     "set_b_share": 0.16842105263157894,
+     "odds_ratio": 7.33477029190787,
+     "odds_ratio_95": [
+      5.1034082972876895,
+      9.644320268007679
+     ]
+    },
+    "new_share_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 1.0,
+     "later_frozen_share": 0.0,
+     "set_b_share": 0.0,
+     "odds_ratio": null,
+     "odds_ratio_95": null
+    },
+    "activation_ratio (high)": {
+     "annex_a": "T16",
+     "cut_off": 10.714285714285715,
+     "later_frozen_share": 0.12585291887793784,
+     "set_b_share": 0.09894736842105263,
+     "odds_ratio": 1.302128533296831,
+     "odds_ratio_95": [
+      0.9268861938194074,
+      2.1411002198286497
+     ]
+    }
+   }
+  }
+ },
+ "tune": {
+  "network": {
+   "later_frozen_wallets": 573,
+   "nodes": 32379,
+   "edges": 36682,
+   "measures": {
+    "in_degree": {
+     "n": 573,
+     "median": 7.0,
+     "p25": 1.0,
+     "p75": 23.0
+    },
+    "out_degree": {
+     "n": 573,
+     "median": 4.0,
+     "p25": 1.0,
+     "p75": 26.0
+    },
+    "reciprocity": {
+     "n": 568,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.043478260869565216
+    },
+    "concentration": {
+     "n": 568,
+     "median": 0.35921980315912166,
+     "p25": 0.1960497991634959,
+     "p75": 0.5915234686936204
+    },
+    "shared_funders": {
+     "n": 573,
+     "median": 2.0,
+     "p25": 1.0,
+     "p75": 9.0
+    }
+   },
+   "within_two_hops_of_another": 0.9267015706806283,
+   "campaign_test": {
+    "communities": 120,
+    "frozen_in_graph": 568,
+    "batches": 136,
+    "ari": 0.15440553744480653,
+    "p": 0.000999000999000999
+   }
+  },
+  "red_flags": {
+   "later_frozen_rows": 286,
+   "set_b_rows": 54,
+   "flags": {
+    "per_day_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 0.8571428571428571,
+     "later_frozen_share": 0.6363636363636364,
+     "set_b_share": 0.2962962962962963,
+     "odds_ratio": 4.074960127591707,
+     "odds_ratio_95": [
+      1.8963432811580738,
+      10.383574435027928
+     ]
+    },
+    "max_per_hour_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 2.0,
+     "later_frozen_share": 0.5034965034965035,
+     "set_b_share": 0.2037037037037037,
+     "odds_ratio": 3.8356979405034326,
+     "odds_ratio_95": [
+      1.9838064441875196,
+      8.061417487344405
+     ]
+    },
+    "dwell_median_hours_7d (low)": {
+     "annex_a": "T4",
+     "cut_off": 0.047499999999999994,
+     "later_frozen_share": 0.01048951048951049,
+     "set_b_share": 0.0,
+     "odds_ratio": 1.345679012345679,
+     "odds_ratio_95": [
+      0.15005018082073218,
+      4.05190514378572
+     ]
+    },
+    "pass_through_7d (near_one)": {
+     "annex_a": "T4",
+     "cut_off": null,
+     "later_frozen_share": 0.27972027972027974,
+     "set_b_share": 0.3888888888888889,
+     "odds_ratio": 0.6074103271580606,
+     "odds_ratio_95": [
+      0.30219411729601975,
+      1.2936064095425865
+     ]
+    },
+    "counterparties_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 8.0,
+     "later_frozen_share": 0.7377622377622378,
+     "set_b_share": 0.2962962962962963,
+     "odds_ratio": 6.5364238410596025,
+     "odds_ratio_95": [
+      3.185687087113021,
+      15.436797861978892
+     ]
+    },
+    "new_share_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 1.0,
+     "later_frozen_share": 0.0,
+     "set_b_share": 0.0,
+     "odds_ratio": null,
+     "odds_ratio_95": null
+    },
+    "activation_ratio (high)": {
+     "annex_a": "T16",
+     "cut_off": 10.714285714285715,
+     "later_frozen_share": 0.1958041958041958,
+     "set_b_share": 0.14814814814814814,
+     "odds_ratio": 1.340946790863851,
+     "odds_ratio_95": [
+      0.6018548160305878,
+      3.1672538867666162
+     ]
+    }
+   }
+  }
+ }
+}

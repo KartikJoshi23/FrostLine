@@ -10,9 +10,9 @@ Reports read:
 - `reports/p5_tune.json`: SHA-256 `0de93e0db12fdab3`
 - `reports/p5_test.json`: not written yet
 - `reports/p5_waterfall.json`: not written yet
-- `reports/p6_freeze_types.json`: not written yet
-- `reports/p7_cost_to_frame.json`: not written yet
-- `reports/p8_networks.json`: not written yet
+- `reports/p6_freeze_types.json`: SHA-256 `f0a1fdf8fe4611ad`
+- `reports/p7_cost_to_frame.json`: SHA-256 `a0efb077d35c6385`
+- `reports/p8_networks.json`: SHA-256 `af67295447ac1f78`
 - `reports/p8_offramp.json`: not written yet
 - `trial/summary.json`: not written yet
 
@@ -90,7 +90,14 @@ Not run yet: it waits for the analysis lock (plan 6.6).
 
 Plan RQ4, 5.2 (P6). Source: reports/p6_freeze_types.json, types.list_range.
 
-Not run yet: `uv run python -m frostline.evaluate.freeze_types types` (P6).
+| Wallets | Count | Lower bound | Upper bound |
+|---|---|---|---|
+| Ever frozen | 9,372 | 707 (7.5%) | 993 (10.6%) |
+| Still frozen | 7,104 | 706 (9.9%) | 991 (13.9%) |
+
+Lower: on a list with a usable date no later than two days after the freeze. Upper: on any of the four lists (OFAC, UK, EU, NBCTF).
+
+Figure: `reports/figures/rq4_range.png`.
 
 ## Table 10. D2: learn on one freeze origin, test on another (Test months)
 

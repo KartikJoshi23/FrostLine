@@ -1,0 +1,525 @@
+{
+ "types": {
+  "composition": {
+   "frozen_wallets": 9372,
+   "origin": {
+    "OFAC": 352,
+    "none of the four lists": 8379,
+    "other list": 641
+   },
+   "ofac_timing": {
+    "2023 date, unreliable": 2,
+    "frozen more than a week before listing": 46,
+    "no date": 4,
+    "within two days": 300
+   },
+   "outcome": {
+    "destroyed": 1264,
+    "released": 1004,
+    "still frozen": 7104
+   },
+   "released_and_destroyed": 2,
+   "mass_release_of_14_may_2026": 447,
+   "by_quarter": {
+    "2020Q2": {
+     "freezes": 1,
+     "origin": {
+      "none of the four lists": 1
+     },
+     "outcome": {
+      "destroyed": 1
+     }
+    },
+    "2020Q3": {
+     "freezes": 6,
+     "origin": {
+      "none of the four lists": 6
+     },
+     "outcome": {
+      "destroyed": 6
+     }
+    },
+    "2020Q4": {
+     "freezes": 6,
+     "origin": {
+      "none of the four lists": 6
+     },
+     "outcome": {
+      "destroyed": 4,
+      "still frozen": 2
+     }
+    },
+    "2021Q1": {
+     "freezes": 8,
+     "origin": {
+      "none of the four lists": 8
+     },
+     "outcome": {
+      "destroyed": 6,
+      "still frozen": 2
+     }
+    },
+    "2021Q2": {
+     "freezes": 7,
+     "origin": {
+      "none of the four lists": 7
+     },
+     "outcome": {
+      "destroyed": 3,
+      "released": 4
+     }
+    },
+    "2021Q3": {
+     "freezes": 1,
+     "origin": {
+      "none of the four lists": 1
+     },
+     "outcome": {
+      "destroyed": 1
+     }
+    },
+    "2021Q4": {
+     "freezes": 5,
+     "origin": {
+      "none of the four lists": 5
+     },
+     "outcome": {
+      "destroyed": 4,
+      "still frozen": 1
+     }
+    },
+    "2022Q1": {
+     "freezes": 17,
+     "origin": {
+      "none of the four lists": 17
+     },
+     "outcome": {
+      "destroyed": 12,
+      "released": 2,
+      "still frozen": 3
+     }
+    },
+    "2022Q2": {
+     "freezes": 12,
+     "origin": {
+      "none of the four lists": 12
+     },
+     "outcome": {
+      "destroyed": 8,
+      "released": 1,
+      "still frozen": 3
+     }
+    },
+    "2022Q3": {
+     "freezes": 25,
+     "origin": {
+      "none of the four lists": 25
+     },
+     "outcome": {
+      "destroyed": 5,
+      "still frozen": 20
+     }
+    },
+    "2022Q4": {
+     "freezes": 257,
+     "origin": {
+      "none of the four lists": 257
+     },
+     "outcome": {
+      "destroyed": 205,
+      "released": 10,
+      "still frozen": 42
+     }
+    },
+    "2023Q1": {
+     "freezes": 46,
+     "origin": {
+      "none of the four lists": 46
+     },
+     "outcome": {
+      "destroyed": 11,
+      "released": 9,
+      "still frozen": 26
+     }
+    },
+    "2023Q2": {
+     "freezes": 34,
+     "origin": {
+      "OFAC": 1,
+      "none of the four lists": 29,
+      "other list": 4
+     },
+     "outcome": {
+      "destroyed": 2,
+      "released": 1,
+      "still frozen": 31
+     }
+    },
+    "2023Q3": {
+     "freezes": 51,
+     "origin": {
+      "none of the four lists": 39,
+      "other list": 12
+     },
+     "outcome": {
+      "destroyed": 10,
+      "released": 1,
+      "still frozen": 40
+     }
+    },
+    "2023Q4": {
+     "freezes": 140,
+     "origin": {
+      "OFAC": 7,
+      "none of the four lists": 127,
+      "other list": 6
+     },
+     "outcome": {
+      "destroyed": 17,
+      "released": 60,
+      "still frozen": 63
+     }
+    },
+    "2024Q1": {
+     "freezes": 169,
+     "origin": {
+      "OFAC": 5,
+      "none of the four lists": 88,
+      "other list": 76
+     },
+     "outcome": {
+      "destroyed": 35,
+      "released": 14,
+      "still frozen": 120
+     }
+    },
+    "2024Q2": {
+     "freezes": 286,
+     "origin": {
+      "OFAC": 2,
+      "none of the four lists": 284
+     },
+     "outcome": {
+      "destroyed": 87,
+      "released": 17,
+      "still frozen": 182
+     }
+    },
+    "2024Q3": {
+     "freezes": 276,
+     "origin": {
+      "OFAC": 2,
+      "none of the four lists": 274
+     },
+     "outcome": {
+      "destroyed": 26,
+      "released": 16,
+      "still frozen": 234
+     }
+    },
+    "2024Q4": {
+     "freezes": 492,
+     "origin": {
+      "OFAC": 9,
+      "none of the four lists": 472,
+      "other list": 11
+     },
+     "outcome": {
+      "destroyed": 90,
+      "released": 36,
+      "still frozen": 366
+     }
+    },
+    "2025Q1": {
+     "freezes": 572,
+     "origin": {
+      "OFAC": 1,
+      "none of the four lists": 510,
+      "other list": 61
+     },
+     "outcome": {
+      "destroyed": 158,
+      "released": 46,
+      "still frozen": 368
+     }
+    },
+    "2025Q2": {
+     "freezes": 768,
+     "origin": {
+      "OFAC": 36,
+      "none of the four lists": 637,
+      "other list": 95
+     },
+     "outcome": {
+      "destroyed": 116,
+      "released": 42,
+      "still frozen": 610
+     }
+    },
+    "2025Q3": {
+     "freezes": 1593,
+     "origin": {
+      "OFAC": 21,
+      "none of the four lists": 1379,
+      "other list": 193
+     },
+     "outcome": {
+      "destroyed": 127,
+      "released": 56,
+      "still frozen": 1410
+     }
+    },
+    "2025Q4": {
+     "freezes": 573,
+     "origin": {
+      "OFAC": 33,
+      "none of the four lists": 479,
+      "other list": 61
+     },
+     "outcome": {
+      "destroyed": 167,
+      "released": 46,
+      "still frozen": 360
+     }
+    },
+    "2026Q1": {
+     "freezes": 1100,
+     "origin": {
+      "OFAC": 12,
+      "none of the four lists": 1060,
+      "other list": 28
+     },
+     "outcome": {
+      "destroyed": 92,
+      "released": 445,
+      "still frozen": 563
+     }
+    },
+    "2026Q2": {
+     "freezes": 1002,
+     "origin": {
+      "OFAC": 4,
+      "none of the four lists": 958,
+      "other list": 40
+     },
+     "outcome": {
+      "destroyed": 70,
+      "released": 161,
+      "still frozen": 771
+     }
+    },
+    "2026Q3": {
+     "freezes": 1207,
+     "origin": {
+      "OFAC": 209,
+      "none of the four lists": 989,
+      "other list": 9
+     },
+     "outcome": {
+      "destroyed": 1,
+      "released": 27,
+      "still frozen": 1179
+     }
+    },
+    "2026Q4": {
+     "freezes": 718,
+     "origin": {
+      "OFAC": 10,
+      "none of the four lists": 663,
+      "other list": 45
+     },
+     "outcome": {
+      "released": 10,
+      "still frozen": 708
+     }
+    }
+   },
+   "regime_changes": [
+    {
+     "from": "2023-12-01",
+     "what": "OFAC auto-freezing begins",
+     "source": "BlockSec, https://blocksec.com/blog/1-26-billion-frozen-usdt-blacklisting-on-ethereum-and-tron-in-2025"
+    },
+    {
+     "from": "2025-07-12",
+     "what": "the 12 July 2025 batch",
+     "source": "plan 5.2 [chain]"
+    },
+    {
+     "from": "2026-03-25",
+     "to": "2026-04-02",
+     "what": "the March\u2013April 2026 wave and its release",
+     "source": "plan 5.2 [chain]"
+    },
+    {
+     "from": "2026-08-01",
+     "what": "the reported end of T3",
+     "source": "Cointelegraph, https://cointelegraph.com/news/tron-tether-chainalysis-cybercrime-task-force-laundering"
+    }
+   ]
+  },
+  "list_range": {
+   "ever_frozen": {
+    "wallets": 9372,
+    "lower": 707,
+    "upper": 993,
+    "lower_share": 0.07543747332479726,
+    "upper_share": 0.1059539052496799
+   },
+   "still_frozen": {
+    "wallets": 7104,
+    "lower": 706,
+    "upper": 991,
+    "lower_share": 0.09938063063063063,
+    "upper_share": 0.13949887387387389
+   }
+  }
+ },
+ "grid_tune": {
+  "origin": {
+   "column": "origin",
+   "moment": "7d",
+   "grid": {
+    "OFAC": {
+     "learn_wallets": 44,
+     "test": {
+      "OFAC": 0.9578151894228262,
+      "none of the four lists": 0.9387553646404931,
+      "other list": 0.9423506277365049,
+      "all": 0.9394040549779098
+     }
+    },
+    "none of the four lists": {
+     "learn_wallets": 1827,
+     "test": {
+      "OFAC": 0.9855141456121488,
+      "none of the four lists": 0.983634531962349,
+      "other list": 0.9761250281571261,
+      "all": 0.9825711388549554
+     }
+    },
+    "other list": {
+     "learn_wallets": 137,
+     "test": {
+      "OFAC": 0.9907317797532104,
+      "none of the four lists": 0.9473760747232036,
+      "other list": 0.9723157541669509,
+      "all": 0.9512545302031116
+     }
+    },
+    "all": {
+     "learn_wallets": 2008,
+     "test": {
+      "OFAC": 0.9876891910464873,
+      "none of the four lists": 0.9838140642709775,
+      "other list": 0.9806140286475398,
+      "all": 0.9833824166940197
+     }
+    }
+   },
+   "leave_one_out": {
+    "OFAC": {
+     "learn_wallets_without": 1964,
+     "auroc_on_type_without_it": 0.9864633540449828,
+     "auroc_on_type_with_all": 0.9876891910464873,
+     "auroc_on_all_without_it": 0.9825885665536715,
+     "auroc_on_all_with_all": 0.9833824166940197
+    },
+    "none of the four lists": {
+     "learn_wallets_without": 181,
+     "auroc_on_type_without_it": 0.9475443312198022,
+     "auroc_on_type_with_all": 0.9838140642709775,
+     "auroc_on_all_without_it": 0.9519500230191088,
+     "auroc_on_all_with_all": 0.9833824166940197
+    },
+    "other list": {
+     "learn_wallets_without": 1871,
+     "auroc_on_type_without_it": 0.9771765506708638,
+     "auroc_on_type_with_all": 0.9806140286475398,
+     "auroc_on_all_without_it": 0.9834399042073714,
+     "auroc_on_all_with_all": 0.9833824166940197
+    }
+   }
+  },
+  "outcome": {
+   "column": "outcome",
+   "moment": "7d",
+   "grid": {
+    "destroyed": {
+     "learn_wallets": 409,
+     "test": {
+      "destroyed": 0.9887366928528952,
+      "released": 0.9876081878389037,
+      "still frozen": 0.9727843757621814,
+      "all": 0.9798573311792036
+     }
+    },
+    "released": {
+     "learn_wallets": 167,
+     "test": {
+      "destroyed": 0.9796288679129057,
+      "released": 0.9837455798277331,
+      "still frozen": 0.9645038162232956,
+      "all": 0.9717721719481884
+     }
+    },
+    "still frozen": {
+     "learn_wallets": 1432,
+     "test": {
+      "destroyed": 0.9891772159471741,
+      "released": 0.984669941665058,
+      "still frozen": 0.9789569357654068,
+      "all": 0.9830782317119185
+     }
+    },
+    "all": {
+     "learn_wallets": 2008,
+     "test": {
+      "destroyed": 0.9895371094258206,
+      "released": 0.9877223786020904,
+      "still frozen": 0.978683698815888,
+      "all": 0.9833824166940197
+     }
+    }
+   },
+   "leave_one_out": {
+    "destroyed": {
+     "learn_wallets_without": 1599,
+     "auroc_on_type_without_it": 0.9881446093541122,
+     "auroc_on_type_with_all": 0.9895371094258206,
+     "auroc_on_all_without_it": 0.982501502368164,
+     "auroc_on_all_with_all": 0.9833824166940197
+    },
+    "released": {
+     "learn_wallets_without": 1841,
+     "auroc_on_type_without_it": 0.9868495820670433,
+     "auroc_on_type_with_all": 0.9877223786020904,
+     "auroc_on_all_without_it": 0.9826670526203587,
+     "auroc_on_all_with_all": 0.9833824166940197
+    },
+    "still frozen": {
+     "learn_wallets_without": 576,
+     "auroc_on_type_without_it": 0.9726198729023019,
+     "auroc_on_type_with_all": 0.978683698815888,
+     "auroc_on_all_without_it": 0.9797101254159626,
+     "auroc_on_all_with_all": 0.9833824166940197
+    }
+   }
+  }
+ },
+ "court_tune": {
+  "court_wallets": 640,
+  "with_real_transfers": 317,
+  "active_on_or_after_1_july_2024": 201,
+  "first_seen_on_or_after_1_july_2024": 129,
+  "splits": [
+   "tune"
+  ],
+  "months_scored": 0,
+  "comparison_rows": 0,
+  "survivors": 0,
+  "claim": false,
+  "auroc": null,
+  "auroc_95": null
+ }
+}

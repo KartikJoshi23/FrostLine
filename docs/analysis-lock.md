@@ -27,6 +27,7 @@ Values on the day of this draft. They are checked again on the lock day.
 | Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then only the sealing code `src/frostline/trial/` was added (pull request #9); it scores nothing. **OPEN:** on the lock day, the commit of `main` that the Test step runs on |
 | `config/settings.toml` | `8e2cd7224d2f09481ea720ee5f2b4505c388fc028510617763be49fd2ec8d83e` |
 | `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
+| P6 to P8 on Learn and Tune, 3 December (`reports/p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json`, `p8_clusters.json`) | Taken on the lock day: P7 and P8 may run again before it (scene 7's meter; list F) |
 | Seed list, fixed 26 November 2026 | `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` |
 
 **Data** (`data/interim/`, as in `data/MANIFEST.csv`; never committed):
@@ -241,14 +242,14 @@ These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 
    - many counterparties, and a high share of new ones, over 30 days (T2, T3);
    - sudden activation (T16).
 
-   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. The rules have not yet been checked against the Annex A text, which needs the FATF report (⛔ `progress.md`, section 9).
+   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. The rules have not yet been checked against the Annex A text; the FATF report was approved on 3 December (`progress.md`, section 5, item 6). **OPEN:** the rule for a high share of new counterparties can never fire. On the Learn comparison rows its 90th percentile is 1.0, the most a share can be (42% of those rows are at 1.0), and a rule fires only above its cut-off, so the checklist works on six rules (found by P8's red flags, 3 December). Keep it and say so, fire it at or above the cut-off (every counterparty in the 30 days new: 42% of the Learn comparison rows), or drop it.
 8. The neural network has hidden layers of 64 and 32, dropout 0.1, and the Adam optimiser. It trains for 15 passes over the rows or at least 1,500 steps, and five seeds are averaged.
 9. Waterfall steps 3 to 7 score the Zenodo split again from our own pull, after the lock.
 
 ## 13. After the lock
 
 - This file is not edited after its SHA-256 is recorded. Any later change to what it fixes is listed in `progress.md` as exploratory, with its date and reason, and results that use the change are labelled exploratory.
-- This lock fixes P5's analysis. P6 to P8 (RQ3 to RQ5, D2 and D3) are not built as of this draft. Their Test work follows the plan as written (3.4, 3.5, section 4, 5.2 and 5.3), and any result that rests on a choice the plan does not fix says so.
+- This lock fixes P5's analysis. P6 to P8 (RQ3 to RQ5, D2 and D3) were built on 3 December and run on Learn and Tune before the lock (`reports/p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json` and `p8_clusters.json`; `progress.md`, section 10, 3 December). Their Test work follows the plan as written (3.4, 3.5, section 4, 5.2 and 5.3) with the choices their builders took (`progress.md`, section 9), and any result that rests on a choice the plan does not fix says so. **OPEN:** on Tune no target was framed in any version within 10,000 USDT (P7, 3 December), so 5.3's test of success (Clean or Owner-only halving the share framed at 100 USDT) cannot be computed at the main line. Report it as not reached and compare the versions by how far planted deposits move their scores (scene 7's meter), or also run the test at a larger workload, labelled exploratory.
 
 ## 14. Agreement
 
