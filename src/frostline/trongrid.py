@@ -85,6 +85,29 @@ class TronGrid:
             url = ((page.get("meta") or {}).get("links") or {}).get("next")
             params = None
 
+    def account_trc20_pages(
+        self, address: str, contract: str, min_ts: int, max_ts: int
+    ) -> Iterator[tuple[list[dict], bool]]:
+        """One account's TRC-20 records of one contract between min_ts and max_ts (milliseconds),
+        newest first, one page of up to 200 at a time, with whether another page follows
+        (GET /v1/accounts/{address}/transactions/trc20, developers.tron.network). A page is
+        fetched only when the caller asks for it, so the caller can stop before a call it has no
+        quota for. Records can be Transfer or Approval, and carry no log index."""
+        url: str | None = f"/v1/accounts/{address}/transactions/trc20"
+        params: dict[str, Any] | None = {
+            "only_confirmed": "true",
+            "limit": 200,
+            "order_by": "block_timestamp,desc",
+            "min_timestamp": min_ts,
+            "max_timestamp": max_ts,
+            "contract_address": contract,
+        }
+        while url:
+            page = self._request("GET", url, params=params)
+            url = ((page.get("meta") or {}).get("links") or {}).get("next")
+            params = None
+            yield page.get("data", []), url is not None
+
     def transaction_events(self, txid: str) -> list[dict]:
         """Every event of one transaction, following pages (the P3 spot check, plan 2.8)."""
         url: str | None = f"/v1/transactions/{txid}/events"
