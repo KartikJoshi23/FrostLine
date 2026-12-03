@@ -129,8 +129,10 @@ export function S8Sealed({ def, variant }: SceneProps) {
           : undefined
       }
     >
+      {/* min-w-0 on both columns: the list table scrolls inside its own panel when the scene is
+          narrower than the table (console mode), instead of widening the grid past its panel. */}
       <div className="grid h-full min-h-0 gap-5 @4xl:grid-cols-[0.8fr_2fr]">
-        <Glass className="flex flex-col items-center justify-center gap-3 p-5" lift={false}>
+        <Glass className="flex min-w-0 flex-col items-center justify-center gap-3 p-5" lift={false}>
           <Capsule sealed={Boolean(latest)} />
           <p className="flex items-center gap-2 text-sm text-mist">
             <Lock aria-hidden="true" className="size-4" />
@@ -138,9 +140,12 @@ export function S8Sealed({ def, variant }: SceneProps) {
           </p>
           {latest && <p className="text-xs text-mist">Trial status: {trial.kind}</p>}
         </Glass>
-        <div className="flex min-h-0 flex-col gap-5">
+        <div className="flex min-h-0 min-w-0 flex-col gap-5">
           <Glass className="overflow-x-auto p-4" lift={false} delay={0.06}>
-            <table className="w-full min-w-[46rem] text-left text-sm">
+            {/* Rows of roots and dates need the width (they scroll); the empty table does not. */}
+            <table
+              className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[46rem]" : ""}`}
+            >
               <thead>
                 <tr className="text-xs text-mist">
                   {cols.map((c) => (
