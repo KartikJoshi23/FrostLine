@@ -41,6 +41,7 @@ LABEL = {
 VERSIONS = ("Full", "Clean", "Owner-only")
 BUDGETS = ("fees only", "10 USDT", "100 USDT", "1,000 USDT", "10,000 USDT")
 CHECK_NAMES = ("Real", "Better", "Useful", "Strong")
+HONEST_VIEWS = ("100", "500", "1000")  # warnings a month, as the Test step names its views
 EVIDENCE_DAYS = 180
 EVIDENCE_NEIGHBOURS = 40
 
@@ -109,9 +110,19 @@ def lead_times(paths: Paths) -> dict:
 
 
 def honest_counts(paths: Paths) -> dict:
-    """Right and wrong warnings per 1,000 at the line (the Test replay). The Test step does not
-    yet give early warnings per 1,000, bands, or lines for 100 and 500 a month; those stay empty."""
-    rep = (p5_test(paths) or {}).get("test_replay") or {}
+    """Right, early and wrong warnings per 1,000, with their 95% bands, at the lines for 100, 500
+    and 1,000 warnings a month (the Test step's honest_count). A view whose line was not set on
+    Tune is left out. A Test report written before the honest count existed gives right and wrong
+    per 1,000 at the main line only, without bands."""
+    r = p5_test(paths) or {}
+    views = {
+        k: {name: _interval(v.get(name)) for name in ("right", "early", "wrong")}
+        for k, v in (r.get("honest_count") or {}).items()
+        if k in HONEST_VIEWS and isinstance(v, dict)
+    }
+    if views:
+        return _answer(views, "reports/p5_test.json, the honest count of the Test replay")
+    rep = r.get("test_replay") or {}
     right = rep.get("right_per_1000")
     if right is None:
         return _answer(None, None)

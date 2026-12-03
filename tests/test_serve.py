@@ -178,6 +178,37 @@ def test_results_from_test_reports(store):
     assert [(p["x"], p["y"], p["type"]) for p in points] == [(0.0, 0.0, "OFAC"), (1.0, 1.0, None)]
 
 
+def test_honest_counts_read_the_test_steps_honest_count(store):
+    def band(mid, lo, hi):
+        return {"value": mid, "low": lo, "high": hi}
+
+    p5 = {
+        "test_replay": {"right_per_1000": 41.2},
+        "honest_count": {
+            "100": None,  # no line set on Tune for this workload: left out
+            "500": {"line": 0.97, "right": None, "early": None, "wrong": None},  # none judged
+            "1000": {
+                "line": 0.95,
+                "warnings_judged": 210,
+                "right": band(41.2, 30.0, 53.5),
+                "early": band(29.0, 20.0, 39.0),
+                "wrong": band(958.8, 946.5, 970.0),
+            },
+        },
+    }
+    (store.reports / "p5_test.json").write_text(json.dumps(p5), "utf-8")
+    got = TestClient(create_api(store)).get("/api/results/honest-counts").json()
+    assert got["ready"] and got["source"].endswith("the honest count of the Test replay")
+    assert got["data"] == {
+        "500": {"right": None, "early": None, "wrong": None},
+        "1000": {
+            "right": {"mid": 41.2, "lo": 30.0, "hi": 53.5},
+            "early": {"mid": 29.0, "lo": 20.0, "hi": 39.0},
+            "wrong": {"mid": 958.8, "lo": 946.5, "hi": 970.0},
+        },
+    }
+
+
 def test_the_trial_answer_holds_public_facts_and_counts_only(store):
     day = date(2026, 12, 5)
     lists.seal([(FROZEN, "all"), (OTHER, "all")], day, now=utc(2026, 12, 5, 6),
