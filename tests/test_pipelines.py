@@ -94,6 +94,8 @@ def test_the_p5_steps_follow_the_features():
     }
     assert deps["p5_tune"] == {"features"}
     assert deps["p5_test"] == {"p5_tune"}
+    assert deps["d3_cost_to_frame"] == {"p5_tune"}
+    assert deps["d3_cost_to_frame_test"] == {"p5_test", "d3_cost_to_frame"}
     assert deps["waterfall_steps"] == {"p5_test", "zenodo_benchmark"}
 
 

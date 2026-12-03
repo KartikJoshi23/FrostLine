@@ -14,7 +14,7 @@ import dagster as dg
 from frostline import kg, lists, seeds
 from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
-from frostline.evaluate import benchmark, waterfall
+from frostline.evaluate import benchmark, framing, waterfall
 from frostline.features import build as features_build
 from frostline.features import leakage
 from frostline.models import p5
@@ -278,6 +278,30 @@ def p5_test() -> dg.MaterializeResult:
 
 
 @dg.asset(
+    deps=[p5_tune],
+    group_name="d3",
+    description=(
+        "P7, before the lock: the Full, Clean and Owner-only versions and the cost-to-frame test "
+        "on Tune, simulated on a copy of the data (plan 3.1, 5.3). Writes "
+        "reports/p7_cost_to_frame.json (aggregates only)."
+    ),
+)
+def d3_cost_to_frame() -> dg.MaterializeResult:
+    framing.main([])
+    return dg.MaterializeResult()
+
+
+@dg.asset(
+    deps=[p5_test, d3_cost_to_frame],
+    group_name="d3",
+    description="P7, after the lock only: the cost-to-frame test on Test months.",
+)
+def d3_cost_to_frame_test() -> dg.MaterializeResult:
+    framing.main(["--test"])
+    return dg.MaterializeResult()
+
+
+@dg.asset(
     deps=[p5_test, zenodo_benchmark],
     group_name="models",
     description=(
@@ -305,6 +329,8 @@ defs = dg.Definitions(
         features,
         p5_tune,
         p5_test,
+        d3_cost_to_frame,
+        d3_cost_to_frame_test,
         waterfall_steps,
     ],
     asset_checks=[
