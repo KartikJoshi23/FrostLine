@@ -1,53 +1,19 @@
-// Scenes 8 and 10 (plan 7.3.2). Scene 8 shows the sealed daily lists as public facts only: dates,
-// roots, Bitcoin blocks, sizes and counts. A list is never shown; a wallet appears only when its
-// entry is revealed after Tether froze it (6.9, 10.1). Scene 10 shows the four checks and the six
-// verdicts fixed in advance; until the Test has run, nothing is lit.
+// Scenes 8 and 10 (plan 7.3.2), from the read-only API (P9). Scene 8 shows the sealed daily lists
+// as public facts only: dates, roots, Bitcoin blocks, sizes and counts. A list is never shown; a
+// wallet appears only when its entry is revealed after Tether froze it (6.9, 10.1), from the trial
+// store or as the live feed sends it. Scene 10 shows the four checks and the six verdicts fixed in
+// advance; until the Test has run, nothing is lit.
 
-import { useQuery } from "@tanstack/react-query";
-import { CircleDashed, KeyRound, Lock, Snowflake } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleX, KeyRound, Lock, Snowflake } from "lucide-react";
 import { motion } from "motion/react";
 import { Glass, Num, Scene } from "../components/ui";
 import { CHECKS, VERDICTS } from "../data/facts";
+import { useTrial, useVerdict } from "../data/results";
+import type { Schemas } from "../lib/api";
 import { fmtInt, utcDate } from "../lib/format";
 import { useReducedMotion } from "../lib/motion";
-import { useLive } from "../store/live";
+import { type RevealEvent, useLive } from "../store/live";
 import type { SceneProps } from "./types";
-
-interface TrialList {
-  listDate: string;
-  cutoff: string;
-  sealUtc: string | null;
-  root: string;
-  bitcoinBlock: number | null;
-  size: number;
-  daysElapsed: number;
-  hitsSoFar: number;
-  earlyHitsSoFar: number;
-}
-
-interface Trial {
-  kind: "trial" | "demonstration" | "verdict pending";
-  lists: TrialList[];
-  funnel: { active: number; screened: number; scored: number; aboveLine: number } | null;
-  heldOut: string | null;
-}
-
-// The trial store reaches the dashboard through the read-only API (plan 7.1, P9), which is not
-// built yet. Until it is, the answer is the honest empty state: no lists have been sealed.
-function useTrial(): Trial {
-  const { data } = useQuery({
-    queryKey: ["trial"],
-    queryFn: async (): Promise<Trial> => ({
-      kind: "verdict pending",
-      lists: [],
-      funnel: null,
-      heldOut: null,
-    }),
-    initialData: { kind: "verdict pending", lists: [], funnel: null, heldOut: null } as Trial,
-    staleTime: Number.POSITIVE_INFINITY,
-  });
-  return data;
-}
 
 const TRIAL_SOURCE = "Trial store: trial/YYYY-MM-DD/root.json and seal.json (plan 6.9)";
 
@@ -106,22 +72,53 @@ function Capsule({ sealed }: { sealed: boolean }) {
   );
 }
 
-const COLUMNS = [
-  "List date",
-  "Data cut-off",
-  "Seal time",
-  "Root",
-  "Bitcoin block",
-  "Days of 30",
-  "Hits so far",
-  "Early hits so far",
-];
+function columns(final: boolean): string[] {
+  const so = final ? "" : " so far";
+  return [
+    "List date",
+    "Data cut-off",
+    "Seal time",
+    "Root",
+    "Bitcoin block",
+    "Days of 30",
+    `Hits${so}`,
+    `Early hits${so}`,
+  ];
+}
+
+interface Shown {
+  wallet: string;
+  listDate: string;
+  root: string;
+  frozenUtc?: string | null;
+}
+
+/** Reveals from the live feed and from the trial store, each once. */
+function revealsOf(live: RevealEvent[], stored: Schemas["Reveal"][]): Shown[] {
+  const seen = new Set<string>();
+  return [...live, ...stored].filter((r) => {
+    const key = `${r.wallet} ${r.listDate}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function Count({ n }: { n: number | null }) {
+  return n === null ? (
+    <span className="text-mist">–</span>
+  ) : (
+    <Num value={n} source={TRIAL_SOURCE} />
+  );
+}
 
 export function S8Sealed({ def, variant }: SceneProps) {
   const trial = useTrial();
-  const reveals = useLive((s) => s.reveals);
+  const live = useLive((s) => s.reveals);
+  const reveals = revealsOf(live, trial.reveals);
   const story = variant === "story";
   const latest = trial.lists.at(-1);
+  const cols = columns(trial.label === "final");
   return (
     <Scene
       def={def}
@@ -139,13 +136,14 @@ export function S8Sealed({ def, variant }: SceneProps) {
             <Lock aria-hidden="true" className="size-4" />
             {latest ? `Latest list: ${latest.listDate}` : "No lists yet"}
           </p>
+          {latest && <p className="text-xs text-mist">Trial status: {trial.kind}</p>}
         </Glass>
         <div className="flex min-h-0 flex-col gap-5">
           <Glass className="overflow-x-auto p-4" lift={false} delay={0.06}>
             <table className="w-full min-w-[46rem] text-left text-sm">
               <thead>
                 <tr className="text-xs text-mist">
-                  {COLUMNS.map((c) => (
+                  {cols.map((c) => (
                     <th key={c} className="pb-2 font-normal">
                       {c}
                     </th>
@@ -160,18 +158,18 @@ export function S8Sealed({ def, variant }: SceneProps) {
                     <td>{l.sealUtc ?? "waiting for Bitcoin"}</td>
                     <td>{l.root.slice(0, 12)}…</td>
                     <td>{l.bitcoinBlock === null ? "–" : fmtInt(l.bitcoinBlock)}</td>
-                    <td>{l.daysElapsed}</td>
+                    <td>{l.daysElapsed ?? "–"}</td>
                     <td>
-                      <Num value={l.hitsSoFar} source={TRIAL_SOURCE} />
+                      <Count n={l.hitsSoFar} />
                     </td>
                     <td>
-                      <Num value={l.earlyHitsSoFar} source={TRIAL_SOURCE} />
+                      <Count n={l.earlyHitsSoFar} />
                     </td>
                   </tr>
                 ))}
                 {trial.lists.length === 0 && (
                   <tr className="border-t border-white/5">
-                    <td colSpan={COLUMNS.length} className="py-3 text-mist">
+                    <td colSpan={cols.length} className="py-3 text-mist">
                       No lists yet. Lists begin at the analysis lock, one a day to 14 December.
                       Totals stay "so far" until each list's 30 days are over.
                     </td>
@@ -203,12 +201,16 @@ export function S8Sealed({ def, variant }: SceneProps) {
                     ] as const
                   ).map(([label, n]) => (
                     <li key={label}>
-                      <Num
-                        value={n}
-                        text={fmtInt(n)}
-                        source={TRIAL_SOURCE}
-                        className="font-mono text-xl"
-                      />
+                      {n === null ? (
+                        <span className="font-mono text-xl text-mist">–</span>
+                      ) : (
+                        <Num
+                          value={n}
+                          text={fmtInt(n)}
+                          source={TRIAL_SOURCE}
+                          className="font-mono text-xl"
+                        />
+                      )}
                       <span className="block text-xs text-mist">{label}</span>
                     </li>
                   ))}
@@ -231,8 +233,8 @@ export function S8Sealed({ def, variant }: SceneProps) {
                   <li key={`${r.wallet}-${r.listDate}`} className="text-sm">
                     <span className="break-all font-mono text-snow">{r.wallet}</span>
                     <span className="block text-mist">
-                      On our sealed list since {r.listDate} · root {r.root.slice(0, 12)}… ·{" "}
-                      {utcDate(r.at)}
+                      On our sealed list since {r.listDate} · root {r.root.slice(0, 12)}…
+                      {r.frozenUtc ? ` · frozen ${utcDate(Date.parse(r.frozenUtc))}` : ""}
                     </span>
                   </li>
                 ))}
@@ -247,9 +249,31 @@ export function S8Sealed({ def, variant }: SceneProps) {
 
 // --- Scene 10 ----------------------------------------------------------------------------------
 
+function CheckState({ passed, run }: { passed: boolean | null; run: boolean }) {
+  if (passed === null) {
+    return (
+      <span className="mt-auto flex items-center gap-2 text-sm text-mist">
+        <CircleDashed aria-hidden="true" className="size-4" />{" "}
+        {run ? "Not in this result" : "Not run yet"}
+      </span>
+    );
+  }
+  return passed ? (
+    <span className="mt-auto flex items-center gap-2 text-sm text-freeze">
+      <CircleCheck aria-hidden="true" className="size-4" /> Passed
+    </span>
+  ) : (
+    <span className="mt-auto flex items-center gap-2 text-sm text-mist">
+      <CircleX aria-hidden="true" className="size-4" /> Not passed
+    </span>
+  );
+}
+
 export function S10Verdict({ def, variant }: SceneProps) {
   const still = useReducedMotion();
   const slow = variant === "story" && !still;
+  const verdict = useVerdict();
+  const passed = (n: number) => verdict?.checks.find((c) => c.n === n)?.passed ?? null;
   return (
     <Scene
       def={def}
@@ -274,28 +298,38 @@ export function S10Verdict({ def, variant }: SceneProps) {
               <span className="font-display text-2xl">{c.name}</span>
               <span className="text-sm text-snow">{c.question}</span>
               <span className="text-xs text-mist">{c.rule}</span>
-              <span className="mt-auto flex items-center gap-2 text-sm text-mist">
-                <CircleDashed aria-hidden="true" className="size-4" /> Not run yet
-              </span>
+              <CheckState passed={passed(c.n)} run={verdict !== null} />
             </motion.li>
           ))}
         </ol>
         <Glass className="p-5" lift={false} delay={slow ? 5 : 0}>
-          <h3 className="font-display text-xl">The verdict will be one of these six sentences</h3>
+          {verdict?.sentence ? (
+            <>
+              <h3 className="font-display text-xl">The verdict</h3>
+              <p className="mt-1 font-display text-2xl text-snow">{verdict.sentence}</p>
+              {verdict.note && <p className="mt-1 text-sm text-mist">{verdict.note}</p>}
+            </>
+          ) : (
+            <h3 className="font-display text-xl">The verdict will be one of these six sentences</h3>
+          )}
           <p className="mt-1 text-sm text-mist">
             Read from the top; the verdict is the earliest row that fits. Precision measured this
             way is a lower bound.
           </p>
           <ol className="mt-3 grid gap-1.5">
-            {VERDICTS.map((v) => (
-              <li
-                key={v.sentence}
-                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 text-sm"
-              >
-                <span className="text-mist">{v.when}</span>
-                <span className="text-snow/80">{v.sentence}</span>
-              </li>
-            ))}
+            {VERDICTS.map((v) => {
+              const lit = v.sentence === verdict?.sentence;
+              return (
+                <li
+                  key={v.sentence}
+                  className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 rounded-md text-sm ${lit ? "bg-freeze/10 ring-1 ring-freeze/40" : ""}`}
+                  aria-current={lit ? "true" : undefined}
+                >
+                  <span className="text-mist">{v.when}</span>
+                  <span className={lit ? "text-snow" : "text-snow/80"}>{v.sentence}</span>
+                </li>
+              );
+            })}
           </ol>
         </Glass>
       </div>

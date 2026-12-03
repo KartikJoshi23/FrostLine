@@ -1,8 +1,10 @@
-// Server data for the results scenes (plan 7.3.4: TanStack Query). Results come from the read-only
-// API (7.1, P9) once the Test has run after the analysis lock. Until then every hook answers with
-// the sample data, marked sample: true, and each scene says "Sample data — not results".
+// Server data for the scenes (plan 7.3.4: TanStack Query), from the read-only API (P9). Results
+// exist only after the Test has run after the analysis lock; until the API says a result is ready,
+// each hook answers with the sample data, marked sample: true, and the scene says "Sample data —
+// not results". A scene never shows a mix without saying so.
 
 import { useQuery } from "@tanstack/react-query";
+import * as api from "../lib/api";
 import * as sample from "./sample";
 
 export interface Answer<T> {
@@ -10,19 +12,86 @@ export interface Answer<T> {
   data: T;
 }
 
-function useSampled<T>(key: string, make: () => T): Answer<T> {
+const LATER = { staleTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false } as const;
+
+/** The API's result when it is ready, otherwise the sample. */
+export function answerOrSample<T>(real: T | null, make: () => T): Answer<T> {
+  return real == null ? { sample: true, data: make() } : { sample: false, data: real };
+}
+
+function useResult<T>(key: string, load: () => Promise<T | null>, make: () => T): Answer<T> {
   const { data } = useQuery({
     queryKey: ["results", key],
-    queryFn: async (): Promise<Answer<T>> => ({ sample: true, data: make() }),
+    queryFn: async () => answerOrSample(await load(), make),
     initialData: () => ({ sample: true, data: make() }),
-    staleTime: Number.POSITIVE_INFINITY,
+    initialDataUpdatedAt: 0, // ask the API at once; the sample shows until it answers
+    ...LATER,
   });
   return data;
 }
 
-export const useLeadTimes = () => useSampled("lead-times", sample.leadTimes);
-export const useReplay = () => useSampled("replay", sample.replay);
-export const useHonestCounts = () => useSampled("honest-counts", sample.honestCounts);
-export const useStarMap = () => useSampled("star-map", sample.starMap);
-export const useEvidence = () => useSampled("evidence", sample.evidence);
-export const useFraming = () => useSampled("framing", sample.framing);
+export const useLeadTimes = () => useResult("lead-times", api.results.leadTimes, sample.leadTimes);
+export const useHonestCounts = () =>
+  useResult<sample.HonestCounts>("honest-counts", api.results.honestCounts, sample.honestCounts);
+export const useSets = () =>
+  useResult<api.Schemas["SetRow"][]>("sets", api.results.sets, () =>
+    sample.SETS.map((s) => ({ key: s.key, name: s.name, auroc: s.auroc })),
+  );
+export const useTypeGrid = () => useResult("type-grid", api.results.typeGrid, sample.typeGrid);
+export const useStarMap = () => useResult("star-map", api.results.starMap, sample.starMap);
+export const useFraming = () =>
+  useResult<sample.FramingData>("framing", api.results.framing, sample.framing);
+/** The replay strip of scene 4 has no result of its own yet: it is sample data until it has. */
+export const useReplay = (): Answer<sample.ReplayPoint[]> => ({
+  sample: true,
+  data: sample.replay(),
+});
+
+export function useVerdict() {
+  const { data } = useQuery({
+    queryKey: ["results", "verdict"],
+    queryFn: api.results.verdict,
+    initialData: null,
+    initialDataUpdatedAt: 0,
+    ...LATER,
+  });
+  return data;
+}
+
+export const EMPTY_TRIAL: api.Schemas["Trial"] = {
+  kind: "verdict pending",
+  label: "so far",
+  lists: [],
+  funnel: null,
+  heldOut: null,
+  reveals: [],
+};
+
+export function useTrial(): api.Schemas["Trial"] {
+  const { data } = useQuery({
+    queryKey: ["trial"],
+    queryFn: async () => (await api.trial()) ?? EMPTY_TRIAL,
+    initialData: EMPTY_TRIAL,
+    initialDataUpdatedAt: 0,
+    staleTime: 60_000,
+    retry: false,
+  });
+  return data;
+}
+
+export function useHealth(): api.Schemas["Health"] | null {
+  const { data } = useQuery({
+    queryKey: ["health"],
+    queryFn: api.health,
+    initialData: null,
+    initialDataUpdatedAt: 0,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  return data;
+}
+
+/** Scene 9: the as-of graph around the frozen wallet the API picks, or the sample. */
+export const useEvidence = () =>
+  useResult<sample.EvidenceGraph & { wallet?: string }>("evidence", api.evidence, sample.evidence);

@@ -211,7 +211,9 @@ def test_the_trial_answer_holds_public_facts_and_counts_only(store):
         "earlyHitsSoFar": 0,
     }
     assert got["funnel"] == {"active": 9_000_000, "screened": 3000, "scored": 1200, "aboveLine": 2}
-    assert [r["wallet"] for r in got["reveals"]] == [FROZEN]
+    assert [(r["wallet"], r["frozenUtc"]) for r in got["reveals"]] == [
+        (FROZEN, "2026-12-10T12:23:00Z")
+    ]
     assert OTHER not in json.dumps(got)  # the list itself is never shown
 
 
@@ -251,6 +253,23 @@ def test_evidence_is_shown_for_frozen_wallets_only_and_names_no_neighbour(store)
     assert NEIGHBOUR not in got.text and OTHER not in got.text and FROZEN not in got.text
     assert client.get(f"/api/evidence/{OTHER}").status_code == 404
     assert client.get(f"/api/evidence/{made_up('nobody')}").status_code == 404
+
+
+def test_scene_9_gets_the_latest_frozen_wallet_without_sending_one(store):
+    got = TestClient(create_api(store)).get("/api/evidence").json()
+    assert got["ready"] and got["data"]["wallet"] == FROZEN  # frozen after NEIGHBOUR
+    assert sorted(n["role"] for n in got["data"]["nodes"]) == ["centre", "counterparty", "frozen"]
+    assert NEIGHBOUR not in json.dumps(got) and OTHER not in json.dumps(got)
+    day = date(2026, 12, 5)
+    lists.seal([(NEIGHBOUR, "all")], day, now=utc(2026, 12, 5, 6),
+               public=store.trial_public, store=store.trial_store)  # fmt: skip
+    reveal(day, NEIGHBOUR, frozen_at=utc(2026, 12, 6), now=utc(2026, 12, 6, 1),
+           public=store.trial_public, store=store.trial_store)  # fmt: skip
+    got = TestClient(create_api(store)).get("/api/evidence").json()
+    assert got["data"]["wallet"] == NEIGHBOUR  # a revealed entry comes first
+    store.registry.unlink()
+    got = TestClient(create_api(store)).get("/api/evidence").json()
+    assert got == {"ready": False, "source": None, "data": None}
 
 
 def test_the_same_app_serves_the_dashboard_and_the_live_feed(store):

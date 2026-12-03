@@ -3,7 +3,9 @@ dashboard is built against (src/frostline/serve/openapi.json).
 
 - Every route is GET. Nothing is written, and no route scores a wallet that someone types in.
 - /api/evidence/{wallet} answers only for a wallet Tether has frozen; any other address gets the
-  same 404, so the answer says nothing about it (plan 10.1, rules 4 and 12).
+  same 404, so the answer says nothing about it (plan 10.1, rules 4 and 12). /api/evidence picks
+  the wallet itself (the latest revealed trial entry, else the latest freeze in the registry), so
+  scene 9 never sends an address.
 - When the dashboard is built (dashboard/dist), the same app serves it, and with a live hub the
   live feed too, so the presentation runs on one port (plan 7.3.4, "Running it").
 """
@@ -145,6 +147,7 @@ class Reveal(BaseModel):
     wallet: str
     listDate: str
     root: str
+    frozenUtc: str | None = None
 
 
 class Trial(BaseModel):
@@ -213,6 +216,16 @@ class Evidence(BaseModel):
     start: float  # the first day shown, in days from the vote (negative)
 
 
+class LatestEvidence(Evidence):
+    wallet: str  # frozen by Tether: the only kind of address an answer may hold
+
+
+class EvidenceAnswer(BaseModel):
+    ready: bool
+    source: str | None
+    data: LatestEvidence | None
+
+
 RESULT_MODELS = {
     "lead-times": LeadTimes,
     "honest-counts": HonestCounts,
@@ -251,6 +264,10 @@ def create_api(paths: Paths | None = None, live_router=None) -> FastAPI:
     @app.get("/api/health", response_model=Health, operation_id="health")
     def health() -> dict:
         return results.health(paths)
+
+    @app.get("/api/evidence", response_model=EvidenceAnswer, operation_id="evidence_latest")
+    def evidence_latest() -> dict:
+        return results.evidence_latest(paths)
 
     @app.get(
         "/api/evidence/{wallet}",

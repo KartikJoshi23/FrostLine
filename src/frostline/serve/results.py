@@ -269,7 +269,14 @@ def trial(paths: Paths) -> dict:
     reveals = []
     for path in sorted(paths.trial_public.glob("????-??-??/reveals/*.json")):
         r = json.loads(path.read_text(encoding="utf-8"))
-        reveals.append({"wallet": r["wallet"], "listDate": r["list_date"], "root": r["root"]})
+        reveals.append(
+            {
+                "wallet": r["wallet"],
+                "listDate": r["list_date"],
+                "root": r["root"],
+                "frozenUtc": r.get("frozen_utc"),
+            }
+        )
     return {
         "kind": summary.get("kind", "verdict pending"),
         "label": summary.get("label", "so far"),
@@ -389,6 +396,32 @@ def evidence(wallet: str, paths: Paths) -> dict | None:
         )
         out_edges.append({"id": f"e{i}", "source": "n0", "target": f"n{i}", "firstDay": float(day)})
     return {"nodes": nodes, "edges": out_edges, "start": float(-EVIDENCE_DAYS)}
+
+
+def latest_frozen(paths: Paths) -> list[str]:
+    """The wallets scene 9 may show, best first: revealed trial entries, latest freeze first, then
+    the wallet Tether froze most recently in the registry. All of them were frozen."""
+    revealed = []
+    for path in paths.trial_public.glob("????-??-??/reveals/*.json"):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        revealed.append((r.get("frozen_utc") or "", r["wallet"]))
+    out = [w for _, w in sorted(revealed, reverse=True)]
+    if paths.registry.is_file():
+        reg = pl.read_parquet(paths.registry, columns=["wallet", "first_freeze_at"])
+        reg = reg.filter(pl.col("first_freeze_at").is_not_null()).sort("first_freeze_at", "wallet")
+        if reg.height:
+            out.append(reg["wallet"][-1])
+    return list(dict.fromkeys(out))
+
+
+def evidence_latest(paths: Paths) -> dict:
+    """The as-of graph around one frozen wallet, chosen here so the dashboard need not send one:
+    the latest revealed entry that has a graph, else the latest freeze in the registry."""
+    for wallet in latest_frozen(paths):
+        graph = evidence(wallet, paths)
+        if graph is not None:
+            return _answer({"wallet": wallet, **graph}, "data/interim/kg: the evidence graph")
+    return _answer(None, None)
 
 
 def now_utc() -> str:

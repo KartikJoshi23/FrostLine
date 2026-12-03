@@ -1,8 +1,11 @@
 // The dashboard's screen tests (plan 7.3.5, 7.3.6). A stand-in for the live service answers
 // /live/stream with made-up recorded messages; the two full addresses in them are made up and
 // belong to wallets the messages say Tether froze, so the page may show them and nothing else.
+// A stand-in for the read-only API (P9) answers /api/ as it does before the Test has run (no
+// result ready), or with made-up results that hold no address but the frozen one.
 
 import { expect, type Page, test } from "@playwright/test";
+import { VERDICTS } from "../src/data/facts";
 import { bannedWords, neverFrozen } from "../src/lib/checks";
 
 const FROZEN = "TFrostLineTestWa11etAAAAAAAAAAAAAA";
@@ -57,7 +60,138 @@ function stream(): string {
   return `retry: 600000\n\n${events}`;
 }
 
-async function open(page: Page, path: string, quality = "off"): Promise<string[]> {
+type Results = Record<string, unknown>;
+
+const NOT_READY = { ready: false, source: null, data: null };
+const NO_TRIAL = {
+  kind: "verdict pending",
+  label: "so far",
+  lists: [],
+  funnel: null,
+  heldOut: null,
+  reveals: [],
+};
+const NO_HEALTH = {
+  lock: { recorded: false, sha256: null },
+  keptModel: null,
+  dataChecks: [],
+  lastBigQueryRun: null,
+  tronGridCallsToday: null,
+};
+
+const band = (mid: number, lo: number | null = null, hi: number | null = null) => ({ mid, lo, hi });
+const MOMENTS = ["90d", "60d", "30d", "14d", "7d", "3d", "1d", "1h"];
+const ORIGINS = ["OFAC", "other list", "none of the four lists"];
+const ROOT = "ab".repeat(32);
+
+/** Made-up results in the API's shapes, with the gaps a real result may have. */
+const MADE_UP: Results = {
+  "lead-times": MOMENTS.map((moment, i) => ({
+    moment,
+    label: moment,
+    model: band(0.6 + i * 0.03, 0.55 + i * 0.03, 0.65 + i * 0.03),
+    single: band(0.58 + i * 0.01),
+    checklist: null,
+  })),
+  "honest-counts": { "1000": { right: band(37), early: null, wrong: band(963) } },
+  sets: [
+    { key: "A", name: "Set A: population", auroc: band(0.88) },
+    { key: "B", name: "Set B: look-alike", auroc: band(0.7, 0.66, 0.74) },
+  ],
+  "type-grid": {
+    types: ORIGINS,
+    grid: [
+      [0.8, 0.6, null],
+      [0.6, 0.75, 0.6],
+      [0.55, 0.6, 0.7],
+    ],
+  },
+  "star-map": Array.from({ length: 32 }, (_, i) => ({
+    id: `p${i}`,
+    type: i % 4 === 3 ? null : (ORIGINS[i % 4] ?? null),
+    x: (i % 8) / 7,
+    y: Math.floor(i / 8) / 3,
+  })),
+  framing: {
+    framed: {
+      Full: [0.02, 0.1, 0.3, null, 0.8],
+      Clean: [0, 0, 0.05, 0.2, 0.5],
+      "Owner-only": [0, 0, 0, 0.01, 0.02],
+    },
+    medianCost: { Full: 150, Clean: 3000, "Owner-only": null },
+    meter: null,
+  },
+  verdict: {
+    checks: [
+      { n: 1, name: "Real", passed: true },
+      { n: 2, name: "Better", passed: false },
+      { n: 3, name: "Useful", passed: null },
+      { n: 4, name: "Strong", passed: null },
+    ],
+    sentence: VERDICTS[2].sentence,
+    failed: ["Better"],
+    note: null,
+  },
+  evidence: {
+    wallet: FROZEN,
+    start: -180,
+    nodes: [
+      { id: "n0", role: "centre", label: "Frozen wallet", frozenDay: 0, x: 0, y: 0 },
+      { id: "n1", role: "frozen", label: "Frozen counterparty", frozenDay: -40, x: 0.5, y: 0 },
+      { id: "n2", role: "counterparty", label: "Counterparty", frozenDay: null, x: -0.5, y: 0 },
+    ],
+    edges: [
+      { id: "e1", source: "n0", target: "n1", firstDay: -120 },
+      { id: "e2", source: "n0", target: "n2", firstDay: -30 },
+    ],
+  },
+  trial: {
+    kind: "verdict pending",
+    label: "so far",
+    lists: [
+      {
+        listDate: "2026-12-05",
+        cutoff: "2026-12-05T00:00:00Z",
+        sealUtc: "2026-12-05T08:00:00Z",
+        root: ROOT,
+        bitcoinBlock: 925_000,
+        size: 1000,
+        daysElapsed: 6,
+        hitsSoFar: 1,
+        earlyHitsSoFar: null,
+      },
+    ],
+    funnel: { active: 9_000_000, screened: 3000, scored: 1200, aboveLine: null },
+    heldOut: null,
+    reveals: [
+      { wallet: FROZEN, listDate: "2026-12-05", root: ROOT, frozenUtc: "2026-12-07T10:00:00Z" },
+    ],
+  },
+  health: {
+    lock: { recorded: true, sha256: "cd".repeat(32) },
+    keptModel: { name: "made-up model", sha256: "be".repeat(32) },
+    dataChecks: [{ name: "Leakage checks L1 to L14 (P4)", passed: true, failed: [] }],
+    lastBigQueryRun: { utc: "2026-11-20T10:00:00Z", purpose: "made-up run", bytesBilled: 12e9 },
+    tronGridCallsToday: { used: 1200, cap: 90_000 },
+  },
+};
+
+function answer(url: string, results: Results | null): unknown {
+  const name = new URL(url).pathname.replace(/^\/api\/(results\/)?/, "");
+  const data = results?.[name];
+  if (name === "trial" || name === "health")
+    return data ?? (name === "trial" ? NO_TRIAL : NO_HEALTH);
+  return data === undefined
+    ? NOT_READY
+    : { ready: true, source: "made up for the screen tests", data };
+}
+
+async function open(
+  page: Page,
+  path: string,
+  quality = "off",
+  results: Results | null = null,
+): Promise<string[]> {
   const errors: string[] = [];
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
@@ -70,6 +204,15 @@ async function open(page: Page, path: string, quality = "off"): Promise<string[]
       headers: { "content-type": "text/event-stream", "cache-control": "no-cache" },
       body: stream(),
     }),
+  );
+  await page.route(
+    (url) => url.pathname.startsWith("/api/"),
+    (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(answer(route.request().url(), results)),
+      }),
   );
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
@@ -106,6 +249,40 @@ test("the console shows every panel and the system health", async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test.describe("with results ready", () => {
+  // What each scene shows once the API's answers have arrived.
+  const SHOWN: Record<number, string | RegExp> = {
+    4: "Some panels: sample data — not results",
+    5: "This result sets the line for 1,000 warnings a month only.",
+    6: "Type not known",
+    7: "The simulated wallet's trace is not in this result.",
+    8: "Trial status: verdict pending",
+    9: /which\s+Tether froze/,
+    10: VERDICTS[2].sentence,
+  };
+  for (const [n, shown] of Object.entries(SHOWN)) {
+    test(`scene ${n} shows the results without the sample label`, async ({ page }) => {
+      const errors = await open(page, `/?scene=${n}`, "off", MADE_UP);
+      await expect(page.getByText(shown).first()).toBeVisible();
+      const text = await checkRules(page);
+      // Scene 4's replay strip has no result of its own yet, so that panel stays sample data.
+      expect(text.includes(SAMPLE)).toBe(n === "4");
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("the system health reads the lock, the model, the checks and the last run", async ({
+    page,
+  }) => {
+    const errors = await open(page, "/console", "off", MADE_UP);
+    await expect(page.getByText("made-up model")).toBeVisible();
+    await expect(page.getByText("Leakage checks L1 to L14 (P4): passed")).toBeVisible();
+    await expect(page.getByText(/made-up run · 12\.0 GB billed/)).toBeVisible();
+    await checkRules(page);
+    expect(errors).toEqual([]);
+  });
+});
+
 test("a freeze shows its wallet; a vote shows only the short form", async ({ page }) => {
   await open(page, "/?scene=2");
   await expect(page.getByText(FROZEN)).toBeVisible();
@@ -137,4 +314,15 @@ test.describe("with WebGL and motion", () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test("scene 9 draws a result's graph with WebGL without errors", async ({ page }) => {
+    // The graph changes from the sample to the API's once the answer arrives; software WebGL
+    // can make that slow while the river runs.
+    const errors = await open(page, "/?scene=9", "high", MADE_UP);
+    await expect(page.getByText(/which\s+Tether froze/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("canvas").first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    await checkRules(page);
+    expect(errors).toEqual([]);
+  });
 });

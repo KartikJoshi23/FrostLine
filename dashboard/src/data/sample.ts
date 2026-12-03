@@ -8,6 +8,7 @@
 // generator, so every run and every screenshot draws the same picture.
 
 export const SAMPLE_LABEL = "Sample data — not results";
+export const SOME_SAMPLE_LABEL = "Some panels: sample data — not results";
 
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
@@ -29,8 +30,8 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export interface Interval {
   mid: number;
-  lo: number;
-  hi: number;
+  lo: number | null; // null when the result has no interval
+  hi: number | null;
 }
 
 const around = (mid: number, half: number): Interval => ({ mid, lo: mid - half, hi: mid + half });
@@ -51,9 +52,9 @@ export const MOMENTS = [
 export interface LeadTimeRow {
   moment: string;
   label: string;
-  model: Interval;
-  single: Interval;
-  checklist: Interval;
+  model: Interval | null;
+  single: Interval | null;
+  checklist: Interval | null;
 }
 
 export function leadTimes(): LeadTimeRow[] {
@@ -111,12 +112,14 @@ export const VIEWS = [100, 500, 1000] as const;
 export type WarningsAMonth = (typeof VIEWS)[number];
 
 export interface HonestCount {
-  right: Interval;
-  early: Interval;
-  wrong: Interval;
+  right: Interval | null;
+  early: Interval | null;
+  wrong: Interval | null;
 }
 
-export function honestCounts(): Record<WarningsAMonth, HonestCount> {
+export type HonestCounts = Partial<Record<"100" | "500" | "1000", HonestCount>>;
+
+export function honestCounts(): HonestCounts {
   return {
     100: {
       right: { mid: 96, lo: 62, hi: 131 },
@@ -155,9 +158,18 @@ export const TYPE_GRID: number[][] = [
 
 export interface StarPoint {
   id: string;
-  type: FreezeType;
+  type: string | null;
   x: number;
   y: number;
+}
+
+export interface TypeGridData {
+  types: string[];
+  grid: (number | null)[][];
+}
+
+export function typeGrid(): TypeGridData {
+  return { types: [...TYPES], grid: TYPE_GRID };
 }
 
 export function starMap(): StarPoint[] {
@@ -230,7 +242,13 @@ const ROLE_LABEL: Record<NodeRole, string> = {
   counterparty: "Counterparty",
 };
 
-export function evidence(): { nodes: EvidenceNode[]; edges: EvidenceEdge[] } {
+export interface EvidenceGraph {
+  nodes: EvidenceNode[];
+  edges: EvidenceEdge[];
+  start: number;
+}
+
+export function evidence(): EvidenceGraph {
   const r = rng(9);
   const nodes: EvidenceNode[] = [
     { id: "n0", role: "centre", label: ROLE_LABEL.centre, frozenDay: 0, x: 0, y: 0 },
@@ -278,9 +296,15 @@ export function evidence(): { nodes: EvidenceNode[]; edges: EvidenceEdge[] } {
       firstDay: Math.round(-170 + r() * 165),
     });
   }
-  return { nodes, edges };
+  return { nodes, edges, start: EVIDENCE_FROM };
 }
 
-export function framing() {
+export interface FramingData {
+  framed: Record<string, (number | null)[]>;
+  medianCost: Record<string, number | null>;
+  meter: Record<string, number[]> | null; // the simulated wallet's trace; not in every result
+}
+
+export function framing(): FramingData {
   return { framed: FRAMED, medianCost: MEDIAN_COST, meter: METER };
 }

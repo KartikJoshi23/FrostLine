@@ -145,6 +145,42 @@
     "title": "Evidence",
     "type": "object"
    },
+   "EvidenceAnswer": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LatestEvidence"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "EvidenceAnswer",
+    "type": "object"
+   },
    "EvidenceEdge": {
     "properties": {
      "firstDay": {
@@ -577,6 +613,40 @@
     "title": "KeptModel",
     "type": "object"
    },
+   "LatestEvidence": {
+    "properties": {
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "start": {
+      "title": "Start",
+      "type": "number"
+     },
+     "wallet": {
+      "title": "Wallet",
+      "type": "string"
+     }
+    },
+    "required": [
+     "nodes",
+     "edges",
+     "start",
+     "wallet"
+    ],
+    "title": "LatestEvidence",
+    "type": "object"
+   },
    "LeadTimeRow": {
     "properties": {
      "checklist": {
@@ -739,6 +809,17 @@
    },
    "Reveal": {
     "properties": {
+     "frozenUtc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frozenutc"
+     },
      "listDate": {
       "title": "Listdate",
       "type": "string"
@@ -1231,6 +1312,24 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/evidence": {
+   "get": {
+    "operationId": "evidence_latest",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceAnswer"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Evidence Latest"
+   }
+  },
   "/api/evidence/{wallet}": {
    "get": {
     "operationId": "evidence",

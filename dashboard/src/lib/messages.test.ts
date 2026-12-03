@@ -28,7 +28,22 @@ describe("live messages (plan 7.2, 7.3.4)", () => {
       },
       { kind: "release", at: 1, wallet: FROZEN, tx: "ab", block: 5 },
       { kind: "destroy", at: 1, wallet: FROZEN, tx: "ab", block: 5, usdt: 12.5 },
-      { kind: "trial_reveal", at: 1, wallet: FROZEN, listDate: "2026-12-05", root: "ff" },
+      {
+        kind: "trial_reveal",
+        at: 1,
+        wallet: FROZEN,
+        listDate: "2026-12-05",
+        root: "ff",
+        frozenUtc: "2026-12-07T10:00:00Z",
+      },
+      {
+        kind: "freeze",
+        at: 1,
+        wallet: FROZEN,
+        tx: "ab",
+        block: 5,
+        lists: { status: "on our list", since: "2026-12-05", daysBeforeVote: null },
+      },
       { kind: "health", at: 1, mode: "recorded", badge: "Recorded on 2 December 2026, 13:13 UTC" },
       { kind: "block", at: 1, number: 9, recorded: true, badge: "Recorded on …" },
     ];
