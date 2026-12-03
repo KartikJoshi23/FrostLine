@@ -116,7 +116,7 @@ def _features() -> dict[str, Feature]:
             f"Share of the senders {span} known by t to have paid a wallet frozen by t",
         )
     f["days_since_first"] = Feature(
-        "life_cycle", "mixed", None, "Days from the first transfer in the 180 days before t to t"
+        "life_cycle", "mixed", None, "Days from the earliest transfer in the 180 days before t to t"
     )
     f["days_since_last"] = Feature(
         "life_cycle", "mixed", None, "Days from the last transfer in the 180 days before t to t"
