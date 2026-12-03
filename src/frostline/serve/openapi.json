@@ -1,0 +1,1439 @@
+{
+ "components": {
+  "schemas": {
+   "Calls": {
+    "properties": {
+     "cap": {
+      "title": "Cap",
+      "type": "integer"
+     },
+     "used": {
+      "title": "Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "used",
+     "cap"
+    ],
+    "title": "Calls",
+    "type": "object"
+   },
+   "CheckResult": {
+    "properties": {
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "passed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Passed"
+     }
+    },
+    "required": [
+     "n",
+     "name",
+     "passed"
+    ],
+    "title": "CheckResult",
+    "type": "object"
+   },
+   "Count": {
+    "properties": {
+     "early": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "right": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "wrong": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "right",
+     "early",
+     "wrong"
+    ],
+    "title": "Count",
+    "type": "object"
+   },
+   "DataCheck": {
+    "properties": {
+     "failed": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Failed",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "passed": {
+      "title": "Passed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "passed",
+     "failed"
+    ],
+    "title": "DataCheck",
+    "type": "object"
+   },
+   "Evidence": {
+    "properties": {
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceEdge"
+      },
+      "title": "Edges",
+      "type": "array"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "start": {
+      "title": "Start",
+      "type": "number"
+     }
+    },
+    "required": [
+     "nodes",
+     "edges",
+     "start"
+    ],
+    "title": "Evidence",
+    "type": "object"
+   },
+   "EvidenceEdge": {
+    "properties": {
+     "firstDay": {
+      "title": "Firstday",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "source",
+     "target",
+     "firstDay"
+    ],
+    "title": "EvidenceEdge",
+    "type": "object"
+   },
+   "EvidenceNode": {
+    "properties": {
+     "frozenDay": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frozenday"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "centre",
+       "frozen",
+       "exchange",
+       "counterparty"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "role",
+     "label",
+     "frozenDay",
+     "x",
+     "y"
+    ],
+    "title": "EvidenceNode",
+    "type": "object"
+   },
+   "Framing": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FramingData"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "Framing",
+    "type": "object"
+   },
+   "FramingData": {
+    "properties": {
+     "framed": {
+      "additionalProperties": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "title": "Framed",
+      "type": "object"
+     },
+     "medianCost": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Mediancost",
+      "type": "object"
+     },
+     "meter": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Meter"
+     }
+    },
+    "required": [
+     "framed",
+     "medianCost",
+     "meter"
+    ],
+    "title": "FramingData",
+    "type": "object"
+   },
+   "Funnel": {
+    "properties": {
+     "aboveLine": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aboveline"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     },
+     "scored": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scored"
+     },
+     "screened": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Screened"
+     }
+    },
+    "required": [
+     "active",
+     "screened",
+     "scored",
+     "aboveLine"
+    ],
+    "title": "Funnel",
+    "type": "object"
+   },
+   "Grid": {
+    "properties": {
+     "grid": {
+      "items": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "title": "Grid",
+      "type": "array"
+     },
+     "types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Types",
+      "type": "array"
+     }
+    },
+    "required": [
+     "types",
+     "grid"
+    ],
+    "title": "Grid",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "properties": {
+     "dataChecks": {
+      "items": {
+       "$ref": "#/components/schemas/DataCheck"
+      },
+      "title": "Datachecks",
+      "type": "array"
+     },
+     "keptModel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/KeptModel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lastBigQueryRun": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QueryRun"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lock": {
+      "$ref": "#/components/schemas/Lock"
+     },
+     "tronGridCallsToday": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Calls"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "lock",
+     "keptModel",
+     "dataChecks",
+     "lastBigQueryRun",
+     "tronGridCallsToday"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "HonestCounts": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "$ref": "#/components/schemas/Count"
+        },
+        "propertyNames": {
+         "enum": [
+          "100",
+          "500",
+          "1000"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "HonestCounts",
+    "type": "object"
+   },
+   "Interval": {
+    "properties": {
+     "hi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hi"
+     },
+     "lo": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lo"
+     },
+     "mid": {
+      "title": "Mid",
+      "type": "number"
+     }
+    },
+    "required": [
+     "mid",
+     "lo",
+     "hi"
+    ],
+    "title": "Interval",
+    "type": "object"
+   },
+   "KeptModel": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "sha256"
+    ],
+    "title": "KeptModel",
+    "type": "object"
+   },
+   "LeadTimeRow": {
+    "properties": {
+     "checklist": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "moment": {
+      "title": "Moment",
+      "type": "string"
+     },
+     "single": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "moment",
+     "label",
+     "model",
+     "single",
+     "checklist"
+    ],
+    "title": "LeadTimeRow",
+    "type": "object"
+   },
+   "LeadTimes": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/LeadTimeRow"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "LeadTimes",
+    "type": "object"
+   },
+   "Lock": {
+    "properties": {
+     "recorded": {
+      "title": "Recorded",
+      "type": "boolean"
+     },
+     "sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sha256"
+     }
+    },
+    "required": [
+     "recorded",
+     "sha256"
+    ],
+    "title": "Lock",
+    "type": "object"
+   },
+   "QueryRun": {
+    "properties": {
+     "bytesBilled": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bytesbilled"
+     },
+     "purpose": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purpose"
+     },
+     "utc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Utc"
+     }
+    },
+    "required": [
+     "utc",
+     "purpose",
+     "bytesBilled"
+    ],
+    "title": "QueryRun",
+    "type": "object"
+   },
+   "Reveal": {
+    "properties": {
+     "listDate": {
+      "title": "Listdate",
+      "type": "string"
+     },
+     "root": {
+      "title": "Root",
+      "type": "string"
+     },
+     "wallet": {
+      "title": "Wallet",
+      "type": "string"
+     }
+    },
+    "required": [
+     "wallet",
+     "listDate",
+     "root"
+    ],
+    "title": "Reveal",
+    "type": "object"
+   },
+   "SetRow": {
+    "properties": {
+     "auroc": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "key": {
+      "enum": [
+       "A",
+       "B"
+      ],
+      "title": "Key",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "auroc"
+    ],
+    "title": "SetRow",
+    "type": "object"
+   },
+   "Sets": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/SetRow"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "Sets",
+    "type": "object"
+   },
+   "StarMap": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/StarPoint"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "StarMap",
+    "type": "object"
+   },
+   "StarPoint": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "x",
+     "y"
+    ],
+    "title": "StarPoint",
+    "type": "object"
+   },
+   "Trial": {
+    "properties": {
+     "funnel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Funnel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "heldOut": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heldout"
+     },
+     "kind": {
+      "enum": [
+       "trial",
+       "demonstration",
+       "verdict pending"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "enum": [
+       "so far",
+       "final"
+      ],
+      "title": "Label",
+      "type": "string"
+     },
+     "lists": {
+      "items": {
+       "$ref": "#/components/schemas/TrialList"
+      },
+      "title": "Lists",
+      "type": "array"
+     },
+     "reveals": {
+      "items": {
+       "$ref": "#/components/schemas/Reveal"
+      },
+      "title": "Reveals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "lists",
+     "funnel",
+     "heldOut",
+     "reveals"
+    ],
+    "title": "Trial",
+    "type": "object"
+   },
+   "TrialList": {
+    "properties": {
+     "bitcoinBlock": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bitcoinblock"
+     },
+     "cutoff": {
+      "title": "Cutoff",
+      "type": "string"
+     },
+     "daysElapsed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dayselapsed"
+     },
+     "earlyHitsSoFar": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Earlyhitssofar"
+     },
+     "hitsSoFar": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hitssofar"
+     },
+     "listDate": {
+      "title": "Listdate",
+      "type": "string"
+     },
+     "root": {
+      "title": "Root",
+      "type": "string"
+     },
+     "sealUtc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sealutc"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "listDate",
+     "cutoff",
+     "sealUtc",
+     "root",
+     "bitcoinBlock",
+     "size",
+     "daysElapsed",
+     "hitsSoFar",
+     "earlyHitsSoFar"
+    ],
+    "title": "TrialList",
+    "type": "object"
+   },
+   "TypeGrid": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Grid"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "TypeGrid",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Verdict": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/VerdictData"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "Verdict",
+    "type": "object"
+   },
+   "VerdictData": {
+    "properties": {
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+     },
+     "failed": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Failed",
+      "type": "array"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "sentence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sentence"
+     }
+    },
+    "required": [
+     "checks",
+     "sentence",
+     "failed",
+     "note"
+    ],
+    "title": "VerdictData",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "Precomputed results for the dashboard (plan 7.1). Read-only.",
+  "title": "FrostLine read-only API",
+  "version": "1"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/evidence/{wallet}": {
+   "get": {
+    "operationId": "evidence",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "wallet",
+      "required": true,
+      "schema": {
+       "title": "Wallet",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Evidence"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "404": {
+      "description": "Shown for wallets Tether has frozen only"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/results/framing": {
+   "get": {
+    "operationId": "results_framing",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Framing"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Framing"
+   }
+  },
+  "/api/results/honest-counts": {
+   "get": {
+    "operationId": "results_honest_counts",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HonestCounts"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Honest Counts"
+   }
+  },
+  "/api/results/lead-times": {
+   "get": {
+    "operationId": "results_lead_times",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadTimes"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Lead Times"
+   }
+  },
+  "/api/results/sets": {
+   "get": {
+    "operationId": "results_sets",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sets"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Sets"
+   }
+  },
+  "/api/results/star-map": {
+   "get": {
+    "operationId": "results_star_map",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StarMap"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Star Map"
+   }
+  },
+  "/api/results/type-grid": {
+   "get": {
+    "operationId": "results_type_grid",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TypeGrid"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Type Grid"
+   }
+  },
+  "/api/results/verdict": {
+   "get": {
+    "operationId": "results_verdict",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Verdict"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Verdict"
+   }
+  },
+  "/api/trial": {
+   "get": {
+    "operationId": "trial",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Trial"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Trial"
+   }
+  }
+ }
+}
