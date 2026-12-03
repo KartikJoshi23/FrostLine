@@ -21,7 +21,7 @@ The dashboard is specified in section 7.3 of the plan. Build it as specified, an
 1. Catch up: read the files above and report where the project stands.
 2. Plan the next task named in `progress.md`, or the task I give you, within the plan.
 3. Build and test that one task, after my go-ahead.
-4. Hand over: update `progress.md`, commit and push your branch, and stop.
+4. Hand over: update `progress.md`, commit, pull `main`, push straight to `main`, and stop.
 
 ## Non-Negotiable Rules
 - Every claim about prior work, tools, datasets, and numbers must come from a source you have actually read. Give links. If you cannot verify something, say so. Never invent a paper, a tool, a result, or a link.
@@ -60,7 +60,7 @@ The dashboard is specified in section 7.3 of the plan. Build it as specified, an
 ⏸ Stop after the plan. Wait for "go ahead".
 
 ### Step 3: Build and Test
-- Work on a branch named after the phase (for example `p4/tempo-features`), never on `main`.
+- Work on `main` itself, with no branches or pull requests (Kartik, 3 December 2026). Pull `main` before starting and again before pushing.
 - Write the tests first wherever the plan defines a check. Keep commits small and clear.
 - Run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`; for dashboard work, also `pnpm lint`, `pnpm test` and `pnpm build` in `dashboard/`. Everything must pass, and the pre-commit hooks must pass on every commit. Report failures as they are, with the output.
 - ⛔ Stop at every gate named in Step 2 and wait for my approval before crossing it.
@@ -69,7 +69,7 @@ The dashboard is specified in section 7.3 of the plan. Build it as specified, an
 
 ### Step 4: Hand Over
 - Update `progress.md`: the snapshot, the phase board, the quotas, and a new entry at the top of the session log (date, who, laptop, what was done, files, tests and results, decisions and who made them, blockers, the exact next step).
-- Commit the work and `progress.md` together, push the branch, and open a pull request that names the plan sections it implements.
+- Commit the work and `progress.md` together, with a message that names the plan sections it implements; run the tests, pull `main`, and push straight to `main`.
 - Report what changed, what was tested, and what is not done.
 
 ⏸ Stop. Do not start another task without my instruction.

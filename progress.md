@@ -11,6 +11,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 - **Prompt for every new Claude Code session:** `collaborator-prompt.md`.
 - **Final presentation: Tuesday 15 December 2026.** Day-by-day schedule: plan 9.2.
 - **Decisions are Kartik's alone** (2 December 2026): who does what, every row of section 9, and the OPEN items of the analysis lock draft. The team, and the collaborator laptop, do development only: keep each open choice as a setting, do not decide it, and list any choice the plan does not fix in the session log for Kartik. Claude never assigns who does what.
+- **No pull requests** (3 December 2026, Kartik): both laptops work on `main` itself. Pull `main` before starting and again before pushing, run the tests, then push straight to `main`; no branches, no pull requests. On a conflict in this file, keep both sides. This replaces any instruction to start a branch or open a pull request.
 
 ---
 
@@ -25,7 +26,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. P5 comes before the analysis lock (target 4 December, latest 6 December), so the lock date is at risk; each day it slips costs one live list (plan 9.2). Revised dates are a team decision (section 9) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
 | Blockers | CI's python job fails on `main` since 2 December, 17:42 UTC (PyTorch not installed in CI; section 5, "Known errors"). The fix is committed on the collaborator laptop (branch `ci/install-extras`), but GitHub refused its push: a change under `.github/workflows/` needs a sign-in with the `workflow` scope (known error 11). The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December Pull request #19 was merged on 3 December, 07:35 UTC; CI passes on `main` since |
-| Last updated | 3 December 2026, collaborator laptop, Claude Code session (P13: the report tables and the slide inputs) |
+| Last updated | 3 December 2026, master laptop, Claude Code session (pull requests #17, #20 and #24 merged straight into `main`; no more pull requests) |
 
 ## 2. Gates and approvals
 
@@ -69,6 +70,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | 3 Dec 2026 | Start P13 on the collaborator laptop: the report tables and the slide inputs | Collaborator laptop session (Samuel Alex) | "Yes, start P13" |
 | 3 Dec 2026 | Next on the collaborator laptop: scene 5's numbers in P5's Test report | Collaborator laptop session (Samuel Alex) | "Scene 5 numbers", chosen from the work this laptop can do without the master laptop |
 | 3 Dec 2026 | Next on the collaborator laptop: scene 4's results | Collaborator laptop session (Samuel Alex) | "Scene 4 results", chosen from the work this laptop can do without the master laptop |
+| 3 Dec 2026 | **No more pull requests**: #17, #20 and #24 merged straight into `main` with their conflicts resolved; from now on both laptops push straight to `main` | Kartik | "Still all the conflicts are not solved, just solve everything together, cannot afford to waste so much time to solve such conflicts, as we need to move ahead with the development part. Better do not create such PRs, directly push to repo without such PRs, if possible than do it like directly push to main." |
 | – | Ollama model download (about 2.5 GB) | – | Not given; needed in P9 |
 | – | Analysis lock | – | Target 4 December, latest 6 December |
 | – | Live lists count as a trial | – | Only if the verdict is "Useful early warning" |
@@ -138,7 +140,7 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 **Set up another laptop:** follow `collaborator-setup.md` (tools, code, TronGrid key, BigQuery sandbox, data downloads and checks).
 
 **Hand-over to the collaborator's laptop (1 December 2026)**
-1. Clone https://github.com/KartikJoshi23/FrostLine and stay on `main`, which now includes P1. Start each new phase on its own branch (for example `p2/benchmark`).
+1. Clone https://github.com/KartikJoshi23/FrostLine and stay on `main`, which now includes P1. Work on `main` itself: no branches or pull requests (from 3 December 2026).
 2. Set the laptop up with `collaborator-setup.md`, sections 1 to 3. Put your own TronGrid key in `.env` (never commit it); the P1 pull and P10 use it.
 3. Data is not in git. Download it with `collaborator-setup.md`, section 5: twelve manual links, then the P1 commands, which pull TronGrid and the OFAC history and build the rest. The pull reads TronGrid up to the new date, so `frostline.manifest verify` lists changed files on this laptop; that is expected (the build still checks the audited numbers at the 24 November cut-off). The official data copy stays on the master laptop.
 4. P0 on this laptop: the BigQuery sandbox (`collaborator-setup.md`, section 4; one Google Cloud account per person; the sandbox has 10 GiB of lifetime storage), the sizing query and the BigQuery delay check. Record the bytes scanned in section 7. Then prepare P3's dry run and show its size for approval. ⛔ The main pull needs that approval and runs on the master laptop.
@@ -146,7 +148,7 @@ The groups of work are in plan 9.3. Phase and work-package owners are written he
 
 **Work the collaborator laptop can continue (2 December 2026)**
 
-Only the master laptop holds the main pull, the features and the models. On the collaborator laptop, code is built and tested on made-up data, as for P4 and P5. Start each item on its own branch from the latest `main`, and pull `main` before editing this file.
+Only the master laptop holds the main pull, the features and the models. On the collaborator laptop, code is built and tested on made-up data, as for P4 and P5. Work on `main` itself: pull it before starting and again before pushing, and push straight to `main` (no branches or pull requests, from 3 December 2026).
 
 | # | Work | Plan | Notes |
 |---|---|---|---|
@@ -261,6 +263,20 @@ The page was presented on 26 November 2026 and has not changed since. In each ro
 | ⛔ Download the FATF report (2026, targeted report on stablecoins and unhosted wallets; the brief cites it), so that the checklist baseline's rules can be checked against the wording of its Annex A. Until then they follow the plan's mapping only (3.1) | Kartik |
 
 ## 10. Session log (newest first)
+
+### 3 December 2026, evening · master laptop · Claude Code session · open pull requests merged into `main`; no more pull requests
+
+- **Asked:** "Updates have been pushed from the collaborator so fetch them and also there are some conflicts in the pr which mostly we can only solve so solve them"; then "Still all the conflicts are not solved, just solve everything together, cannot afford to waste so much time to solve such conflicts, as we need to move ahead with the development part. Better do not create such PRs, directly push to repo without such PRs, if possible than do it like directly push to main."
+- **Done:**
+  - Conflicts resolved in pull requests #15, #16, #17, #20 and #24, keeping both sides: `progress.md` each time, and `pipelines/definitions.py`, where P6, P7 and P8 each add their steps (all six kept).
+  - #22 and #23 had been merged into `p11/dashboard` after #14 took that branch into `main`, so they were missing from `main`; #24 carried them over.
+  - Kartik merged #15 (P6) and #16 (P7). #24 (P11, P13), #20 (P5, with #21) and #17 (P8) were then merged straight into `main` from the master laptop, so GitHub shows them as merged.
+  - From now on there are no branches or pull requests: the header of this file, section 5, `collaborator-prompt.md` and `collaborator-setup.md` now say to pull `main`, run the tests and push straight to `main`.
+- **Checks run:** on the merged `main`: ruff, pytest (354 passed), the safety scan, and the dashboard's lint, tests (30 passed) and build.
+- **Not done:** the phase board and section 5 still call some of this work "in review" on its branch; all of it is now in `main`.
+- **Decisions:** Kartik: no more pull requests; both laptops push straight to `main`.
+- **Files:** `progress.md`, `collaborator-prompt.md`, `collaborator-setup.md`; the merges.
+- **Next step:** development (section 5), pushed straight to `main`.
 
 ### 3 December 2026, afternoon · collaborator laptop · Claude Code session · P13: the report tables and the slide inputs
 

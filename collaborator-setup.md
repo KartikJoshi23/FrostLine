@@ -31,7 +31,7 @@ pnpm test
 cd ..
 ```
 
-Both test runs must pass. Always use `uv sync --locked --all-extras`, because plain `uv sync` removes the optional groups. Start each new phase on its own branch, for example `git switch -c p2/benchmark`.
+Both test runs must pass. Always use `uv sync --locked --all-extras`, because plain `uv sync` removes the optional groups. Work on `main` itself: pull it before starting and again before pushing; no branches or pull requests (from 3 December 2026).
 
 ## 3. TronGrid API key (free, one per person)
 
@@ -120,5 +120,5 @@ Never run `manifest build` on this laptop, and never commit `data/MANIFEST.csv` 
 ## 6. Working on this laptop
 
 - Start every Claude Code session with `collaborator-prompt.md`. It reads `progress.md` first.
-- Work on a branch and push only code and documents. The safety hook blocks data, `.env` and keys; never bypass it.
+- Work on `main` and push only code and documents. The safety hook blocks data, `.env` and keys; never bypass it.
 - Official runs and steps happen only on the master laptop. Results from this laptop are for development and checks, not for the reports.
