@@ -1,6 +1,7 @@
 """P5: models on Learn, tuning, the warning line and the screen on Tune (plan 3.3, 6.6, 6.7, 6.9).
 
     uv run python -m frostline.models.p5 tune    # Learn and Tune, before the lock
+    uv run python -m frostline.models.p5 lines   # lines for 100 and 500 a month, before the lock
     uv run python -m frostline.models.p5 test    # refused until the analysis lock is recorded
 
 Tune, before the lock:
@@ -14,7 +15,10 @@ Tune, before the lock:
    warnings a month and counts its right warnings. The kept model is the candidate with the most
    (agreed 25 November 2026), its line is the warning line, and the screen (6.9) is the screen
    number that keeps the most of its right warnings within 3,000 wallets a day. Daily scoring
-   knows no moment, so the replay uses the early form of a feature set.
+   knows no moment, so the replay uses the early form of a feature set. The kept model's lines for
+   100 and 500 warnings a month (6.2, 6.7) are set on the same days the same way. `lines` adds them
+   to a Tune report written before they were, scoring the Tune days with the kept model's saved
+   file (nothing is refitted), and only if the main line comes out the same.
 5. reports/p5_tune.json holds aggregates only; the fitted models go to data/final/models/ with
    their SHA-256 (never committed); each fit is recorded in MLflow (data/mlflow).
 
@@ -209,6 +213,7 @@ def tune(
         zoo.CANDIDATES, key=lambda n: (judged[n]["right"], models["with_balance"][n][2] or -1)
     )
     screen = replay.screen(rows, warnings[kept], registry)
+    lines_by_budget = budget_lines(rows, kept, days)
 
     models_dir.mkdir(parents=True, exist_ok=True)
     fingerprints = {}
@@ -233,6 +238,7 @@ def tune(
             "feature_set": "with_balance",
             "params": models["with_balance"][kept][1],
             "line": judged[kept]["line"],
+            "lines": lines_by_budget,
             "file_sha256": fingerprints[f"{kept}-with_balance.joblib"],
         },
         "screen": {"choice": replay.best_screen(screen), "by_number": screen},
@@ -244,6 +250,72 @@ def tune(
         "model_sha256": fingerprints,
         "code_version": _code_version(),
     }
+    return report
+
+
+def budget_lines(rows: pl.DataFrame, column: str, days: list) -> dict:
+    """The line for each workload of 6.2 and 6.7 (1,000 warnings a month, and 100 and 500), set on
+    the replay's days, with the warnings a month it gives there."""
+    r = replay.rules()
+    out = {}
+    for budget in sorted({*r["per_month_variants"], r["per_month"]}):
+        line = replay.line_for(rows, column, days, budget)
+        out[str(budget)] = {
+            "line": line,
+            "per_month": replay.per_month(replay.warn(rows, column, line), days),
+        }
+    return out
+
+
+def lines(
+    out_dir: Path = build.OUT,
+    transfers_dir: Path | None = None,
+    registry_path: Path = build.REGISTRY,
+    edges: pl.DataFrame | None = None,
+    models_dir: Path = MODELS,
+    tune_report: Path | None = None,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> dict:
+    """The Tune report with the kept model's lines for every workload added (module notes, step 4).
+    Refused once the analysis lock is recorded, which fixes the lines (6.6); refused too if the
+    data or the kept model's file differ from the Tune run's, or if the main line does not come out
+    the same. Returns the report; writes nothing."""
+    if build.lock_recorded(lock, progress):
+        raise PermissionError(
+            "the analysis lock is recorded and fixes the warning lines; they are set before it "
+            "(plan 6.6)"
+        )
+    report = json.loads((tune_report or REPORT).read_text(encoding="utf-8"))
+    kept = report["kept_model"]
+    folder = transfers_dir or clean.OUT
+    data_files = {
+        "observations": out_dir / "observations.parquet",
+        "features_learn": out_dir / "features-learn.parquet",
+        "features_tune": out_dir / "features-tune.parquet",
+        "transfers": folder / "transfers.parquet",
+    }
+    changed = [k for k, p in data_files.items() if _sha256(p) != report["data_sha256"].get(k)]
+    if changed:
+        raise ValueError(f"the data differ from the Tune run's: {', '.join(changed)}")
+    model_file = models_dir / f"{kept['name']}-{kept['feature_set']}.joblib"
+    if _sha256(model_file) != kept["file_sha256"]:
+        raise ValueError(f"{model_file.name} differs from the file the Tune report fingerprinted")
+    registry = pl.read_parquet(registry_path)
+    days = replay.split_days("tune")
+    rows = replay.score(
+        days,
+        pl.read_parquet(folder / "transfers.parquet"),
+        registry,
+        pl.read_parquet(folder / "guarded.parquet"),
+        build.local_facts(kg.load_edges() if edges is None else edges),
+        "tune",
+        {kept["name"]: (joblib.load(model_file), kept["feature_set"])},
+    )
+    got = budget_lines(rows, kept["name"], days)
+    if got[str(replay.rules()["per_month"])]["line"] != kept["line"]:
+        raise ValueError("the main line does not come out as in the Tune report; nothing is added")
+    report["kept_model"]["lines"] = got
     return report
 
 
@@ -374,6 +446,7 @@ def test(
         return out
 
     better = checks.better(outcomes(rows, "with_balance"), n=n)
+    honest = honest_counts(rows, main, line, main_warnings, tuned, registry, days, n)
     judged = replay.judged_warnings(main_warnings, registry, days)
     scored = float(rows.filter(pl.col("status") == "scored")["weight"].sum())
     useful = checks.useful(judged, registry, scored, n)
@@ -445,10 +518,35 @@ def test(
             "per_month": budget,
             **replay.judge(main_warnings, rows, registry, days),
         },
+        "honest_count": honest,
         "rq1_against_set_b": differences,
         "rq2_at_or_above_line_by_moment": lead,
         "statement": STATEMENT,
     }
+
+
+def honest_counts(rows, column, line, main_warnings, tuned, registry, days, n=None) -> dict:
+    """Scene 5 on Test: the honest count (replay.honest_count) at the main line and at the lines
+    for the other workloads that the Tune step set. A workload without a Tune line is None: its
+    line is never set on Test."""
+    r = replay.rules()
+    tune_lines = tuned["kept_model"].get("lines") or {}
+    out = {}
+    for budget in sorted({*r["per_month_variants"], r["per_month"]}):
+        key = str(budget)
+        if budget == r["per_month"]:
+            at, warnings = line, main_warnings
+        elif key in tune_lines:
+            at = tune_lines[key]["line"]
+            warnings = replay.warn(rows, column, at)
+        else:
+            out[key] = None
+            continue
+        judged = replay.judged_warnings(warnings, registry, days)
+        out[key] = {"line": at, "per_month": replay.per_month(warnings, days)} | (
+            replay.honest_count(judged, registry, n)
+        )
+    return out
 
 
 def by_moment_test(models: dict, clean_models: dict, table: pl.DataFrame, kept: str) -> dict:
@@ -471,12 +569,18 @@ def main(argv: list[str] | None = None) -> int:
             f"kept model: {k['name']} (line {k['line']:.6f}); screen: {report['screen']['choice']}"
         )
         return 0
+    if args == ["lines"]:
+        report = lines()
+        write_report(report)
+        for budget, v in report["kept_model"]["lines"].items():
+            print(f"{budget} warnings a month: line {v['line']:.6f}, {v['per_month']:.0f} a month")
+        return 0
     if args == ["test"]:
         report = test()
         write_report(report, TEST_REPORT)
         print(f"verdict: {report['verdict']}")
         return 0
-    print("usage: python -m frostline.models.p5 tune|test")
+    print("usage: python -m frostline.models.p5 tune|lines|test")
     return 2
 
 

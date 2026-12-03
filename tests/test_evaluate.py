@@ -128,6 +128,44 @@ def test_warnings_and_votes_are_judged_by_the_rules_of_rq2():
     assert dict(leads.select("wallet", "lead_days").drop_nulls().iter_rows()) == {v1: 15.0, v2: 3.0}
 
 
+def test_the_honest_count_per_1000_warnings_with_batch_bands():
+    v1, v2, v3, x, r = plain(5, skip=1000)
+    registry = registry_of(
+        [
+            (v1, utc(2025, 11, 20), None, 1),
+            (v2, utc(2025, 11, 25), None, 1),  # the same freeze batch as v1
+            (v3, utc(2025, 12, 8), None, 2),
+            (r, None, None, None),
+        ]
+    )
+    warnings = pl.DataFrame(
+        [
+            (v1, utc(2025, 11, 5), 1.0, True),  # 15 days before its vote: right and early
+            (v2, utc(2025, 11, 22), 1.0, True),  # 3 days before: right, not early
+            (v3, utc(2025, 12, 1), 1.0, True),  # 7 days before: right and early
+            (x, utc(2025, 11, 1), 600.0, False),  # a comparison wallet: wrong
+            (r, utc(2025, 10, 10), 1.0, True),  # never voted on: wrong
+        ],
+        schema={"wallet": pl.String, "t": TS, "weight": pl.Float64, "in_registry": pl.Boolean},
+        orient="row",
+    )
+    judged = replay.judged_warnings(warnings, registry, DAYS)
+    got = replay.honest_count(judged, registry, n=200)
+    assert got["warnings_judged"] == 5 and got["units"] == 4  # v1 and v2 move together
+    total = 3 + 601
+    assert got["right"]["value"] == pytest.approx(1000 * 3 / total, abs=1e-6)
+    assert got["early"]["value"] == pytest.approx(1000 * 2 / total, abs=1e-6)
+    assert got["wrong"]["value"] == pytest.approx(1000 * 601 / total, abs=1e-6)
+    for name in ("right", "early", "wrong"):
+        assert got[name]["low"] <= got[name]["value"] <= got[name]["high"]
+    assert replay.honest_count(judged.clear(), registry) == {
+        "warnings_judged": 0,
+        "right": None,
+        "early": None,
+        "wrong": None,
+    }
+
+
 def test_the_screen_keeps_each_days_highest_wallets_up_to_the_cap():
     a, b, c, v = plain(4, skip=980)
     day = DAYS[40]

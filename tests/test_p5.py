@@ -69,6 +69,11 @@ def test_tune_keeps_a_model_and_sets_its_line_and_the_screen(tuned):
     best = max(r["tune_replay"][n]["right"] for n in zoo.CANDIDATES)
     assert r["tune_replay"][kept["name"]]["right"] == best
     assert set(r["settings"]) == {"with_balance", "without_balance_near", "without_balance_early"}
+    # The lines for 100 and 500 warnings a month are set on the same days the same way (6.2, 6.7).
+    lines = kept["lines"]
+    assert set(lines) == {"100", "500", "1000"} and lines["1000"]["line"] == kept["line"]
+    assert lines["100"]["line"] >= lines["500"]["line"] >= lines["1000"]["line"]
+    assert all(v["per_month"] <= int(budget) for budget, v in lines.items())
 
 
 def test_tune_writes_fingerprinted_models_and_no_address(tuned):
@@ -88,6 +93,37 @@ def test_mlflow_records_every_fit(tuned):
     )
 
 
+def recorded_lock(folder):
+    lock = folder / "analysis-lock.md"
+    lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
+    progress = folder / "progress.md"
+    progress.write_text(f"Lock {hashlib.sha256(lock.read_bytes()).hexdigest()}\n", encoding="utf-8")
+    return lock, progress
+
+
+def test_lines_adds_the_workload_lines_to_an_earlier_tune_report_before_the_lock(
+    p4, tuned, tmp_path
+):
+    earlier = json.loads(tuned.path.read_text(encoding="utf-8"))
+    del earlier["kept_model"]["lines"]  # a Tune report written before the lines were set
+    path = tmp_path / "p5_tune.json"
+    path.write_text(json.dumps(earlier), encoding="utf-8")
+    models = tuned.root / "models"
+    no_lock = {"lock": tmp_path / "no-lock.md", "progress": p4.progress}
+    report = p5.lines(**common(p4), models_dir=models, tune_report=path, **no_lock)
+    assert report["kept_model"]["lines"] == tuned.report["kept_model"]["lines"]
+    assert {k: v for k, v in report.items() if k != "kept_model"} == {
+        k: v for k, v in earlier.items() if k != "kept_model"
+    }
+    lock, progress = recorded_lock(tmp_path)
+    with pytest.raises(PermissionError):
+        p5.lines(**common(p4), models_dir=models, tune_report=path, lock=lock, progress=progress)
+    earlier["kept_model"]["file_sha256"] = "0" * 64  # not the file the Tune run wrote
+    path.write_text(json.dumps(earlier), encoding="utf-8")
+    with pytest.raises(ValueError, match="differs"):
+        p5.lines(**common(p4), models_dir=models, tune_report=path, **no_lock)
+
+
 def test_the_test_step_waits_for_the_lock(p4, tuned, tmp_path):
     with pytest.raises(PermissionError):
         p5.test(
@@ -100,10 +136,7 @@ def test_the_test_step_waits_for_the_lock(p4, tuned, tmp_path):
 
 
 def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
-    lock = tmp_path / "analysis-lock.md"
-    lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
-    progress = tmp_path / "progress.md"
-    progress.write_text(f"Lock {hashlib.sha256(lock.read_bytes()).hexdigest()}\n", encoding="utf-8")
+    lock, progress = recorded_lock(tmp_path)
     r = p5.test(
         **common(p4),
         models_dir=tuned.root / "models",
@@ -128,4 +161,10 @@ def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
     }
     assert set(r["check_4_strong"]["quarters"]) == {"Q1", "Q2", "Q3", "Q4"}
     assert r["statement"].startswith("A freeze is an issuer decision.")
+    # Scene 5: right, early and wrong per 1,000 warnings at the three Tune lines (7.3.2).
+    honest = r["honest_count"]
+    assert set(honest) == {"100", "500", "1000"}
+    for budget, v in honest.items():
+        assert v["line"] == tuned.report["kept_model"]["lines"][budget]["line"]
+        assert set(v) >= {"per_month", "warnings_judged", "right", "early", "wrong"}
     assert not ADDRESS.search(json.dumps(r, default=str))
