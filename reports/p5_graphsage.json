@@ -1,0 +1,83 @@
+{
+ "rule": "On Tune, at seven days, GraphSAGE's AUPRC must beat LightGBM's, with the lower bound of the paired batch bootstrap above zero (plan 3.3). Otherwise it is reported as tested and dropped.",
+ "moment": "7d",
+ "feature_set": "with_balance",
+ "version": "full",
+ "graph": {
+  "hops": 1,
+  "window_days": 90,
+  "neighbours_at_most": 25,
+  "neighbour_features": [
+   "usdt_in",
+   "usdt_out",
+   "transfers_in",
+   "transfers_out",
+   "days_since",
+   "planted",
+   "frozen_by_t"
+  ],
+  "learn": {
+   "mean_neighbours": 6.106,
+   "share_without_neighbours": 0.0
+  },
+  "tune_7d": {
+   "mean_neighbours": 6.41,
+   "share_without_neighbours": 0.0
+  }
+ },
+ "settings": {
+  "layers": 1,
+  "aggregation": "mean",
+  "hidden": 32,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "passes": 15,
+  "min_steps": 1500
+ },
+ "lightgbm_params": {
+  "num_leaves": 15
+ },
+ "tune_7d": {
+  "rows": 7127,
+  "frozen_rows": 286,
+  "auprc": {
+   "lightgbm": {
+    "value": 0.743079,
+    "low": 0.669521,
+    "high": 0.805375
+   },
+   "graphsage": {
+    "value": 0.733816,
+    "low": 0.660052,
+    "high": 0.800298
+   }
+  },
+  "auroc": {
+   "lightgbm": {
+    "value": 0.983389,
+    "low": 0.976682,
+    "high": 0.988487
+   },
+   "graphsage": {
+    "value": 0.982339,
+    "low": 0.975288,
+    "high": 0.987832
+   }
+  },
+  "auprc_change": {
+   "value": -0.009263,
+   "low": -0.037009,
+   "high": 0.017705
+  },
+  "resamples": 1000,
+  "units": 23268
+ },
+ "kept": false,
+ "result": "tested and dropped: it does not beat LightGBM under the rule",
+ "code_version": "124026f61ad787db3e39f62d06335f19c2665f64"
+}

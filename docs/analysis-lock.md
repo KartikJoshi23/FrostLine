@@ -27,7 +27,7 @@ Values on the day of this draft. They are checked again on the lock day.
 | Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then only the sealing code `src/frostline/trial/` was added (pull request #9); it scores nothing. **OPEN:** on the lock day, the commit of `main` that the Test step runs on |
 | `config/settings.toml` | `8e2cd7224d2f09481ea720ee5f2b4505c388fc028510617763be49fd2ec8d83e` |
 | `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
-| P6 to P8 on Learn and Tune, 3 December (`reports/p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json`, `p8_clusters.json`) | Taken on the lock day: P7 and P8 may run again before it (scene 7's meter; list F) |
+| GraphSAGE on Tune and P6 to P8 on Learn and Tune, 3 December (`reports/p5_graphsage.json`, `p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json`, `p8_clusters.json`) | Taken on the lock day: P7 and P8 may run again before it (scene 7's meter; list F) |
 | Seed list, fixed 26 November 2026 | `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` |
 
 **Data** (`data/interim/`, as in `data/MANIFEST.csv`; never committed):
@@ -104,7 +104,7 @@ Every model is fitted on the Learn months (Full version, with learning weights).
 
 On the set without balance, LightGBM has 63 leaves near S and 15 at seven days or more; the other settings are as above.
 
-GraphSAGE (plan 3.3, level 5) has not been built as of this draft. If it does not pass its own rule on the Tune months before the lock, it is reported as not tested.
+GraphSAGE (plan 3.3, level 5) was built and tried on the Tune months on 3 December (`reports/p5_graphsage.json`). At seven days its AUPRC was 0.734 against LightGBM's 0.743; the change, -0.009, has a 95% interval from -0.037 to 0.018, whose lower bound is not above zero. So under its rule it is reported as tested and dropped, and the kept model stays LightGBM.
 
 **Kept model: LightGBM on the set with balance, 15 leaves, Full version, one model for all eight moments.** In the calendar replay of the Tune days, its line gave 816 warnings a month. Results at that line:
 
