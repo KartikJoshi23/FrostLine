@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/results/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results Replay */
+        get: operations["results_replay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/results/sets": {
         parameters: {
             query?: never;
@@ -400,6 +417,34 @@ export interface components {
             /** Utc */
             utc: string | null;
         };
+        /** Replay */
+        Replay: {
+            data: components["schemas"]["ReplayData"] | null;
+            /** Ready */
+            ready: boolean;
+            /** Source */
+            source: string | null;
+        };
+        /** ReplayData */
+        ReplayData: {
+            /** Days */
+            days: number;
+            /** Line */
+            line: number;
+            /** Points */
+            points: components["schemas"]["ReplayPoint"][];
+        };
+        /** ReplayPoint */
+        ReplayPoint: {
+            /** Id */
+            id: string;
+            /** Later */
+            later: boolean;
+            /** Path */
+            path: (number | null)[];
+            /** X */
+            x: number;
+        };
         /** Reveal */
         Reveal: {
             /** Frozenutc */
@@ -675,6 +720,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadTimes"];
+                };
+            };
+        };
+    };
+    results_replay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Replay"];
                 };
             };
         };

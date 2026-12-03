@@ -55,6 +55,7 @@ def store(tmp_path):
         lock=tmp_path / "analysis-lock.md",
         progress=tmp_path / "progress.md",
         dist=tmp_path / "dist",
+        time_machine=tmp_path / "p5_time_machine.json",
     )
     paths.reports.mkdir()
     pl.DataFrame(
@@ -97,6 +98,7 @@ def test_results_wait_until_test_reports_exist(store):
     client = TestClient(create_api(store))
     for name in (
         "lead-times",
+        "replay",
         "honest-counts",
         "sets",
         "type-grid",
@@ -122,6 +124,7 @@ def test_results_from_test_reports(store):
         "check_4_strong": {"result": {"passed": False}},
         "verdict": {"verdict": "It is real and better, but not useful at this scale.", "row": 4},
         "test_replay": {"right_per_1000": 6.5},
+        "rq2_checklist_by_moment": {"7d": {"matched_sets": 9, "auroc": iv}, "1h": {"auroc": None}},
     }
     (store.reports / "p5_test.json").write_text(json.dumps(p5), "utf-8")
     p6 = {"grid_test": {"origin": {"grid": {
@@ -158,6 +161,8 @@ def test_results_from_test_reports(store):
     seven = next(r for r in lead["data"] if r["moment"] == "7d")
     assert lead["ready"] and seven["model"] == {"mid": 0.7, "lo": 0.65, "hi": 0.75}
     assert seven["single"] == {"mid": 0.6, "lo": None, "hi": None}
+    assert seven["checklist"] == {"mid": 0.7, "lo": 0.65, "hi": 0.75}
+    assert next(r for r in lead["data"] if r["moment"] == "1h")["checklist"] is None
     counts = client.get("/api/results/honest-counts").json()["data"]
     assert counts["1000"]["right"]["mid"] == 6.5 and counts["1000"]["wrong"]["mid"] == 993.5
     assert counts["1000"]["early"] is None
@@ -207,6 +212,27 @@ def test_honest_counts_read_the_test_steps_honest_count(store):
             "wrong": {"mid": 958.8, "lo": 946.5, "hi": 970.0},
         },
     }
+
+
+def test_the_time_machine_is_served_from_the_data_folder_and_names_no_wallet(store):
+    strip = {
+        "line": 0.95,
+        "days": 2,
+        "frozen_wallets": 1,
+        "comparison_wallets": 1,
+        "points": [
+            {"id": "p0", "later": False, "x": 0.4, "path": [0.1, None, 0.2]},
+            {"id": "p1", "later": True, "x": 0.7, "path": [0.97, 0.9, None]},
+        ],
+    }
+    store.time_machine.write_text(json.dumps(strip), "utf-8")
+    got = TestClient(create_api(store)).get("/api/results/replay")
+    assert got.json() == {
+        "ready": True,
+        "source": "data/final/p5_time_machine.json, the Test replay (kept out of git)",
+        "data": {k: strip[k] for k in ("line", "days", "points")},
+    }
+    assert never_frozen.check(create_api(store), {FROZEN, NEIGHBOUR}) == []
 
 
 def test_the_trial_answer_holds_public_facts_and_counts_only(store):

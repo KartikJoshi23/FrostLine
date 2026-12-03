@@ -84,6 +84,8 @@ const MOMENTS = ["90d", "60d", "30d", "14d", "7d", "3d", "1d", "1h"];
 const ORIGINS = ["OFAC", "other list", "none of the four lists"];
 const ROOT = "ab".repeat(32);
 
+const days91 = (f: (d: number) => number | null) => Array.from({ length: 91 }, (_, d) => f(d));
+
 /** Made-up results in the API's shapes, with the gaps a real result may have. */
 const MADE_UP: Results = {
   "lead-times": MOMENTS.map((moment, i) => ({
@@ -91,8 +93,19 @@ const MADE_UP: Results = {
     label: moment,
     model: band(0.6 + i * 0.03, 0.55 + i * 0.03, 0.65 + i * 0.03),
     single: band(0.58 + i * 0.01),
-    checklist: null,
+    checklist: i % 2 ? band(0.55 + i * 0.02) : null,
   })),
+  replay: {
+    line: 0.9,
+    days: 90,
+    points: [
+      { id: "p0", later: true, x: 0.2, path: days91((d) => (d < 30 ? 0.95 : 0.4)) },
+      { id: "p1", later: true, x: 0.5, path: days91((d) => (d < 10 ? 0.92 : null)) },
+      { id: "p2", later: true, x: 0.8, path: days91(() => 0.3) },
+      { id: "p3", later: false, x: 0.35, path: days91(() => 0.1) },
+      { id: "p4", later: false, x: 0.65, path: days91((d) => (d % 2 ? 0.2 : null)) },
+    ],
+  },
   "honest-counts": { "1000": { right: band(37), early: null, wrong: band(963) } },
   sets: [
     { key: "A", name: "Set A: population", auroc: band(0.88) },
@@ -252,7 +265,7 @@ test("the console shows every panel and the system health", async ({ page }) => 
 test.describe("with results ready", () => {
   // What each scene shows once the API's answers have arrived.
   const SHOWN: Record<number, string | RegExp> = {
-    4: "Some panels: sample data — not results",
+    4: /of 3 later-frozen wallets/, // 7 days before the vote, three are scored
     5: "This result sets the line for 1,000 warnings a month only.",
     6: "Type not known",
     7: "The simulated wallet's trace is not in this result.",
@@ -265,8 +278,7 @@ test.describe("with results ready", () => {
       const errors = await open(page, `/?scene=${n}`, "off", MADE_UP);
       await expect(page.getByText(shown).first()).toBeVisible();
       const text = await checkRules(page);
-      // Scene 4's replay strip has no result of its own yet, so that panel stays sample data.
-      expect(text.includes(SAMPLE)).toBe(n === "4");
+      expect(text.includes(SAMPLE)).toBe(false);
       expect(errors).toEqual([]);
     });
   }

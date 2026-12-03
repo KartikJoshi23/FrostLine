@@ -23,7 +23,7 @@ from typing import Any
 import polars as pl
 
 from frostline import kg
-from frostline.config import DATA, INTERIM, RAW, ROOT
+from frostline.config import DATA, FINAL, INTERIM, RAW, ROOT
 from frostline.features import build
 from frostline.trial import lists
 
@@ -65,6 +65,7 @@ class Paths:
     lock: Path = build.LOCK
     progress: Path = build.PROGRESS
     dist: Path = ROOT / "dashboard" / "dist"
+    time_machine: Path = FINAL / "p5_time_machine.json"  # written by p5 test; kept out of git
 
 
 def _read(path: Path) -> Any:
@@ -92,16 +93,18 @@ def p5_test(paths: Paths) -> dict | None:
 
 
 def lead_times(paths: Paths) -> dict:
-    """AUROC against Set B at the eight moments, with check 1's intervals (plan 6.7)."""
+    """AUROC against Set B at the eight moments, with check 1's intervals (plan 6.7), and the
+    checklist's on the same matched sets (rq2_checklist_by_moment)."""
     r = p5_test(paths)
     real = (r or {}).get("check_1_real_by_moment") or {}
+    checklist = (r or {}).get("rq2_checklist_by_moment") or {}
     rows = [
         {
             "moment": m,
             "label": LABEL[m],
             "model": _interval((real.get(m) or {}).get("auroc")),
             "single": _interval((real.get(m) or {}).get("auroc_single_number")),
-            "checklist": None,
+            "checklist": _interval((checklist.get(m) or {}).get("auroc")),
         }
         for m in MOMENTS
     ]
@@ -227,8 +230,19 @@ def framing(paths: Paths) -> dict:
     return _answer(data, "reports/p7_cost_to_frame.json, cost_to_frame_test")
 
 
+def replay_strip(paths: Paths) -> dict:
+    """Scene 4's time machine: already-frozen wallets on each day before their vote, beside their
+    Set B wallets, anonymous (replay.time_machine). It is kept with the data, not in git."""
+    strip = _read(paths.time_machine)
+    if not strip or not strip.get("points"):
+        return _answer(None, None)
+    data = {k: strip[k] for k in ("line", "days", "points")}
+    return _answer(data, "data/final/p5_time_machine.json, the Test replay (kept out of git)")
+
+
 RESULTS = {
     "lead-times": lead_times,
+    "replay": replay_strip,
     "honest-counts": honest_counts,
     "sets": sets,
     "type-grid": type_grid,
