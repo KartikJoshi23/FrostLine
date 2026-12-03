@@ -42,7 +42,7 @@ const Lists = z.union([
   z.strictObject({
     status: z.literal("on our list"),
     since: z.string(),
-    daysBeforeVote: z.number(),
+    daysBeforeVote: z.number().nullable(), // null when the vote's time is not known
   }),
 ]);
 export const Freeze = z.strictObject({
@@ -74,6 +74,7 @@ export const TrialReveal = z.strictObject({
   wallet: fullAddress,
   listDate: z.string(),
   root: z.string(),
+  frozenUtc: z.string(),
 });
 export const Health = z.strictObject({
   kind: z.literal("health"),

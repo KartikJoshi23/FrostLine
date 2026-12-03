@@ -1,5 +1,6 @@
-// Scenes 3 to 7 (plan 7.3.2). Scene 3 quotes published facts from the plan; scenes 4 to 7 show
-// sample data until the Test has run after the analysis lock, and say so on screen. Every one
+// Scenes 3 to 7 (plan 7.3.2). Scene 3 quotes published facts from the plan; scenes 4 to 7 read
+// the Test months' reports through the read-only API (P9) and show sample data until a result is
+// ready, saying so on screen, panel by panel when a scene mixes the two. Every one
 // carries the standard sentence (10.2). Comparison wallets are anonymous points; no address and no
 // wallet identifier appears (10.1, rule 4). Charts draw at their panel's measured size.
 
@@ -9,21 +10,25 @@ import gsap from "gsap";
 import { CircleCheck, CircleX, Pause, Play, Snowflake, Vote } from "lucide-react";
 import { Slider, ToggleGroup } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
-import { Glass, Num, Scene, useRolling, useSize } from "../components/ui";
+import { Glass, Num, SampleBadge, Scene, useRolling, useSize } from "../components/ui";
 import { VOTE_WINDOW } from "../data/facts";
-import { useFraming, useHonestCounts, useLeadTimes, useReplay, useStarMap } from "../data/results";
+import {
+  useFraming,
+  useHonestCounts,
+  useLeadTimes,
+  useReplay,
+  useSets,
+  useStarMap,
+  useTypeGrid,
+} from "../data/results";
 import {
   BUDGETS,
-  type FreezeType,
   type Interval,
   type LeadTimeRow,
   LINE,
   REPLAY_DAYS,
   type ReplayPoint,
-  SETS,
   type StarPoint,
-  TYPE_GRID,
-  TYPES,
   VERSIONS,
   type Version,
   VIEWS,
@@ -34,6 +39,23 @@ import { useReducedMotion } from "../lib/motion";
 import type { SceneProps } from "./types";
 
 const SAMPLE_SOURCE = "Sample data made up for the dashboard (src/data/sample.ts); not a result";
+const RESULT_SOURCE = "The read-only API: reports of the Test months (P5 to P8)";
+const sourceOf = (sample: boolean) => (sample ? SAMPLE_SOURCE : RESULT_SOURCE);
+
+/** A scene is sample data when every panel is, and "some" when it mixes results and sample data:
+ * then each panel of sample data carries its own badge. */
+function mix(...samples: boolean[]): boolean | "some" {
+  if (samples.every(Boolean)) return true;
+  return samples.some(Boolean) ? "some" : false;
+}
+
+function PanelBadge({ scene, sample }: { scene: boolean | "some"; sample: boolean }) {
+  return scene === "some" && sample ? (
+    <div className="mb-2">
+      <SampleBadge small />
+    </div>
+  ) : null;
+}
 
 // --- Scene 3: the vote window ------------------------------------------------------------------
 
@@ -253,22 +275,29 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
     .domain([0.5, 1])
     .range([Math.max(m.t + 1, h - m.b), m.t]);
   const at = (r: LeadTimeRow) => x(r.moment) ?? 0;
-  const paths = SERIES.map((s) => {
-    const pick = (r: LeadTimeRow): Interval => r[s.key];
-    return {
-      ...s,
-      line:
-        line<LeadTimeRow>()
-          .x(at)
-          .y((r) => y(pick(r).mid))
-          .curve(curveMonotoneX)(rows) ?? "",
-      band:
-        area<LeadTimeRow>()
-          .x(at)
-          .y0((r) => y(pick(r).lo))
-          .y1((r) => y(pick(r).hi))
-          .curve(curveMonotoneX)(rows) ?? "",
-    };
+  // A series is drawn where it has values; its band only where every point has an interval.
+  const paths = SERIES.flatMap((s) => {
+    const points = rows.filter((r) => r[s.key] !== null);
+    if (!points.length) return [];
+    const pick = (r: LeadTimeRow) => r[s.key] as Interval;
+    const banded = points.every((r) => pick(r).lo !== null && pick(r).hi !== null);
+    return [
+      {
+        ...s,
+        line:
+          line<LeadTimeRow>()
+            .x(at)
+            .y((r) => y(pick(r).mid))
+            .curve(curveMonotoneX)(points) ?? "",
+        band: banded
+          ? (area<LeadTimeRow>()
+              .x(at)
+              .y0((r) => y(pick(r).lo ?? pick(r).mid))
+              .y1((r) => y(pick(r).hi ?? pick(r).mid))
+              .curve(curveMonotoneX)(points) ?? "")
+          : "",
+      },
+    ];
   });
   const seven = rows.find((r) => r.moment === "7d");
   return (
@@ -366,7 +395,7 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
         )}
       </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-mist">
-        {SERIES.map((s) => (
+        {paths.map((s) => (
           <span key={s.key} className="flex items-center gap-2">
             <svg width="22" height="6" aria-hidden="true">
               <line
@@ -382,7 +411,9 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
             {s.label}
           </span>
         ))}
-        <span>Bands: 95% intervals from resampling freeze batches.</span>
+        {paths.some((p) => p.band) && (
+          <span>Bands: 95% intervals from resampling freeze batches.</span>
+        )}
       </figcaption>
     </figure>
   );
@@ -512,12 +543,13 @@ export function S4FrostLine({ def, variant }: SceneProps) {
   const counts = useHonestCounts();
   const still = useReducedMotion();
   const story = variant === "story";
-  const c = counts.data[1000];
+  const scene = mix(leads.sample, counts.sample, replay.sample);
+  const c = counts.data["1000"];
   return (
     <Scene
       def={def}
       variant={variant}
-      sample={leads.sample || replay.sample}
+      sample={scene}
       lead={
         story
           ? "How far ahead of the public vote the warnings come. Later-frozen wallets, as they looked on past dates, beside anonymous comparison wallets."
@@ -527,30 +559,37 @@ export function S4FrostLine({ def, variant }: SceneProps) {
       <div className={`grid h-full min-h-0 gap-5 ${story ? "grid-rows-[1.1fr_1fr]" : ""}`}>
         <div className="grid min-h-0 gap-5 @4xl:grid-cols-[1.6fr_1fr]">
           <Glass className="flex min-h-0 flex-col p-4" lift={false}>
+            <PanelBadge scene={scene} sample={leads.sample} />
             <LeadTimeChart rows={leads.data} />
           </Glass>
           <Glass className="flex flex-col justify-center gap-4 p-5" lift={false} delay={0.08}>
+            <PanelBadge scene={scene} sample={counts.sample} />
             <p className="text-sm text-mist">Per 1,000 warnings, at 1,000 warnings a month</p>
             {[
-              { label: "Right", v: c.right, tone: "text-freeze", icon: CircleCheck },
-              { label: "Early", v: c.early, tone: "text-freeze", icon: Snowflake },
-              { label: "Wrong", v: c.wrong, tone: "text-mist", icon: CircleX },
+              { label: "Right", v: c?.right ?? null, tone: "text-freeze", icon: CircleCheck },
+              { label: "Early", v: c?.early ?? null, tone: "text-freeze", icon: Snowflake },
+              { label: "Wrong", v: c?.wrong ?? null, tone: "text-mist", icon: CircleX },
             ].map(({ label, v, tone, icon: Icon }) => (
               <div key={label} className="flex items-baseline justify-between gap-3">
                 <span className="flex items-center gap-2 text-snow">
                   <Icon aria-hidden="true" className={`size-4 ${tone}`} /> {label}
                 </span>
-                <Num
-                  value={v.mid}
-                  text={fmtInt(v.mid)}
-                  source={SAMPLE_SOURCE}
-                  className={`font-mono text-3xl ${tone}`}
-                />
+                {v ? (
+                  <Num
+                    value={v.mid}
+                    text={fmtInt(v.mid)}
+                    source={sourceOf(counts.sample)}
+                    className={`font-mono text-3xl ${tone}`}
+                  />
+                ) : (
+                  <span className="font-mono text-3xl text-mist">–</span>
+                )}
               </div>
             ))}
           </Glass>
         </div>
         <Glass className="flex min-h-0 flex-col p-4" lift={false} delay={0.12}>
+          <PanelBadge scene={scene} sample={replay.sample} />
           <Replay points={replay.data} autoplay={story && !still} />
         </Glass>
       </div>
@@ -560,42 +599,54 @@ export function S4FrostLine({ def, variant }: SceneProps) {
 
 // --- Scene 5: the honest count -----------------------------------------------------------------
 
+/** The ribbon's range, widened in steps of 100 when a value falls outside it. */
+function widen(v: Interval, [a, b]: [number, number]): [number, number] {
+  const lo = Math.min(a, Math.floor((v.lo ?? v.mid) / 100) * 100);
+  const hi = Math.max(b, Math.ceil((v.hi ?? v.mid) / 100) * 100);
+  return [lo, hi];
+}
+
 function Ribbon({ v, domain, tone }: { v: Interval; domain: [number, number]; tone: string }) {
-  const x = scaleLinear().domain(domain).range([8, 292]);
+  const x = scaleLinear().domain(domain).range([8, 292]).clamp(true);
   const id = `soft-${domain[0]}-${tone.replace(/[^a-z]/g, "")}`;
+  const band = v.lo !== null && v.hi !== null ? { lo: x(v.lo), hi: x(v.hi) } : null;
   return (
     <svg
       viewBox="0 0 300 40"
       className="w-full"
       role="img"
-      aria-label={`95% band from ${v.lo} to ${v.hi}`}
+      aria-label={band ? `95% band from ${v.lo} to ${v.hi}` : `${v.mid}; no band in this result`}
     >
-      <title>95% band</title>
+      <title>{band ? "95% band" : "No band"}</title>
       <defs>
         <filter id={id} x="-20%" y="-200%" width="140%" height="500%">
           <feGaussianBlur stdDeviation="4" />
         </filter>
       </defs>
       <line x1={8} x2={292} y1={20} y2={20} stroke="var(--color-steel)" strokeOpacity="0.4" />
-      <rect
-        x={x(v.lo)}
-        y={13}
-        width={x(v.hi) - x(v.lo)}
-        height={14}
-        rx={7}
-        fill={tone}
-        fillOpacity="0.45"
-        filter={`url(#${id})`}
-      />
-      <rect
-        x={x(v.lo)}
-        y={16}
-        width={x(v.hi) - x(v.lo)}
-        height={8}
-        rx={4}
-        fill={tone}
-        fillOpacity="0.55"
-      />
+      {band && (
+        <>
+          <rect
+            x={band.lo}
+            y={13}
+            width={band.hi - band.lo}
+            height={14}
+            rx={7}
+            fill={tone}
+            fillOpacity="0.45"
+            filter={`url(#${id})`}
+          />
+          <rect
+            x={band.lo}
+            y={16}
+            width={band.hi - band.lo}
+            height={8}
+            rx={4}
+            fill={tone}
+            fillOpacity="0.55"
+          />
+        </>
+      )}
       <line x1={x(v.mid)} x2={x(v.mid)} y1={9} y2={31} stroke="var(--color-snow)" strokeWidth="2" />
       <text x={8} y={39} className="fill-mist font-mono text-[9px]">
         {domain[0]}
@@ -616,41 +667,60 @@ function CountCard({
   colour,
   icon: Icon,
   delay,
+  source,
 }: {
   title: string;
   note: string;
-  v: Interval;
+  v: Interval | null;
   domain: [number, number];
   tone: string;
   colour: string;
   icon: typeof CircleCheck;
   delay: number;
+  source: string;
 }) {
-  const shown = useRolling(v.mid);
+  const shown = useRolling(v?.mid ?? 0);
   return (
     <Glass className="flex flex-col gap-3 p-5" delay={delay}>
       <span className={`flex items-center gap-2 ${tone}`}>
         <Icon aria-hidden="true" className="size-5" />
         <span className="font-display text-2xl">{title}</span>
       </span>
-      <Num
-        value={v.mid}
-        text={fmtInt(Math.round(shown))}
-        source={SAMPLE_SOURCE}
-        className={`self-start font-mono text-6xl ${tone}`}
-      />
-      <Ribbon v={v} domain={domain} tone={colour} />
-      <p className="text-sm text-mist">
-        95% band {fmtInt(v.lo)} to {fmtInt(v.hi)}. {note}
-      </p>
+      {v ? (
+        <>
+          <Num
+            value={v.mid}
+            text={fmtInt(Math.round(shown))}
+            source={source}
+            className={`self-start font-mono text-6xl ${tone}`}
+          />
+          <Ribbon v={v} domain={widen(v, domain)} tone={colour} />
+          <p className="text-sm text-mist">
+            {v.lo !== null && v.hi !== null
+              ? `95% band ${fmtInt(v.lo)} to ${fmtInt(v.hi)}.`
+              : "No band in this result."}{" "}
+            {note}
+          </p>
+        </>
+      ) : (
+        <>
+          <span className="self-start font-mono text-6xl text-mist">–</span>
+          <p className="text-sm text-mist">Not in this result. {note}</p>
+        </>
+      )}
     </Glass>
   );
 }
 
+const viewKey = (v: WarningsAMonth) => String(v) as `${WarningsAMonth}`;
+
 export function S5HonestCount({ def, variant }: SceneProps) {
   const { data, sample } = useHonestCounts();
-  const [view, setView] = useState<WarningsAMonth>(1000);
-  const c = data[view];
+  const views = VIEWS.filter((v) => data[viewKey(v)]);
+  const [picked, setView] = useState<WarningsAMonth>(1000);
+  const view = views.includes(picked) ? picked : (views.at(-1) ?? 1000);
+  const c = data[viewKey(view)];
+  const source = sourceOf(sample);
   return (
     <Scene
       def={def}
@@ -673,7 +743,7 @@ export function S5HonestCount({ def, variant }: SceneProps) {
           className="flex flex-wrap gap-1.5"
           data-own-keys=""
         >
-          {VIEWS.map((v) => (
+          {views.map((v) => (
             <ToggleGroup.Item key={v} value={String(v)} className="chip">
               Line for {fmtInt(v)} warnings a month
             </ToggleGroup.Item>
@@ -686,9 +756,10 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             icon={CircleCheck}
             tone="text-freeze"
             colour="var(--color-freeze)"
-            v={c.right}
+            v={c?.right ?? null}
             domain={[0, 200]}
             delay={0}
+            source={source}
             note="Voted on within 30 days of the warning."
           />
           <CountCard
@@ -697,9 +768,10 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             icon={Snowflake}
             tone="text-freeze"
             colour="var(--color-freeze)"
-            v={c.early}
+            v={c?.early ?? null}
             domain={[0, 200]}
             delay={0.08}
+            source={source}
             note="Right, and at least 7 days before the vote."
           />
           <CountCard
@@ -708,12 +780,19 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             icon={CircleX}
             tone="text-mist"
             colour="var(--color-mist)"
-            v={c.wrong}
+            v={c?.wrong ?? null}
             domain={[800, 1000]}
             delay={0.16}
+            source={source}
             note="No vote within 30 days."
           />
         </div>
+        {views.length < VIEWS.length && (
+          <p className="max-w-4xl text-sm text-mist">
+            This result sets the line for {views.map((v) => fmtInt(v)).join(" and ")} warnings a
+            month only.
+          </p>
+        )}
         <p className="max-w-4xl text-sm text-mist">
           Counted in a calendar replay that scores every active wallet each day without knowing who
           will be frozen. Precision measured this way is a lower bound: some wallets not frozen at
@@ -726,17 +805,41 @@ export function S5HonestCount({ def, variant }: SceneProps) {
 
 // --- Scene 6: fair and clear -------------------------------------------------------------------
 
-const TYPE_SHAPE: Record<FreezeType, { d: string; fill: string; word: string }> = {
-  Lists: {
-    d: "M0,-4.5 A4.5,4.5 0 1 1 0,4.5 A4.5,4.5 0 1 1 0,-4.5 Z",
-    fill: "var(--color-freeze)",
-    word: "On a sanctions list",
-  },
-  Scams: { d: "M0,-5.5 L5,0 L0,5.5 L-5,0 Z", fill: "var(--color-snow)", word: "Scam reports" },
-  Undone: { d: "M0,-5.5 L5,4 L-5,4 Z", fill: "var(--color-mist)", word: "Released by the issuer" },
+interface Shape {
+  d: string;
+  fill: string;
+}
+
+// One shape and colour per freeze type, in the order of the type names; a point whose type is not
+// known is a small grey dot.
+const SHAPES: Shape[] = [
+  { d: "M0,-4.5 A4.5,4.5 0 1 1 0,4.5 A4.5,4.5 0 1 1 0,-4.5 Z", fill: "var(--color-freeze)" },
+  { d: "M0,-5.5 L5,0 L0,5.5 L-5,0 Z", fill: "var(--color-snow)" },
+  { d: "M0,-5.5 L5,4 L-5,4 Z", fill: "var(--color-mist)" },
+  { d: "M-4,-4 H4 V4 H-4 Z", fill: "var(--color-flow)" },
+];
+const NO_TYPE: Shape = {
+  d: "M0,-2.5 A2.5,2.5 0 1 1 0,2.5 A2.5,2.5 0 1 1 0,-2.5 Z",
+  fill: "var(--color-steel)",
 };
 
-function StarMap({ points, type }: { points: StarPoint[]; type: "All" | FreezeType }) {
+/** What the sample's made-up type names stand for; a result's own type names speak for themselves. */
+const TYPE_WORD: Record<string, string> = {
+  Lists: "On a sanctions list",
+  Scams: "Scam reports",
+  Undone: "Released by the issuer",
+};
+
+function typesOf(points: StarPoint[]): string[] {
+  return [...new Set(points.flatMap((p) => (p.type === null ? [] : [p.type])))].sort();
+}
+
+function shapeOf(type: string | null, types: string[]): Shape {
+  const i = type === null ? -1 : types.indexOf(type);
+  return i < 0 ? NO_TYPE : (SHAPES[i % SHAPES.length] ?? NO_TYPE);
+}
+
+function StarMap({ points, types, type }: { points: StarPoint[]; types: string[]; type: string }) {
   const [box, { w, h }] = useSize<HTMLDivElement>();
   const pad = 18;
   return (
@@ -763,7 +866,7 @@ function StarMap({ points, type }: { points: StarPoint[]; type: "All" | FreezeTy
                 py = 0.5 + Math.sin(a) * 0.45;
               }
             }
-            const shape = TYPE_SHAPE[p.type];
+            const shape = shapeOf(p.type, types);
             return (
               <g
                 key={p.id}
@@ -783,15 +886,31 @@ function StarMap({ points, type }: { points: StarPoint[]; type: "All" | FreezeTy
   );
 }
 
+function Legend({ shape, label }: { shape: Shape; label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true">
+        <path d={shape.d} fill={shape.fill} />
+      </svg>
+      {label}
+    </span>
+  );
+}
+
 export function S6FairClear({ def, variant }: SceneProps) {
-  const { data: points, sample } = useStarMap();
-  const [type, setType] = useState<"All" | FreezeType>("All");
-  const x = scaleLinear().domain([0.5, 1]).range([0, 100]);
+  const sets = useSets();
+  const grid = useTypeGrid();
+  const map = useStarMap();
+  const types = typesOf(map.data);
+  const [picked, setType] = useState("All");
+  const type = types.includes(picked) ? picked : "All";
+  const scene = mix(sets.sample, grid.sample, map.sample);
+  const x = scaleLinear().domain([0.5, 1]).range([0, 100]).clamp(true);
   return (
     <Scene
       def={def}
       variant={variant}
-      sample={sample}
+      sample={scene}
       lead={
         variant === "story"
           ? "Against look-alike wallets, by freeze type, and learning on one type while testing on another."
@@ -801,32 +920,41 @@ export function S6FairClear({ def, variant }: SceneProps) {
       <div className="grid h-full min-h-0 gap-5 @4xl:grid-cols-[1fr_1.15fr]">
         <div className="flex min-h-0 flex-col gap-5">
           <Glass className="p-5" lift={false}>
+            <PanelBadge scene={scene} sample={sets.sample} />
             <h3 className="font-display text-xl">Set A and Set B</h3>
             <ul className="mt-3 grid gap-3">
-              {SETS.map((s) => (
-                <li key={s.key} className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3">
-                  <span className="text-sm text-snow">{s.name}</span>
-                  <span className="relative h-2 rounded-full bg-white/5">
-                    <span
-                      className="absolute inset-y-0 rounded-full bg-freeze/60"
-                      style={{
-                        left: `${x(s.auroc.lo)}%`,
-                        width: `${x(s.auroc.hi) - x(s.auroc.lo)}%`,
-                      }}
-                    />
-                    <span
-                      className="absolute -inset-y-1 w-0.5 bg-snow"
-                      style={{ left: `${x(s.auroc.mid)}%` }}
-                    />
-                  </span>
-                  <Num
-                    value={s.auroc.mid}
-                    text={fmt2(s.auroc.mid)}
-                    source={SAMPLE_SOURCE}
-                    className="justify-self-end font-mono text-snow"
-                  />
-                </li>
-              ))}
+              {sets.data.map((s) => {
+                const a = s.auroc;
+                return (
+                  <li key={s.key} className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3">
+                    <span className="text-sm text-snow">{s.name}</span>
+                    <span className="relative h-2 rounded-full bg-white/5">
+                      {a && a.lo !== null && a.hi !== null && (
+                        <span
+                          className="absolute inset-y-0 rounded-full bg-freeze/60"
+                          style={{ left: `${x(a.lo)}%`, width: `${x(a.hi) - x(a.lo)}%` }}
+                        />
+                      )}
+                      {a && (
+                        <span
+                          className="absolute -inset-y-1 w-0.5 bg-snow"
+                          style={{ left: `${x(a.mid)}%` }}
+                        />
+                      )}
+                    </span>
+                    {a ? (
+                      <Num
+                        value={a.mid}
+                        text={fmt2(a.mid)}
+                        source={sourceOf(sets.sample)}
+                        className="justify-self-end font-mono text-snow"
+                      />
+                    ) : (
+                      <span className="justify-self-end font-mono text-mist">–</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
             <p className="mt-3 text-xs text-mist">
               AUROC at 7 days before the vote, from 0.5 to 1. Set A is drawn from the population;
@@ -834,12 +962,13 @@ export function S6FairClear({ def, variant }: SceneProps) {
             </p>
           </Glass>
           <Glass className="p-5" lift={false} delay={0.08}>
+            <PanelBadge scene={scene} sample={grid.sample} />
             <h3 className="font-display text-xl">Learn on one type, test on another</h3>
             <table className="mt-3 w-full border-separate border-spacing-1 text-sm">
               <thead>
                 <tr>
                   <th className="text-left text-xs font-normal text-mist">Learn on ↓ test on →</th>
-                  {TYPES.map((t) => (
+                  {grid.data.types.map((t) => (
                     <th key={t} className="text-xs font-normal text-mist">
                       {t}
                     </th>
@@ -847,20 +976,25 @@ export function S6FairClear({ def, variant }: SceneProps) {
                 </tr>
               </thead>
               <tbody>
-                {TYPES.map((row, i) => (
+                {grid.data.types.map((row, i) => (
                   <tr key={row}>
                     <th className="text-left font-normal text-snow">{row}</th>
-                    {TYPES.map((col, j) => {
-                      const v = TYPE_GRID[i]?.[j] ?? 0.5;
+                    {grid.data.types.map((col, j) => {
+                      const v = grid.data.grid[i]?.[j] ?? null;
+                      const tint = v === null ? 0 : Math.min(70, Math.max(0, (v - 0.5) * 140));
                       return (
                         <td
                           key={col}
                           className="rounded-md text-center font-mono text-snow"
                           style={{
-                            background: `color-mix(in oklab, var(--color-freeze) ${Math.round((v - 0.5) * 140)}%, transparent)`,
+                            background: `color-mix(in oklab, var(--color-freeze) ${Math.round(tint)}%, transparent)`,
                           }}
                         >
-                          <Num value={v} text={fmt2(v)} source={SAMPLE_SOURCE} />
+                          {v === null ? (
+                            <span className="text-mist">–</span>
+                          ) : (
+                            <Num value={v} text={fmt2(v)} source={sourceOf(grid.sample)} />
+                          )}
                         </td>
                       );
                     })}
@@ -871,37 +1005,42 @@ export function S6FairClear({ def, variant }: SceneProps) {
           </Glass>
         </div>
         <Glass className="flex min-h-0 flex-col p-5" lift={false} delay={0.12}>
+          <PanelBadge scene={scene} sample={map.sample} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-display text-xl">Frozen wallets by type</h3>
-            <ToggleGroup.Root
-              type="single"
-              value={type}
-              onValueChange={(v) => {
-                if (v) setType(v as "All" | FreezeType);
-              }}
-              aria-label="Freeze type"
-              className="flex gap-1.5"
-              data-own-keys=""
-            >
-              {(["All", ...TYPES] as const).map((t) => (
-                <ToggleGroup.Item key={t} value={t} className="chip">
-                  {t}
-                </ToggleGroup.Item>
-              ))}
-            </ToggleGroup.Root>
+            {types.length > 0 && (
+              <ToggleGroup.Root
+                type="single"
+                value={type}
+                onValueChange={(v) => {
+                  if (v) setType(v);
+                }}
+                aria-label="Freeze type"
+                className="flex flex-wrap gap-1.5"
+                data-own-keys=""
+              >
+                {["All", ...types].map((t) => (
+                  <ToggleGroup.Item key={t} value={t} className="chip">
+                    {t}
+                  </ToggleGroup.Item>
+                ))}
+              </ToggleGroup.Root>
+            )}
           </div>
           <div className="min-h-0 flex-1">
-            <StarMap points={points} type={type} />
+            <StarMap points={map.data} types={types} type={type} />
           </div>
           <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-mist">
-            {TYPES.map((t) => (
-              <span key={t} className="flex items-center gap-2">
-                <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true">
-                  <path d={TYPE_SHAPE[t].d} fill={TYPE_SHAPE[t].fill} />
-                </svg>
-                {t}: {TYPE_SHAPE[t].word}
-              </span>
+            {types.map((t) => (
+              <Legend
+                key={t}
+                shape={shapeOf(t, types)}
+                label={TYPE_WORD[t] ? `${t}: ${TYPE_WORD[t]}` : t}
+              />
             ))}
+            {map.data.some((p) => p.type === null) && (
+              <Legend shape={NO_TYPE} label="Type not known" />
+            )}
           </p>
         </Glass>
       </div>
@@ -969,11 +1108,16 @@ function Sparks({ shield }: { shield: boolean }) {
 export function S7Tricked({ def, variant }: SceneProps) {
   const { data, sample } = useFraming();
   const [version, setVersion] = useState<Version>("Full");
-  const meter = data.meter[version];
-  const final = meter.at(-1) ?? 0;
-  const cost = data.medianCost[version];
-  const framed = data.framed[version];
-  const verdict = final >= LINE ? "above the warning line" : "below the warning line";
+  const final = data.meter?.[version]?.at(-1) ?? null;
+  const cost = data.medianCost[version] ?? null;
+  const framed = data.framed[version] ?? [];
+  const source = sourceOf(sample);
+  const verdict =
+    final === null
+      ? "The simulated wallet's trace is not in this result."
+      : final >= LINE
+        ? "above the warning line"
+        : "below the warning line";
   return (
     <Scene
       def={def}
@@ -1020,30 +1164,34 @@ export function S7Tricked({ def, variant }: SceneProps) {
             <div
               className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5"
               role="img"
-              aria-label={`Resemblance ${fmt2(final)}, ${verdict}`}
+              aria-label={final === null ? verdict : `Resemblance ${fmt2(final)}, ${verdict}`}
             >
               <div
                 className="absolute inset-x-0 bottom-0 rounded-full bg-gradient-to-t from-flow/40 to-snow/80 transition-[height] duration-1000"
-                style={{ height: `${final * 100}%` }}
+                style={{ height: `${(final ?? 0) * 100}%` }}
               />
               <div
                 className="warning-line absolute inset-x-0 h-0.5 bg-warning"
                 style={{ bottom: `${LINE * 100}%` }}
               />
             </div>
-            <Num
-              value={final}
-              text={fmt2(final)}
-              source={SAMPLE_SOURCE}
-              className="font-mono text-3xl text-snow"
-            />
+            {final === null ? (
+              <span className="font-mono text-3xl text-mist">–</span>
+            ) : (
+              <Num
+                value={final}
+                text={fmt2(final)}
+                source={source}
+                className="font-mono text-3xl text-snow"
+              />
+            )}
             <p className="text-center text-xs text-mist">{verdict}</p>
           </Glass>
           <Glass className="flex flex-col gap-3 p-4" lift={false} delay={0.12}>
             <h3 className="font-display text-xl">Cost to push one over the line</h3>
             <ul className="grid gap-2">
               {BUDGETS.map((b, i) => {
-                const share = framed[i] ?? 0;
+                const share = framed[i] ?? null;
                 return (
                   <li
                     key={b}
@@ -1053,15 +1201,19 @@ export function S7Tricked({ def, variant }: SceneProps) {
                     <span className="h-1.5 overflow-hidden rounded-full bg-white/5">
                       <span
                         className="block h-full rounded-full bg-warning/70 transition-[width] duration-700"
-                        style={{ width: `${share * 100}%` }}
+                        style={{ width: `${(share ?? 0) * 100}%` }}
                       />
                     </span>
-                    <Num
-                      value={share}
-                      text={fmtPct(share)}
-                      source={SAMPLE_SOURCE}
-                      className="justify-self-end font-mono text-snow"
-                    />
+                    {share === null ? (
+                      <span className="justify-self-end font-mono text-mist">–</span>
+                    ) : (
+                      <Num
+                        value={share}
+                        text={fmtPct(share)}
+                        source={source}
+                        className="justify-self-end font-mono text-snow"
+                      />
+                    )}
                   </li>
                 );
               })}

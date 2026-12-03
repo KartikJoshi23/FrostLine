@@ -48,7 +48,14 @@ describe("the live store (plan 7.3.4)", () => {
       },
       { kind: "freeze", at: 2, wallet: A, tx: "t", block: 2, lists: { status: "no lists yet" } },
       { kind: "release", at: 3, wallet: A, tx: "u", block: 3 },
-      { kind: "trial_reveal", at: 4, wallet: B, listDate: "2026-12-05", root: "ff" },
+      {
+        kind: "trial_reveal",
+        at: 4,
+        wallet: B,
+        listDate: "2026-12-05",
+        root: "ff",
+        frozenUtc: "2026-12-07T10:00:00Z",
+      },
     ]);
     expect(s.frozen).toEqual([A, B]);
     expect(s.chill).toBe(1);

@@ -1,16 +1,17 @@
-// Scene 9 (plan 7.3.2): the as-of graph around one frozen wallet, with a date slider. Only frozen
-// wallets would ever be named; neighbours appear by role, never by address. Until there are
-// results this is sample data. Drawn with sigma (WebGL) when it can be, as SVG otherwise.
+// Scene 9 (plan 7.3.2): the as-of graph around one frozen wallet, with a date slider. The read-only
+// API (P9) picks the wallet: the latest revealed trial entry, else the latest freeze it knows.
+// Only that frozen wallet is named; neighbours appear by role, never by address. Until the API has
+// a graph, this is sample data. Drawn with sigma (WebGL) when it can be, as SVG otherwise.
 
 import { SigmaContainer, useSigma } from "@react-sigma/core";
 import "@react-sigma/core/lib/style.css";
 import Graph from "graphology";
 import { Pause, Play } from "lucide-react";
 import { Slider } from "radix-ui";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Glass, Scene, useSize } from "../components/ui";
 import { useEvidence } from "../data/results";
-import { EVIDENCE_FROM, type EvidenceEdge, type EvidenceNode } from "../data/sample";
+import type { EvidenceEdge, EvidenceNode } from "../data/sample";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
 import { PALETTE } from "../lib/palette";
 import { useView } from "../store/view";
@@ -48,29 +49,49 @@ function SigmaGraph({
   day: number;
 }) {
   const dayRef = useRef(day);
-  const graph = useMemo(() => {
-    const g = new Graph();
+  // One graph and one set of options for the component's life: the graph is refilled in place
+  // when the data change (the sample giving way to the API's graph). A new graph or new options
+  // make the container kill its sigma and build another, and <Refresh>, run in the same commit,
+  // would refresh the one just killed.
+  const [graph] = useState(() => new Graph());
+  useLayoutEffect(() => {
+    graph.clear();
     for (const n of nodes) {
-      g.addNode(n.id, { x: n.x, y: n.y, size: sizeOf(n), label: n.label, color: PALETTE.slate });
+      graph.addNode(n.id, {
+        x: n.x,
+        y: n.y,
+        size: sizeOf(n),
+        label: n.label,
+        color: PALETTE.slate,
+      });
     }
     for (const e of edges)
-      g.addEdgeWithKey(e.id, e.source, e.target, { size: 1, color: PALETTE.slate });
-    return g;
-  }, [nodes, edges]);
-  const options = useMemo(() => {
-    const byId = new Map(nodes.map((n) => [n.id, n]));
-    const byEdge = new Map(edges.map((e) => [e.id, e]));
-    return {
+      graph.addEdgeWithKey(e.id, e.source, e.target, { size: 1, color: PALETTE.slate });
+  }, [graph, nodes, edges]);
+  const maps = useMemo(
+    () => ({
+      byId: new Map(nodes.map((n) => [n.id, n])),
+      byEdge: new Map(edges.map((e) => [e.id, e])),
+    }),
+    [nodes, edges],
+  );
+  const mapsRef = useRef(maps);
+  useLayoutEffect(() => {
+    mapsRef.current = maps;
+  }, [maps]);
+  const options = useMemo(
+    () => ({
       settings: {
         allowInvalidContainer: true,
         renderEdgeLabels: false,
         labelRenderedSizeThreshold: 8,
       },
       nodeReducer: (key: string) => {
-        const n = byId.get(key);
+        const n = mapsRef.current.byId.get(key);
         return n ? { color: colourOf(n, dayRef.current), labelColor: PALETTE.mist } : {};
       },
       edgeReducer: (key: string) => {
+        const { byId, byEdge } = mapsRef.current;
         const e = byEdge.get(key);
         if (!e) return {};
         const a = byId.get(e.source);
@@ -81,8 +102,9 @@ function SigmaGraph({
           color: frost ? PALETTE.ice : PALETTE.slate,
         };
       },
-    };
-  }, [nodes, edges]);
+    }),
+    [],
+  );
   return (
     <SigmaContainer
       graph={graph}
@@ -166,7 +188,7 @@ export function S9Evidence({ def, variant }: SceneProps) {
   const still = useReducedMotion();
   const quality = useView((s) => s.quality);
   const story = variant === "story";
-  const [day, setDay] = useState(story && !still ? EVIDENCE_FROM : 0);
+  const [day, setDay] = useState(story && !still ? Math.floor(data.start) : 0);
   const [playing, setPlaying] = useState(story && !still);
   useEffect(() => {
     if (!playing) return;
@@ -214,7 +236,7 @@ export function S9Evidence({ def, variant }: SceneProps) {
             </button>
             <Slider.Root
               className="slider flex-1"
-              min={EVIDENCE_FROM}
+              min={Math.floor(data.start)}
               max={0}
               step={1}
               value={[day]}
@@ -234,6 +256,12 @@ export function S9Evidence({ def, variant }: SceneProps) {
             <span className="font-mono text-snow">{-day}</span> days before the vote:{" "}
             <span className="text-freeze">{frozen}</span> of {total} wallets in view frozen by then.
           </p>
+          {!sample && data.wallet && (
+            <p className="text-xs text-mist">
+              Around <span className="break-all font-mono text-snow">{data.wallet}</span>, which
+              Tether froze.
+            </p>
+          )}
           <ul className="grid gap-2 text-sm">
             <li className="flex items-center gap-2">
               <span className="size-3 rounded-full bg-freeze" aria-hidden="true" /> Frozen by this

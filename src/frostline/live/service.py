@@ -13,7 +13,7 @@ import asyncio
 import json
 from collections.abc import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from sse_starlette.sse import EventSourceResponse
 
 from frostline.live.hub import Hub
@@ -37,17 +37,25 @@ async def events(hub: Hub, limit: int | None = None) -> AsyncIterator[dict]:
         hub.unsubscribe(q)
 
 
-def create_app(hub: Hub) -> FastAPI:
-    app = FastAPI(title="FrostLine live service", docs_url=None, redoc_url=None)
+def live_router(hub: Hub) -> APIRouter:
+    """/live/health and /live/stream, for this service's own app or for the read-only API's
+    (frostline.serve), which then serves the dashboard and the live feed on one port."""
+    router = APIRouter()
 
-    @app.get("/live/health")
+    @router.get("/live/health", include_in_schema=False)
     def health() -> dict:
         return hub.last_health or {"kind": "health", "at": 0, "mode": "starting"}
 
-    @app.get("/live/stream")
+    @router.get("/live/stream", include_in_schema=False)
     async def stream() -> EventSourceResponse:
         return EventSourceResponse(events(hub), ping=15)
 
+    return router
+
+
+def create_app(hub: Hub) -> FastAPI:
+    app = FastAPI(title="FrostLine live service", docs_url=None, redoc_url=None)
+    app.include_router(live_router(hub))
     return app
 
 

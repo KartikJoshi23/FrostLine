@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import { STANDARD_SENTENCE } from "../data/facts";
-import { SAMPLE_LABEL } from "../data/sample";
+import { SAMPLE_LABEL, SOME_SAMPLE_LABEL } from "../data/sample";
 import { useReducedMotion } from "../lib/motion";
 import type { SceneDef, Variant } from "../scenes/types";
 
@@ -60,11 +60,13 @@ export function StandardSentence({ small = false }: { small?: boolean }) {
   );
 }
 
-export function SampleBadge({ small = false }: { small?: boolean }) {
+/** With some, the scene mixes results and sample data, and each panel of sample data carries
+ * its own badge. */
+export function SampleBadge({ small = false, some = false }: { small?: boolean; some?: boolean }) {
   return (
     <span className={`sample-badge ${small ? "text-[0.7rem]" : "text-xs"}`}>
       <CircleDashed aria-hidden="true" className="size-3.5" />
-      {SAMPLE_LABEL}
+      {some ? SOME_SAMPLE_LABEL : SAMPLE_LABEL}
     </span>
   );
 }
@@ -149,7 +151,7 @@ export function Scene({
 }: {
   def: SceneDef;
   variant: Variant;
-  sample?: boolean;
+  sample?: boolean | "some";
   lead?: string;
   children: ReactNode;
 }) {
@@ -161,7 +163,7 @@ export function Scene({
           <h2 id={heading} className="font-display text-xl tracking-tight">
             {def.title}
           </h2>
-          {sample && <SampleBadge small />}
+          {sample && <SampleBadge small some={sample === "some"} />}
         </header>
         <div className="min-h-0 flex-1">{children}</div>
         {def.results && <StandardSentence small />}
@@ -183,7 +185,7 @@ export function Scene({
       {(def.results || sample) && (
         <footer className="mt-4 flex flex-wrap items-end justify-between gap-4">
           {def.results ? <StandardSentence /> : <span />}
-          {sample && <SampleBadge />}
+          {sample && <SampleBadge some={sample === "some"} />}
         </footer>
       )}
     </section>

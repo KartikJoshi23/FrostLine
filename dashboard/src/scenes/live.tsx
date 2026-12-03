@@ -256,7 +256,9 @@ function VoteRow({ v }: { v: VoteEvent }) {
 function listsLine(f: Extract<FreezeEvent, { kind: "freeze" }>): string {
   const l = f.lists;
   if (l.status === "on our list") {
-    return `On our sealed list since ${l.since}, ${fmtInt(l.daysBeforeVote)} days before the vote`;
+    const ahead =
+      l.daysBeforeVote === null ? "" : `, ${fmtInt(l.daysBeforeVote)} days before the vote`;
+    return `On our sealed list since ${l.since}${ahead}`;
   }
   if (l.status === "not on our lists") return "Not on our lists";
   return "No sealed lists yet: daily lists begin after the analysis lock";
