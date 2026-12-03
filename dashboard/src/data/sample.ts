@@ -217,7 +217,7 @@ export const MEDIAN_COST: Record<Version, number | null> = {
   "Owner-only": null,
 };
 
-/** Resemblance of the simulated innocent wallet after 0 to 8 planted payments. */
+/** Median resemblance of the simulated wallets after 0 to 8 planted payments of 10 USDT. */
 export const METER: Record<Version, number[]> = {
   Full: [0.18, 0.31, 0.45, 0.58, 0.69, 0.77, 0.83, 0.87, 0.9],
   Clean: [0.18, 0.19, 0.21, 0.24, 0.27, 0.31, 0.34, 0.37, 0.4],
@@ -313,9 +313,10 @@ export function evidence(): EvidenceGraph {
 export interface FramingData {
   framed: Record<string, (number | null)[]>;
   medianCost: Record<string, number | null>;
-  meter: Record<string, number[]> | null; // the simulated wallet's trace; not in every result
+  meter: Record<string, number[]> | null; // median score after 0 to 8 planted payments
+  lines: Record<string, number> | null; // each version's own line; the sample uses LINE
 }
 
 export function framing(): FramingData {
-  return { framed: FRAMED, medianCost: MEDIAN_COST, meter: METER };
+  return { framed: FRAMED, medianCost: MEDIAN_COST, meter: METER, lines: null };
 }

@@ -85,6 +85,9 @@ function SigmaGraph({
         allowInvalidContainer: true,
         renderEdgeLabels: false,
         labelRenderedSizeThreshold: 8,
+        // Sizes are in pixels. Sigma 4's default ("positions") reads them in graph units, and
+        // this graph spans about one unit, so every node covered the panel in one flat block.
+        itemSizesReference: "screen" as const,
       },
       nodeReducer: (key: string) => {
         const n = mapsRef.current.byId.get(key);

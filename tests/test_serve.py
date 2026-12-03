@@ -150,6 +150,19 @@ def test_results_from_test_reports(store):
                 "Clean": {"any family": never},
                 "Owner-only": {"any family": never},
             },
+            "versions": {
+                "Full": {"line": 0.95},
+                "Clean": {"line": 0.9},
+                "Owner-only": {"line": 0.8},
+            },
+            "meter": {
+                "payment_usdt": 10,
+                "median_score": {
+                    "Full": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.96],
+                    "Clean": [0.2] * 9,
+                    "Owner-only": [0.1] * 9,
+                },
+            },
         }
     }
     (store.reports / "p7_cost_to_frame.json").write_text(json.dumps(p7), "utf-8")
@@ -179,6 +192,9 @@ def test_results_from_test_reports(store):
         "Clean": None,
         "Owner-only": None,
     }
+    # Scene 7's meter and each version's line, as P7's step writes them.
+    assert framing["meter"]["Full"][-1] == 0.96 and framing["meter"]["Clean"] == [0.2] * 9
+    assert framing["lines"] == {"Full": 0.95, "Clean": 0.9, "Owner-only": 0.8}
     points = client.get("/api/results/star-map").json()["data"]
     assert [(p["x"], p["y"], p["type"]) for p in points] == [(0.0, 0.0, "OFAC"), (1.0, 1.0, None)]
 

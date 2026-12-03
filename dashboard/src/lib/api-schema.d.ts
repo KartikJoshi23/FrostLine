@@ -303,6 +303,10 @@ export interface components {
             framed: {
                 [key: string]: (number | null)[];
             };
+            /** Lines */
+            lines: {
+                [key: string]: number;
+            } | null;
             /** Mediancost */
             medianCost: {
                 [key: string]: number | null;

@@ -132,7 +132,12 @@ const MADE_UP: Results = {
       "Owner-only": [0, 0, 0, 0.01, 0.02],
     },
     medianCost: { Full: 150, Clean: 3000, "Owner-only": null },
-    meter: null,
+    meter: {
+      Full: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.97],
+      Clean: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+      "Owner-only": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+    },
+    lines: { Full: 0.95, Clean: 0.9, "Owner-only": 0.8 },
   },
   verdict: {
     checks: [
@@ -268,7 +273,7 @@ test.describe("with results ready", () => {
     4: /of 3 later-frozen wallets/, // 7 days before the vote, three are scored
     5: "This result sets the line for 1,000 warnings a month only.",
     6: "Type not known",
-    7: "The simulated wallet's trace is not in this result.",
+    7: "above this version's warning line",
     8: "Trial status: verdict pending",
     9: /which\s+Tether froze/,
     10: VERDICTS[2].sentence,
