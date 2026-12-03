@@ -1,0 +1,649 @@
+"""P12: the daily list job, steps 1 to 3 of plan 6.9. Its output is the day's list that
+`frostline.trial seal` reads: a CSV with the columns wallet and rank_band.
+
+    uv run python -m frostline.trial.daily screen --date YYYY-MM-DD [--rehearsal] --dry-run
+    uv run python -m frostline.trial.daily screen --date YYYY-MM-DD [--rehearsal] --approved-bytes N
+    uv run python -m frostline.trial.daily history --date YYYY-MM-DD [--rehearsal]
+    uv run python -m frostline.trial.daily score --date YYYY-MM-DD [--rehearsal]
+
+1. Screen (BigQuery). Every wallet with a non-zero USDT transfer in the 7 days before the data
+   cut-off gets the four 7-day numbers of the Tune replay (frostline.evaluate.replay.SCREEN), and
+   the top wallets by the chosen number are kept, up to the cap. Only their addresses come back.
+2. History (TronGrid). Wallets already voted on, and wallets on a list of the 30 days before, are
+   skipped first, so no call is spent on them. For each other kept wallet, its USDT transfers in
+   the 180 days before the cut-off, inside the daily quota of plan 7.2, which the live service
+   shares (data/live/quota.json).
+3. Score (laptop). The features of frostline.features.build, computed by the same functions on
+   that history; the statuses of frostline.controls.sets (not enough history, very busy); the
+   kept model of the Tune report, checked against its SHA-256; its line; the rank bands.
+
+Choices the plan does not fix stay settings (`Choices`), each with its default; all are Kartik's
+decision (progress.md, section 9, and the lock draft): the screen number and cap (lock draft,
+section 6), the call budget of a run and the pages read per wallet (plan 6.9 estimates about 6,000
+calls a run, to be measured in the rehearsals), and the rank bands (lock draft, section 11).
+
+What the job keeps private. Every file it writes names wallets that were not frozen, so it goes to
+trial_store/ (never committed; the pre-commit safety hook blocks it). Scores are never written or
+printed: only the wallets at or above the line, with their rank band. Printouts are counts only.
+
+When it may run. A cut-off after the held-out start (1 November 2026, 00:00 UTC) is refused until
+the analysis lock is recorded (plan 6.6), and a live list needs the lock. Before the lock the job
+runs only as a rehearsal, with an older cut-off (for example in the Tune months; how the
+rehearsals run is Kartik's decision). Its BigQuery step dry-runs freely and runs only with the
+approved bytes typed on the command line.
+
+Known differences from the P4 features, for the lock (progress.md, session log):
+- "So far" counts (the rule of 3 real payments) see only the 180 days read, not since 2024;
+- the planted-transfer rule judges a sender on what the kept wallets' histories show;
+- local-network facts come from the registry and evidence graph as last refreshed (P1, P4).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import sys
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime, time, timedelta
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
+import polars as pl
+
+from frostline.bq import DATASET, GuardedClient
+from frostline.clean import transfers as clean
+from frostline.config import FINAL, INTERIM, ROOT, load_env, settings
+from frostline.controls import sets as controls
+from frostline.features import build
+from frostline.models import data
+from frostline.pull.transfers import TRANSFER, UDF_SQL
+from frostline.trial import lists
+from frostline.tron import bigquery_form, is_address
+
+TUNE_REPORT = ROOT / "reports" / "p5_tune.json"
+MODELS = FINAL / "models"
+REGISTRY = INTERIM / "registry" / "wallets.parquet"
+REGISTRY_SUMMARY = INTERIM / "registry" / "summary.json"
+QUOTA_FILE = ROOT / "data" / "live" / "quota.json"
+HISTORY_DAYS = max(settings()["moments"]["windows_days"])
+SCREEN_DAYS = 7
+TS = pl.Datetime("us", "UTC")
+TRANSFER_SCHEMA = {
+    "ts": TS,
+    "tx": pl.String,
+    "log_index": pl.Int64,
+    "src": pl.String,
+    "dst": pl.String,
+    "amount_micro": pl.Int64,
+}
+GUARD_SCHEMA = {"wallet": pl.String, "month": pl.Date}
+
+# The four 7-day numbers of the Tune replay (frostline.evaluate.replay.SCREEN), in SQL over the
+# non-zero transfers, as the full version counts them.
+SCREEN_SQL = {
+    "transfers_7d": "transfers_7d",
+    "usdt_7d": "usdt_7d",
+    "counterparties_7d": "counterparties_7d",
+    "largest_7d": "largest_7d",
+}
+
+
+class JobRefused(RuntimeError):
+    """A step did not run: a shut window, a missing approval, or inputs that do not fit."""
+
+
+@dataclass(frozen=True)
+class Choices:
+    """Choices the plan does not fix (OPEN; Kartik's decision). Defaults are placeholders."""
+
+    screen_number: str = "usdt_7d"  # lock draft, section 6 (the Tune report's choice)
+    screen_cap: int = 3000  # config/settings.toml, [trial] screen_max_per_day
+    calls_per_run: int = 6000  # plan 6.9's estimate for step 2
+    pages_per_wallet: int = 10  # up to 2,000 transfers; a longer history is set aside, counted
+    rank_band_edges: tuple[int, ...] = field(default=())  # () gives every entry the band "all"
+
+
+def default_choices(report: Path = TUNE_REPORT) -> Choices:
+    tuned = json.loads(report.read_text(encoding="utf-8")) if report.is_file() else {}
+    number = (tuned.get("screen") or {}).get("choice", Choices.screen_number)
+    return Choices(screen_number=number, screen_cap=int(settings()["trial"]["screen_max_per_day"]))
+
+
+# --- when the job may run ----------------------------------------------------------------------
+
+
+def held_out_start() -> datetime:
+    return datetime.combine(settings()["splits"]["held_out_from"], time(0), UTC)
+
+
+def open_window(
+    start: datetime, end: datetime, *, lock: Path = build.LOCK, progress: Path = build.PROGRESS
+) -> None:
+    """Refuse a read of [start, end) that reaches the held-out days before the lock (6.6, 6.9)."""
+    if not start < end:
+        raise JobRefused(f"empty or reversed window: {start} to {end}")
+    if end > held_out_start() and not build.lock_recorded(lock, progress):
+        raise JobRefused(
+            f"the window to {end:%Y-%m-%d %H:%M} UTC reaches the held-out days (from "
+            f"{held_out_start():%Y-%m-%d}): they stay untouched until the analysis lock is recorded"
+        )
+
+
+def check_run(
+    list_date: date,
+    *,
+    rehearsal: bool,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> datetime:
+    """The data cut-off of the day's run, once the run may go ahead."""
+    if not rehearsal and not build.lock_recorded(lock, progress):
+        raise JobRefused("a live list needs the analysis lock recorded first (plan 6.6, 6.9)")
+    t = lists.cutoff(list_date)
+    open_window(t - timedelta(days=HISTORY_DAYS), t, lock=lock, progress=progress)
+    return t
+
+
+def day_store(list_date: date, *, rehearsal: bool, store: Path = lists.STORE) -> Path:
+    return lists.day_dirs(list_date, rehearsal=rehearsal, store=store)[1]
+
+
+def _write_json(path: Path, record: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+
+
+def _merge_funnel(folder: Path, counts: Mapping[str, Any]) -> dict[str, Any]:
+    """The day's funnel, counts only (plan 7.3.2, scene 8)."""
+    path = folder / "funnel.json"
+    funnel = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    funnel.update(counts)
+    _write_json(path, funnel)
+    return funnel
+
+
+# --- step 1: the screen --------------------------------------------------------------------------
+
+
+def screen_sql(number: str) -> str:
+    if number not in SCREEN_SQL:
+        raise JobRefused(f"unknown screen number {number!r}; one of {sorted(SCREEN_SQL)}")
+    return (
+        UDF_SQL
+        + f"""
+WITH t AS (
+  SELECT JSON_VALUE(args, '$[0]') AS src,
+         JSON_VALUE(args, '$[1]') AS dst,
+         SAFE_CAST(JSON_VALUE(args, '$[2]') AS INT64) AS amount_micro
+  FROM `{DATASET}.decoded_events`
+  WHERE address = @usdt AND event_signature = @transfer
+    AND block_timestamp >= @start AND block_timestamp < @end
+),
+sides AS (
+  SELECT src AS wallet, dst AS other, amount_micro FROM t
+  WHERE amount_micro > 0 AND src IS NOT NULL
+  UNION ALL
+  SELECT dst AS wallet, src AS other, amount_micro FROM t
+  WHERE amount_micro > 0 AND dst IS NOT NULL
+),
+per AS (
+  SELECT wallet,
+         COUNT(*) AS transfers_7d,
+         SUM(amount_micro) / 1e6 AS usdt_7d,
+         COUNT(DISTINCT other) AS counterparties_7d,
+         MAX(amount_micro) / 1e6 AS largest_7d
+  FROM sides
+  GROUP BY wallet
+),
+top AS (
+  SELECT wallet, {SCREEN_SQL[number]} AS value
+  FROM per
+  ORDER BY value DESC, wallet
+  LIMIT @cap
+)
+SELECT tron_t(wallet) AS wallet, value, (SELECT COUNT(*) FROM per) AS active
+FROM top
+ORDER BY value DESC, wallet
+"""
+    )
+
+
+def screen_params(t: datetime, cap: int) -> list[Any]:
+    from google.cloud import bigquery
+
+    s = settings()
+    return [
+        bigquery.ScalarQueryParameter("usdt", "STRING", bigquery_form(s["contracts"]["usdt"])),
+        bigquery.ScalarQueryParameter("transfer", "STRING", TRANSFER),
+        bigquery.ScalarQueryParameter("start", "TIMESTAMP", t - timedelta(days=SCREEN_DAYS)),
+        bigquery.ScalarQueryParameter("end", "TIMESTAMP", t),
+        bigquery.ScalarQueryParameter("cap", "INT64", cap),
+    ]
+
+
+def screen(
+    list_date: date,
+    client: GuardedClient,
+    choices: Choices,
+    *,
+    rehearsal: bool,
+    approved_bytes: int | None,
+    store: Path = lists.STORE,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> dict[str, Any]:
+    """Dry-run the screen (approved_bytes None), or run it within the approved bytes and keep the
+    wallets it returns. Returns counts only."""
+    t = check_run(list_date, rehearsal=rehearsal, lock=lock, progress=progress)
+    sql, params = screen_sql(choices.screen_number), screen_params(t, choices.screen_cap)
+    purpose = f"p12-screen-{'rehearsal' if rehearsal else 'live'}"
+    if approved_bytes is None:
+        n = client.dry_run(sql, purpose=purpose, params=params)
+        return {"step": "screen", "dry_run_bytes": n, "dry_run_gb": round(n / 1e9, 2)}
+    job = client.run(sql, purpose=purpose, params=params, limit_bytes=approved_bytes)
+    rows = [(r.wallet, float(r.value), int(r.active)) for r in job.result()]
+    bad = sum(not is_address(w) for w, _, _ in rows)
+    if bad:
+        raise JobRefused(f"{bad} screened wallets are not valid TRON addresses")
+    kept = pl.DataFrame(
+        [(w, v) for w, v, _ in rows],
+        schema={"wallet": pl.String, "value": pl.Float64},
+        orient="row",
+    )
+    folder = day_store(list_date, rehearsal=rehearsal, store=store)
+    folder.mkdir(parents=True, exist_ok=True)
+    kept.write_parquet(folder / "screen.parquet")
+    counts = {
+        "cutoff_utc": t.isoformat().replace("+00:00", "Z"),
+        "screen_number": choices.screen_number,
+        "screen_cap": choices.screen_cap,
+        "active_7d": rows[0][2] if rows else 0,
+        "screened": kept.height,
+        "screen_bytes_billed": int(getattr(job, "total_bytes_billed", 0) or 0),
+    }
+    _merge_funnel(folder, counts)
+    return {"step": "screen", **counts}
+
+
+# --- step 2: the history -------------------------------------------------------------------------
+
+
+def voted_before(registry: pl.DataFrame, t: datetime) -> set[str]:
+    """Wallets whose first public vote or freeze came before t (controls.stops)."""
+    return set(controls.stops(registry).filter(pl.col("stop") < t)["wallet"].to_list())
+
+
+def listed_before(
+    list_date: date, *, rehearsal: bool, store: Path = lists.STORE, days: int | None = None
+) -> set[str]:
+    """Wallets on a list of the same kind in the relist days before (6.9; replay.warn's rule:
+    a wallet is listed again only when more than 30 days have passed)."""
+    days = int(settings()["warnings"]["relist_after_days"]) if days is None else days
+    found: set[str] = set()
+    for k in range(1, days):
+        d = list_date - timedelta(days=k)
+        path = day_store(d, rehearsal=rehearsal, store=store) / "list.json"
+        if path.is_file():
+            found.update(e["wallet"] for e in json.loads(path.read_text("utf-8"))["entries"])
+    return found
+
+
+def check_registry(t: datetime, summary: Path = REGISTRY_SUMMARY) -> None:
+    """Votes up to the cut-off must be in the registry before wallets are skipped (P1 refresh)."""
+    if not summary.is_file():
+        raise JobRefused("no registry summary: build or refresh the registry (P1) first")
+    built = datetime.fromisoformat(json.loads(summary.read_text("utf-8"))["built_utc"])
+    if built < t:
+        raise JobRefused(
+            f"the registry was built at {built:%Y-%m-%d %H:%M} UTC, before the cut-off; refresh it "
+            "(P1) so that every vote up to the cut-off is known"
+        )
+
+
+def _log_index(src: str, dst: str, amount: int, k: int) -> int:
+    """TronGrid's account records carry no log index. A transfer seen from both its sides must
+    get the same key, so the index is a hash of what the transfer is, not of where it appears."""
+    digest = hashlib.sha256(f"{src}|{dst}|{amount}|{k}".encode()).digest()
+    return int.from_bytes(digest[:7], "big")
+
+
+def to_transfers(
+    records: Iterable[Mapping[str, Any]], contract: str, start_ms: int, end_ms: int
+) -> tuple[pl.DataFrame, int]:
+    """One wallet's TronGrid account records as the pull's columns (ts, tx, log_index, src, dst,
+    amount_micro): Transfer records of the contract in [start_ms, end_ms) only. Zero-value records
+    are left out (plan 2.4) and counted. Identical transfers within one transaction are told apart
+    by their order within this one view, so both of a transfer's sides give it the same key."""
+    seen: dict[tuple[str, str, str, int], int] = {}
+    rows, zero = [], 0
+    for r in records:
+        if r.get("type") != "Transfer" or (r.get("token_info") or {}).get("address") != contract:
+            continue
+        if not r.get("from") or not r.get("to"):
+            continue
+        ms = int(r["block_timestamp"])
+        if not start_ms <= ms < end_ms:
+            continue
+        amount = int(r["value"])
+        if amount == 0:
+            zero += 1
+            continue
+        key = (r["transaction_id"], r["from"], r["to"], amount)
+        k = seen.get(key, 0)
+        seen[key] = k + 1
+        rows.append((ms, r["transaction_id"], _log_index(r["from"], r["to"], amount, k), *key[1:]))
+    frame = pl.DataFrame(
+        rows,
+        schema={
+            "ms": pl.Int64,
+            "tx": pl.String,
+            "log_index": pl.Int64,
+            "src": pl.String,
+            "dst": pl.String,
+            "amount_micro": pl.Int64,
+        },
+        orient="row",
+    ).with_columns(
+        pl.from_epoch("ms", time_unit="ms").dt.replace_time_zone("UTC").cast(TS).alias("ts")
+    )
+    return frame.select(list(TRANSFER_SCHEMA)), zero
+
+
+def read_history(
+    wallets: list[str],
+    tron: Any,
+    quota: Any,
+    t: datetime,
+    choices: Choices,
+) -> tuple[pl.DataFrame, pl.DataFrame, dict[str, int]]:
+    """Each wallet's USDT transfers in the 180 days before t, one page at a time, within the
+    run's call budget and the daily quota. Returns the transfers (each once), the status of each
+    wallet (read, history_cut, not_read) and counts."""
+    contract = settings()["contracts"]["usdt"]
+    end_ms = int(t.timestamp() * 1000)
+    start_ms = end_ms - HISTORY_DAYS * controls.DAY_MS
+    calls = 0
+    views: list[list[dict]] = []
+    status: list[tuple[str, str]] = []
+    for wallet in wallets:
+        if calls >= choices.calls_per_run or not quota.allows(1):
+            status.append((wallet, "not_read"))
+            continue
+        pages = tron.account_trc20_pages(wallet, contract, start_ms, end_ms - 1)
+        got: list[dict] = []
+        complete, n = False, 0
+        while n < choices.pages_per_wallet:
+            if calls >= choices.calls_per_run or not quota.allows(1):
+                break
+            page, more = next(pages)
+            calls += 1
+            n += 1
+            quota.spend(1)
+            got.extend(page)
+            if not more:
+                complete = True
+                break
+        if complete:
+            views.append(got)
+            status.append((wallet, "read"))
+        else:
+            status.append((wallet, "history_cut" if n == choices.pages_per_wallet else "not_read"))
+    parts = [to_transfers(view, contract, start_ms, end_ms) for view in views]
+    empty = to_transfers([], contract, start_ms, end_ms)[0]
+    transfers = pl.concat([empty, *(frame for frame, _ in parts)]).unique(
+        subset=["tx", "log_index"], keep="first", maintain_order=True
+    )
+    zero = sum(n for _, n in parts)
+    statuses = pl.DataFrame(status, schema={"wallet": pl.String, "read": pl.String}, orient="row")
+    counts = {"calls": calls, "zero_value_records": zero, "transfers": transfers.height}
+    for name in ("read", "history_cut", "not_read"):
+        counts[f"history_{name}"] = statuses.filter(pl.col("read") == name).height
+    return transfers, statuses, counts
+
+
+def history(
+    list_date: date,
+    tron: Any,
+    quota: Any,
+    choices: Choices,
+    *,
+    rehearsal: bool,
+    registry: Path = REGISTRY,
+    registry_summary: Path = REGISTRY_SUMMARY,
+    store: Path = lists.STORE,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> dict[str, Any]:
+    t = check_run(list_date, rehearsal=rehearsal, lock=lock, progress=progress)
+    check_registry(t, registry_summary)
+    folder = day_store(list_date, rehearsal=rehearsal, store=store)
+    screened = pl.read_parquet(folder / "screen.parquet")["wallet"].to_list()
+    voted = voted_before(pl.read_parquet(registry), t)
+    listed = listed_before(list_date, rehearsal=rehearsal, store=store)
+    todo = [w for w in screened if w not in voted and w not in listed]
+    transfers, statuses, counts = read_history(todo, tron, quota, t, choices)
+    skipped = pl.DataFrame(
+        [
+            (w, "skipped_voted" if w in voted else "skipped_listed")
+            for w in screened
+            if w not in todo
+        ],
+        schema={"wallet": pl.String, "read": pl.String},
+        orient="row",
+    )
+    transfers.write_parquet(folder / "history.parquet")
+    pl.concat([statuses, skipped]).write_parquet(folder / "history_status.parquet")
+    counts = {
+        "skipped_voted": sum(w in voted for w in screened),
+        "skipped_listed": sum(w in listed and w not in voted for w in screened),
+        **counts,
+    }
+    _merge_funnel(folder, counts)
+    return {"step": "history", **counts}
+
+
+# --- step 3: the score ---------------------------------------------------------------------------
+
+
+def features_at(
+    wallets: list[str], transfers: pl.DataFrame, facts: pl.DataFrame, t: datetime
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The observations of the wallets at t, with their statuses, and their features in both
+    versions, computed by frostline.features.build and frostline.controls.sets."""
+    obs = pl.DataFrame(
+        {"obs_id": list(range(len(wallets))), "wallet": wallets},
+        schema={"obs_id": pl.Int64, "wallet": pl.String},
+    ).with_columns(pl.lit(t).cast(TS).alias("t"))
+    sd = clean.sides(clean.classify(transfers), wallets)
+    features = build.compute(obs, sd, facts)["features"]
+    clean_f = features.filter(pl.col("version") == "clean")
+    obs = controls.statuses(
+        obs.join(controls.history_at(obs, sd), on="obs_id", how="left"),
+        clean_f,
+        pl.DataFrame(schema=GUARD_SCHEMA),
+    )
+    return obs, features
+
+
+def rank_band(rank: int, edges: tuple[int, ...]) -> str:
+    """The rank band of the rank-th wallet above the line (1 is the highest). OPEN (lock draft,
+    section 11): with no edges every entry gets "all"."""
+    if not edges:
+        return "all"
+    low = 1
+    for edge in edges:
+        if rank <= edge:
+            return f"{low}-{edge}"
+        low = edge + 1
+    return f"{low}-plus"
+
+
+def load_kept(report: Path = TUNE_REPORT, models: Path = MODELS) -> tuple[Any, str, float]:
+    """The kept model, its feature set and its line, after checking the file's SHA-256 against
+    the Tune report (and so against the lock, section 2)."""
+    kept = json.loads(report.read_text(encoding="utf-8"))["kept_model"]
+    path = models / f"{kept['name']}-{kept['feature_set']}.joblib"
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != kept["file_sha256"]:
+        raise JobRefused(f"{path.name}: its SHA-256 is not the one in the Tune report; not scored")
+    return joblib.load(path), kept["feature_set"], float(kept["line"])
+
+
+def above_line(
+    obs: pl.DataFrame,
+    features: pl.DataFrame,
+    model: Any,
+    feature_set: str,
+    line: float,
+    choices: Choices,
+    version: str = "full",
+) -> tuple[list[tuple[str, str]], dict[str, int]]:
+    """The wallets at or above the line, highest first, with their rank bands. The scores stay
+    in memory: they are never written or printed."""
+    scored = obs.filter(pl.col("status") == "scored").join(
+        features.filter(pl.col("version") == version).drop("version"), on="obs_id"
+    )
+    counts = {f"status_{k}": v for k, v in obs.group_by("status").len().iter_rows()}
+    if scored.is_empty():
+        return [], {**counts, "above_line": 0}
+    values = np.asarray(model.score(data.matrix(scored, data.columns(feature_set))), dtype=float)
+    order = np.argsort(-values, kind="stable")
+    wallets = scored["wallet"].to_list()
+    keep = [wallets[i] for i in order if values[i] >= line]
+    entries = [(w, rank_band(r, choices.rank_band_edges)) for r, w in enumerate(keep, start=1)]
+    return entries, {**counts, "above_line": len(entries)}
+
+
+def write_statuses(
+    folder: Path, obs: pl.DataFrame, history: pl.DataFrame, listed: set[str]
+) -> Path:
+    """Each screened wallet's status on the day, never its score: listed, below_line, a set-aside
+    status (not_enough_history, very_busy, history_cut, not_read) or skipped. The judging counts
+    set-aside wallets apart from misses (plan 6.9). Private, like every file of the job."""
+    on_list = pl.Series(sorted(listed), dtype=pl.String).implode()
+    read = obs.select(
+        "wallet",
+        pl.when(pl.col("status") != "scored")
+        .then(pl.col("status"))
+        .when(pl.col("wallet").is_in(on_list))
+        .then(pl.lit("listed"))
+        .otherwise(pl.lit("below_line"))
+        .alias("status"),
+    )
+    others = history.filter(pl.col("read") != "read").select(
+        "wallet", pl.col("read").alias("status")
+    )
+    path = folder / "statuses.parquet"
+    pl.concat([read, others]).sort("wallet").write_parquet(path)
+    return path
+
+
+def write_list(folder: Path, entries: list[tuple[str, str]]) -> Path:
+    path = folder / "list.csv"
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["wallet", "rank_band"])
+        writer.writerows(entries)
+    return path
+
+
+def score(
+    list_date: date,
+    choices: Choices,
+    *,
+    rehearsal: bool,
+    facts: pl.DataFrame | None = None,
+    kept: tuple[Any, str, float] | None = None,
+    store: Path = lists.STORE,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> dict[str, Any]:
+    t = check_run(list_date, rehearsal=rehearsal, lock=lock, progress=progress)
+    folder = day_store(list_date, rehearsal=rehearsal, store=store)
+    statuses = pl.read_parquet(folder / "history_status.parquet")
+    wallets = statuses.filter(pl.col("read") == "read")["wallet"].to_list()
+    transfers = pl.read_parquet(folder / "history.parquet")
+    if facts is None:
+        from frostline import kg
+
+        facts = build.local_facts(kg.load_edges())
+    model, feature_set, line = kept or load_kept()
+    obs, features = features_at(wallets, transfers, facts, t)
+    entries, counts = above_line(obs, features, model, feature_set, line, choices)
+    write_list(folder, entries)
+    write_statuses(folder, obs, statuses, {w for w, _ in entries})
+    counts = {"rank_band_edges": list(choices.rank_band_edges), **counts}
+    _merge_funnel(folder, counts)
+    return {"step": "score", **counts}
+
+
+# --- the command line ----------------------------------------------------------------------------
+
+
+def _edges(text: str) -> tuple[int, ...]:
+    edges = tuple(int(x) for x in text.split(",") if x.strip())
+    if list(edges) != sorted(set(edges)) or any(e <= 0 for e in edges):
+        raise argparse.ArgumentTypeError("rank band edges must rise, for example 10,25")
+    return edges
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m frostline.trial.daily")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for name in ("screen", "history", "score"):
+        p = sub.add_parser(name)
+        p.add_argument("--date", type=date.fromisoformat, required=True)
+        p.add_argument("--rehearsal", action="store_true")
+    s = sub.choices["screen"]
+    how = s.add_mutually_exclusive_group(required=True)
+    how.add_argument("--dry-run", action="store_true")
+    how.add_argument("--approved-bytes", type=int)
+    s.add_argument("--number", choices=sorted(SCREEN_SQL))
+    s.add_argument("--cap", type=int)
+    h = sub.choices["history"]
+    h.add_argument("--calls", type=int)
+    h.add_argument("--pages", type=int)
+    sub.choices["score"].add_argument("--bands", type=_edges)
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+
+    load_env()
+    choices = default_choices()
+    if args.cmd == "screen":
+        choices = replace(
+            choices,
+            screen_number=args.number or choices.screen_number,
+            screen_cap=args.cap or choices.screen_cap,
+        )
+        result = screen(
+            args.date,
+            GuardedClient(),
+            choices,
+            rehearsal=args.rehearsal,
+            approved_bytes=None if args.dry_run else args.approved_bytes,
+        )
+    elif args.cmd == "history":
+        from frostline.live.quota import DailyQuota
+        from frostline.trongrid import TronGrid
+
+        choices = replace(
+            choices,
+            calls_per_run=args.calls or choices.calls_per_run,
+            pages_per_wallet=args.pages or choices.pages_per_wallet,
+        )
+        result = history(
+            args.date, TronGrid(), DailyQuota(QUOTA_FILE), choices, rehearsal=args.rehearsal
+        )
+    else:
+        choices = replace(choices, rank_band_edges=args.bands or choices.rank_band_edges)
+        result = score(args.date, choices, rehearsal=args.rehearsal)
+    print(json.dumps(result))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

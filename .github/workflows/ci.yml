@@ -16,8 +16,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           enable-cache: true
+      # All the optional groups, as on the laptops (progress.md, section 5, known error 5): P5's
+      # network needs PyTorch from the nn extra. On Linux that is the CUDA build, about 3 GB.
       - name: Install from the lock file
-        run: uv sync --locked
+        run: uv sync --locked --all-extras
       - name: Lint
         run: uv run ruff check .
       - name: Format
