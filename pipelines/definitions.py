@@ -25,7 +25,7 @@ from frostline.evaluate import (
 )
 from frostline.features import build as features_build
 from frostline.features import leakage
-from frostline.models import p5
+from frostline.models import graphsage, p5
 from frostline.pull import quality
 from frostline.registry import build as registry_build
 from frostline.registry import pull as registry_pull
@@ -305,6 +305,21 @@ def p5_tune() -> dg.MaterializeResult:
     deps=[p5_tune],
     group_name="models",
     description=(
+        "P5, before the lock: GraphSAGE, time-respecting, on Learn, against LightGBM on Tune at "
+        "seven days; kept only if the paired batch bootstrap's lower bound is above zero (plan "
+        "3.3). Writes reports/p5_graphsage.json (aggregates only)."
+    ),
+)
+def p5_graphsage() -> dg.MaterializeResult:
+    report = graphsage.tune()
+    graphsage.write_report(report)
+    return dg.MaterializeResult(metadata={"kept": report["kept"]})
+
+
+@dg.asset(
+    deps=[p5_tune],
+    group_name="models",
+    description=(
         "P5, after the lock only: Test scoring, the four checks, the verdict, RQ1 and RQ2 (plan "
         "6.7). Refuses to run until the analysis lock is recorded in progress.md (6.6, L14)."
     ),
@@ -393,6 +408,7 @@ defs = dg.Definitions(
         features,
         p8_networks,
         p5_tune,
+        p5_graphsage,
         p5_test,
         d3_cost_to_frame,
         d3_cost_to_frame_test,
