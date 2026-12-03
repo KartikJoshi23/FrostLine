@@ -23,7 +23,9 @@ Tune, before the lock:
    their SHA-256 (never committed); each fit is recorded in MLflow (data/mlflow).
 
 These are the inputs the group writes into the analysis lock (6.6). The Test step reads Test
-features only through build.read_features, which refuses until the lock is recorded (L14).
+features only through build.read_features, which refuses until the lock is recorded (L14). Before
+it scores anything, it checks the nine model files it loads against their SHA-256 in the recorded
+lock (section 2, "Model files") and stops on any difference (decided 3 December 2026).
 
 Choices the plan does not fix, for the team before the lock: one model pooled over the eight
 moments; "full" as the main version, with "clean" and the set without balance features as the
@@ -34,6 +36,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -65,6 +68,38 @@ TUNE_MOMENT = "7d"
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# A row of the lock's "Model files" table (section 2): | `name.joblib` (a note) | `sha256` |
+LOCKED_MODEL = re.compile(r"^\|\s*`([\w.-]+\.joblib)`[^|\n]*\|\s*`([0-9a-f]{64})`\s*\|", re.M)
+
+
+def locked_models(lock: Path) -> dict[str, str]:
+    """Each model file's SHA-256 as the analysis lock gives it (section 2, "Model files")."""
+    found: dict[str, str] = {}
+    for name, digest in LOCKED_MODEL.findall(lock.read_text(encoding="utf-8")):
+        if found.setdefault(name, digest) != digest:
+            raise ValueError(f"the analysis lock gives two SHA-256 values for {name}")
+    return found
+
+
+def check_model_files(models_dir: Path, names: list[str], lock: Path) -> None:
+    """Stops the Test step before it scores anything unless every model file it loads matches its
+    SHA-256 in the recorded lock (6.6). Decided 3 December 2026; it replaces the manual check."""
+    locked = locked_models(lock)
+    unlisted = [n for n in names if n not in locked]
+    if unlisted:
+        raise ValueError(
+            f"the analysis lock gives no SHA-256 for {', '.join(unlisted)}; nothing was scored"
+        )
+    differ = [
+        n for n in names if not (models_dir / n).is_file() or _sha256(models_dir / n) != locked[n]
+    ]
+    if differ:
+        raise ValueError(
+            f"model files missing or not as in the analysis lock: {', '.join(differ)}; "
+            "nothing was scored"
+        )
 
 
 def _code_version() -> str | None:
@@ -363,7 +398,8 @@ def test(
     permutations: int | None = None,
 ) -> dict:
     """Test scoring, the four checks, the verdict, RQ1 and the lead-time tables (6.7, RQ1, RQ2).
-    Refused before the analysis lock (6.6, L14). Every other method is compared at the kept
+    Refused before the analysis lock (6.6, L14), and stopped before any scoring if one of the nine
+    model files differs from its SHA-256 in the lock. Every other method is compared at the kept
     model's own monthly workload on Test (check 2)."""
     if not build.lock_recorded(lock, progress):
         raise PermissionError(
@@ -374,6 +410,7 @@ def test(
     kept, line = tuned["kept_model"]["name"], tuned["kept_model"]["line"]
     early = "without_balance_early"
     names = [kept, "checklist", "single_number"]
+    check_model_files(models_dir, [f"{nm}-{fs}.joblib" for fs in data.SETS for nm in names], lock)
     models = {
         fs: {nm: joblib.load(models_dir / f"{nm}-{fs}.joblib") for nm in names} for fs in data.SETS
     }

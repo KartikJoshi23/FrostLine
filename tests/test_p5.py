@@ -10,9 +10,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from frostline.config import settings
+from frostline.config import ROOT, settings
 from frostline.evaluate import checks, replay
-from frostline.models import p5, zoo
+from frostline.models import data, p5, zoo
 
 ADDRESS = re.compile(r"T[1-9A-HJ-NP-Za-km-z]{33}|0x[0-9a-fA-F]{40}")
 
@@ -137,9 +137,21 @@ def test_the_time_machine_shows_frozen_wallets_with_90_test_days_and_their_set_b
     assert p5.time_machine_wallets(table, set_b, days, cases=0).is_empty()
 
 
-def recorded_lock(folder):
+def recorded_lock(folder, tuned=None, wrong=(), leave_out=()):
+    """A made-up lock, recorded in a made-up progress file. Given a Tune run, its table lists the
+    nine model files the Test step loads, as section 2 of the real lock does; `wrong` gives some a
+    SHA-256 that is not theirs and `leave_out` drops their rows."""
+    rows = []
+    if tuned is not None:
+        for fs in data.SETS:
+            for nm in (tuned.report["kept_model"]["name"], "checklist", "single_number"):
+                name = f"{nm}-{fs}.joblib"
+                digest = hashlib.sha256((tuned.root / "models" / name).read_bytes()).hexdigest()
+                if name not in leave_out:
+                    rows.append(f"| `{name}` | `{'0' * 64 if name in wrong else digest}` |")
     lock = folder / "analysis-lock.md"
-    lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
+    table = "| File | SHA-256 |\n|---|---|\n" + "".join(f"{r}\n" for r in rows)
+    lock.write_text(f"# Analysis lock (made-up world)\n\n{table}", encoding="utf-8")
     progress = folder / "progress.md"
     progress.write_text(f"Lock {hashlib.sha256(lock.read_bytes()).hexdigest()}\n", encoding="utf-8")
     return lock, progress
@@ -179,8 +191,39 @@ def test_the_test_step_waits_for_the_lock(p4, tuned, tmp_path):
         )
 
 
+def test_the_lock_draft_lists_the_nine_model_files_the_test_step_loads():
+    report = json.loads((ROOT / "reports" / "p5_tune.json").read_text(encoding="utf-8"))
+    kept = report["kept_model"]
+    names = (kept["name"], "checklist", "single_number")
+    locked = p5.locked_models(ROOT / "docs" / "analysis-lock.md")
+    assert set(locked) == {f"{nm}-{fs}.joblib" for fs in data.SETS for nm in names}
+    assert locked[f"{kept['name']}-with_balance.joblib"] == kept["file_sha256"]
+
+
+@pytest.mark.parametrize("change", ["wrong", "leave_out"])
+def test_the_test_step_stops_before_scoring_on_a_model_file_unlike_the_lock(
+    p4, tuned, tmp_path, monkeypatch, change
+):
+    name = "checklist-without_balance_near.joblib"
+    lock, progress = recorded_lock(tmp_path, tuned, **{change: (name,)})
+
+    def scored(*args, **kwargs):
+        raise AssertionError("the Test step read Test rows before checking the model files")
+
+    monkeypatch.setattr(p5.data, "table", scored)
+    with pytest.raises(ValueError, match=re.escape(name)):
+        p5.test(
+            **common(p4),
+            models_dir=tuned.root / "models",
+            tune_report=tuned.path,
+            lists_path=tmp_path / "no_lists.parquet",
+            lock=lock,
+            progress=progress,
+        )
+
+
 def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
-    lock, progress = recorded_lock(tmp_path)
+    lock, progress = recorded_lock(tmp_path, tuned)
     r = p5.test(
         **common(p4),
         models_dir=tuned.root / "models",
