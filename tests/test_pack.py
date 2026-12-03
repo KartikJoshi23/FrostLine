@@ -1,5 +1,6 @@
-"""P13: the report tables and the slide inputs (frostline.qa.pack), on made-up reports. The one
-address here is made up, and stands for a wallet the made-up trial says Tether froze."""
+"""P13: the report tables, the slide inputs and the figures (frostline.qa.pack and figures), on
+made-up reports. The one address here is made up, and stands for a wallet the made-up trial says
+Tether froze. Every call writes into tmp_path, never into the repository's reports/."""
 
 from __future__ import annotations
 
@@ -8,7 +9,7 @@ import json
 
 import pytest
 
-from frostline.qa import pack
+from frostline.qa import figures, pack
 from frostline.tron import hex_to_base58
 
 FROZEN = hex_to_base58(hashlib.sha256(b"p13 pack frozen").hexdigest()[:40])
@@ -164,7 +165,7 @@ def made_up_reports(root) -> pack.Sources:
 
 def test_before_any_result_every_table_says_what_it_waits_for(tmp_path):
     sources = pack.Sources(reports=tmp_path / "reports", trial=tmp_path / "trial")
-    ts = pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md")
+    ts = pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
     assert len(ts) == len(pack.BUILDERS) and all(t.missing for t in ts)
     tables = (tmp_path / "tables.md").read_text(encoding="utf-8")
     slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
@@ -176,7 +177,7 @@ def test_before_any_result_every_table_says_what_it_waits_for(tmp_path):
 
 def test_made_up_reports_fill_every_table_with_their_numbers(tmp_path):
     sources = made_up_reports(tmp_path)
-    ts = pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md")
+    ts = pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
     assert [t.number for t in ts if t.missing] == []
     tables = (tmp_path / "tables.md").read_text(encoding="utf-8")
     slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
@@ -207,7 +208,7 @@ def test_writing_stops_on_a_banned_word_or_a_full_address(tmp_path):
     flags["a suspicious pattern (A9)"] = flags.pop("round amounts (A7)")
     networks.write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(ValueError, match="banned words"):
-        pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md")
+        pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
     assert not (tmp_path / "tables.md").exists() and not (tmp_path / "slides.md").exists()
 
     sources = made_up_reports(tmp_path / "again")
@@ -217,10 +218,47 @@ def test_writing_stops_on_a_banned_word_or_a_full_address(tmp_path):
     grid[FROZEN] = grid.pop("other list")
     types.write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(ValueError, match="full address"):
-        pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md")
+        pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
 
 
 def test_the_standard_sentence_is_the_one_the_test_report_carries():
     from frostline.models import p5
 
     assert pack.STANDARD == p5.STATEMENT
+
+
+def test_before_any_result_no_figure_is_drawn(tmp_path):
+    sources = pack.Sources(reports=tmp_path / "reports", trial=tmp_path / "trial")
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    assert not (tmp_path / "figures").exists()
+
+
+def test_each_table_with_a_report_gets_its_figure_and_a_rerun_gives_the_same_files(tmp_path):
+    sources = made_up_reports(tmp_path)
+    out = tmp_path / "figures"
+    ts = pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", out)
+    drawn = {t.number: t.figure for t in ts if t.figure}
+    assert drawn == {
+        number: f"reports/figures/{name}.png" for name, (number, _, _) in figures.FIGURES.items()
+    }
+    files = sorted(out.iterdir())
+    assert [f.name for f in files] == sorted(f"{name}.png" for name in figures.FIGURES)
+    assert all(f.read_bytes().startswith(b"\x89PNG") for f in files)
+    tables = (tmp_path / "tables.md").read_text(encoding="utf-8")
+    slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
+    assert "Figure: `reports/figures/lead_times.png`." in tables
+    assert "- Figure for this slide: `reports/figures/honest_count.png` (Table 6)" in slides
+    first = {f.name: f.read_bytes() for f in files}
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", out)
+    assert {f.name: f.read_bytes() for f in sorted(out.iterdir())} == first
+
+
+def test_a_figure_with_a_banned_word_or_text_off_the_page_is_refused():
+    fig, _ = figures._frame("A suspicious title")
+    with pytest.raises(ValueError, match="banned words"):
+        figures.check(fig, "made-up figure")
+    fig, _ = figures._frame("A title " + "far too long for the page " * 6)
+    with pytest.raises(ValueError, match="runs off the figure"):
+        figures.check(fig, "made-up figure")
+    fig, _ = figures._frame("A fine title")
+    figures.check(fig, "made-up figure")

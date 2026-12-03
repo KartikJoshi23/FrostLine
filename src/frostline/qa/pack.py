@@ -1,6 +1,6 @@
 """P13: the report tables and the slide inputs (plan 9.2, P13; 9.4, stage 3; 13.1, row 10).
 
-    uv run python -m frostline.qa.pack     # writes reports/tables.md and reports/slide_inputs.md
+    uv run python -m frostline.qa.pack     # reports/tables.md, reports/slide_inputs.md, figures
 
 Every number is read from a report an earlier step wrote (reports/*.json, trial/summary.json), and
 each table names its file and keys; nothing here is computed beyond rounding, shares and sorting.
@@ -16,6 +16,8 @@ and never-frozen checks would reject.
 
 The slide inputs are a plain document for NotebookLM (13.1, row 10): one section per message, its
 numbers with their table, the standard sentence on every section, and the terms of 10.2 to use.
+The figures (frostline.qa.figures) go to reports/figures/, one for each table whose report exists
+and whose numbers draw well; each table names its figure, and each slide lists the figures for it.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ REPORTS = ROOT / "reports"
 TRIAL = ROOT / "trial"
 TABLES = REPORTS / "tables.md"
 SLIDES = REPORTS / "slide_inputs.md"
+FIGURES = REPORTS / "figures"
 STANDARD = (
     "A freeze is an issuer decision. This score measures resemblance to wallets frozen in the "
     "past. It is not evidence of wrongdoing."
@@ -154,6 +157,7 @@ class Table:
     notes: list[str] = field(default_factory=list)
     headline: list[str] = field(default_factory=list)  # sentences for the slide inputs
     number: int = 0
+    figure: str | None = None  # its figure in reports/figures/, once drawn
 
     def markdown(self) -> str:
         out = [
@@ -169,6 +173,8 @@ class Table:
         out.append("")
         for note in self.notes:
             out += [note, ""]
+        if self.figure:
+            out += [f"Figure: `{self.figure}`.", ""]
         return "\n".join(out)
 
 
@@ -853,6 +859,8 @@ def slides_text(ts: list[Table]) -> str:
                 out.append(f"- Table {n}, {t.title}: {t.missing}")
             else:
                 out += [f"- {line} (Table {n})" for line in t.headline] or [f"- See Table {n}."]
+                if t.figure:
+                    out.append(f"- Figure for this slide: `{t.figure}` (Table {n})")
         out += ["", f"> {STANDARD}", ""]
     return "\n".join(out)
 
@@ -867,13 +875,27 @@ def check(text: str, what: str) -> None:
 
 
 def write(
-    s: Sources | None = None, tables_path: Path = TABLES, slides_path: Path = SLIDES
+    s: Sources | None = None,
+    tables_path: Path = TABLES,
+    slides_path: Path = SLIDES,
+    figures_dir: Path = FIGURES,
 ) -> list[Table]:
+    """Build the tables, draw the figures, check every text, then write; nothing is written if
+    any check fails."""
+    from frostline.qa import figures
+
     s = s or Sources()
     ts = tables(s)
+    drawn = figures.draw(s.read)
+    for name, (number, _) in drawn.items():
+        ts[number - 1].figure = f"reports/figures/{name}.png"
     texts = {tables_path: tables_text(ts, s), slides_path: slides_text(ts)}
     for path, text in texts.items():
         check(text, path.name)
+    if drawn:
+        figures_dir.mkdir(parents=True, exist_ok=True)
+    for name, (_, png) in drawn.items():
+        (figures_dir / f"{name}.png").write_bytes(png)
     for path, text in texts.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -884,7 +906,11 @@ def main(argv: list[str] | None = None) -> int:
     _ = sys.argv[1:] if argv is None else argv
     ts = write()
     ready = sum(t.missing is None for t in ts)
-    print(f"wrote {TABLES} and {SLIDES}: {ready} of {len(ts)} tables have their report")
+    drawn = sum(t.figure is not None for t in ts)
+    print(
+        f"wrote {TABLES}, {SLIDES} and {drawn} figures in {FIGURES}: {ready} of {len(ts)} tables "
+        "have their report"
+    )
     return 0
 
 
