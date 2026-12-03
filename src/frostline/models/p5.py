@@ -45,7 +45,7 @@ import polars as pl
 from frostline import kg
 from frostline.clean import transfers as clean
 from frostline.config import DATA, FINAL, INTERIM, ROOT
-from frostline.evaluate import checks, metrics, replay, rq1
+from frostline.evaluate import bootstrap, checks, metrics, replay, rq1
 from frostline.features import build
 from frostline.models import data, zoo
 
@@ -54,6 +54,7 @@ MLFLOW = DATA / "mlflow"
 LISTS = INTERIM / "lists" / "list_entries.parquet"
 REPORT = ROOT / "reports" / "p5_tune.json"
 TEST_REPORT = ROOT / "reports" / "p5_test.json"
+TIME_MACHINE = FINAL / "p5_time_machine.json"  # scene 4's strip: kept with the data, not in git
 STATEMENT = (
     "A freeze is an issuer decision. This score measures resemblance to wallets frozen in the "
     "past. It is not evidence of wrongdoing."
@@ -409,6 +410,23 @@ def test(
         for m in test_full["moment"].unique().sort().to_list()
     }
 
+    def checklist_at(table, group, fs, moment):
+        """Scene 4's third lead-time curve: the checklist's AUROC against Set B on check 1's
+        matched sets and resamples."""
+        sets = checks.matched_sets(table, set_b, moment)
+        if sets["label"].n_unique() < 2:
+            return {"matched_sets": int(sets["label"].sum()), "auroc": None}
+        rows_ = sets.select("obs_id").join(table, on="obs_id", how="left", maintain_order="left")
+        y, units = sets["label"].to_numpy(), sets["unit"].to_numpy()
+        scores = group["checklist"].score(data.matrix(rows_, data.columns(fs)))
+        boot = bootstrap.paired(y, {"checklist": scores}, units, n)
+        return {"matched_sets": int(y.sum()), "auroc": boot["models"]["checklist"]["auroc"]}
+
+    checklist_by_moment = {
+        m: checklist_at(test_full, models[data.set_for(True, m)], "with_balance", m)
+        for m in test_full["moment"].unique().sort().to_list()
+    }
+
     folder = transfers_dir or clean.OUT
     transfers = pl.read_parquet(folder / "transfers.parquet")
     guarded = pl.read_parquet(folder / "guarded.parquet")
@@ -447,6 +465,7 @@ def test(
 
     better = checks.better(outcomes(rows, "with_balance"), n=n)
     honest = honest_counts(rows, main, line, main_warnings, tuned, registry, days, n)
+    strip = replay.time_machine(rows, main, time_machine_wallets(test_full, set_b, days), line)
     judged = replay.judged_warnings(main_warnings, registry, days)
     scored = float(rows.filter(pl.col("status") == "scored")["weight"].sum())
     useful = checks.useful(judged, registry, scored, n)
@@ -519,10 +538,45 @@ def test(
             **replay.judge(main_warnings, rows, registry, days),
         },
         "honest_count": honest,
+        "rq2_checklist_by_moment": checklist_by_moment,
+        "time_machine": strip,  # main() writes it to data/final, never to reports/
         "rq1_against_set_b": differences,
         "rq2_at_or_above_line_by_moment": lead,
         "statement": STATEMENT,
     }
+
+
+def time_machine_wallets(
+    table: pl.DataFrame,
+    set_b: pl.DataFrame,
+    days: list,
+    cases: int = replay.TIME_MACHINE_CASES,
+    back: int = replay.TIME_MACHINE_DAYS,
+    seed: int = bootstrap.SEED,
+) -> pl.DataFrame:
+    """wallet, s_at, later: up to `cases` frozen Test wallets whose `back` days before the vote
+    all lie in the Test replay, drawn with a fixed seed, each with its Set B wallets at 90 days
+    (the moment the strip starts from), which follow the frozen wallet's dates."""
+    moment = f"{back}d"
+    sets = checks.matched_sets(table, set_b, moment).join(
+        table.select("obs_id", "wallet"), on="obs_id", how="left"
+    )
+    first = days[0]
+    case = (
+        sets.filter(pl.col("position") == 0)
+        .join(table.select("obs_id", "s_at"), on="obs_id", how="left")
+        .filter(pl.col("s_at").dt.truncate("1d") - pl.duration(days=back) >= pl.lit(first))
+        .select("set_id", "s_at")
+        .sort("set_id")
+    )
+    if case.height > cases:
+        rng = np.random.default_rng(seed)
+        case = case[np.sort(rng.choice(case.height, cases, replace=False)).tolist()]
+    return (
+        sets.join(case, on="set_id")
+        .select("wallet", "s_at", (pl.col("position") == 0).alias("later"))
+        .sort("later", "wallet", descending=[True, False])
+    )
 
 
 def honest_counts(rows, column, line, main_warnings, tuned, registry, days, n=None) -> dict:
@@ -577,7 +631,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args == ["test"]:
         report = test()
+        strip = report.pop("time_machine")
         write_report(report, TEST_REPORT)
+        write_report(strip, TIME_MACHINE)
         print(f"verdict: {report['verdict']}")
         return 0
     print("usage: python -m frostline.models.p5 tune|lines|test")
