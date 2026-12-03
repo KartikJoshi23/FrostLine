@@ -23,6 +23,7 @@ export async function ready<T>(
 
 export const results = {
   leadTimes: () => ready(() => api.GET("/api/results/lead-times")),
+  replay: () => ready(() => api.GET("/api/results/replay")),
   honestCounts: () => ready(() => api.GET("/api/results/honest-counts")),
   sets: () => ready(() => api.GET("/api/results/sets")),
   typeGrid: () => ready(() => api.GET("/api/results/type-grid")),

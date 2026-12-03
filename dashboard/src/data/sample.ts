@@ -78,7 +78,18 @@ export interface ReplayPoint {
   id: string;
   later: boolean; // a later-frozen wallet, or an anonymous comparison wallet
   x: number; // place across the strip, 0 to 1
-  path: number[]; // resemblance at 0, 1, … 90 days before the vote
+  path: (number | null)[]; // resemblance at 0, 1, … days before the vote; null: not scored
+}
+
+/** Scene 4's strip: the warning line, the days it covers, and the points. */
+export interface ReplayData {
+  line: number;
+  days: number;
+  points: ReplayPoint[];
+}
+
+export function replayData(): ReplayData {
+  return { line: LINE, days: REPLAY_DAYS, points: replay() };
 }
 
 export function replay(): ReplayPoint[] {
