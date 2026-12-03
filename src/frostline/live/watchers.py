@@ -40,9 +40,13 @@ KEEP_SEEN_MS = 10_000  # events seen are remembered this long behind the newest 
 START_BACK_MS = 120_000  # on start, look back two minutes
 
 
-def no_lists(wallet: str) -> dict:
+def no_lists(wallet: str, vote_ms: int | None = None) -> dict:
     """The trial store's answer before the live lists start (P12)."""
     return {"status": "no lists yet"}
+
+
+def no_reveals() -> list[dict]:
+    return []
 
 
 class Watcher:
@@ -51,12 +55,17 @@ class Watcher:
         client: TronGrid,
         quota: DailyQuota,
         publish: Callable[[dict], None],
-        lists: Callable[[str], dict] = no_lists,
+        lists: Callable[[str, int | None], dict] = no_lists,
         now_ms: Callable[[], int] | None = None,
+        reveals: Callable[[], list[dict]] = no_reveals,
     ):
         contracts = settings()["contracts"]
         self.usdt, self.multisig = contracts["usdt"], contracts["tether_multisig"]
         self.client, self.quota, self.publish, self.lists = client, quota, publish, lists
+        self.reveals = reveals
+        # A vote's full target and time, kept in memory only and never sent: the freeze check
+        # compares the vote time with the seal times of the lists (trial_link).
+        self.voted_at: dict[str, int] = {}
         self.now_ms = now_ms or (lambda: int(time.time() * 1000))
         start = self.now_ms() - START_BACK_MS
         self.since = {"votes": start, "freezes": start, "transfers": start}
@@ -115,6 +124,8 @@ class Watcher:
                 function, target = self._target(e["transaction_id"])
                 self.actions[pid] = msg.ACTIONS.get(function or "", function or "unknown")
                 self.targets[pid] = msg.short(target) if target else "unknown"
+                if target:
+                    self.voted_at.setdefault(target, int(e["block_timestamp"]))
             out.append(
                 msg.make(
                     "vote",
@@ -136,7 +147,7 @@ class Watcher:
                 wallet = hex_to_base58(r.get("_user") or r["_blackListedUser"])
                 fields = {"wallet": wallet, "tx": e["transaction_id"], "block": e["block_number"]}
                 if kind == "freeze":
-                    fields["lists"] = self.lists(wallet)
+                    fields["lists"] = self.lists(wallet, self.voted_at.get(wallet))
                 if kind == "destroy" and "_balance" in r:
                     fields["usdt"] = int(r["_balance"]) / 1e6
                 out.append(msg.make(kind, e["block_timestamp"], **fields))
@@ -184,7 +195,7 @@ class Watcher:
             now = time.monotonic()
             try:
                 if now >= next_slow:
-                    for m in self.poll_votes() + self.poll_freezes():
+                    for m in self.poll_votes() + self.poll_freezes() + self.reveals():
                         self.publish(m)
                     self.publish(self.health())
                     next_slow = now + (WATCHED if watching() else QUIET)

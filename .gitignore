@@ -52,3 +52,4 @@ node_modules/
 dashboard/dist/
 dashboard/test-results/
 dashboard/playwright-report/
+dashboard/e2e/__screenshots__/

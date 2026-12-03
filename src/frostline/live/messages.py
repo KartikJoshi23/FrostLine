@@ -73,6 +73,8 @@ def check(messages: list[dict]) -> list[str]:
     for m in messages:
         if m["kind"] in ("freeze", "destroy"):
             frozen.add(m.get("wallet", ""))
+        if m["kind"] == "trial_reveal" and m.get("frozenUtc"):
+            frozen.add(m.get("wallet", ""))  # a reveal is made only after the freeze (P12)
         shown = full_addresses(m)
         if m["kind"] not in FULL_ADDRESS_KINDS and shown:
             problems.append(f"{m['kind']} message shows a full address")
