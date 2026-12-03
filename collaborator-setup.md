@@ -2,7 +2,7 @@
 
 Do this once on a new laptop, from top to bottom. Most of the time goes on downloads.
 
-**The master laptop is the official laptop.** All official runs and steps happen only there: the main BigQuery pull, the analysis lock, Test scoring, the daily live lists, the sealing, and every number that goes into a report. A collaborator's laptop is for development. You write and test code on a branch, run the pipeline on your own copy of the data, and push code and documents. Data never goes through GitHub.
+**Every laptop can build and run.** A laptop matters only for what it holds: the master laptop holds the main BigQuery pull and the model files, and will hold the sealed live lists, so steps that need them run there. Numbers for the report come only from data that passes `uv run python -m frostline.manifest verify` (section 5.5). On this laptop you work on `main`, run the pipeline on your own copy of the public data, and push code and documents. Data never goes through GitHub.
 
 ## 1. Install the tools
 
@@ -42,7 +42,7 @@ Both test runs must pass. Always use `uv sync --locked --all-extras`, because pl
 
 ## 4. BigQuery sandbox (only when Kartik asks)
 
-The main BigQuery pull runs only on the master laptop. On this laptop you may set up the sandbox and run the small P0 checks: the sizing query and the BigQuery delay check.
+The main BigQuery pull already ran on the master laptop on 2 December; do not run it again. On this laptop you may set up the sandbox and run the small P0 checks: the sizing query and the BigQuery delay check.
 
 1. Open https://console.cloud.google.com/bigquery and sign in with your Google account. Create a project when asked, and write down its Project ID. Do not add a billing account; without one, BigQuery runs as the free sandbox.
 2. Sign in from the terminal:
@@ -121,4 +121,4 @@ Never run `manifest build` on this laptop, and never commit `data/MANIFEST.csv` 
 
 - Start every Claude Code session with `collaborator-prompt.md`. It reads `progress.md` first.
 - Work on `main` and push only code and documents. The safety hook blocks data, `.env` and keys; never bypass it.
-- Official runs and steps happen only on the master laptop. Results from this laptop are for development and checks, not for the reports.
+- Numbers for the report come only from data that passes `manifest verify` (section 5.5); steps that need the main pull or the model files run on the laptop that holds them.
