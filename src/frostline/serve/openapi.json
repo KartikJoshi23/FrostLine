@@ -807,6 +807,106 @@
     "title": "QueryRun",
     "type": "object"
    },
+   "Replay": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ReplayData"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "Replay",
+    "type": "object"
+   },
+   "ReplayData": {
+    "properties": {
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     },
+     "line": {
+      "title": "Line",
+      "type": "number"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/ReplayPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     }
+    },
+    "required": [
+     "line",
+     "days",
+     "points"
+    ],
+    "title": "ReplayData",
+    "type": "object"
+   },
+   "ReplayPoint": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "later": {
+      "title": "Later",
+      "type": "boolean"
+     },
+     "path": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Path",
+      "type": "array"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "later",
+     "x",
+     "path"
+    ],
+    "title": "ReplayPoint",
+    "type": "object"
+   },
    "Reveal": {
     "properties": {
      "frozenUtc": {
@@ -1442,6 +1542,24 @@
      }
     },
     "summary": "Results Lead Times"
+   }
+  },
+  "/api/results/replay": {
+   "get": {
+    "operationId": "results_replay",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Replay"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Replay"
    }
   },
   "/api/results/sets": {

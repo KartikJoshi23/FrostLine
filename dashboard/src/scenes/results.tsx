@@ -26,7 +26,7 @@ import {
   type Interval,
   type LeadTimeRow,
   LINE,
-  REPLAY_DAYS,
+  type ReplayData,
   type ReplayPoint,
   type StarPoint,
   VERSIONS,
@@ -421,23 +421,27 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
 
 const SHARD = "M0,-7 L4,0 L0,7 L-4,0 Z";
 
-function Replay({ points, autoplay }: { points: ReplayPoint[]; autoplay: boolean }) {
+function Replay({ data, autoplay }: { data: ReplayData; autoplay: boolean }) {
+  const { line, days, points } = data;
   const [box, { w, h }] = useSize<HTMLDivElement>();
-  const [day, setDay] = useState(autoplay ? REPLAY_DAYS : 7);
+  const [day, setDay] = useState(autoplay ? days : Math.min(7, days));
   const [playing, setPlaying] = useState(autoplay);
   useEffect(() => {
     if (!playing) return;
-    const id = window.setInterval(() => setDay((d) => (d <= 0 ? REPLAY_DAYS : d - 1)), 110);
+    const id = window.setInterval(() => setDay((d) => (d <= 0 ? days : d - 1)), 110);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, days]);
   const pad = 16;
   const y = scaleLinear()
     .domain([0, 1])
     .range([Math.max(pad + 1, h - pad), pad]);
   const px = (p: ReplayPoint) => pad + p.x * Math.max(0, w - 2 * pad);
-  const later = points.filter((p) => p.later);
-  const others = points.filter((p) => !p.later);
-  const above = (p: ReplayPoint) => (p.path[day] ?? 0) >= LINE;
+  // A wallet is drawn and counted only on the days it was scored.
+  const score = (p: ReplayPoint) => p.path[day] ?? null;
+  const seen = points.filter((p) => score(p) !== null);
+  const later = seen.filter((p) => p.later);
+  const others = seen.filter((p) => !p.later);
+  const above = (p: ReplayPoint) => (score(p) ?? 0) >= line;
   const laterAbove = later.filter(above).length;
   const othersAbove = others.filter(above).length;
   return (
@@ -464,7 +468,7 @@ function Replay({ points, autoplay }: { points: ReplayPoint[]; autoplay: boolean
               <circle
                 key={p.id}
                 cx={px(p)}
-                cy={y(p.path[day] ?? 0)}
+                cy={y(score(p) ?? 0)}
                 r={2.6}
                 fill="var(--color-steel)"
                 fillOpacity="0.8"
@@ -474,19 +478,19 @@ function Replay({ points, autoplay }: { points: ReplayPoint[]; autoplay: boolean
               className="warning-line"
               x1={0}
               x2={w}
-              y1={y(LINE)}
-              y2={y(LINE)}
+              y1={y(line)}
+              y2={y(line)}
               stroke="var(--color-warning)"
               strokeWidth="2"
             />
-            <text x={w - 6} y={y(LINE) - 8} textAnchor="end" className="fill-warning text-[12px]">
+            <text x={w - 6} y={y(line) - 8} textAnchor="end" className="fill-warning text-[12px]">
               warning line
             </text>
             {later.map((p) => (
               <path
                 key={p.id}
                 d={SHARD}
-                transform={`translate(${px(p)} ${y(p.path[day] ?? 0)})`}
+                transform={`translate(${px(p)} ${y(score(p) ?? 0)})`}
                 fill="var(--color-freeze)"
                 fillOpacity={above(p) ? 1 : 0.55}
                 filter={above(p) ? "url(#shard-glow)" : undefined}
@@ -511,7 +515,7 @@ function Replay({ points, autoplay }: { points: ReplayPoint[]; autoplay: boolean
         <Slider.Root
           className="slider w-72"
           min={0}
-          max={REPLAY_DAYS}
+          max={days}
           step={1}
           inverted
           value={[day]}
@@ -590,7 +594,7 @@ export function S4FrostLine({ def, variant }: SceneProps) {
         </div>
         <Glass className="flex min-h-0 flex-col p-4" lift={false} delay={0.12}>
           <PanelBadge scene={scene} sample={replay.sample} />
-          <Replay points={replay.data} autoplay={story && !still} />
+          <Replay data={replay.data} autoplay={story && !still} />
         </Glass>
       </div>
     </Scene>

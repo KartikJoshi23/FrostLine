@@ -41,11 +41,9 @@ export const useTypeGrid = () => useResult("type-grid", api.results.typeGrid, sa
 export const useStarMap = () => useResult("star-map", api.results.starMap, sample.starMap);
 export const useFraming = () =>
   useResult<sample.FramingData>("framing", api.results.framing, sample.framing);
-/** The replay strip of scene 4 has no result of its own yet: it is sample data until it has. */
-export const useReplay = (): Answer<sample.ReplayPoint[]> => ({
-  sample: true,
-  data: sample.replay(),
-});
+/** Scene 4's strip: the time machine of the Test replay, or the sample until it exists. */
+export const useReplay = () =>
+  useResult<sample.ReplayData>("replay", api.results.replay, sample.replayData);
 
 export function useVerdict() {
   const { data } = useQuery({
