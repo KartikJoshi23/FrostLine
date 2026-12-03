@@ -17,10 +17,11 @@
    that history; the statuses of frostline.controls.sets (not enough history, very busy); the
    kept model of the Tune report, checked against its SHA-256; its line; the rank bands.
 
-Choices the plan does not fix stay settings (`Choices`), each with its default; all are Kartik's
-decision (progress.md, section 9, and the lock draft): the screen number and cap (lock draft,
-section 6), the call budget of a run and the pages read per wallet (plan 6.9 estimates about 6,000
-calls a run, to be measured in the rehearsals), and the rank bands (lock draft, section 11).
+Choices the plan does not fix stay settings (`Choices`), each with its default, as Kartik
+settled them on 3 December 2026 (progress.md, sections 2 and 9): the screen number and its cap of
+3,000 wallets a day (lock draft, section 6), the call budget of a run and the pages read per wallet
+(plan 6.9 estimates about 6,000 calls a run, to be measured in the rehearsals), and the rank bands
+1-10, 11-25 and 26-plus (lock draft, section 11).
 
 What the job keeps private. Every file it writes names wallets that were not frozen, so it goes to
 trial_store/ (never committed; the pre-commit safety hook blocks it). Scores are never written or
@@ -28,9 +29,9 @@ printed: only the wallets at or above the line, with their rank band. Printouts 
 
 When it may run. A cut-off after the held-out start (1 November 2026, 00:00 UTC) is refused until
 the analysis lock is recorded (plan 6.6), and a live list needs the lock. Before the lock the job
-runs only as a rehearsal, with an older cut-off (for example in the Tune months; how the
-rehearsals run is Kartik's decision). Its BigQuery step dry-runs freely and runs only with the
-approved bytes typed on the command line.
+runs only as a rehearsal, with an older cut-off: two rehearsals, each the whole job for one day
+in late December 2025, inside the Tune months (Kartik, 3 December; lock draft, section 11). Its
+BigQuery step dry-runs freely and runs only with the approved bytes typed on the command line.
 
 Known differences from the P4 features, for the lock (progress.md, session log):
 - "So far" counts (the rule of 3 real payments) see only the 180 days read, not since 2024;
@@ -46,7 +47,7 @@ import hashlib
 import json
 import sys
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -99,13 +100,13 @@ class JobRefused(RuntimeError):
 
 @dataclass(frozen=True)
 class Choices:
-    """Choices the plan does not fix (OPEN; Kartik's decision). Defaults are placeholders."""
+    """Choices the plan does not fix, as Kartik settled them on 3 December 2026."""
 
     screen_number: str = "usdt_7d"  # lock draft, section 6 (the Tune report's choice)
     screen_cap: int = 3000  # config/settings.toml, [trial] screen_max_per_day
     calls_per_run: int = 6000  # plan 6.9's estimate for step 2
     pages_per_wallet: int = 10  # up to 2,000 transfers; a longer history is set aside, counted
-    rank_band_edges: tuple[int, ...] = field(default=())  # () gives every entry the band "all"
+    rank_band_edges: tuple[int, ...] = (10, 25)  # 1-10, 11-25, 26-plus (lock draft, section 11)
 
 
 def default_choices(report: Path = TUNE_REPORT) -> Choices:
@@ -471,8 +472,8 @@ def features_at(
 
 
 def rank_band(rank: int, edges: tuple[int, ...]) -> str:
-    """The rank band of the rank-th wallet above the line (1 is the highest). OPEN (lock draft,
-    section 11): with no edges every entry gets "all"."""
+    """The rank band of the rank-th wallet above the line (1 is the highest). The lock's bands
+    are 1-10, 11-25 and 26-plus (section 11); with no edges every entry gets "all"."""
     if not edges:
         return "all"
     low = 1

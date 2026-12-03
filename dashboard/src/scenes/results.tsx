@@ -797,6 +797,14 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             month only.
           </p>
         )}
+        {view === 100 && (
+          <p className="max-w-4xl text-sm text-mist">
+            About this line: in the replay each sampled comparison wallet stands for 600 wallets, so
+            on the three Tune months, where the line was set, the count moves in steps of 200 a
+            month. 100 a month is finer than the replay can measure: this line gave about one
+            warning a month on Tune.
+          </p>
+        )}
         <p className="max-w-4xl text-sm text-mist">
           Counted in a calendar replay that scores every active wallet each day without knowing who
           will be frozen. Precision measured this way is a lower bound: some wallets not frozen at

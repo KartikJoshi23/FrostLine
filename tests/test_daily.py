@@ -396,6 +396,12 @@ def test_rank_bands_fit_the_sealing_rule():
     assert all(lists.BAND.match(b) for b in got)
 
 
+def test_the_job_seals_the_locked_bands_unless_told_otherwise():
+    """Kartik, 3 December 2026 (lock draft, section 11): 1-10, 11-25 and 26-plus."""
+    edges = daily.Choices().rank_band_edges
+    assert [daily.rank_band(r, edges) for r in (1, 11, 26)] == ["1-10", "11-25", "26-plus"]
+
+
 def test_the_kept_model_is_checked_against_its_fingerprint(tmp_path):
     models = tmp_path / "models"
     models.mkdir()

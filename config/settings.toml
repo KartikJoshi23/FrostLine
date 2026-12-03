@@ -48,6 +48,6 @@ bootstrap_resamples = 1000                     # [6.4]
 cadence = "daily"
 cutoff_hour_utc = 0
 screen_max_per_day = 3000
-lock_target = 2026-12-04
+lock_target = 2026-12-05
 lock_latest = 2026-12-06
 final_presentation = 2026-12-15

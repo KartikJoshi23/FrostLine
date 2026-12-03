@@ -1,18 +1,18 @@
 # FrostLine: analysis lock
 
-> **DRAFT for Kartik's review, written 2 December 2026. This is not the lock yet.**
+> **DRAFT, written 2 December 2026. This is not the lock yet.**
 > Its SHA-256 is not in `progress.md`, so the Test months stay shut (`frostline.features.build.lock_recorded`).
-> Items marked **OPEN** are Kartik's decisions before the lock (`progress.md`, "Decisions").
+> Kartik settled every item that was marked OPEN on 3 December 2026 (`progress.md`, section 2). What is left for the lock day is in section 0.
 
 ## 0. How this draft becomes the lock (plan 6.6)
 
-1. Kartik settles every **OPEN** item; then the draft banner and the OPEN marks are removed and section 14 is filled in.
+1. Kartik settles every open item (done on 3 December 2026). On the lock day the fingerprints of section 2 are checked again and the ones left for that day are filled in; then the draft banner is removed and section 14 is filled in.
 2. The file is committed to `main`. After that it is never edited: one changed byte changes its SHA-256 and shuts the Test step again.
 3. ⛔ With Kartik's approval at that moment, its SHA-256 is written in `progress.md`, section 8. This opens the Test features and `p5 test`.
 4. ⛔ Its SHA-256 is stamped with OpenTimestamps (`frostline.trial.stamp.stamp_file`); the `.ots` proof is committed once Bitcoin confirms it.
 5. Then the nine model files are checked against section 2, and only then run `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7, and the held-out pull (⛔ BigQuery approval, about 21 GB).
 
-Target date 4 December 2026, latest 6 December (`config/settings.toml`, `[trial]`).
+Lock date 5 December 2026 (Kartik, 3 December), latest 6 December (`config/settings.toml`, `[trial]`).
 
 ## 1. What this lock fixes
 
@@ -24,8 +24,8 @@ Values on the day of this draft. They are checked again on the lock day.
 
 | What | SHA-256 or version |
 |---|---|
-| Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then only the sealing code `src/frostline/trial/` was added (pull request #9); it scores nothing. **OPEN:** on the lock day, the commit of `main` that the Test step runs on |
-| `config/settings.toml` | `8e2cd7224d2f09481ea720ee5f2b4505c388fc028510617763be49fd2ec8d83e` |
+| Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then, code was added for P6 to P13 and the dashboard, and P5 gained its 100 and 500 lines, scene 5's counts and the model-file check; none of it changes P5's features, models or kept line. **On the lock day:** the commit of `main` that the Test step runs on |
+| `config/settings.toml` | `9cef5c043d7352ec4d6d7b0094dd24652bbd283256ef4d22de1ebfa12edfdb7e`, after `lock_target` became 5 December on 3 December (before, `8e2cd722…`) |
 | `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
 | GraphSAGE on Tune and P6 to P8 on Learn and Tune, 3 December (`reports/p5_graphsage.json`, `p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json`, `p8_clusters.json`) | Taken on the lock day: P7 and P8 may run again before it (scene 7's meter; list F) |
 | Seed list, fixed 26 November 2026 | `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` |
@@ -71,7 +71,7 @@ The rules of the explainer page (Part 3), with the values that the code uses.
 | 5 | Whom we compare with | Set A: about 20 wallets per frozen wallet and moment, drawn from the 1-in-200 hash sample, active in the 30 days before t and not voted on by t, with weights for the network's real mix. Set B: about 5 per frozen wallet, taken from Set A and matched on coarse bands | 2.3, 2.5; `hash_rate`, `set_a_per_frozen`, `set_b_per_frozen` |
 | 6 | Which months teach and test | Learn: 1 July 2024 to 30 September 2025. Tune: 1 October to 31 December 2025. Test: 1 January to 31 October 2026. Held out: from 1 November 2026. Batches (votes 10 minutes apart or less) are never split, and a batch's learning weight is capped at that of 25 wallets | 2.7; `[splits]`, `batch_gap_minutes`, `batch_weight_cap` |
 | 7 | Which models we try | Random and activity-only floors, the best single number, the red-flag checklist, logistic regression, LightGBM and a small neural network. The kept model is the one with the most right warnings on the Tune months at 1,000 warnings a month: LightGBM (section 5) | 3.3 |
-| 8 | Where the warning line is | Set on the Tune months to give about 1,000 new warnings a month network-wide, scoring every day at 00:00 UTC and listing a wallet again only after 30 days. For the kept model the line is a score of 0.9584987427279826 (816 a month on Tune). Results are also shown at 100 and 500 warnings a month, with lines set the same way (`p5 lines`, 3 December): 0.9846443085727514 (about 1 a month on Tune) and 0.9618719508610594 (413 a month). **OPEN:** each sampled comparison wallet stands for 600 wallets (1 in 200, one part in three; plan 2.7), so over the three Tune months each one warned adds 200 warnings a month, while a registry wallet adds one. The workload therefore moves in steps of 200, and no line gives between 1.3 and 201 a month. The 100 line gives 4 warnings, all to registry wallets; the 500 and 1,000 lines include 2 and 4 warnings to comparison wallets. Keep the 100 workload (scene 5 then says it is finer than the replay can measure), drop it, or set it at the first step down (201 a month) | 6.7; `[warnings]` |
+| 8 | Where the warning line is | Set on the Tune months to give about 1,000 new warnings a month network-wide, scoring every day at 00:00 UTC and listing a wallet again only after 30 days. For the kept model the line is a score of 0.9584987427279826 (816 a month on Tune). Results are also shown at 100 and 500 warnings a month, with lines set the same way (`p5 lines`, 3 December): 0.9846443085727514 (about 1 a month on Tune) and 0.9618719508610594 (413 a month). Each sampled comparison wallet stands for 600 wallets (1 in 200, one part in three; plan 2.7), so over the three Tune months each one warned adds 200 warnings a month, while a registry wallet adds one. The workload therefore moves in steps of 200, and no line gives between 1.3 and 201 a month. The 100 line gives 4 warnings, all to registry wallets; the 500 and 1,000 lines include 2 and 4 warnings to comparison wallets. **Decided 3 December (Kartik):** the 100 workload is kept as the plan says, and scene 5 says that 100 a month is finer than the replay can measure | 6.7; `[warnings]` |
 | 9 | What counts as a pass | The four checks of section 8, made at seven days before the vote with early warnings. Check 3 uses a yield line of 4% (1 in 25) | 6.7; `yield_line` |
 | 10 | What we may say at the end | One of the six verdicts of section 9 | 6.7 |
 
@@ -116,13 +116,13 @@ The other models found fewer right warnings: the network 11, logistic regression
 
 Known before the lock: this is about 6.5 right warnings per 1,000, while check 3's yield line is 40 per 1,000.
 
-## 6. The live screen (plan 6.9, step 1): **OPEN**
+## 6. The live screen (plan 6.9, step 1)
 
-As drafted: each day, wallets active in the last 7 days are ranked by the USDT they moved in those 7 days (in plus out, `usdt_7d`). The top 3,000 network-wide are kept, counted with the hash-sample weights. Only these go on to the TronGrid history step (about 6,000 calls a day by the plan's estimate) and to scoring.
+Each day, wallets active in the last 7 days are ranked by the USDT they moved in those 7 days (in plus out, `usdt_7d`). The top 3,000 network-wide are kept, counted with the hash-sample weights. Only these go on to the TronGrid history step (about 6,000 calls a day by the plan's estimate) and to scoring.
 
 In the Tune replay, this screen would have passed 6 of the kept model's 52 replay warnings and 3 of its 15 right ones. The other three 7-day numbers did worse: the largest transfer kept 3 and 1, while the number of transfers and the number of counterparties kept none.
 
-**OPEN** (`progress.md`, section 9): keep this screen and its cap of 3,000 wallets a day, or change the screen or the cap, before the lock. Decision: ________
+**Decided 3 December (Kartik):** this screen and its cap of 3,000 wallets a day are kept. A larger cap passes more of these warnings on Tune (6,000 a day: 11 of the 52, 4 of the 15 right; 10,000: 21 and 7), but at about two calls a wallet the history step would then need 12,000 or 20,000 of the 20,000 TronGrid calls a day that the live service shares (plan 7.2). The rehearsals measure the real number of calls (section 11).
 
 Its losses on the Test months are reported after the lock (6.9).
 
@@ -141,8 +141,8 @@ Its losses on the Test months are reported after the lock (6.9).
   - batch gap at 60 minutes;
   - very-busy limits halved and doubled;
   - without the 779-wallet batch, without the 14 May 2026 releases, and without the 25 March to 2 April wave;
-  - three Learn start dates (**OPEN:** the plan does not name them);
-  - half as many comparison wallets (explainer page, rule 5; **OPEN:** plan 6.5 does not list it, so keep or drop).
+  - three later Learn start dates, 1 October 2024, 1 January 2025 and 1 April 2025, each to 30 September 2025 (Kartik, 3 December; the plan does not name them);
+  - half as many comparison wallets (explainer page, rule 5; plan 6.5 does not list it; kept by Kartik on 3 December).
 - Key measures are repeated as if 0.1% and 1% of the comparison wallets were hidden cases (3.3).
 
 ## 8. The four checks (plan 6.7; `frostline.evaluate.checks`)
@@ -196,7 +196,7 @@ Two notes:
    - keep the wallets above the line.
 4. Seal the list.
 
-Two rehearsal runs, on the two days before the lock, use a draft model. They are marked as rehearsals and are never judged.
+Two rehearsal runs before the lock (Kartik, 3 December). Each runs the whole job (screen, TronGrid history, scoring, sealing) for one day in late December 2025, inside the Tune months, because the job refuses a later cut-off until the lock is recorded. They are marked as rehearsals and are never judged, and they measure how many TronGrid calls a run needs. Their BigQuery bytes and their sealing are approved by Kartik when they run (⛔).
 
 **Sealing.**
 
@@ -206,15 +206,15 @@ Two rehearsal runs, on the two days before the lock, use a draft model. They are
 - A day without a root is never filled in later.
 - The seal time is the time of the Bitcoin block that confirms the root. Only votes that start after it count for that list.
 
-**OPEN:** the rank bands an entry carries. The plan does not define them, and the sealing code accepts any short label.
+**Rank bands** (Kartik, 3 December; the plan does not define them): each entry carries the band of its rank on that day's list: 1-10, 11-25 or 26-plus (`frostline.trial.daily.rank_band`). A band is seen only when its entry is revealed.
 
 **Reveals.** When a listed wallet is frozen, that one entry is revealed with its salt and its proof path. Entries of wallets that were not frozen are never revealed.
 
 **Trial or demonstration.** The lists count as the live trial only if the verdict is "Useful early warning". Otherwise they are shown as a demonstration of the method, not a trial.
 
-## 12. Method choices the plan does not fix: **OPEN**
+## 12. Method choices the plan does not fix
 
-These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 2026). Kartik keeps or changes each one before the lock, and the wording kept becomes part of the lock.
+These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 2026). Kartik kept every one on 3 December 2026, and this wording is part of the lock.
 
 **P4: features and comparison sets**
 
@@ -242,14 +242,14 @@ These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 
    - many counterparties, and a high share of new ones, over 30 days (T2, T3);
    - sudden activation (T16).
 
-   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. The rules have not yet been checked against the Annex A text; the FATF report was approved on 3 December (`progress.md`, section 5, item 6). **OPEN:** the rule for a high share of new counterparties can never fire. On the Learn comparison rows its 90th percentile is 1.0, the most a share can be (42% of those rows are at 1.0), and a rule fires only above its cut-off, so the checklist works on six rules (found by P8's red flags, 3 December). Keep it and say so, fire it at or above the cut-off (every counterparty in the 30 days new: 42% of the Learn comparison rows), or drop it.
+   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. The rules have not yet been checked against the Annex A text; the FATF report was approved on 3 December (`progress.md`, section 5, item 6). The rule for a high share of new counterparties can never fire: on the Learn comparison rows its 90th percentile is 1.0, the most a share can be (42% of those rows are at 1.0), and a rule fires only above its cut-off (found by P8's red flags, 3 December). **Decided 3 December (Kartik):** the rule stays as planned, and every report of the checklist says that it never fires, so the checklist works on six rules. Changing it after seeing the Tune months could look like tuning the baseline.
 8. The neural network has hidden layers of 64 and 32, dropout 0.1, and the Adam optimiser. It trains for 15 passes over the rows or at least 1,500 steps, and five seeds are averaged.
 9. Waterfall steps 3 to 7 score the Zenodo split again from our own pull, after the lock.
 
 ## 13. After the lock
 
 - This file is not edited after its SHA-256 is recorded. Any later change to what it fixes is listed in `progress.md` as exploratory, with its date and reason, and results that use the change are labelled exploratory.
-- This lock fixes P5's analysis. P6 to P8 (RQ3 to RQ5, D2 and D3) were built on 3 December and run on Learn and Tune before the lock (`reports/p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json` and `p8_clusters.json`; `progress.md`, section 10, 3 December). Their Test work follows the plan as written (3.4, 3.5, section 4, 5.2 and 5.3) with the choices their builders took (`progress.md`, section 9), and any result that rests on a choice the plan does not fix says so. **OPEN:** on Tune no target was framed in any version within 10,000 USDT (P7, 3 December), so 5.3's test of success (Clean or Owner-only halving the share framed at 100 USDT) cannot be computed at the main line. Report it as not reached and compare the versions by how far planted deposits move their scores (scene 7's meter), or also run the test at a larger workload, labelled exploratory.
+- This lock fixes P5's analysis. P6 to P8 (RQ3 to RQ5, D2 and D3) were built on 3 December and run on Learn and Tune before the lock (`reports/p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json` and `p8_clusters.json`; `progress.md`, section 10, 3 December). Their Test work follows the plan as written (3.4, 3.5, section 4, 5.2 and 5.3) with the choices their builders took, which Kartik kept on 3 December (`progress.md`, section 9), and any result that rests on a choice the plan does not fix says so. On Tune no target was framed in any version within 10,000 USDT (P7, 3 December), so 5.3's test of success (Clean or Owner-only halving the share framed at 100 USDT) cannot be computed at the main line. **Decided 3 December (Kartik):** when no target is framed within 10,000 USDT, as on Tune, D3's test of success is reported as not reached, and the versions are compared by how far planted deposits move their scores (scene 7's meter). No exploratory test at a larger workload is added.
 
 ## 14. Agreement
 
