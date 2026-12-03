@@ -124,13 +124,13 @@ def case_facts(edges: pl.DataFrame, wallet: str, t: datetime) -> list[Fact]:
             bid = batches.setdefault(other, f"B{len(batches) + 1}")
             size = known.filter((pl.col("relation") == "in_batch") & (pl.col("dst") == other))
             n = size.height
-            out.append(
-                (
-                    when,
-                    f"this wallet was frozen in batch {bid}, of {n:,} wallets frozen together",
-                    f"this wallet was frozen in a batch of {n:,} wallets frozen together",
-                )
-            )
+            if n == 1:
+                text = f"this wallet was frozen on its own, in batch {bid}"
+                plain = "this wallet was frozen on its own, with no other wallet"
+            else:
+                text = f"this wallet was frozen in batch {bid}, of {n:,} wallets frozen together"
+                plain = f"this wallet was frozen in a batch of {n:,} wallets frozen together"
+            out.append((when, text, plain))
     out += _transfer_facts(known, node)
     out.sort(key=lambda x: (x[0], x[1]))
     return [
@@ -198,9 +198,36 @@ def _transfer_facts(known: pl.DataFrame, node: str) -> list[tuple[datetime, str,
 # --- the checks ---------------------------------------------------------------------------------
 
 
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
+_MONTH = "|".join(MONTHS)
+LONG_DATES = (  # "20 October 2026" and "October 20, 2026", read as 2026-10-20
+    (re.compile(rf"\b(\d{{1,2}}) ({_MONTH}),? (\d{{4}})\b"), (3, 2, 1)),
+    (re.compile(rf"\b({_MONTH}) (\d{{1,2}}),? (\d{{4}})\b"), (3, 1, 2)),
+)
+
+
 def _numbers(text: str) -> set[str]:
+    """Every date (as YYYY-MM-DD, however it is written) and every other number in the text."""
     dates = set(DATE.findall(text))
     rest = DATE.sub(" ", text)
+    for pattern, (y, m, d) in LONG_DATES:
+        for match in pattern.finditer(rest):
+            month = MONTHS.index(match.group(m)) + 1
+            dates.add(f"{match.group(y)}-{month:02d}-{int(match.group(d)):02d}")
+        rest = pattern.sub(" ", rest)
     return dates | set(NUMBER.findall(rest))
 
 
@@ -244,13 +271,14 @@ def template(facts: list[Fact]) -> str:
 
 # --- the helpers --------------------------------------------------------------------------------
 
+# The wording rules of 10.2, said without the words they ban (a model tends to echo words it is
+# shown); normal code checks the note against the banned list itself.
 RULES = (
-    "Wording rules: say 'wallet Tether froze on [date]', 'resembles wallets that were later "
-    "frozen', 'released by the issuer', 'a public vote to freeze started', 'not enough history'. "
-    "Never call a wallet or person criminal, illicit, suspicious, guilty, safe or innocent; "
-    "never say laundering, cashed out, cleared, false positive, wrongly frozen, accused or "
-    "charged; never say first, only or best. A freeze is an issuer decision, not a finding of "
-    "crime."
+    "Wording: describe what the facts say and never judge the wallet or its owner, in either "
+    "direction. A freeze is an issuer decision, not a finding about anyone. Use phrases such as "
+    "'wallet Tether froze on [date]', 'a public vote to freeze started', 'released by the "
+    "issuer', 'resembles wallets that were later frozen' and 'not enough history'. Make no claim "
+    "that anything is a record or unique."
 )
 
 FINDER = (
@@ -263,11 +291,12 @@ DOUBTER = (
     "(small transfers a stranger can send), thin history, a very busy wallet, and a batch effect "
     "(many wallets frozen together for one reason). Answer only with JSON: "
     '{"doubts": ["one short sentence", "..."]}, at most three. Use no number that is not in '
-    "the facts."
+    "the facts. " + RULES
 )
 WRITER = (
-    "You are the writer. Write one plain paragraph of 80 to 150 words about this wallet for a "
-    "dashboard, giving both sides: what the facts show and the doubts. Call it 'this wallet'. "
+    "You are the writer. Write one plain paragraph of six or seven full sentences, about 110 "
+    "words, about this wallet for a dashboard: first what the facts show, then the doubts, then "
+    "what a reader should keep in mind. Call it 'this wallet'. "
     "Never write an address or an id such as F1, N1, B1 or V1. Copy every number and date exactly "
     "as the facts write it, and use no other number or date. " + RULES
 )
@@ -318,14 +347,18 @@ def build(model: Model, review: bool = True):
 
     def doubter(state: State) -> State:
         facts = [f for f in _facts(state) if f.id in state["chosen"]]
-        return {"doubts": _json(model(DOUBTER, _table(facts), True), "doubts")[:3]}
+        doubts = _json(model(DOUBTER, _table(facts), True), "doubts")
+        # A doubt that breaks the wording rules never reaches the writer.
+        return {"doubts": [d for d in doubts if not banned_words(d)][:3]}
 
     def writer(state: State) -> State:
         facts = [f for f in _facts(state) if f.id in state["chosen"]]
         prompt = f"Facts:\n{_table(facts)}\n\nDoubts:\n" + "\n".join(state.get("doubts", []))
         if state.get("problems"):
             prompt += "\n\nYour last draft failed these checks: " + "; ".join(state["problems"])
-            prompt += ". Write it again."
+            prompt += ". Write it again"
+            short = len(WORD.findall(state.get("note", ""))) < WORDS[0]
+            prompt += ", with more sentences." if short else "."
         note = THINKING.sub("", model(WRITER, prompt, False)).strip()
         return {"note": note, "tries": state.get("tries", 0) + 1, "source": "model"}
 

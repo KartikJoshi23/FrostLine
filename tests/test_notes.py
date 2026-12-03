@@ -108,20 +108,32 @@ def test_the_number_check_and_the_rules():
     )
     assert any("words" in p for p in notes.check_note("Tether froze this wallet.", FACTS))
     assert notes.check_note("In 2026, " + GOOD, FACTS) == []  # a year of a fact's date is allowed
+    # A date written out is read as the date it names, so its day is not a stray number.
+    long = GOOD.replace("on 2026-02-08", "on 8 February 2026")
+    assert (
+        notes.check_note(long.replace("froze on 2026-03-10", "froze on March 10, 2026"), FACTS)
+        == []
+    )
+    assert (
+        "2026-02-09"
+        in notes.check_note(GOOD.replace("on 2026-02-08", "on 9 February 2026"), FACTS)[0]
+    )
 
 
 class Stand:
     """A stand-in for the laptop's model: the writer's drafts are given in order."""
 
-    def __init__(self, drafts, finder='{"facts": ["F1", "F2", "F3", "F4"]}'):
-        self.drafts, self.finder, self.prompts = list(drafts), finder, []
+    DOUBTS = '{"doubts": ["The history is thin.", "Many wallets were frozen together."]}'
+
+    def __init__(self, drafts, finder='{"facts": ["F1", "F2", "F3", "F4"]}', doubts=DOUBTS):
+        self.drafts, self.finder, self.doubts, self.prompts = list(drafts), finder, doubts, []
 
     def __call__(self, system: str, prompt: str, json_out: bool) -> str:
         self.prompts.append((system, prompt))
         if system == notes.FINDER:
             return self.finder
         if system == notes.DOUBTER:
-            return '{"doubts": ["The history is thin.", "Many wallets were frozen together."]}'
+            return self.doubts
         return self.drafts.pop(0)
 
 
@@ -158,6 +170,15 @@ def test_two_failed_tries_give_the_fixed_template():
 def test_a_finder_that_answers_nonsense_falls_back_to_every_fact():
     _, _, state = run(Stand([GOOD], finder="not json"))
     assert state["chosen"] == ["F1", "F2", "F3", "F4"] and state["source"] == "model"
+
+
+def test_a_doubt_that_breaks_the_wording_rules_never_reaches_the_writer():
+    doubts = '{"doubts": ["The activity looks suspicious.", "The history is thin."]}'
+    model = Stand([GOOD], doubts=doubts)
+    _, _, state = run(model)
+    assert state["doubts"] == ["The history is thin."]
+    assert "suspicious" not in model.prompts[-1][1]  # the writer's prompt
+    assert not any(notes.banned_words(p) for s, p in model.prompts if s == notes.WRITER)
 
 
 def test_notes_are_saved_with_the_data_and_the_model_test_counts_only(tmp_path, monkeypatch):
