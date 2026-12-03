@@ -27,6 +27,12 @@ does: the right warnings of one batch move together, and every other warning is 
 own. It is given at the main line and at the lines for the other workloads of 6.2 and 6.7
 (per_month_variants: 100 and 500 warnings a month), each set on the Tune days.
 
+The time machine (scene 4, plan 7.3.2; 10.1, rule 4): already-frozen wallets as they looked on
+each of the days before their vote, beside their Set B wallets on the same dates. Each point is a
+path of daily scores read from the replay; it carries no wallet and no identifier, the points are
+shuffled, and the scores are rounded. A path of daily scores is still one wallet's, so the strip
+is kept with the data (data/final), never in the reports that go into git.
+
 Caveat for the team: about 1,000 warnings a month network-wide is about one active wallet in
 12,000, so the part of the hash sample yields only a few warned wallets a month, each standing
 for 600. Counts of wrong warnings are estimates with wide bands.
@@ -297,6 +303,58 @@ def honest_count(judged: pl.DataFrame, registry: pl.DataFrame, n: int | None = N
             "high": round(float(high), 6),
         }
     return out
+
+
+TIME_MACHINE_DAYS = 90  # days before the vote that the strip shows
+TIME_MACHINE_CASES = 60  # frozen wallets shown, drawn with a fixed seed; a choice for the team
+TIME_MACHINE_DIGITS = 4  # scores are rounded
+
+
+def time_machine(
+    rows: pl.DataFrame,
+    column: str,
+    shown: pl.DataFrame,
+    line: float,
+    back: int = TIME_MACHINE_DAYS,
+    seed: int = bootstrap.SEED,
+) -> dict:
+    """The strip (module notes). shown: wallet, s_at, later of each wallet to show (later is True
+    for a frozen wallet and False for a comparison wallet, s_at the vote its dates follow).
+    path[d] is the wallet's score at 00:00 UTC on the d-th day before the vote's day, d = 0 to
+    back; None where it was not active or set aside."""
+    points = shown.with_row_index("point").with_columns(
+        pl.col("s_at").dt.truncate("1d").alias("day")
+    )
+    asked = points.select("point", "wallet", "day", pl.int_ranges(0, back + 1).alias("d")).explode(
+        "d"
+    )
+    asked = asked.with_columns((pl.col("day") - pl.duration(days=pl.col("d"))).cast(TS).alias("t"))
+    scores = rows.select("wallet", pl.col("t").cast(TS), pl.col(column).alias("score"))
+    got = asked.join(scores, on=["wallet", "t"], how="left").sort("point", "d")
+    paths: dict[int, list] = {}
+    for point, value in got.select("point", "score").iter_rows():
+        paths.setdefault(point, []).append(
+            None if value is None else round(float(value), TIME_MACHINE_DIGITS)
+        )
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(points.height)
+    later = points["later"].to_list()
+    out = [
+        {
+            "id": f"p{i}",
+            "later": bool(later[k]),
+            "x": round(float(rng.random()), 4),
+            "path": paths[k],
+        }
+        for i, k in enumerate(order.tolist())
+    ]
+    return {
+        "line": line,
+        "days": back,
+        "frozen_wallets": int(sum(later)),
+        "comparison_wallets": int(len(later) - sum(later)),
+        "points": out,
+    }
 
 
 def vote_outcomes(

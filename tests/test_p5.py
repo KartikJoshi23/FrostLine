@@ -93,6 +93,45 @@ def test_mlflow_records_every_fit(tuned):
     )
 
 
+def test_the_time_machine_shows_frozen_wallets_with_90_test_days_and_their_set_b():
+    import polars as pl
+
+    from frostline.evaluate import replay
+    from p4world import plain, utc
+
+    f, g, c1, c2, c3 = plain(5, skip=1100)
+    ts = pl.Datetime("us", "UTC")
+    table = pl.DataFrame(
+        [
+            (1, f, 1, "90d", utc(2026, 6, 15, 10), 0),  # 90 Test days before its vote
+            (2, c1, 0, "90d", None, 1),
+            (3, c2, 0, "90d", None, 2),
+            (4, g, 1, "90d", utc(2026, 2, 1, 10), 3),  # too early: its 90 days begin in Tune
+            (5, c3, 0, "90d", None, 4),
+        ],
+        schema={
+            "obs_id": pl.Int64,
+            "wallet": pl.String,
+            "label": pl.Int8,
+            "moment": pl.String,
+            "s_at": ts,
+            "unit": pl.Int64,
+        },
+        orient="row",
+    )
+    set_b = pl.DataFrame({"case_obs_id": [1, 1, 4], "obs_id": [2, 3, 5]})
+    days = replay.split_days("test")
+    got = p5.time_machine_wallets(table, set_b, days)
+    assert got.to_dicts() == [
+        {"wallet": f, "s_at": utc(2026, 6, 15, 10), "later": True},
+        *sorted(
+            [{"wallet": w, "s_at": utc(2026, 6, 15, 10), "later": False} for w in (c1, c2)],
+            key=lambda r: r["wallet"],
+        ),
+    ]
+    assert p5.time_machine_wallets(table, set_b, days, cases=0).is_empty()
+
+
 def recorded_lock(folder):
     lock = folder / "analysis-lock.md"
     lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
@@ -167,4 +206,14 @@ def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
     for budget, v in honest.items():
         assert v["line"] == tuned.report["kept_model"]["lines"][budget]["line"]
         assert set(v) >= {"per_month", "warnings_judged", "right", "early", "wrong"}
+    # Scene 4: the checklist's curve against Set B, and the time machine (kept out of reports/).
+    assert set(r["rq2_checklist_by_moment"]) == set(r["check_1_real_by_moment"])
+    for v in r["rq2_checklist_by_moment"].values():
+        assert v["auroc"] is None or v["auroc"]["low"] <= v["auroc"]["value"] <= v["auroc"]["high"]
+    strip = r["time_machine"]
+    assert strip["line"] == tuned.report["kept_model"]["line"] and strip["days"] == 90
+    assert strip["frozen_wallets"] == sum(p["later"] for p in strip["points"])
+    assert all(
+        len(p["path"]) == 91 and set(p) == {"id", "later", "x", "path"} for p in strip["points"]
+    )
     assert not ADDRESS.search(json.dumps(r, default=str))
