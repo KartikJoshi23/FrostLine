@@ -96,7 +96,8 @@ class StarMap(BaseModel):
 class FramingData(BaseModel):
     framed: dict[str, list[float | None]]
     medianCost: dict[str, float | None]
-    meter: dict[str, list[float]] | None
+    meter: dict[str, list[float]] | None  # median score after 0 to 8 planted payments, per version
+    lines: dict[str, float] | None  # each version's own line, at the kept model's workload
 
 
 class Framing(BaseModel):

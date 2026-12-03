@@ -1112,16 +1112,19 @@ function Sparks({ shield }: { shield: boolean }) {
 export function S7Tricked({ def, variant }: SceneProps) {
   const { data, sample } = useFraming();
   const [version, setVersion] = useState<Version>("Full");
-  const final = data.meter?.[version]?.at(-1) ?? null;
+  const trace = data.meter?.[version] ?? null;
+  const final = trace?.at(-1) ?? null;
+  const payments = trace ? trace.length - 1 : 8;
+  const line = data.lines?.[version] ?? LINE; // each version warns above its own line
   const cost = data.medianCost[version] ?? null;
   const framed = data.framed[version] ?? [];
   const source = sourceOf(sample);
   const verdict =
     final === null
-      ? "The simulated wallet's trace is not in this result."
-      : final >= LINE
-        ? "above the warning line"
-        : "below the warning line";
+      ? "The meter is not in this result."
+      : final >= line
+        ? "above this version's warning line"
+        : "below this version's warning line";
   return (
     <Scene
       def={def}
@@ -1129,7 +1132,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
       sample={sample}
       lead={
         variant === "story"
-          ? "A simulated innocent wallet receives planted payments that anyone could send. Does its score move? Aggregates only."
+          ? "Simulated wallets receive planted payments that anyone could send. Do their scores move? Aggregates only."
           : undefined
       }
     >
@@ -1164,11 +1167,15 @@ export function S7Tricked({ def, variant }: SceneProps) {
             </p>
           </Glass>
           <Glass className="flex flex-col items-center gap-3 p-4" lift={false} delay={0.08}>
-            <p className="text-center text-sm text-mist">Resemblance after 8 planted payments</p>
+            <p className="text-center text-sm text-mist">
+              Median resemblance after {payments} planted payments of 10 USDT
+            </p>
             <div
               className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5"
               role="img"
-              aria-label={final === null ? verdict : `Resemblance ${fmt2(final)}, ${verdict}`}
+              aria-label={
+                final === null ? verdict : `Median resemblance ${fmt2(final)}, ${verdict}`
+              }
             >
               <div
                 className="absolute inset-x-0 bottom-0 rounded-full bg-gradient-to-t from-flow/40 to-snow/80 transition-[height] duration-1000"
@@ -1176,7 +1183,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
               />
               <div
                 className="warning-line absolute inset-x-0 h-0.5 bg-warning"
-                style={{ bottom: `${LINE * 100}%` }}
+                style={{ bottom: `${line * 100}%` }}
               />
             </div>
             {final === null ? (

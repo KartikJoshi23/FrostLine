@@ -216,6 +216,8 @@ def framing(paths: Paths) -> dict:
         return _answer(None, None)
     shares = r.get("framed_share") or {}
     costs = r.get("median_cost_usdt") or {}
+    traces = (r.get("meter") or {}).get("median_score") or {}
+    lines = {v: ((r.get("versions") or {}).get(v) or {}).get("line") for v in VERSIONS}
     data = {
         "framed": {
             v: [((shares.get(v) or {}).get("any family") or {}).get(b) for b in BUDGETS]
@@ -225,9 +227,28 @@ def framing(paths: Paths) -> dict:
             v: c if isinstance(c := (costs.get(v) or {}).get("any family"), (int, float)) else None
             for v in VERSIONS
         },
-        "meter": None,
+        # Scene 7's meter: each version's median score after 0 to 8 planted payments (P7).
+        "meter": (
+            {v: [float(s) for s in traces[v]] for v in VERSIONS}
+            if all(_numbers(traces.get(v)) for v in VERSIONS)
+            else None
+        ),
+        "lines": (
+            {v: float(lines[v]) for v in VERSIONS}
+            if all(isinstance(lines[v], (int, float)) for v in VERSIONS)
+            else None
+        ),
     }
     return _answer(data, "reports/p7_cost_to_frame.json, cost_to_frame_test")
+
+
+def _numbers(x: Any) -> bool:
+    """A non-empty list of numbers, none of them missing."""
+    return (
+        isinstance(x, list)
+        and bool(x)
+        and all(isinstance(s, (int, float)) and not math.isnan(s) for s in x)
+    )
 
 
 def replay_strip(paths: Paths) -> dict:

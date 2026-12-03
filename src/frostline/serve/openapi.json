@@ -315,6 +315,20 @@
       "title": "Framed",
       "type": "object"
      },
+     "lines": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lines"
+     },
      "medianCost": {
       "additionalProperties": {
        "anyOf": [
@@ -350,7 +364,8 @@
     "required": [
      "framed",
      "medianCost",
-     "meter"
+     "meter",
+     "lines"
     ],
     "title": "FramingData",
     "type": "object"

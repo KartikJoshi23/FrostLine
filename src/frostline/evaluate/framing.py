@@ -22,7 +22,10 @@ stranger could write are added in the seven days before t, and every version sco
 - budgets: fees only, 10, 100, 1,000 and 10,000 USDT;
 - reported per version: the share pushed over its line, and the median cost to push one over;
   and, for the plan's test of success, how much Clean and Owner-only cut the share framed at
-  100 USDT, beside their recall at the line.
+  100 USDT, beside their recall at the line;
+- scene 7's meter (decided 3 December 2026): per version, the median score of the drawn targets
+  after 0 to 8 planted payments of 10 USDT, beside that version's own line. These payments are a
+  scenario of their own and never enter the shares or costs above.
 
 Rules (5.3): simulation only, on a copy of the data; nothing is ever sent on-chain; no method is
 published; results are aggregates; simulated records never enter learning. The comparison wallets
@@ -72,6 +75,8 @@ FAMILIES = ("zero_value", "small", "large")
 SMALL_USDT = 10  # at most the junk line of 2.4, so the records count as planted
 LARGE_COUNT = 5
 PLANT_DAYS = 7
+METER = "meter"  # scene 7's scenario: 1 to METER_PAYMENTS payments of SMALL_USDT each
+METER_PAYMENTS = 8
 NOT_REACHED = "not reached with 10,000 USDT"
 RULES = (
     "Simulated offline on a copy of the data. Nothing is sent on-chain, no method is published, "
@@ -180,7 +185,7 @@ def plant(wallet: str, t, family: str, budget: int, tag: object = "") -> pl.Data
     most 10 USDT counts as planted at t and one above it does not."""
     if family == "zero_value" or budget == 0:
         amounts: list[float] = []  # zero-value records never reach the cleaned transfers (2.4)
-    elif family == "small":
+    elif family in ("small", METER):
         amounts = [SMALL_USDT] * (budget // SMALL_USDT)
     elif family == "large":
         n = min(LARGE_COUNT, budget // (SMALL_USDT + 1))
@@ -220,15 +225,17 @@ def plant(wallet: str, t, family: str, budget: int, tag: object = "") -> pl.Data
 def scenario_features(
     targets: pl.DataFrame, transfers: pl.DataFrame, facts: pl.DataFrame
 ) -> pl.DataFrame:
-    """Features of every target under every scenario (no planting, then each family and budget),
-    in one run of P4's build.compute. Each scenario's copy of a wallet gets its own alias, so
-    the copies never mix. Returns obs_id, scenario, family, budget, version and the features."""
+    """Features of every target under every scenario (no planting, each family and budget, then
+    the meter's 1 to 8 payments), in one run of P4's build.compute. Each scenario's copy of a
+    wallet gets its own alias, so the copies never mix. Returns obs_id, scenario, family, budget,
+    version and the features."""
     cols = list(clean.COLUMNS) + list(clean.MARKS)
     mine = transfers.filter(
         pl.col("src").is_in(targets["wallet"].implode())
         | pl.col("dst").is_in(targets["wallet"].implode())
     ).select(cols)
     scenarios = [("none", 0)] + [(f, b) for f in FAMILIES for b in BUDGETS]
+    scenarios += [(METER, SMALL_USDT * k) for k in range(1, METER_PAYMENTS + 1)]
     obs_rows, parts, k = [], [], 0
     for target_id, wallet, t in targets.select("obs_id", "wallet", "t").iter_rows():
         base = mine.filter((pl.col("src") == wallet) | (pl.col("dst") == wallet))
@@ -301,7 +308,7 @@ def cost_to_frame(
         n = below_counts[name] = below.len()
         over = scored.filter(
             pl.col("target").is_in(below.implode())
-            & (pl.col("family") != "none")
+            & pl.col("family").is_in(FAMILIES)
             & (pl.col("score") >= line)
         )
         framed[name], cost[name] = {}, {}
@@ -316,6 +323,27 @@ def cost_to_frame(
             median = float(np.median(costs)) if n else np.inf
             cost[name][family] = NOT_REACHED if np.isinf(median) else median
     return {"targets_below_line": below_counts, "framed_share": framed, "median_cost_usdt": cost}
+
+
+def meter(
+    feats: pl.DataFrame, models: dict[str, Any], specs: dict[str, tuple[str, list[str]]]
+) -> dict[str, list[float]]:
+    """Scene 7's meter: per version, the median score of all the drawn targets after 0, 1, ...
+    METER_PAYMENTS planted payments of SMALL_USDT. A median over the targets, so no target's own
+    score leaves this module."""
+    out: dict[str, list[float]] = {}
+    for name, (version, cols) in specs.items():
+        part = feats.filter(
+            (pl.col("version") == version) & pl.col("family").is_in(["none", METER])
+        )
+        scored = part.select("budget").with_columns(
+            pl.Series("score", _score(models[name], part, cols))
+        )
+        out[name] = [
+            float(scored.filter(pl.col("budget") == SMALL_USDT * k)["score"].median())
+            for k in range(METER_PAYMENTS + 1)
+        ]
+    return out
 
 
 def summary(result: dict[str, Any], recall: dict[str, float | None]) -> dict[str, Any]:
@@ -378,6 +406,7 @@ def run(
         "framed_share": result["framed_share"],
         "median_cost_usdt": result["median_cost_usdt"],
         "success_test": summary(result, recall),
+        "meter": {"payment_usdt": SMALL_USDT, "median_score": meter(feats, models, specs)},
         "rules": RULES,
     }
 

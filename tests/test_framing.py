@@ -54,6 +54,10 @@ def test_planted_records_have_the_families_sizes_and_marks():
     assert framing.plant("w", t, "small", 0).is_empty()
     assert ((small["ts"] < t) & (small["ts"] >= t - timedelta(days=7))).all()
     assert small["src"].n_unique() == 10 and (small["dst"] == "w").all()
+    # Scene 7's meter plants payments of 10 USDT, marked as the small family's are.
+    meter = framing.plant("w", t, framing.METER, 30)
+    assert meter.height == 3 and set(meter["amount_micro"]) == {10_000_000}
+    assert meter["small"].all() and meter["planted_until"].is_null().all()
 
 
 @pytest.fixture(scope="module")
@@ -150,6 +154,20 @@ def test_the_cost_to_frame_report(ran):
     assert set(report["success_test"]) == {"Clean", "Owner-only"}
     assert report["rules"].startswith("Simulated offline")
     assert not ADDRESS.search(json.dumps(report))
+
+
+def test_scene_7s_meter_is_a_median_per_version_that_moves_only_full(ran):
+    report, *_ = ran
+    assert report["meter"]["payment_usdt"] == framing.SMALL_USDT
+    medians = report["meter"]["median_score"]
+    assert set(medians) == {"Full", "Clean", "Owner-only"}
+    for trace in medians.values():
+        assert len(trace) == framing.METER_PAYMENTS + 1 and all(0 <= s <= 1 for s in trace)
+    # Clean drops the planted payments and Owner-only never reads them, so neither moves.
+    assert len(set(medians["Clean"])) == 1 and len(set(medians["Owner-only"])) == 1
+    assert len(set(medians["Full"])) > 1
+    # The meter's scenario never enters the cost-to-frame shares or costs.
+    assert set(report["framed_share"]["Full"]) == {"zero_value", "small", "large", "any family"}
 
 
 def test_test_months_wait_for_the_lock(tmp_path):
