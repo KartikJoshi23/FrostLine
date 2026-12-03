@@ -14,7 +14,7 @@ import dagster as dg
 from frostline import kg, lists, seeds
 from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
-from frostline.evaluate import benchmark, waterfall
+from frostline.evaluate import benchmark, clusters, networks, offramp, waterfall
 from frostline.features import build as features_build
 from frostline.features import leakage
 from frostline.models import p5
@@ -243,6 +243,36 @@ def zenodo_auc_reproduced() -> dg.AssetCheckResult:
 
 @dg.asset(
     deps=[features],
+    group_name="networks",
+    description=(
+        "P8, before the lock: networks, communities and the campaign test, red flags against "
+        "Set B, and clusters with the 2-D map, on Learn and Tune; the off-ramp range when list F "
+        "exists (plan 3.4, 3.5, RQ3, RQ5). Aggregates only."
+    ),
+)
+def p8_networks() -> dg.MaterializeResult:
+    networks.main([])
+    clusters.main([])
+    if offramp.LIST_F.is_file():
+        offramp.main([])
+    return dg.MaterializeResult(metadata={"list_f": offramp.LIST_F.is_file()})
+
+
+@dg.asset(
+    deps=[p8_networks, "p5_test"],  # by name: p5_test is defined further down
+    group_name="networks",
+    description="P8, after the lock only: the same on Test months.",
+)
+def p8_networks_test() -> dg.MaterializeResult:
+    networks.main(["--test"])
+    clusters.main(["--test"])
+    if offramp.LIST_F.is_file():
+        offramp.main(["--test"])
+    return dg.MaterializeResult()
+
+
+@dg.asset(
+    deps=[features],
     group_name="models",
     description=(
         "P5, before the lock: models fitted on Learn and tuned on Tune, the Tune replay, the "
@@ -303,9 +333,11 @@ defs = dg.Definitions(
         cleaned_transfers,
         transfer_facts,
         features,
+        p8_networks,
         p5_tune,
         p5_test,
         waterfall_steps,
+        p8_networks_test,
     ],
     asset_checks=[
         registry_matches_audit,

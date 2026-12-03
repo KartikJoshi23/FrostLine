@@ -93,6 +93,8 @@ def test_the_p5_steps_follow_the_features():
         a.key.to_user_string(): {k.to_user_string() for k in a.dependency_keys} for a in defs.assets
     }
     assert deps["p5_tune"] == {"features"}
+    assert deps["p8_networks"] == {"features"}
+    assert deps["p8_networks_test"] == {"p8_networks", "p5_test"}
     assert deps["p5_test"] == {"p5_tune"}
     assert deps["waterfall_steps"] == {"p5_test", "zenodo_benchmark"}
 
