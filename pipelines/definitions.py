@@ -14,7 +14,7 @@ import dagster as dg
 from frostline import kg, lists, seeds
 from frostline.clean import transfers as clean_transfers
 from frostline.config import load_env
-from frostline.evaluate import benchmark, framing, waterfall
+from frostline.evaluate import benchmark, framing, freeze_types, waterfall
 from frostline.features import build as features_build
 from frostline.features import leakage
 from frostline.models import p5
@@ -315,6 +315,32 @@ def waterfall_steps() -> dg.MaterializeResult:
     return dg.MaterializeResult()
 
 
+@dg.asset(
+    deps=[p5_tune, official_lists],
+    group_name="d2",
+    description=(
+        "P6, before the lock: freeze types (origin and outcome), the composition by quarter, the "
+        "range of freezes matched to lists, the type grid and the court test on Tune (plan 5.2, "
+        "RQ4). Writes reports/p6_freeze_types.json (aggregates only)."
+    ),
+)
+def d2_freeze_types() -> dg.MaterializeResult:
+    for step in ("types", "grid", "court"):
+        freeze_types.main([step])
+    return dg.MaterializeResult()
+
+
+@dg.asset(
+    deps=[p5_test, d2_freeze_types],
+    group_name="d2",
+    description="P6, after the lock only: the type grid and the court test on Test months.",
+)
+def d2_freeze_types_test() -> dg.MaterializeResult:
+    for step in ("grid", "court"):
+        freeze_types.main([step, "--test"])
+    return dg.MaterializeResult()
+
+
 defs = dg.Definitions(
     assets=[
         trongrid_events,
@@ -332,6 +358,8 @@ defs = dg.Definitions(
         d3_cost_to_frame,
         d3_cost_to_frame_test,
         waterfall_steps,
+        d2_freeze_types,
+        d2_freeze_types_test,
     ],
     asset_checks=[
         registry_matches_audit,
