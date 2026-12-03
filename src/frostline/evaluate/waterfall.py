@@ -268,7 +268,7 @@ def main() -> int:
     sd = clean.sides(pl.read_parquet(clean.OUT / "transfers.parquet"), wallets)
     report = run(sd, positives, normals, set_a, set_b)
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report["cumulative"], indent=1))
     return 0
 

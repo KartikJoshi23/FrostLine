@@ -7,7 +7,7 @@ Built by `uv run python -m frostline.qa.pack` from the reports below; every numb
 Reports read:
 
 - `reports/p2_benchmark.json`: SHA-256 `1c731e051d7e50c7`
-- `reports/p5_tune.json`: SHA-256 `1bea69328af6d8a4`
+- `reports/p5_tune.json`: SHA-256 `0de93e0db12fdab3`
 - `reports/p5_test.json`: not written yet
 - `reports/p5_waterfall.json`: not written yet
 - `reports/p6_freeze_types.json`: not written yet
@@ -48,13 +48,13 @@ Plan 3.3, 6.7, 6.9 (P5). Source: reports/p5_tune.json, kept_model, tune_replay a
 | Feature set | with_balance |
 | Warning line, for 1,000 warnings a month | 0.9585 |
 | Warnings a month at that line, Tune replay | 816 |
+| Line for 100 warnings a month | 0.9846 (1 a month on Tune) |
+| Line for 500 warnings a month | 0.9619 (413 a month on Tune) |
 | Screen for the live lists | usdt_7d |
 | Right warnings per 1,000, Tune replay | 6.5 |
 | Votes caught early, Tune replay | 6 of 363 |
 
 The Tune months are where the model, the line and the screen were chosen. These figures fixed the method before the lock; they are not results of the Test months.
-
-The lines for 100 and 500 warnings a month are added before the lock by `uv run python -m frostline.models.p5 lines`.
 
 ## Table 4. The four checks and the verdict
 

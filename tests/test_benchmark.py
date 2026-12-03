@@ -241,6 +241,7 @@ def test_both_steps_carry_batch_bootstrap_intervals(zenodo):
 def test_the_report_holds_no_address_and_is_the_same_every_run(zenodo, tmp_path):
     path = tmp_path / "p2_benchmark.json"
     benchmark.write_report(zenodo.report, path)
+    assert b"\r\n" not in path.read_bytes()  # the same bytes on every laptop, as git stores it
     assert not ADDRESS.search(path.read_text(encoding="utf-8"))
     assert benchmark.read_report(path) == zenodo.report
     again = benchmark.run(zenodo.folder, zenodo.checksums, zenodo.registry, resamples=50)

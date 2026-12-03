@@ -300,7 +300,7 @@ def run(
 def write_report(report: dict, path: Path | None = None) -> None:
     target = path or REPORT
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def read_report(path: Path | None = None) -> dict:

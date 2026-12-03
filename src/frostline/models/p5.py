@@ -323,7 +323,9 @@ def lines(
 def write_report(report: dict, path: Path | None = None) -> None:
     target = path or REPORT
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(report, indent=1, default=str) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 def _quarter(when: pl.Expr) -> pl.Expr:

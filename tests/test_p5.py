@@ -56,6 +56,11 @@ def common(p4) -> dict:
     }
 
 
+def test_the_tune_report_has_the_same_bytes_on_every_laptop(tuned):
+    """Unix line endings, as git stores the file, so its SHA-256 in the lock holds on Windows."""
+    assert b"\r\n" not in tuned.path.read_bytes()
+
+
 def test_tune_keeps_a_model_and_sets_its_line_and_the_screen(tuned):
     r = tuned.report
     kept = r["kept_model"]

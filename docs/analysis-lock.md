@@ -1,14 +1,14 @@
 # FrostLine: analysis lock
 
-> **DRAFT for the team's review, written 2 December 2026. This is not the lock yet.**
+> **DRAFT for Kartik's review, written 2 December 2026. This is not the lock yet.**
 > Its SHA-256 is not in `progress.md`, so the Test months stay shut (`frostline.features.build.lock_recorded`).
-> Items marked **OPEN** need a team decision before the lock.
+> Items marked **OPEN** are Kartik's decisions before the lock (`progress.md`, "Decisions").
 
 ## 0. How this draft becomes the lock (plan 6.6)
 
-1. The team settles every **OPEN** item, removes the draft banner and the OPEN marks, and fills in section 14.
+1. Kartik settles every **OPEN** item; then the draft banner and the OPEN marks are removed and section 14 is filled in.
 2. The file is committed to `main`. After that it is never edited: one changed byte changes its SHA-256 and shuts the Test step again.
-3. ⛔ With the team's approval at that moment, its SHA-256 is written in `progress.md`, section 8. This opens the Test features and `p5 test`.
+3. ⛔ With Kartik's approval at that moment, its SHA-256 is written in `progress.md`, section 8. This opens the Test features and `p5 test`.
 4. ⛔ Its SHA-256 is stamped with OpenTimestamps (`frostline.trial.stamp.stamp_file`); the `.ots` proof is committed once Bitcoin confirms it.
 5. Then the nine model files are checked against section 2, and only then run `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7, and the held-out pull (⛔ BigQuery approval, about 21 GB).
 
@@ -26,7 +26,7 @@ Values on the day of this draft. They are checked again on the lock day.
 |---|---|
 | Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then only the sealing code `src/frostline/trial/` was added (pull request #9); it scores nothing. **OPEN:** on the lock day, the commit of `main` that the Test step runs on |
 | `config/settings.toml` | `8e2cd7224d2f09481ea720ee5f2b4505c388fc028510617763be49fd2ec8d83e` |
-| `reports/p5_tune.json` | `64104f01f76dcd7ca15d3cb331631e12f1d930e65968ea0ab6ce3783d158f60f` |
+| `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
 | Seed list, fixed 26 November 2026 | `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` |
 
 **Data** (`data/interim/`, as in `data/MANIFEST.csv`; never committed):
@@ -70,7 +70,7 @@ The rules of the explainer page (Part 3), with the values that the code uses.
 | 5 | Whom we compare with | Set A: about 20 wallets per frozen wallet and moment, drawn from the 1-in-200 hash sample, active in the 30 days before t and not voted on by t, with weights for the network's real mix. Set B: about 5 per frozen wallet, taken from Set A and matched on coarse bands | 2.3, 2.5; `hash_rate`, `set_a_per_frozen`, `set_b_per_frozen` |
 | 6 | Which months teach and test | Learn: 1 July 2024 to 30 September 2025. Tune: 1 October to 31 December 2025. Test: 1 January to 31 October 2026. Held out: from 1 November 2026. Batches (votes 10 minutes apart or less) are never split, and a batch's learning weight is capped at that of 25 wallets | 2.7; `[splits]`, `batch_gap_minutes`, `batch_weight_cap` |
 | 7 | Which models we try | Random and activity-only floors, the best single number, the red-flag checklist, logistic regression, LightGBM and a small neural network. The kept model is the one with the most right warnings on the Tune months at 1,000 warnings a month: LightGBM (section 5) | 3.3 |
-| 8 | Where the warning line is | Set on the Tune months to give about 1,000 new warnings a month network-wide, scoring every day at 00:00 UTC and listing a wallet again only after 30 days. For the kept model the line is a score of 0.9584987427279826. Results are also shown at 100 and 500 warnings a month | 6.7; `[warnings]` |
+| 8 | Where the warning line is | Set on the Tune months to give about 1,000 new warnings a month network-wide, scoring every day at 00:00 UTC and listing a wallet again only after 30 days. For the kept model the line is a score of 0.9584987427279826 (816 a month on Tune). Results are also shown at 100 and 500 warnings a month, with lines set the same way (`p5 lines`, 3 December): 0.9846443085727514 (about 1 a month on Tune) and 0.9618719508610594 (413 a month). **OPEN:** each sampled comparison wallet stands for 600 wallets (1 in 200, one part in three; plan 2.7), so over the three Tune months each one warned adds 200 warnings a month, while a registry wallet adds one. The workload therefore moves in steps of 200, and no line gives between 1.3 and 201 a month. The 100 line gives 4 warnings, all to registry wallets; the 500 and 1,000 lines include 2 and 4 warnings to comparison wallets. Keep the 100 workload (scene 5 then says it is finer than the replay can measure), drop it, or set it at the first step down (201 a month) | 6.7; `[warnings]` |
 | 9 | What counts as a pass | The four checks of section 8, made at seven days before the vote with early warnings. Check 3 uses a yield line of 4% (1 in 25) | 6.7; `yield_line` |
 | 10 | What we may say at the end | One of the six verdicts of section 9 | 6.7 |
 
@@ -213,7 +213,7 @@ Two rehearsal runs, on the two days before the lock, use a draft model. They are
 
 ## 12. Method choices the plan does not fix: **OPEN**
 
-These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 2026). The team keeps or changes each one before the lock, and the wording it keeps becomes part of the lock.
+These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 2026). Kartik keeps or changes each one before the lock, and the wording kept becomes part of the lock.
 
 **P4: features and comparison sets**
 
