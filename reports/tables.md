@@ -11,7 +11,7 @@ Reports read:
 - `reports/p5_test.json`: not written yet
 - `reports/p5_waterfall.json`: not written yet
 - `reports/p6_freeze_types.json`: SHA-256 `f0a1fdf8fe4611ad`
-- `reports/p7_cost_to_frame.json`: SHA-256 `a0efb077d35c6385`
+- `reports/p7_cost_to_frame.json`: SHA-256 `af14eb25ef215ccf`
 - `reports/p8_networks.json`: SHA-256 `af67295447ac1f78`
 - `reports/p8_offramp.json`: not written yet
 - `trial/summary.json`: not written yet
