@@ -95,6 +95,8 @@ def test_the_p5_steps_follow_the_features():
     assert deps["p5_tune"] == {"features"}
     assert deps["p5_test"] == {"p5_tune"}
     assert deps["waterfall_steps"] == {"p5_test", "zenodo_benchmark"}
+    assert deps["d2_freeze_types"] == {"p5_tune", "official_lists"}
+    assert deps["d2_freeze_types_test"] == {"p5_test", "d2_freeze_types"}
 
 
 def test_the_p4_steps_follow_the_pull_and_the_evidence_graph():
