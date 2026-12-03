@@ -69,6 +69,11 @@ def test_tune_keeps_a_model_and_sets_its_line_and_the_screen(tuned):
     best = max(r["tune_replay"][n]["right"] for n in zoo.CANDIDATES)
     assert r["tune_replay"][kept["name"]]["right"] == best
     assert set(r["settings"]) == {"with_balance", "without_balance_near", "without_balance_early"}
+    # The lines for 100 and 500 warnings a month are set on the same days the same way (6.2, 6.7).
+    lines = kept["lines"]
+    assert set(lines) == {"100", "500", "1000"} and lines["1000"]["line"] == kept["line"]
+    assert lines["100"]["line"] >= lines["500"]["line"] >= lines["1000"]["line"]
+    assert all(v["per_month"] <= int(budget) for budget, v in lines.items())
 
 
 def test_tune_writes_fingerprinted_models_and_no_address(tuned):
@@ -88,6 +93,76 @@ def test_mlflow_records_every_fit(tuned):
     )
 
 
+def test_the_time_machine_shows_frozen_wallets_with_90_test_days_and_their_set_b():
+    import polars as pl
+
+    from frostline.evaluate import replay
+    from p4world import plain, utc
+
+    f, g, c1, c2, c3 = plain(5, skip=1100)
+    ts = pl.Datetime("us", "UTC")
+    table = pl.DataFrame(
+        [
+            (1, f, 1, "90d", utc(2026, 6, 15, 10), 0),  # 90 Test days before its vote
+            (2, c1, 0, "90d", None, 1),
+            (3, c2, 0, "90d", None, 2),
+            (4, g, 1, "90d", utc(2026, 2, 1, 10), 3),  # too early: its 90 days begin in Tune
+            (5, c3, 0, "90d", None, 4),
+        ],
+        schema={
+            "obs_id": pl.Int64,
+            "wallet": pl.String,
+            "label": pl.Int8,
+            "moment": pl.String,
+            "s_at": ts,
+            "unit": pl.Int64,
+        },
+        orient="row",
+    )
+    set_b = pl.DataFrame({"case_obs_id": [1, 1, 4], "obs_id": [2, 3, 5]})
+    days = replay.split_days("test")
+    got = p5.time_machine_wallets(table, set_b, days)
+    assert got.to_dicts() == [
+        {"wallet": f, "s_at": utc(2026, 6, 15, 10), "later": True},
+        *sorted(
+            [{"wallet": w, "s_at": utc(2026, 6, 15, 10), "later": False} for w in (c1, c2)],
+            key=lambda r: r["wallet"],
+        ),
+    ]
+    assert p5.time_machine_wallets(table, set_b, days, cases=0).is_empty()
+
+
+def recorded_lock(folder):
+    lock = folder / "analysis-lock.md"
+    lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
+    progress = folder / "progress.md"
+    progress.write_text(f"Lock {hashlib.sha256(lock.read_bytes()).hexdigest()}\n", encoding="utf-8")
+    return lock, progress
+
+
+def test_lines_adds_the_workload_lines_to_an_earlier_tune_report_before_the_lock(
+    p4, tuned, tmp_path
+):
+    earlier = json.loads(tuned.path.read_text(encoding="utf-8"))
+    del earlier["kept_model"]["lines"]  # a Tune report written before the lines were set
+    path = tmp_path / "p5_tune.json"
+    path.write_text(json.dumps(earlier), encoding="utf-8")
+    models = tuned.root / "models"
+    no_lock = {"lock": tmp_path / "no-lock.md", "progress": p4.progress}
+    report = p5.lines(**common(p4), models_dir=models, tune_report=path, **no_lock)
+    assert report["kept_model"]["lines"] == tuned.report["kept_model"]["lines"]
+    assert {k: v for k, v in report.items() if k != "kept_model"} == {
+        k: v for k, v in earlier.items() if k != "kept_model"
+    }
+    lock, progress = recorded_lock(tmp_path)
+    with pytest.raises(PermissionError):
+        p5.lines(**common(p4), models_dir=models, tune_report=path, lock=lock, progress=progress)
+    earlier["kept_model"]["file_sha256"] = "0" * 64  # not the file the Tune run wrote
+    path.write_text(json.dumps(earlier), encoding="utf-8")
+    with pytest.raises(ValueError, match="differs"):
+        p5.lines(**common(p4), models_dir=models, tune_report=path, **no_lock)
+
+
 def test_the_test_step_waits_for_the_lock(p4, tuned, tmp_path):
     with pytest.raises(PermissionError):
         p5.test(
@@ -100,10 +175,7 @@ def test_the_test_step_waits_for_the_lock(p4, tuned, tmp_path):
 
 
 def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
-    lock = tmp_path / "analysis-lock.md"
-    lock.write_text("# Analysis lock (made-up world)\n", encoding="utf-8")
-    progress = tmp_path / "progress.md"
-    progress.write_text(f"Lock {hashlib.sha256(lock.read_bytes()).hexdigest()}\n", encoding="utf-8")
+    lock, progress = recorded_lock(tmp_path)
     r = p5.test(
         **common(p4),
         models_dir=tuned.root / "models",
@@ -128,4 +200,20 @@ def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
     }
     assert set(r["check_4_strong"]["quarters"]) == {"Q1", "Q2", "Q3", "Q4"}
     assert r["statement"].startswith("A freeze is an issuer decision.")
+    # Scene 5: right, early and wrong per 1,000 warnings at the three Tune lines (7.3.2).
+    honest = r["honest_count"]
+    assert set(honest) == {"100", "500", "1000"}
+    for budget, v in honest.items():
+        assert v["line"] == tuned.report["kept_model"]["lines"][budget]["line"]
+        assert set(v) >= {"per_month", "warnings_judged", "right", "early", "wrong"}
+    # Scene 4: the checklist's curve against Set B, and the time machine (kept out of reports/).
+    assert set(r["rq2_checklist_by_moment"]) == set(r["check_1_real_by_moment"])
+    for v in r["rq2_checklist_by_moment"].values():
+        assert v["auroc"] is None or v["auroc"]["low"] <= v["auroc"]["value"] <= v["auroc"]["high"]
+    strip = r["time_machine"]
+    assert strip["line"] == tuned.report["kept_model"]["line"] and strip["days"] == 90
+    assert strip["frozen_wallets"] == sum(p["later"] for p in strip["points"])
+    assert all(
+        len(p["path"]) == 91 and set(p) == {"id", "later", "x", "path"} for p in strip["points"]
+    )
     assert not ADDRESS.search(json.dumps(r, default=str))

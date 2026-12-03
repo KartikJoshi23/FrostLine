@@ -124,6 +124,25 @@ class Verdict(BaseModel):
     data: VerdictData | None
 
 
+class ReplayPoint(BaseModel):
+    id: str
+    later: bool  # a frozen wallet, or one of its anonymous Set B wallets
+    x: float
+    path: list[float | None]  # the score on each day before the vote, nearest first
+
+
+class ReplayData(BaseModel):
+    line: float
+    days: int
+    points: list[ReplayPoint]
+
+
+class Replay(BaseModel):
+    ready: bool
+    source: str | None
+    data: ReplayData | None
+
+
 class TrialList(BaseModel):
     listDate: str
     cutoff: str
@@ -228,6 +247,7 @@ class EvidenceAnswer(BaseModel):
 
 RESULT_MODELS = {
     "lead-times": LeadTimes,
+    "replay": Replay,
     "honest-counts": HonestCounts,
     "sets": Sets,
     "type-grid": TypeGrid,

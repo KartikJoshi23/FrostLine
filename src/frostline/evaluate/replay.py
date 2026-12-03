@@ -20,6 +20,19 @@ in the 30 days before it, and caught early if at least 7 days before; its lead t
 earliest of those warnings. Only warnings whose 30 days end inside the split are judged, and only
 votes whose 30 days before lie inside it, so no vote from a later split is used.
 
+The honest count (scene 5 of the dashboard, plan 7.3.2): per 1,000 judged warnings, by weight,
+how many were right, how many early (right, with the vote at least early_days after the warning)
+and how many wrong, each with a 95% interval from resampling freeze batches (6.4), as check 3
+does: the right warnings of one batch move together, and every other warning is a unit of its
+own. It is given at the main line and at the lines for the other workloads of 6.2 and 6.7
+(per_month_variants: 100 and 500 warnings a month), each set on the Tune days.
+
+The time machine (scene 4, plan 7.3.2; 10.1, rule 4): already-frozen wallets as they looked on
+each of the days before their vote, beside their Set B wallets on the same dates. Each point is a
+path of daily scores read from the replay; it carries no wallet and no identifier, the points are
+shuffled, and the scores are rounded. A path of daily scores is still one wallet's, so the strip
+is kept with the data (data/final), never in the reports that go into git.
+
 Caveat for the team: about 1,000 warnings a month network-wide is about one active wallet in
 12,000, so the part of the hash sample yields only a few warned wallets a month, each standing
 for 600. Counts of wrong warnings are estimates with wide bands.
@@ -35,6 +48,7 @@ import polars as pl
 from frostline.clean import transfers as clean
 from frostline.config import settings
 from frostline.controls import sets as controls
+from frostline.evaluate import bootstrap
 from frostline.features import build
 from frostline.models import data
 
@@ -52,6 +66,7 @@ def rules() -> dict:
     w = settings()["warnings"]
     return {
         "per_month": w["per_month"],
+        "per_month_variants": list(w["per_month_variants"]),
         "right_days": w["right_days"],
         "early_days": w["early_days"],
         "relist_after_days": w["relist_after_days"],
@@ -247,6 +262,99 @@ def judged_warnings(
         .join(votes(registry), on="wallet", how="left")
         .with_columns(right.fill_null(False).alias("right"))
     )
+
+
+def honest_count(judged: pl.DataFrame, registry: pl.DataFrame, n: int | None = None) -> dict:
+    """Right, early and wrong per 1,000 judged warnings (judged_warnings), by weight, each with a
+    95% interval from resampling freeze batches (module notes)."""
+    n = bootstrap.resamples() if n is None else n
+    if judged.is_empty():
+        return {"warnings_judged": 0, "right": None, "early": None, "wrong": None}
+    gap = timedelta(days=rules()["early_days"])
+    rows = judged.join(registry.select("wallet", "batch_id"), on="wallet", how="left").with_columns(
+        (pl.col("right") & (pl.col("s_at") - pl.col("t") >= gap)).fill_null(False).alias("early")
+    )
+    batch = rows.select(pl.when(pl.col("right")).then(pl.col("batch_id"))).to_series().to_list()
+    units = bootstrap.unit_ids([None if b is None else int(b) for b in batch])
+    k = int(units.max()) + 1
+    weight = rows["weight"].to_numpy()
+    per_unit = {
+        name: np.bincount(units, weights=weight * flags, minlength=k)
+        for name, flags in (
+            ("right", rows["right"].to_numpy()),
+            ("early", rows["early"].to_numpy()),
+            ("wrong", (~rows["right"]).to_numpy()),
+        )
+    }
+    total = per_unit["right"] + per_unit["wrong"]
+    rng = np.random.default_rng(bootstrap.SEED)  # the resamples of check 3
+    draws = {name: np.empty(n) for name in per_unit}
+    for i in range(n):
+        drawn = np.bincount(rng.integers(0, k, k), minlength=k)
+        warned = drawn @ total
+        for name, values in per_unit.items():
+            draws[name][i] = 1000 * (drawn @ values) / warned
+    out: dict = {"warnings_judged": rows.height, "resamples": n, "units": k}
+    for name, values in per_unit.items():
+        low, high = np.percentile(draws[name], [2.5, 97.5])
+        out[name] = {
+            "value": round(float(1000 * values.sum() / total.sum()), 6),
+            "low": round(float(low), 6),
+            "high": round(float(high), 6),
+        }
+    return out
+
+
+TIME_MACHINE_DAYS = 90  # days before the vote that the strip shows
+TIME_MACHINE_CASES = 60  # frozen wallets shown, drawn with a fixed seed; a choice for the team
+TIME_MACHINE_DIGITS = 4  # scores are rounded
+
+
+def time_machine(
+    rows: pl.DataFrame,
+    column: str,
+    shown: pl.DataFrame,
+    line: float,
+    back: int = TIME_MACHINE_DAYS,
+    seed: int = bootstrap.SEED,
+) -> dict:
+    """The strip (module notes). shown: wallet, s_at, later of each wallet to show (later is True
+    for a frozen wallet and False for a comparison wallet, s_at the vote its dates follow).
+    path[d] is the wallet's score at 00:00 UTC on the d-th day before the vote's day, d = 0 to
+    back; None where it was not active or set aside."""
+    points = shown.with_row_index("point").with_columns(
+        pl.col("s_at").dt.truncate("1d").alias("day")
+    )
+    asked = points.select("point", "wallet", "day", pl.int_ranges(0, back + 1).alias("d")).explode(
+        "d"
+    )
+    asked = asked.with_columns((pl.col("day") - pl.duration(days=pl.col("d"))).cast(TS).alias("t"))
+    scores = rows.select("wallet", pl.col("t").cast(TS), pl.col(column).alias("score"))
+    got = asked.join(scores, on=["wallet", "t"], how="left").sort("point", "d")
+    paths: dict[int, list] = {}
+    for point, value in got.select("point", "score").iter_rows():
+        paths.setdefault(point, []).append(
+            None if value is None else round(float(value), TIME_MACHINE_DIGITS)
+        )
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(points.height)
+    later = points["later"].to_list()
+    out = [
+        {
+            "id": f"p{i}",
+            "later": bool(later[k]),
+            "x": round(float(rng.random()), 4),
+            "path": paths[k],
+        }
+        for i, k in enumerate(order.tolist())
+    ]
+    return {
+        "line": line,
+        "days": back,
+        "frozen_wallets": int(sum(later)),
+        "comparison_wallets": int(len(later) - sum(later)),
+        "points": out,
+    }
 
 
 def vote_outcomes(

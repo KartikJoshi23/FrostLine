@@ -3,6 +3,7 @@ RQ1, RQ2), on made-up data. No address here is a real wallet."""
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 
 import numpy as np
@@ -126,6 +127,70 @@ def test_warnings_and_votes_are_judged_by_the_rules_of_rq2():
     assert (j["missed_scored"], j["missed_set_aside"], j["missed_not_active"]) == (1, 1, 1)
     leads = replay.vote_outcomes(warnings, rows, registry, DAYS)
     assert dict(leads.select("wallet", "lead_days").drop_nulls().iter_rows()) == {v1: 15.0, v2: 3.0}
+
+
+def test_the_honest_count_per_1000_warnings_with_batch_bands():
+    v1, v2, v3, x, r = plain(5, skip=1000)
+    registry = registry_of(
+        [
+            (v1, utc(2025, 11, 20), None, 1),
+            (v2, utc(2025, 11, 25), None, 1),  # the same freeze batch as v1
+            (v3, utc(2025, 12, 8), None, 2),
+            (r, None, None, None),
+        ]
+    )
+    warnings = pl.DataFrame(
+        [
+            (v1, utc(2025, 11, 5), 1.0, True),  # 15 days before its vote: right and early
+            (v2, utc(2025, 11, 22), 1.0, True),  # 3 days before: right, not early
+            (v3, utc(2025, 12, 1), 1.0, True),  # 7 days before: right and early
+            (x, utc(2025, 11, 1), 600.0, False),  # a comparison wallet: wrong
+            (r, utc(2025, 10, 10), 1.0, True),  # never voted on: wrong
+        ],
+        schema={"wallet": pl.String, "t": TS, "weight": pl.Float64, "in_registry": pl.Boolean},
+        orient="row",
+    )
+    judged = replay.judged_warnings(warnings, registry, DAYS)
+    got = replay.honest_count(judged, registry, n=200)
+    assert got["warnings_judged"] == 5 and got["units"] == 4  # v1 and v2 move together
+    total = 3 + 601
+    assert got["right"]["value"] == pytest.approx(1000 * 3 / total, abs=1e-6)
+    assert got["early"]["value"] == pytest.approx(1000 * 2 / total, abs=1e-6)
+    assert got["wrong"]["value"] == pytest.approx(1000 * 601 / total, abs=1e-6)
+    for name in ("right", "early", "wrong"):
+        assert got[name]["low"] <= got[name]["value"] <= got[name]["high"]
+    assert replay.honest_count(judged.clear(), registry) == {
+        "warnings_judged": 0,
+        "right": None,
+        "early": None,
+        "wrong": None,
+    }
+
+
+def test_the_time_machine_gives_scores_by_day_before_the_vote_and_no_wallet():
+    f, c = plain(2, skip=1040)
+    s = utc(2025, 12, 20, 15)  # the vote, in the afternoon
+    rows = rows_of(
+        [
+            (f, utc(2025, 12, 20), 1.0, True, "scored", 0.91),  # 00:00 on the vote's day: d = 0
+            (f, utc(2025, 12, 18), 1.0, True, "scored", 0.5),  # d = 2
+            (f, utc(2025, 12, 17), 1.0, True, "not_enough_history", None),  # d = 3, set aside
+            (c, utc(2025, 12, 19), 600.0, False, "scored", 0.123456),  # its comparison wallet
+        ]
+    )
+    shown = pl.DataFrame(
+        {"wallet": [f, c], "s_at": [s, s], "later": [True, False]},
+        schema={"wallet": pl.String, "s_at": TS, "later": pl.Boolean},
+    )
+    got = replay.time_machine(rows, "score", shown, line=0.9, back=3)
+    assert (got["line"], got["days"]) == (0.9, 3)
+    assert (got["frozen_wallets"], got["comparison_wallets"]) == (1, 1)
+    paths = {p["later"]: p["path"] for p in got["points"]}
+    assert paths[True] == [0.91, None, 0.5, None]
+    assert paths[False] == [None, 0.1235, None, None]  # rounded to four digits
+    assert sorted(p["id"] for p in got["points"]) == ["p0", "p1"]
+    assert all(0 <= p["x"] <= 1 for p in got["points"])
+    assert f not in json.dumps(got) and c not in json.dumps(got)
 
 
 def test_the_screen_keeps_each_days_highest_wallets_up_to_the_cap():

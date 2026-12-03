@@ -96,6 +96,8 @@ def test_the_p5_steps_follow_the_features():
     assert deps["p8_networks"] == {"features"}
     assert deps["p8_networks_test"] == {"p8_networks", "p5_test"}
     assert deps["p5_test"] == {"p5_tune"}
+    assert deps["d3_cost_to_frame"] == {"p5_tune"}
+    assert deps["d3_cost_to_frame_test"] == {"p5_test", "d3_cost_to_frame"}
     assert deps["waterfall_steps"] == {"p5_test", "zenodo_benchmark"}
     assert deps["d2_freeze_types"] == {"p5_tune", "official_lists"}
     assert deps["d2_freeze_types_test"] == {"p5_test", "d2_freeze_types"}
