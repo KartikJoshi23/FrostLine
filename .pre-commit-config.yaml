@@ -5,6 +5,9 @@ repos:
     hooks:
       - id: detect-private-key
       - id: check-added-large-files
+        # Started through Python, not its .exe launcher, which Windows Smart App Control blocks
+        # on the collaborator laptop (4 December 2026); the same check and limit.
+        entry: python -m pre_commit_hooks.check_added_large_files
         args: ["--maxkb=1024"]
       - id: check-merge-conflict
   - repo: local
