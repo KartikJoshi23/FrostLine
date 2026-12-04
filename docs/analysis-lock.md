@@ -10,7 +10,7 @@
 2. The file is committed to `main`. After that it is never edited: one changed byte changes its SHA-256 and shuts the Test step again.
 3. ⛔ With Kartik's approval at that moment, its SHA-256 is written in `progress.md`, section 8. This opens the Test features and `p5 test`.
 4. ⛔ Its SHA-256 is stamped with OpenTimestamps (`frostline.trial.stamp.stamp_file`); the `.ots` proof is committed once Bitcoin confirms it.
-5. Then the nine model files are checked against section 2, and only then run `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7, and the held-out pull (⛔ BigQuery approval, about 21 GB).
+5. Then the nine model files are checked against section 2, and only then run `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7, and the held-out pull (about 21 GB, inside BigQuery's free tier).
 
 Lock date 5 December 2026 (Kartik, 3 December), latest 6 December (`config/settings.toml`, `[trial]`).
 
@@ -184,7 +184,7 @@ Two notes:
 
 ## 11. The held-out check and the live lists (plan 6.9)
 
-**Held-out check.** The days from 1 November 2026 to the day before the lock are pulled only after the lock (⛔ about 21 GB). They are scored once, in the same daily rhythm, with the locked model and line.
+**Held-out check.** The days from 1 November 2026 to the day before the lock are pulled only after the lock (about 21 GB). They are scored once, in the same daily rhythm, with the locked model and line.
 
 **Live lists.** One run a day on the master laptop, from the lock day to 14 December, with the data cut-off at 00:00 UTC:
 
@@ -196,7 +196,7 @@ Two notes:
    - keep the wallets above the line.
 4. Seal the list.
 
-Two rehearsal runs before the lock (Kartik, 3 December). Each runs the whole job (screen, TronGrid history, scoring, sealing) for one day in late December 2025, inside the Tune months, because the job refuses a later cut-off until the lock is recorded. They are marked as rehearsals and are never judged, and they measure how many TronGrid calls a run needs. Their BigQuery bytes and their sealing are approved by Kartik when they run (⛔).
+Two rehearsal runs before the lock (Kartik, 3 December). Each runs the whole job (screen, TronGrid history, scoring, sealing) for one day in late December 2025, inside the Tune months, because the job refuses a later cut-off until the lock is recorded. They are marked as rehearsals and are never judged, and they measure how many TronGrid calls a run needs. Their screens stay inside BigQuery's free tier, so they run without a separate approval (`progress.md`, section 2, 4 December).
 
 **Sealing.**
 
@@ -242,7 +242,7 @@ These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 
    - many counterparties, and a high share of new ones, over 30 days (T2, T3);
    - sudden activation (T16).
 
-   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. The rules have not yet been checked against the Annex A text; the FATF report was approved on 3 December (`progress.md`, section 5, item 6). The rule for a high share of new counterparties can never fire: on the Learn comparison rows its 90th percentile is 1.0, the most a share can be (42% of those rows are at 1.0), and a rule fires only above its cut-off (found by P8's red flags, 3 December). **Decided 3 December (Kartik):** the rule stays as planned, and every report of the checklist says that it never fires, so the checklist works on six rules. Changing it after seeing the Tune months could look like tuning the baseline.
+   A rule fires above the 90th percentile, or below the 10th, of the Learn comparison rows; "near one" means 0.9 to 1.1. The score is the number of rules that fire. Checked against Annex A of the FATF report (March 2026) on 4 December: its 40 indicators are numbered as the plan numbers them. T4 (a transit account) fits the dwell and pass-through rules well. The other rules fit in part: the indicators speak of large values, and no rule uses an amount; T2 and T3 each look at one direction (sending, receiving), while the rules count both; the rules cited for T15 measure activity only, not large transfers around a quiet spell; `activation_ratio` meets T16 and A2 in part. The seven rules are kept as planned (changing a baseline after seeing the Tune months could look like tuning it), and the report states these differences. The rule for a high share of new counterparties can never fire: on the Learn comparison rows its 90th percentile is 1.0, the most a share can be (42% of those rows are at 1.0), and a rule fires only above its cut-off (found by P8's red flags, 3 December). **Decided 3 December (Kartik):** the rule stays as planned, and every report of the checklist says that it never fires, so the checklist works on six rules. Changing it after seeing the Tune months could look like tuning the baseline.
 8. The neural network has hidden layers of 64 and 32, dropout 0.1, and the Adam optimiser. It trains for 15 passes over the rows or at least 1,500 steps, and five seeds are averaged.
 9. Waterfall steps 3 to 7 score the Zenodo split again from our own pull, after the lock.
 

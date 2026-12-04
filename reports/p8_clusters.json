@@ -8024,7 +8024,7 @@
      "wallets": 12,
      "stands_out_by": [
       "higher than usual: Transfers per day in the 7 days before t over the rate in the 180 days (activation)",
-      "lower than usual: Days from the first transfer in the 180 days before t to t",
+      "lower than usual: Days from the earliest transfer in the 180 days before t to t",
       "lower than usual: Longest gap between transfers in the 180 days before t, in days"
      ]
     },
