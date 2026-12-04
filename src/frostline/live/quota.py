@@ -1,7 +1,9 @@
-"""The quota guard of plan 7.2 for the live service: at most one call a second on average (the
-TronGrid client paces every call) and at most 20,000 a day per key. The day's count is kept per UTC
-day in a small file, so a restart keeps it. Past the cap, polling waits for the next UTC day and
-the health message says so."""
+"""The quota guard of plan 7.2, shared by the live service and the daily list: at most one call a
+second on average (the TronGrid client paces every call) and at most 15,000 a day per key.
+TronGrid publishes no fixed daily limit; on 4 December 2026 it refused our key after about 15,000
+calls in one day ("Exceed the user daily usage"). The day's count is kept per UTC day in a small
+file, so a restart keeps it. Past the cap, polling waits for the next UTC day and the health
+message says so."""
 
 from __future__ import annotations
 
@@ -11,7 +13,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-DAILY_CAP = 20_000
+DAILY_CAP = 15_000
 
 
 class DailyQuota:

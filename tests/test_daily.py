@@ -69,11 +69,17 @@ def views_of(rows: list[tuple]) -> dict[str, list[dict]]:
     return views
 
 
-class FakeTronGrid:
-    """Serves each account's records newest first, per_page at a time, with links.next."""
+DAILY_USAGE = {"Error": "Exceed the user daily usage (3000000)"}  # TronGrid, 4 December 2026
 
-    def __init__(self, views: dict[str, list[dict]], per_page: int = 3):
-        self.views, self.per_page = views, per_page
+
+class FakeTronGrid:
+    """Serves each account's records newest first, per_page at a time, with links.next; after
+    refuse_after requests it answers 429 as TronGrid does once a key's day is used up."""
+
+    def __init__(
+        self, views: dict[str, list[dict]], per_page: int = 3, refuse_after: int | None = None
+    ):
+        self.views, self.per_page, self.refuse_after = views, per_page, refuse_after
         self.windows: dict[str, tuple[int, int]] = {}
         self.requests = 0
         self.client = TronGrid(api_key="", min_interval=0)
@@ -83,6 +89,8 @@ class FakeTronGrid:
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests += 1
+        if self.refuse_after is not None and self.requests > self.refuse_after:
+            return httpx.Response(429, json=DAILY_USAGE)
         wallet = re.match(r"/v1/accounts/(\w+)/transactions/trc20", request.url.path).group(1)
         q = request.url.params
         if "fingerprint" in q:
@@ -274,6 +282,41 @@ def test_a_long_history_is_set_aside_and_the_budget_and_quota_hold(tmp_path):
     _, status, _ = daily.read_history([Y, W], FakeTronGrid(many).client, tight, T, choices())
     assert dict(status.iter_rows()) == {Y: "read", W: "not_read"}
     assert tight.used() == tight.cap == 2  # W began, then stopped at the cap; its part is dropped
+
+
+def test_a_refusal_ends_the_reading_and_keeps_what_was_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(TronGrid._request.retry, "sleep", lambda seconds: None)
+    many = {
+        w: [record(before(k + 1), A1, w, 20 + k) for k in range(n)] for w, n in [(W, 2), (X, 5)]
+    }
+    many[Y] = [record(before(1), A1, Y, 30)]
+    tron = FakeTronGrid(many, per_page=3, refuse_after=2)  # W's page, X's first page, then no
+    q = quota(tmp_path)
+    transfers, status, counts = daily.read_history([W, X, Y], tron.client, q, T, choices())
+    assert dict(status.iter_rows()) == {W: "read", X: "not_read", Y: "not_read"}
+    assert transfers.height == 2 and set(transfers["dst"]) == {W}  # X's part is dropped
+    assert counts["calls"] == q.used() == 2  # refused calls are not counted as spent
+    assert tron.requests == 2 + 7  # the client's seven tries, then the reading ends
+    assert counts["stopped"].startswith("TronGrid answered 429: ")
+    assert "Exceed the user daily usage (3000000)" in counts["stopped"]
+    assert counts["history_not_read"] == 2
+
+    # refused from the first call: nothing is kept, and the step can run again later that day
+    tron = FakeTronGrid(many, refuse_after=0)
+    with pytest.raises(daily.JobRefused, match="nothing was read, so run the same command later"):
+        daily.read_history([W, X], tron.client, quota(tmp_path / "b"), T, choices())
+
+
+def test_a_refusal_never_prints_an_address_or_the_key(tmp_path):
+    url = f"https://api.trongrid.io/v1/accounts/{W}/transactions/trc20"
+    request = httpx.Request("GET", url, headers={"TRON-PRO-API-KEY": "made-up-key-123"})
+    said = {"Error": f"account {W} is not valid for made-up-key-123"}
+    answer = httpx.Response(400, json=said, request=request)
+    text = daily.refusal(httpx.HTTPStatusError("400", request=request, response=answer))
+    assert W not in text and "(an address)" in text and text.startswith("TronGrid answered 400")
+    assert "made-up-key-123" not in text and "(the key)" in text
+    gone = daily.refusal(httpx.ConnectError("no route", request=request))
+    assert gone == "TronGrid could not be reached (ConnectError)"
 
 
 def test_a_transfer_between_two_kept_wallets_counts_once(tmp_path):
@@ -560,6 +603,20 @@ def test_one_command_runs_the_whole_day_once(tmp_path):
     assert again["publish"] == "published before" and again["root"] == got["root"]
     assert len(world.bigquery.sql) == queries and world.tron.requests == requests
     assert len(world.refreshed) == 1 and len(world.git.calls) == calls + 2  # status and log
+
+
+def test_a_day_that_trongrid_cuts_short_is_still_sealed_with_what_was_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(TronGrid._request.retry, "sleep", lambda seconds: None)
+    world = day_world(tmp_path)
+    world.tron.refuse_after = 4  # W's three pages, X's first page, then TronGrid says no
+    got = run(world)
+    h = got["history"]
+    assert (h["calls"], h["history_read"], h["history_not_read"]) == (4, 1, 2)
+    assert got["seal"] == "sealed" and got["publish"] == "published"
+    assert got["problems"] == [
+        f"history: stopped early, {h['stopped']}; 2 wallets not read, counted as set aside"
+    ]
+    assert "Exceed the user daily usage" in h["stopped"] and not ADDRESS.search(json.dumps(got))
 
 
 def test_the_screen_never_passes_the_free_tier(tmp_path):

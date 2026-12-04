@@ -32,8 +32,9 @@ The steps one at a time, as the rehearsals ran them:
 Choices the plan does not fix stay settings (`Choices`), each with its default, as Kartik
 settled them on 3 December 2026 (progress.md, sections 2 and 9): the screen number and its cap of
 3,000 wallets a day (lock draft, section 6), the call budget of a run and the pages read per wallet
-(plan 6.9 estimates about 6,000 calls a run, to be measured in the rehearsals), and the rank bands
-1-10, 11-25 and 26-plus (lock draft, section 11).
+(13,000 calls and 10 pages: the rehearsals of 4 December found about 4.7 calls a wallet, and
+TronGrid refused our key after about 15,000 calls in one day), and the rank bands 1-10, 11-25
+and 26-plus (lock draft, section 11).
 
 What the job keeps private. Every file it writes names wallets that were not frozen, so it goes to
 trial_store/ (never committed; the pre-commit safety hook blocks it). Scores are never written or
@@ -59,6 +60,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
@@ -68,6 +70,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+import httpx
 import joblib
 import numpy as np
 import polars as pl
@@ -107,6 +110,7 @@ TRANSFER_SCHEMA = {
     "amount_micro": pl.Int64,
 }
 GUARD_SCHEMA = {"wallet": pl.String, "month": pl.Date}
+ADDRESS_TEXT = re.compile(r"T[1-9A-HJ-NP-Za-km-z]{33}")
 
 # The four 7-day numbers of the Tune replay (frostline.evaluate.replay.SCREEN), in SQL over the
 # non-zero transfers, as the full version counts them.
@@ -128,7 +132,7 @@ class Choices:
 
     screen_number: str = "usdt_7d"  # lock draft, section 6 (the Tune report's choice)
     screen_cap: int = 3000  # config/settings.toml, [trial] screen_max_per_day
-    calls_per_run: int = 6000  # plan 6.9's estimate for step 2
+    calls_per_run: int = 13000  # the rehearsals, 4 December: TronGrid's day ends near 15,000
     pages_per_wallet: int = 10  # up to 2,000 transfers; a longer history is set aside, counted
     rank_band_edges: tuple[int, ...] = (10, 25)  # 1-10, 11-25, 26-plus (lock draft, section 11)
 
@@ -379,24 +383,45 @@ def to_transfers(
     return frame.select(list(TRANSFER_SCHEMA)), zero
 
 
+def refusal(exc: httpx.HTTPError) -> str:
+    """What TronGrid said to a call that failed after the client's retries, with any address
+    and the key left out, since the text is printed and kept in the day's counts."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        said = " ".join(exc.response.text.split())
+        key = exc.request.headers.get("TRON-PRO-API-KEY")
+        if key:
+            said = said.replace(key, "(the key)")
+        text = f"TronGrid answered {exc.response.status_code}: {said[:160]}"
+    else:
+        text = f"TronGrid could not be reached ({type(exc).__name__})"
+    return ADDRESS_TEXT.sub("(an address)", text)
+
+
 def read_history(
     wallets: list[str],
     tron: Any,
     quota: Any,
     t: datetime,
     choices: Choices,
-) -> tuple[pl.DataFrame, pl.DataFrame, dict[str, int]]:
+) -> tuple[pl.DataFrame, pl.DataFrame, dict[str, Any]]:
     """Each wallet's USDT transfers in the 180 days before t, one page at a time, within the
     run's call budget and the daily quota. Returns the transfers (each once), the status of each
-    wallet (read, history_cut, not_read) and counts."""
+    wallet (read, history_cut, not_read) and counts.
+
+    TronGrid publishes no fixed daily limit and refuses a key once its day is used up (4 December
+    2026: after about 15,000 calls). A call that still fails after the client's retries ends the
+    reading: what was read is kept, the wallet in progress and the rest are not_read, and the
+    counts say why ("stopped"). If the very first call fails, nothing is kept and the step is
+    refused, so the same command can run it later the same day."""
     contract = settings()["contracts"]["usdt"]
     end_ms = int(t.timestamp() * 1000)
     start_ms = end_ms - HISTORY_DAYS * controls.DAY_MS
     calls = 0
+    stopped = ""
     views: list[list[dict]] = []
     status: list[tuple[str, str]] = []
     for wallet in wallets:
-        if calls >= choices.calls_per_run or not quota.allows(1):
+        if stopped or calls >= choices.calls_per_run or not quota.allows(1):
             status.append((wallet, "not_read"))
             continue
         pages = tron.account_trc20_pages(wallet, contract, start_ms, end_ms - 1)
@@ -405,7 +430,15 @@ def read_history(
         while n < choices.pages_per_wallet:
             if calls >= choices.calls_per_run or not quota.allows(1):
                 break
-            page, more = next(pages)
+            try:
+                page, more = next(pages)
+            except httpx.HTTPError as exc:
+                if calls == 0:
+                    raise JobRefused(
+                        f"{refusal(exc)}; nothing was read, so run the same command later today"
+                    ) from exc
+                stopped = refusal(exc)
+                break
             calls += 1
             n += 1
             quota.spend(1)
@@ -425,9 +458,15 @@ def read_history(
     )
     zero = sum(n for _, n in parts)
     statuses = pl.DataFrame(status, schema={"wallet": pl.String, "read": pl.String}, orient="row")
-    counts = {"calls": calls, "zero_value_records": zero, "transfers": transfers.height}
+    counts: dict[str, Any] = {
+        "calls": calls,
+        "zero_value_records": zero,
+        "transfers": transfers.height,
+    }
     for name in ("read", "history_cut", "not_read"):
         counts[f"history_{name}"] = statuses.filter(pl.col("read") == name).height
+    if stopped:
+        counts["stopped"] = stopped
     return transfers, statuses, counts
 
 
@@ -863,6 +902,11 @@ def run_day(
             store=store,
             **gates,
         )
+        if done["history"].get("stopped"):
+            problems.append(
+                f"history: stopped early, {done['history']['stopped']}; "
+                f"{done['history']['history_not_read']} wallets not read, counted as set aside"
+            )
     say(f"history: {json.dumps(done['history'])}")
 
     if scored:
@@ -979,20 +1023,29 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"refused: {exc}") from exc
         print(json.dumps(result))
         return 1 if result["problems"] else 0
+    try:
+        result = _one_step(args, choices)
+    except (JobRefused, QueryRefused) as exc:
+        raise SystemExit(f"refused: {exc}") from exc
+    print(json.dumps(result))
+    return 1 if result.get("stopped") else 0
+
+
+def _one_step(args: argparse.Namespace, choices: Choices) -> dict[str, Any]:
     if args.cmd == "screen":
         choices = replace(
             choices,
             screen_number=args.number or choices.screen_number,
             screen_cap=args.cap or choices.screen_cap,
         )
-        result = screen(
+        return screen(
             args.date,
             GuardedClient(),
             choices,
             rehearsal=args.rehearsal,
             approved_bytes=None if args.dry_run else args.approved_bytes,
         )
-    elif args.cmd == "history":
+    if args.cmd == "history":
         from frostline.live.quota import DailyQuota
         from frostline.trongrid import TronGrid
 
@@ -1001,14 +1054,11 @@ def main(argv: list[str] | None = None) -> int:
             calls_per_run=args.calls or choices.calls_per_run,
             pages_per_wallet=args.pages or choices.pages_per_wallet,
         )
-        result = history(
+        return history(
             args.date, TronGrid(), DailyQuota(QUOTA_FILE), choices, rehearsal=args.rehearsal
         )
-    else:
-        choices = replace(choices, rank_band_edges=args.bands or choices.rank_band_edges)
-        result = score(args.date, choices, rehearsal=args.rehearsal)
-    print(json.dumps(result))
-    return 0
+    choices = replace(choices, rank_band_edges=args.bands or choices.rank_band_edges)
+    return score(args.date, choices, rehearsal=args.rehearsal)
 
 
 if __name__ == "__main__":

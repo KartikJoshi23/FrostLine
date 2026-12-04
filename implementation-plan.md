@@ -624,7 +624,7 @@ The trial approved on 25 November waited four weeks and then 30 days, about two 
 | Step | What happens | Size |
 |---|---|---|
 | 1. Screen (BigQuery) | For every wallet active in the last 7 days, compute simple 7-day numbers in SQL and apply the locked screen. The screen is designed on the Tune months to keep at most 3,000 wallets a day while losing as few later-frozen wallets as possible (the network-wide count is estimated from the hash sample with its weights). Its losses on Test are reported after the lock. Only the kept wallets' IDs are downloaded | About 4.3 GB scanned per run, stated before the first run |
-| 2. History (TronGrid) | For each kept wallet, read the 180 days of USDT history that end at the data cut-off | About 6,000 calls (our estimate, measured in the rehearsals), about two hours |
+| 2. History (TronGrid) | For each kept wallet, read the 180 days of USDT history that end at the data cut-off | Up to 13,000 calls, about four hours (measured in the rehearsals, 4 Dec: about 4.7 calls a wallet; TronGrid refused our key after about 15,000 calls in a day). A refusal ends the reading; what was read is kept, the rest counted as not read |
 | 3. Score (laptop) | Set aside thin, silent and very busy wallets (2.3, 2.5); skip wallets that were on a list in the previous 30 days and wallets already voted on; compute the locked features; score; keep those above the line | About 33 a day (1,000 a month) |
 | 4. Seal and publish | Build the sealed list, push its root to the public repository within an hour, and stamp it with OpenTimestamps | Minutes |
 
@@ -680,7 +680,7 @@ A small Python service reads TRON as it happens and sends it to the dashboard. I
 | USDT transfers (counts and amount bands only) | USDT `Transfer` events, 200 per page | Only while the dashboard is open: about 10 pages a minute at today's volume | About 600 an hour |
 | New blocks | The block numbers inside the transfer events | No extra calls | 0 |
 
-- **Quota guard.** At most 1 call a second on average and 20,000 a day per key, with backoff on any refusal. TronGrid does not publish one fixed free limit (Appendix B). The daily list run (about 6,000 calls) and the watchers (about 5,800) leave room for about four hours of dashboard time a day; the transfer feed runs only while the dashboard is open.
+- **Quota guard.** At most 1 call a second on average and 15,000 a day per key, with backoff on any refusal. TronGrid does not publish one fixed free limit (Appendix B); on 4 December 2026 it refused our key after about 15,000 calls in one day. The daily list run (up to 13,000 calls) leaves about 2,000 for the registry refresh and the watchers, so on the master laptop the live service runs only while the dashboard is shown; a longer demo uses another member's laptop and key (risk 20). The transfer feed runs only while the dashboard is open.
 - **Storage and push.** Events go into a DuckDB table and out to the browser as Server-Sent Events (sse-starlette). The browser never calls TronGrid and never holds a key.
 - **Recorder.** Every event sent is also written to a dated JSONL file. **Recorded mode** replays a file at normal or faster speed, with a "Recorded on [date, time]" badge, so a demo still works without a network. A recording is never shown as live.
 - **Freeze check.** When a freeze executes, the service asks the trial store whether the wallet is on a sealed list (6.9) and, if it is, sends the proof to the dashboard.
@@ -1250,7 +1250,7 @@ Rows 17 to 20, 22, 23 and 25 were chosen by Claude on 26 November 2026, as asked
 - The paper behind Zenodo 24031003, the article behind the Taiwan data, AMLBot's full report, Griffin et al. (2025).
 - Whether BigQuery rows are complete and current, and how far behind the chain they run: needs an account (P0).
 - BigQuery download route in the sandbox: to be tested in P0.
-- TronGrid free quota: official pages say it varies; third parties say about 100,000 calls a day. Our quota guard stays well below that.
+- TronGrid free quota: official pages say it varies and is not fixed; third parties say about 100,000 calls a day. On 4 December 2026 TronGrid refused our key after about 15,000 calls in one day ("Exceed the user daily usage (3000000)"; the unit is not stated). Our quota guard now stops at 15,000 calls a day.
 - Licences of exchange proof-of-reserve pages.
 - Monthly active USDT wallets on TRON: only a sponsored report's figure; our sizing query will measure it.
 - Bitquery says one key controls freezes and BlockSec says frozen wallets cannot receive. Both conflict with the chain and with other sources; we use the chain.

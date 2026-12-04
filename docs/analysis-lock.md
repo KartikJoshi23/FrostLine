@@ -118,11 +118,13 @@ Known before the lock: this is about 6.5 right warnings per 1,000, while check 3
 
 ## 6. The live screen (plan 6.9, step 1)
 
-Each day, wallets active in the last 7 days are ranked by the USDT they moved in those 7 days (in plus out, `usdt_7d`). The top 3,000 network-wide are kept, counted with the hash-sample weights. Only these go on to the TronGrid history step (about 6,000 calls a day by the plan's estimate) and to scoring.
+Each day, wallets active in the last 7 days are ranked by the USDT they moved in those 7 days (in plus out, `usdt_7d`). The top 3,000 network-wide are kept, counted with the hash-sample weights. Only these go on to the TronGrid history step (a budget of 13,000 calls a run, set from the rehearsals; section 11) and to scoring.
 
 In the Tune replay, this screen would have passed 6 of the kept model's 52 replay warnings and 3 of its 15 right ones. The other three 7-day numbers did worse: the largest transfer kept 3 and 1, while the number of transfers and the number of counterparties kept none.
 
 **Decided 3 December (Kartik):** this screen and its cap of 3,000 wallets a day are kept. A larger cap passes more of these warnings on Tune (6,000 a day: 11 of the 52, 4 of the 15 right; 10,000: 21 and 7), but at about two calls a wallet the history step would then need 12,000 or 20,000 of the 20,000 TronGrid calls a day that the live service shares (plan 7.2). The rehearsals measure the real number of calls (section 11).
+
+**Measured 4 December:** about 4.7 calls a wallet, not two, and TronGrid refused our key after about 15,000 calls in one day. So one key can read about the 3,000 kept wallets a day, and no more; the cap stays at 3,000 (section 11).
 
 Its losses on the Test months are reported after the lock (6.9).
 
@@ -197,6 +199,12 @@ Two notes:
 4. Seal the list.
 
 Two rehearsal runs before the lock (Kartik, 3 December). Each runs the whole job (screen, TronGrid history, scoring, sealing) for one day in late December 2025, inside the Tune months, because the job refuses a later cut-off until the lock is recorded. They are marked as rehearsals and are never judged, and they measure how many TronGrid calls a run needs. Their screens stay inside BigQuery's free tier, so they run without a separate approval (`progress.md`, section 2, 4 December).
+
+What they measured (4 December):
+
+- Rehearsal 1 (cut-off 30 December 2025): 6,000 calls in 107 minutes read 1,132 of the 2,999 wallets to read (765 whole, 367 cut at 10 pages). The busiest come first: about 7.7 calls a wallet in the top 100, about 4.7 from rank 700 on.
+- Rehearsal 2 (cut-off 31 December 2025): TronGrid refused our key after 9,001 more calls, about 15,000 that day ("Exceed the user daily usage"). TronGrid publishes no fixed daily limit. The history step then kept nothing; it now keeps what was read and counts the rest as not read.
+- So a run reads with a budget of 13,000 calls (about four hours), which reaches about nine in ten of the wallets to read (our estimate from rehearsal 1). The quota guard stops at 15,000 calls a day, shared with the live service (plan 7.2). Wallets not read are set aside and counted.
 
 **Sealing.**
 
