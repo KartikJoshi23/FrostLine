@@ -644,6 +644,16 @@
       "title": "Nodes",
       "type": "array"
      },
+     "note": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Note"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "start": {
       "title": "Start",
       "type": "number"
@@ -776,6 +786,39 @@
      "sha256"
     ],
     "title": "Lock",
+    "type": "object"
+   },
+   "Note": {
+    "description": "A note by the AI helpers on a wallet Tether froze, approved by a person (plan 3.8).",
+    "properties": {
+     "asOf": {
+      "title": "Asof",
+      "type": "string"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "model",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "asOf",
+     "model",
+     "source"
+    ],
+    "title": "Note",
     "type": "object"
    },
    "QueryRun": {

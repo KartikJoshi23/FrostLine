@@ -92,4 +92,8 @@ export function useHealth(): api.Schemas["Health"] | null {
 
 /** Scene 9: the as-of graph around the frozen wallet the API picks, or the sample. */
 export const useEvidence = () =>
-  useResult<sample.EvidenceGraph & { wallet?: string }>("evidence", api.evidence, sample.evidence);
+  useResult<sample.EvidenceGraph & { wallet?: string; note?: sample.EvidenceNote | null }>(
+    "evidence",
+    api.evidence,
+    sample.evidence,
+  );

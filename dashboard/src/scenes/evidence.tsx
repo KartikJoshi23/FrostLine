@@ -215,7 +215,9 @@ export function S9Evidence({ def, variant }: SceneProps) {
           : undefined
       }
     >
-      <div className="grid h-full min-h-0 gap-5 @3xl:grid-cols-[1fr_18rem]">
+      {/* The row keeps to the scene's height, so a long note scrolls in its panel instead of
+          pushing both panels past the scene. */}
+      <div className="grid h-full min-h-0 gap-5 @3xl:grid-cols-[1fr_18rem] @3xl:grid-rows-[minmax(0,1fr)]">
         <Glass className="min-h-[22rem] p-2" lift={false}>
           {webgl ? (
             <SigmaGraph nodes={data.nodes} edges={data.edges} day={day} />
@@ -223,7 +225,7 @@ export function S9Evidence({ def, variant }: SceneProps) {
             <SvgGraph nodes={data.nodes} edges={data.edges} day={day} />
           )}
         </Glass>
-        <Glass className="flex flex-col gap-4 p-5" lift={false} delay={0.08}>
+        <Glass className="flex min-h-0 flex-col gap-4 p-5" lift={false} delay={0.08}>
           <div className="flex items-center gap-3" data-own-keys="">
             <button
               type="button"
@@ -282,6 +284,23 @@ export function S9Evidence({ def, variant }: SceneProps) {
             Frozen wallets only: neighbours are shown by role, never by address. A fact counts on a
             date only if it was public by then.
           </p>
+          {!sample && data.note && (
+            <section
+              aria-label="Note on this wallet"
+              className="min-h-0 flex-1 overflow-y-auto border-t border-white/10 pt-3"
+            >
+              <p className="text-xs text-mist">
+                Note from the AI helpers, from public facts only, read and approved by one of us
+              </p>
+              <p className="mt-1.5 text-sm text-snow">{data.note.text}</p>
+              <p className="mt-1.5 text-xs text-mist">
+                Facts as of {data.note.asOf.slice(0, 10)} ·{" "}
+                {data.note.source === "template"
+                  ? "the fixed template, after two drafts failed the number check"
+                  : `written by ${data.note.model}, run on the laptop`}
+              </p>
+            </section>
+          )}
         </Glass>
       </div>
     </Scene>

@@ -259,6 +259,15 @@ export interface EvidenceGraph {
   start: number;
 }
 
+/** A note by the AI helpers on the frozen wallet, served only once a person said yes (plan 3.8).
+ * The sample has none: a made-up note would read as a real one. */
+export interface EvidenceNote {
+  text: string;
+  asOf: string;
+  model: string;
+  source: "model" | "template";
+}
+
 export function evidence(): EvidenceGraph {
   const r = rng(9);
   const nodes: EvidenceNode[] = [

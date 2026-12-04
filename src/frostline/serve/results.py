@@ -25,6 +25,8 @@ import polars as pl
 from frostline import kg
 from frostline.config import DATA, FINAL, INTERIM, RAW, ROOT
 from frostline.features import build
+from frostline.qa.never_frozen import ADDRESS
+from frostline.qa.wording import banned_words
 from frostline.trial import lists
 
 MOMENTS = ("90d", "60d", "30d", "14d", "7d", "3d", "1d", "1h")
@@ -66,6 +68,7 @@ class Paths:
     progress: Path = build.PROGRESS
     dist: Path = ROOT / "dashboard" / "dist"
     time_machine: Path = FINAL / "p5_time_machine.json"  # written by p5 test; kept out of git
+    notes: Path = DATA / "notes"  # the AI helpers' notes (P9, plan 3.8); kept out of git
 
 
 def _read(path: Path) -> Any:
@@ -460,13 +463,40 @@ def latest_frozen(paths: Paths) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def approved_note(wallet: str, paths: Paths) -> dict | None:
+    """The latest note the AI helpers wrote about this frozen wallet that a person approved (plan
+    3.8, a). A note is served only while it still keeps the wording rules (10.2) and holds no
+    address, whatever its file says."""
+    best: dict | None = None
+    for path in sorted(paths.notes.glob("*.json")) if paths.notes.is_dir() else []:
+        r = _read(path) or {}
+        text = r.get("note")
+        if r.get("wallet") != wallet or r.get("decision") != "yes" or not isinstance(text, str):
+            continue
+        if banned_words(text) or ADDRESS.search(text):
+            continue
+        if best is None or str(r.get("written", "")) > str(best.get("written", "")):
+            best = r
+    if best is None:
+        return None
+    return {
+        "text": best["note"],
+        "asOf": str(best.get("as_of", "")),
+        "model": str(best.get("model", "")),
+        "source": "template" if best.get("source") == "template" else "model",
+    }
+
+
 def evidence_latest(paths: Paths) -> dict:
     """The as-of graph around one frozen wallet, chosen here so the dashboard need not send one:
-    the latest revealed entry that has a graph, else the latest freeze in the registry."""
+    the latest revealed entry that has a graph, else the latest freeze in the registry. With it
+    goes the latest approved note on that wallet, if there is one."""
     for wallet in latest_frozen(paths):
         graph = evidence(wallet, paths)
         if graph is not None:
-            return _answer({"wallet": wallet, **graph}, "data/interim/kg: the evidence graph")
+            note = approved_note(wallet, paths)
+            data = {"wallet": wallet, **graph, "note": note}
+            return _answer(data, "data/interim/kg: the evidence graph")
     return _answer(None, None)
 
 

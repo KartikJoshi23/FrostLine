@@ -381,6 +381,7 @@ export interface components {
             edges: components["schemas"]["EvidenceEdge"][];
             /** Nodes */
             nodes: components["schemas"]["EvidenceNode"][];
+            note?: components["schemas"]["Note"] | null;
             /** Start */
             start: number;
             /** Wallet */
@@ -411,6 +412,23 @@ export interface components {
             recorded: boolean;
             /** Sha256 */
             sha256: string | null;
+        };
+        /**
+         * Note
+         * @description A note by the AI helpers on a wallet Tether froze, approved by a person (plan 3.8).
+         */
+        Note: {
+            /** Asof */
+            asOf: string;
+            /** Model */
+            model: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model" | "template";
+            /** Text */
+            text: string;
         };
         /** QueryRun */
         QueryRun: {

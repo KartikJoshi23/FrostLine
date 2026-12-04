@@ -56,6 +56,7 @@ def store(tmp_path):
         progress=tmp_path / "progress.md",
         dist=tmp_path / "dist",
         time_machine=tmp_path / "p5_time_machine.json",
+        notes=tmp_path / "notes",
     )
     paths.reports.mkdir()
     pl.DataFrame(
@@ -343,6 +344,33 @@ def test_scene_9_gets_the_latest_frozen_wallet_without_sending_one(store):
     store.registry.unlink()
     got = TestClient(create_api(store)).get("/api/evidence").json()
     assert got == {"ready": False, "source": None, "data": None}
+
+
+def test_scene_9_carries_the_latest_note_a_person_approved(store):
+    store.notes.mkdir()
+
+    def note(name, wallet, decision, text, written):
+        record = {"wallet": wallet, "as_of": "2026-12-04T08:00:00+00:00", "note": text,
+                  "source": "model", "tries": 1, "decision": decision, "model": "qwen3:4b",
+                  "written": written}  # fmt: skip
+        (store.notes / f"{name}.json").write_text(json.dumps(record), encoding="utf-8")
+
+    def shown():
+        return TestClient(create_api(store)).get("/api/evidence").json()["data"]["note"]
+
+    assert shown() is None  # no note yet
+    note("a", FROZEN, "not reviewed", "Not read by anyone yet.", "2026-12-04T08:01:00+00:00")
+    note("b", FROZEN, "no", "Read and turned down.", "2026-12-04T08:02:00+00:00")
+    note("c", NEIGHBOUR, "yes", "About another wallet.", "2026-12-04T08:03:00+00:00")
+    assert shown() is None
+    note("d", FROZEN, "yes", "An older approved note.", "2026-12-04T08:04:00+00:00")
+    note("e", FROZEN, "yes", "The latest approved note.", "2026-12-04T08:05:00+00:00")
+    assert shown() == {"text": "The latest approved note.", "asOf": "2026-12-04T08:00:00+00:00",
+                       "model": "qwen3:4b", "source": "model"}  # fmt: skip
+    # A note that breaks the wording rules or names a wallet is never served, approved or not.
+    note("f", FROZEN, "yes", "This wallet looks suspicious.", "2026-12-04T08:06:00+00:00")
+    note("g", FROZEN, "yes", f"It paid {NEIGHBOUR}.", "2026-12-04T08:07:00+00:00")
+    assert shown()["text"] == "The latest approved note."
 
 
 def test_the_same_app_serves_the_dashboard_and_the_live_feed(store):

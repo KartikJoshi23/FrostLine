@@ -162,6 +162,12 @@ const MADE_UP: Results = {
       { id: "e1", source: "n0", target: "n1", firstDay: -120 },
       { id: "e2", source: "n0", target: "n2", firstDay: -30 },
     ],
+    note: {
+      text: "A public vote to freeze this wallet started on 2026-12-01, and Tether froze it the same day. The record here is thin.",
+      asOf: "2026-12-04T08:00:00+00:00",
+      model: "qwen3:4b",
+      source: "model",
+    },
   },
   trial: {
     kind: "verdict pending",
@@ -338,6 +344,10 @@ test.describe("with WebGL and motion", () => {
     const errors = await open(page, "/?scene=9", "high", MADE_UP);
     await expect(page.getByText(/which\s+Tether froze/)).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("canvas").first()).toBeVisible();
+    // The approved note shows with the frozen wallet, marked as the AI helpers' (plan 3.8).
+    await expect(page.getByRole("region", { name: "Note on this wallet" })).toContainText(
+      "The record here is thin.",
+    );
     await page.waitForTimeout(1500);
     await checkRules(page);
     expect(errors).toEqual([]);

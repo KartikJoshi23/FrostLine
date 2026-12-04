@@ -236,8 +236,18 @@ class Evidence(BaseModel):
     start: float  # the first day shown, in days from the vote (negative)
 
 
+class Note(BaseModel):
+    """A note by the AI helpers on a wallet Tether froze, approved by a person (plan 3.8)."""
+
+    text: str
+    asOf: str
+    model: str
+    source: Literal["model", "template"]
+
+
 class LatestEvidence(Evidence):
     wallet: str  # frozen by Tether: the only kind of address an answer may hold
+    note: Note | None = None
 
 
 class EvidenceAnswer(BaseModel):
