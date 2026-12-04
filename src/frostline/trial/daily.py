@@ -61,6 +61,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
@@ -111,6 +112,8 @@ TRANSFER_SCHEMA = {
 }
 GUARD_SCHEMA = {"wallet": pl.String, "month": pl.Date}
 ADDRESS_TEXT = re.compile(r"T[1-9A-HJ-NP-Za-km-z]{33}")
+CHECKPOINT_WALLETS = 100  # the history step saves its progress every 100 wallets it finishes
+PARTS = "history_parts"
 
 # The four 7-day numbers of the Tune replay (frostline.evaluate.replay.SCREEN), in SQL over the
 # non-zero transfers, as the full version counts them.
@@ -397,32 +400,81 @@ def refusal(exc: httpx.HTTPError) -> str:
     return ADDRESS_TEXT.sub("(an address)", text)
 
 
+def _transfers_of(
+    views: list[list[dict]], contract: str, start_ms: int, end_ms: int
+) -> tuple[pl.DataFrame, int]:
+    """The transfers of the wallets read (a transfer seen from both sides appears twice; the
+    caller keeps each once) and the number of zero-value records left out."""
+    done = [to_transfers(view, contract, start_ms, end_ms) for view in views]
+    empty = to_transfers([], contract, start_ms, end_ms)[0]
+    return pl.concat([empty, *(frame for frame, _ in done)]), sum(n for _, n in done)
+
+
+def _saved(parts: Path) -> tuple[list[pl.DataFrame], dict[str, str], int, int]:
+    """What earlier runs of the same day saved: transfers, the wallets finished, calls and
+    zero-value records. A part counts only once its .json is written, after its .parquet."""
+    frames: list[pl.DataFrame] = []
+    finished: dict[str, str] = {}
+    calls = zero = 0
+    for meta_file in sorted(parts.glob("part-*.json")):
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        frames.append(pl.read_parquet(meta_file.with_suffix(".parquet")))
+        finished.update(meta["status"])
+        calls += int(meta["calls"])
+        zero += int(meta["zero_value_records"])
+    return frames, finished, calls, zero
+
+
+def _save(
+    parts: Path, frame: pl.DataFrame, finished: dict[str, str], calls: int, zero: int
+) -> None:
+    parts.mkdir(parents=True, exist_ok=True)
+    base = parts / f"part-{len(list(parts.glob('part-*.json'))) + 1:04d}"
+    frame.write_parquet(base.with_suffix(".parquet"))
+    meta = {"status": finished, "calls": calls, "zero_value_records": zero}
+    tmp = base.with_suffix(".tmp")
+    tmp.write_text(json.dumps(meta), encoding="utf-8")
+    tmp.replace(base.with_suffix(".json"))
+
+
 def read_history(
     wallets: list[str],
     tron: Any,
     quota: Any,
     t: datetime,
     choices: Choices,
+    *,
+    parts: Path | None = None,
+    every: int | None = None,
 ) -> tuple[pl.DataFrame, pl.DataFrame, dict[str, Any]]:
     """Each wallet's USDT transfers in the 180 days before t, one page at a time, within the
     run's call budget and the daily quota. Returns the transfers (each once), the status of each
     wallet (read, history_cut, not_read) and counts.
 
+    With a parts folder, the progress is saved there every CHECKPOINT_WALLETS wallets finished,
+    and a run stopped by anything (a laptop asleep, a restart) picks up where it stopped, with the
+    calls already spent counted against the same budget.
+
     TronGrid publishes no fixed daily limit and refuses a key once its day is used up (4 December
     2026: after about 15,000 calls). A call that still fails after the client's retries ends the
     reading: what was read is kept, the wallet in progress and the rest are not_read, and the
-    counts say why ("stopped"). If the very first call fails, nothing is kept and the step is
-    refused, so the same command can run it later the same day."""
+    counts say why ("stopped"). If nothing at all was read that day, nothing is kept and the step
+    is refused, so the same command can run it later the same day."""
     contract = settings()["contracts"]["usdt"]
     end_ms = int(t.timestamp() * 1000)
     start_ms = end_ms - HISTORY_DAYS * controls.DAY_MS
-    calls = 0
+    every = every or CHECKPOINT_WALLETS
+    frames, earlier, calls, zero = _saved(parts) if parts is not None else ([], {}, 0, 0)
+    status: dict[str, str] = dict(earlier)
     stopped = ""
-    views: list[list[dict]] = []
-    status: list[tuple[str, str]] = []
+    views: list[list[dict]] = []  # wallets read since the last save
+    finished: dict[str, str] = {}  # and their statuses
+    calls_since = 0
     for wallet in wallets:
+        if wallet in earlier:
+            continue
         if stopped or calls >= choices.calls_per_run or not quota.allows(1):
-            status.append((wallet, "not_read"))
+            status[wallet] = "not_read"
             continue
         pages = tron.account_trc20_pages(wallet, contract, start_ms, end_ms - 1)
         got: list[dict] = []
@@ -440,6 +492,7 @@ def read_history(
                 stopped = refusal(exc)
                 break
             calls += 1
+            calls_since += 1
             n += 1
             quota.spend(1)
             got.extend(page)
@@ -448,16 +501,27 @@ def read_history(
                 break
         if complete:
             views.append(got)
-            status.append((wallet, "read"))
+            status[wallet] = "read"
         else:
-            status.append((wallet, "history_cut" if n == choices.pages_per_wallet else "not_read"))
-    parts = [to_transfers(view, contract, start_ms, end_ms) for view in views]
-    empty = to_transfers([], contract, start_ms, end_ms)[0]
-    transfers = pl.concat([empty, *(frame for frame, _ in parts)]).unique(
+            status[wallet] = "history_cut" if n == choices.pages_per_wallet else "not_read"
+        if status[wallet] != "not_read":
+            finished[wallet] = status[wallet]
+        if parts is not None and len(finished) >= every:
+            frame, n_zero = _transfers_of(views, contract, start_ms, end_ms)
+            _save(parts, frame, finished, calls_since, n_zero)
+            frames.append(frame)
+            zero += n_zero
+            views, finished, calls_since = [], {}, 0
+    frame, n_zero = _transfers_of(views, contract, start_ms, end_ms)
+    transfers = pl.concat([*frames, frame]).unique(
         subset=["tx", "log_index"], keep="first", maintain_order=True
     )
-    zero = sum(n for _, n in parts)
-    statuses = pl.DataFrame(status, schema={"wallet": pl.String, "read": pl.String}, orient="row")
+    zero += n_zero
+    statuses = pl.DataFrame(
+        [(w, status[w]) for w in wallets],
+        schema={"wallet": pl.String, "read": pl.String},
+        orient="row",
+    )
     counts: dict[str, Any] = {
         "calls": calls,
         "zero_value_records": zero,
@@ -465,6 +529,8 @@ def read_history(
     }
     for name in ("read", "history_cut", "not_read"):
         counts[f"history_{name}"] = statuses.filter(pl.col("read") == name).height
+    if earlier:
+        counts["resumed_wallets"] = sum(w in earlier for w in wallets)
     if stopped:
         counts["stopped"] = stopped
     return transfers, statuses, counts
@@ -490,7 +556,8 @@ def history(
     voted = voted_before(pl.read_parquet(registry), t)
     listed = listed_before(list_date, rehearsal=rehearsal, store=store)
     todo = [w for w in screened if w not in voted and w not in listed]
-    transfers, statuses, counts = read_history(todo, tron, quota, t, choices)
+    parts = folder / PARTS
+    transfers, statuses, counts = read_history(todo, tron, quota, t, choices, parts=parts)
     skipped = pl.DataFrame(
         [
             (w, "skipped_voted" if w in voted else "skipped_listed")
@@ -502,6 +569,7 @@ def history(
     )
     transfers.write_parquet(folder / "history.parquet")
     pl.concat([statuses, skipped]).write_parquet(folder / "history_status.parquet")
+    shutil.rmtree(parts, ignore_errors=True)  # its content is in the two files now
     counts = {
         "skipped_voted": sum(w in voted for w in screened),
         "skipped_listed": sum(w in listed and w not in voted for w in screened),

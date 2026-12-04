@@ -77,9 +77,14 @@ class FakeTronGrid:
     refuse_after requests it answers 429 as TronGrid does once a key's day is used up."""
 
     def __init__(
-        self, views: dict[str, list[dict]], per_page: int = 3, refuse_after: int | None = None
+        self,
+        views: dict[str, list[dict]],
+        per_page: int = 3,
+        refuse_after: int | None = None,
+        crash_after: int | None = None,
     ):
         self.views, self.per_page, self.refuse_after = views, per_page, refuse_after
+        self.crash_after = crash_after  # after that many requests the laptop falls asleep
         self.windows: dict[str, tuple[int, int]] = {}
         self.requests = 0
         self.client = TronGrid(api_key="", min_interval=0)
@@ -89,6 +94,8 @@ class FakeTronGrid:
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests += 1
+        if self.crash_after is not None and self.requests > self.crash_after:
+            raise RuntimeError("the laptop fell asleep")
         if self.refuse_after is not None and self.requests > self.refuse_after:
             return httpx.Response(429, json=DAILY_USAGE)
         wallet = re.match(r"/v1/accounts/(\w+)/transactions/trc20", request.url.path).group(1)
@@ -305,6 +312,31 @@ def test_a_refusal_ends_the_reading_and_keeps_what_was_read(tmp_path, monkeypatc
     tron = FakeTronGrid(many, refuse_after=0)
     with pytest.raises(daily.JobRefused, match="nothing was read, so run the same command later"):
         daily.read_history([W, X], tron.client, quota(tmp_path / "b"), T, choices())
+
+
+def test_a_stopped_history_picks_up_where_it_stopped(tmp_path):
+    many = {
+        w: [record(before(k + 1), A1, w, 20 + k) for k in range(n)]
+        for w, n in [(W, 2), (X, 5), (Y, 1)]
+    }
+    whole, whole_status, whole_counts = daily.read_history(
+        [W, X, Y], FakeTronGrid(many).client, quota(tmp_path / "a"), T, choices()
+    )
+    parts, q = tmp_path / "parts", quota(tmp_path / "b")
+    first = FakeTronGrid(many, crash_after=3)  # W's page, X's two pages, then asleep
+    with pytest.raises(RuntimeError, match="asleep"):
+        daily.read_history([W, X, Y], first.client, q, T, choices(), parts=parts, every=1)
+    assert sorted(f.name for f in parts.glob("*.json")) == ["part-0001.json", "part-0002.json"]
+
+    again = FakeTronGrid(many)
+    transfers, status, counts = daily.read_history(
+        [W, X, Y], again.client, q, T, choices(), parts=parts, every=1
+    )
+    assert again.requests == 1 and set(again.windows) == {Y}  # only Y is read now
+    assert_frame_equal(status, whole_status)
+    assert_frame_equal(transfers.sort("tx"), whole.sort("tx"))
+    assert counts["calls"] == whole_counts["calls"] == q.used() == 4
+    assert counts["resumed_wallets"] == 2
 
 
 def test_a_refusal_never_prints_an_address_or_the_key(tmp_path):
@@ -617,6 +649,23 @@ def test_a_day_that_trongrid_cuts_short_is_still_sealed_with_what_was_read(tmp_p
         f"history: stopped early, {h['stopped']}; 2 wallets not read, counted as set aside"
     ]
     assert "Exceed the user daily usage" in h["stopped"] and not ADDRESS.search(json.dumps(got))
+
+
+def test_a_day_stopped_halfway_is_finished_by_the_same_command(tmp_path, monkeypatch):
+    monkeypatch.setattr(daily, "CHECKPOINT_WALLETS", 1)
+    world = day_world(tmp_path)
+    world.tron.crash_after = 4  # W's three pages, X's first page, then the laptop falls asleep
+    with pytest.raises(RuntimeError, match="asleep"):
+        run(world)
+    parts = daily.day_store(DAY, rehearsal=True, store=world.paths["store"]) / daily.PARTS
+    assert [f.name for f in parts.glob("*.json")] == ["part-0001.json"]  # W's history
+
+    world.tron.crash_after = None
+    got = run(world)
+    assert got["problems"] == [] and got["seal"] == "sealed" and got["size"] == 1
+    h = got["history"]
+    assert (h["history_read"], h["resumed_wallets"], h["calls"]) == (3, 1, 6)
+    assert not parts.exists()  # its content is in history.parquet now
 
 
 def test_the_screen_never_passes_the_free_tier(tmp_path):

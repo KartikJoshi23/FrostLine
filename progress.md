@@ -25,7 +25,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. Kartik set the analysis lock for 5 December on 3 December (latest 6 December), so the live lists run from 5 to 14 December: 10 lists (plan 9.2) |
 | Owners | Team roles from Submission 1 are in section 4; phase and work-package owners are still to be assigned by the team |
 | Blockers | None (checked 4 December). CI passes on `main` since pull request #19 was merged on 3 December, 07:35 UTC: it installs every optional group, PyTorch included; the last red run was at 07:12 UTC that day. The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
-| Last updated | 4 December 2026, late night: master laptop, Claude Code session (rehearsal 2 stopped by TronGrid's daily limit; the history step keeps what it read; the call budget); collaborator laptop, Claude Code session (the write-up's draft; the frame-rate check). Before them: 4 December 2026, night, collaborator laptop, Claude Code session (P10's 24-hour run started; the red flags from list F) |
+| Last updated | 4 December 2026, late night: master laptop, Claude Code session (rehearsal 2 stopped by TronGrid's daily limit; the history step keeps what it read and picks up where it stopped; the call budget); collaborator laptop, Claude Code session (the write-up's draft; the frame-rate check). Before them: 4 December 2026, night, collaborator laptop, Claude Code session (P10's 24-hour run started; the red flags from list F) |
 
 ## 2. Gates and approvals
 
@@ -258,7 +258,7 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 
 ## 10. Session log (newest first)
 
-### 4 December 2026, late night · master laptop · Claude Code session · rehearsal 2 stopped by TronGrid's daily limit; the history step keeps what it read; the call budget
+### 4 December 2026, late night · master laptop · Claude Code session · rehearsal 2 stopped by TronGrid's daily limit; the history step keeps what it read and picks up where it stopped; the call budget
 
 - **Asked:** Kartik: "Yes, run them" (the two rehearsals), and while they run, "develop anything which does not result of the runs".
 - **Done:**
@@ -272,14 +272,20 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
     - The single-step commands now print "refused: ..." instead of a traceback.
     - Tests: 3.
   - **TronGrid's limit:** its pages give no fixed daily number and no reset time. They say keys of one account "may share total quota" and the service's answers are the source of truth ([rate limits](https://developers.tron.network/reference/rate-limits)). So the quota guard now stops at 15,000 calls a day, what this key got on 4 December, not the 20,000 plan 7.2 assumed.
+  - **The history step picks up where it stopped.** A run takes about four hours, and until now a laptop asleep or a restart lost every call of the day.
+    - It now saves its progress every 100 wallets it finishes, in the day's store (`history_parts/`, never committed).
+    - The same command then reads only the wallets not yet finished, and the calls already spent count against the same budget.
+    - Once the step ends, the saved parts are folded into `history.parquet` and removed.
+    - Tests: 2.
   - **Calls by rank** (rehearsal 1's saved history, which accounts for 5,981 of its 6,000 calls): the busiest wallets come first, at about 7.7 calls a wallet in the top 100 and about 4.7 from rank 700 on. The whole screen of 3,000 would need about 14,000 calls (our estimate).
   - **The call budget of a run is now 13,000** (about four hours), which reaches about nine in ten of the wallets to read (our estimate). Written into the lock draft (sections 6 and 11) and the plan (6.9, 7.2 and Appendix B).
-- **Checks run:** pytest 398 passed (3 new); ruff, ruff format, the safety scan, the wording check, the report pack, `uv lock --check` and the lock-day check pass (24 of 24 fingerprinted files found, none differ).
+- **Checks run:** pytest 405 passed (5 new here; the collaborator laptop's merged commits brought 5 more); ruff, ruff format, the safety scan, the wording check, the report pack, `uv lock --check` and the lock-day check pass (24 of 24 fingerprinted files found, none differ).
 - **Decisions** (this session, under `CLAUDE.md`):
   - The budget is 13,000 calls, not the 14,000 the whole screen needs. It leaves about 2,000 calls a day of this key for the registry refresh and the watchers, and TronGrid's real limit and reset time are not published. Kartik can change it before the lock.
   - The screen's cap stays at 3,000 a day: one key cannot read more.
   - Pages per wallet stay at 10 (up to 2,000 transfers), as settled on 3 December. In rehearsal 1, wallets cut at 10 pages took 3,670 of the 6,000 calls and are set aside anyway; reading fewer pages would change the rule, so it stays.
   - On the master laptop the live service runs only while the dashboard is shown; whose key stands by for a longer demo is Kartik's choice (section 9).
+  - The progress is saved every 100 wallets: a stop loses at most about eight minutes of calls, and the saving takes no call.
   - Rehearsal 2 runs again with 1,000 calls, not 14,000. The cost per wallet is measured already (rehearsal 1). A larger run on 5 December would take calls the first live list needs that same UTC day.
 - **Files:** `src/frostline/trial/daily.py`, `src/frostline/live/quota.py`, `tests/test_daily.py`, `docs/analysis-lock.md` (sections 6 and 11), `implementation-plan.md` (6.9, 7.2, Appendix B), `progress.md`.
 - **Next step:** rehearsal 2 again after 00:00 UTC on 5 December (1,000 calls). Then the lock check, the lock-day values, Kartik records the lock, the Test step and the first live list.
