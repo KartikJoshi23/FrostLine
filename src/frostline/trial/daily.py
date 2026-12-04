@@ -5,10 +5,11 @@
 It runs each step that has not run yet for that day, so a stopped run is started again with the
 same command: the screen (inside BigQuery's free tier), P1's refresh of the registry when it is
 older than the data cut-off, the history, the score, the seal, the time stamp, the Bitcoin part
-of earlier days' proofs with their seal times, and the publishing (a commit of the day's public
-files only, then git pull and git push). A live list is made on its own date (UTC), the default.
-Printouts are counts, sizes and roots only. Dagster runs the same for the live list every day at
-00:30 UTC once its schedule is turned on (pipelines/definitions.py).
+of earlier days' proofs with their seal times, the publishing (a commit of the day's public files
+only, then git pull and git push), and the encrypted backup of the store when .env asks for it.
+A live list is made on its own date (UTC), the default. Printouts are counts, sizes and roots
+only. Dagster runs the same for the live list every day at 00:30 UTC once its schedule is turned
+on (pipelines/definitions.py).
 
 The steps one at a time, as the rehearsals ran them:
 
@@ -57,11 +58,13 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -621,6 +624,7 @@ class Outside:
     upgrade_file: Callable[[Path], bool]
     write_seal: Callable[..., dict[str, Any]]
     git: Callable[[list[str]], tuple[int, str]] | None
+    backup: Callable[[], dict[str, Any]] | None = None
 
 
 def run_git(args: list[str], repo: Path = ROOT) -> tuple[int, str]:
@@ -637,9 +641,14 @@ def run_git(args: list[str], repo: Path = ROOT) -> tuple[int, str]:
 
 
 def real_outside(*, publish: bool = True) -> Outside:
+    """The real services. The encrypted backup of the store is made after each list when .env
+    sets FROSTLINE_BACKUP_DIR and FROSTLINE_BACKUP_PASSWORD (frostline.trial.backup)."""
     from frostline.live.quota import DailyQuota
+    from frostline.trial import backup
     from frostline.trongrid import TronGrid
 
+    folder = os.environ.get("FROSTLINE_BACKUP_DIR", "").strip()
+    password = os.environ.get("FROSTLINE_BACKUP_PASSWORD", "")
     return Outside(
         bigquery=GuardedClient,
         tron=TronGrid,
@@ -649,6 +658,9 @@ def real_outside(*, publish: bool = True) -> Outside:
         upgrade_file=stamp.upgrade_file,
         write_seal=blocks.write_seal,
         git=run_git if publish else None,
+        backup=partial(backup.make, Path(folder), password.encode())
+        if folder and password
+        else None,
     )
 
 
@@ -720,8 +732,10 @@ def upgrade_earlier(
 
 
 def _last(out: str) -> str:
-    lines = out.strip().splitlines()
-    return lines[-1] if lines else "no message"
+    """git's first error line, else its last line."""
+    lines = [line for line in out.strip().splitlines() if line.strip()]
+    errors = [line for line in lines if line.startswith(("error:", "fatal:"))]
+    return errors[0] if errors else (lines[-1] if lines else "no message")
 
 
 def publish(
@@ -898,6 +912,14 @@ def run_day(
         if not done["publish"].startswith("published"):
             problems.append(f"publish: {done['publish']}")
     say(f"publish: {done['publish']}")
+
+    if outside.backup is not None:
+        try:
+            done["backup"] = outside.backup()
+        except Exception as exc:  # noqa: BLE001 - the list is sealed and out; back up by hand
+            done["backup"] = "failed"
+            problems.append(f"backup: {exc}")
+        say(f"backup: {json.dumps(done['backup'])}")
     done["problems"] = problems
     return done
 

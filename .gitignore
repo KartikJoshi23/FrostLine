@@ -13,6 +13,7 @@ data/**
 
 # Sealed trial lists, salts and trees (master laptop only). Public roots go in trial/
 trial_store/
+*.frostline-backup
 
 # Third-party documents and local-only folders
 *.pdf

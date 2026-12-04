@@ -167,7 +167,7 @@ Write in the session log which item you take, so two people do not build the sam
 | 8 | P6, P7 and P8 on Learn and Tune (their before-lock steps) | 5.2, 5.3, 3.4 | The main pull | **Done** 3 December (session log); P8's off-ramp step waits for list F |
 | 9 | The analysis lock: its open items were settled on 3 and 4 December (section 2); Kartik records it, then it is stamped | 6.6 | – | 5 December, latest 6 December. On the lock day `uv run python -m frostline.qa.lockcheck` takes section 2's fingerprints again (4 December: all 19 the same) and prints the values of the five reports left to that day |
 | 10 | After the lock: `p5 test`, waterfall steps 3 to 7, the held-out pull and check; P6 to P8 on the Test months | 6.1, 6.6 | The main pull and the model files | |
-| 11 | The live trial: two rehearsals, then one sealed list a day until 14 December | 6.9 | The main pull's screen and the model files; lists and salts stay on the laptop that seals | Rehearsal 1 done 4 December (section 8). Rehearsal 2 running, with 14,000 calls. One command a day: `uv run python -m frostline.trial.daily run` (built 4 December; session log) |
+| 11 | The live trial: two rehearsals, then one sealed list a day until 14 December | 6.9 | The main pull's screen and the model files; lists and salts stay on the laptop that seals | Rehearsal 1 done 4 December (section 8). Rehearsal 2 running, with 14,000 calls. One command a day: `uv run python -m frostline.trial.daily run` (built 4 December; session log); it ends with the encrypted backup of the store once `.env` names its folder and password |
 | 12 | P10's 24-hour run | 7.2 | A TronGrid key | Any laptop |
 | 13 | P13: the rerun from raw and its checks on real data; `uv run python -m frostline.qa.pack` after each step | 9.2 | The main pull | |
 | 14 | The write-up (the report) | 9.4 | – | |
@@ -252,12 +252,12 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 |---|---|
 | Recording the analysis lock (section 8) | The lock: 5 December, latest 6 December |
 | Owners of the work packages and phases (sections 3 and 4) | Who does what |
-| Who keeps the encrypted backup of the trial store | Who does what |
+| Who keeps the encrypted backup of the trial store. The command is built (4 December): `uv run python -m frostline.trial backup --out FOLDER`; the daily run makes one after each list once `.env` sets `FROSTLINE_BACKUP_DIR` and `FROSTLINE_BACKUP_PASSWORD` | Who does what |
 | Interim report date, if there is one | Course date |
 
 ## 10. Session log (newest first)
 
-### 4 December 2026, night · master laptop · Claude Code session · rehearsal 1; one command for the daily list; the lock-day check
+### 4 December 2026, night · master laptop · Claude Code session · rehearsal 1; one command for the daily list; the lock-day check; the encrypted backup
 
 - **Asked:** Kartik: "Yes, run them" (the two rehearsals), and while they run, "develop anything which does not result of the runs".
 - **Done:**
@@ -279,7 +279,16 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
   - **The lock-day check** (`frostline.qa.lockcheck`) takes every SHA-256 of section 2 of the lock draft again from the files. Today on this laptop all 19 are the same: settings, the Tune report, the seed list, 7 data files and 9 model files. It also prints the five reports to record on the lock day and the commit of `main`. It changes no file. Tests: 3.
   - `frostline.registry.pull.pull_all`: the pull and its log line, shared by P1's command and the daily run (1 test). The `frostline.trial` commands now ask only for `--approved` typed at the laptop, not "Kartik's approval".
   - Section 1's blocker removed: CI has passed on `main` since pull request #19 (3 December, 07:35 UTC); known errors 1, 2 and 11 marked fixed.
-- **Checks run:** pytest 388 passed (11 new); ruff, ruff format, the safety scan, the wording check and the report pack pass.
+  - **The encrypted backup of the trial store** (`frostline.trial backup` and `restore`; plan 6.9, 8.6 and risk 24). Nothing built it yet, and from the first live list the salts exist only on this laptop.
+    - It holds every file of `trial_store/` except each day's `screen.parquet` and `history.parquet` (chain data, nearly all of the size).
+    - They are packed as a tar archive and encrypted with AES-256-GCM, under a key made from a password with scrypt. Nothing in the file is readable without the password, not even a file name.
+    - The backup is checked to open again before it is kept.
+    - A restore goes only into an empty folder, and tar's "data" filter keeps every file inside it.
+    - The daily run makes one after each list once `.env` sets `FROSTLINE_BACKUP_DIR` and `FROSTLINE_BACKUP_PASSWORD`. A failed backup is reported and does not undo the list.
+    - `*.frostline-backup` is blocked by the safety hook and `.gitignore`.
+    - Tests: 7.
+    - `cryptography` 50.0.2 becomes a direct dependency. It was already in `uv.lock` through google-auth (released 30 September; Apache-2.0 OR BSD-3-Clause), and is now a row in plan 8.1. `uv.lock` gained two lines and no version changed.
+- **Checks run:** pytest 395 passed (18 new today); ruff, ruff format, the safety scan, the wording check, the report pack and `uv lock --check` pass.
 - **Decisions** (this session, under `CLAUDE.md`):
   - The run caps the screen at its dry-run bytes. It refuses when this laptop's query log shows that this month's billed bytes would pass 1 TiB.
   - Its registry refresh spends its calls from the day's quota.
@@ -288,7 +297,8 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
   - The schedule is at 00:30 UTC: BigQuery's tables are about 5 seconds behind the chain (P0's delay check).
   - The lock check prints only the first 12 characters of the lock's own SHA-256. The Test step opens when the full value appears anywhere in this file, so a pasted printout must never hold it; `--lock-sha` prints the full value for Kartik's recording.
   - Rehearsal 2's call budget is 14,000.
-- **Files:** `src/frostline/trial/daily.py`, `src/frostline/bq.py`, `src/frostline/registry/pull.py`, `src/frostline/qa/lockcheck.py`, `src/frostline/trial/__main__.py`, `pipelines/definitions.py`, `tests/test_daily.py`, `tests/test_lockcheck.py`, `tests/test_registry_logic.py`, `tests/test_pipelines.py`, `tests/test_trial.py`, `trial/rehearsals/2025-12-30/`, `progress.md`.
+  - The backup leaves out the chain data. It is one file per run, named by its time, so an older one is never overwritten. The password is at least 12 characters and is typed twice, or read from `.env`. Who keeps the file stays Kartik's decision (section 9).
+- **Files:** `src/frostline/trial/daily.py`, `src/frostline/bq.py`, `src/frostline/registry/pull.py`, `src/frostline/qa/lockcheck.py`, `src/frostline/trial/__main__.py`, `pipelines/definitions.py`, `tests/test_daily.py`, `tests/test_lockcheck.py`, `tests/test_registry_logic.py`, `tests/test_pipelines.py`, `tests/test_trial.py`, `trial/rehearsals/2025-12-30/`, `progress.md`; then `src/frostline/trial/backup.py`, `tests/test_backup.py`, `src/frostline/safety.py`, `.gitignore`, `.env.example`, `pyproject.toml`, `uv.lock`, `implementation-plan.md` (8.1).
 - **Next step:** rehearsal 2's results and the live call budget. 5 December: the lock check, the lock-day values, Kartik records the lock, then the Test step and `daily run`.
 
 ### 4 December 2026, evening · master laptop · Claude Code session · a simple way of working; the collaborator laptop's questions; P8's clusters again

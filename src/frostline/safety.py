@@ -21,6 +21,7 @@ FORBIDDEN = [
     "*.parquet",
     "*.duckdb",
     "*.duckdb.wal",
+    "*.frostline-backup",
 ]
 
 

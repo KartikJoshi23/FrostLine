@@ -833,6 +833,7 @@ Versions, release dates and licences as read on 26 November 2026. The exact vers
 | sse-starlette | 3.7.1 (22 Nov 2026) | BSD-3-Clause | Live push to the dashboard | **New** |
 | opentimestamps-client | 0.8.0 (27 Oct 2026), with python-bitcoinlib 0.12.2 | LGPL-3.0-or-later | Time stamps on the lock and the trial roots | Keep. **P0 finding (26 Nov):** the `ots` command fails on Windows, because python-bitcoinlib 0.12.2 looks for an old OpenSSL library that Windows lacks. The library's own calendar client (`opentimestamps.calendar`) works, so we stamp and upgrade through it; anyone can check a proof with the official client on Linux or macOS. Used unchanged, which the LGPL allows |
 | SHA-256 and the Merkle tree | Python's standard `hashlib` | PSF | Fingerprints and sealed lists | Our own short code, following RFC 6962; no extra package |
+| cryptography | 50.0.2 (30 Sep 2026), the version already in `uv.lock` through google-auth | Apache-2.0 OR BSD-3-Clause | AES-256-GCM for the encrypted backup of the trial store (6.9, 8.6); the key comes from the password through `hashlib.scrypt` | **New** (4 Dec 2026), now a direct dependency (`frostline.trial.backup`) |
 
 **Development and teamwork**
 

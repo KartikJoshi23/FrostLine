@@ -33,6 +33,7 @@ dependencies = [
     "sse-starlette>=3.0",
     "pydantic>=2.12",
     "opentimestamps-client>=0.7",
+    "cryptography>=50,<51",       # the encrypted backup of the trial store (plan 8.1, 8.6)
 ]
 
 [project.optional-dependencies]

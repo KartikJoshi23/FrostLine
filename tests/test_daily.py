@@ -612,7 +612,10 @@ def test_a_failed_pull_is_undone(tmp_path):
     world = day_world(tmp_path)
     world.git.fail = "pull"
     got = run(world)
-    assert "git pull failed" in got["publish"] and ["merge", "--abort"] in world.git.calls
+    assert "git pull failed: fatal: could not pull" in got["publish"]
+    assert ["merge", "--abort"] in world.git.calls
+    refused = "error: Your local changes to progress.md would be overwritten by merge:\nAborting"
+    assert daily._last(refused).startswith("error: Your local changes")
 
 
 def test_earlier_days_get_their_bitcoin_block_and_seal_time(tmp_path):
@@ -629,3 +632,24 @@ def test_earlier_days_get_their_bitcoin_block_and_seal_time(tmp_path):
     assert "trial/rehearsals/2025-12-09/root.json.ots" in files
     assert "trial/rehearsals/2025-12-09/seal.json" in files
     assert "2025-12-09" in world.git.calls[[c[0] for c in world.git.calls].index("commit")][2]
+
+
+def test_the_run_ends_with_the_encrypted_backup_when_asked(tmp_path):
+    from frostline.trial import backup
+
+    world = day_world(tmp_path)
+    store = world.paths["store"]
+    world.outside.backup = lambda: backup.make(
+        tmp_path / "kept", b"a long test password", store=store
+    )
+    got = run(world)
+    assert got["problems"] == [] and got["backup"]["files_inside"] >= 5  # list.json among them
+    assert not ADDRESS.search(json.dumps(got))
+
+    def folder_gone():
+        raise OSError("the backup folder is not there")
+
+    world.outside.backup = folder_gone
+    again = run(world)
+    assert again["backup"] == "failed"
+    assert again["problems"] == ["backup: the backup folder is not there"]  # the list stands

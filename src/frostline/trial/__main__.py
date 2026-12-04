@@ -9,6 +9,8 @@
     uv run python -m frostline.trial seal-time --date YYYY-MM-DD [--rehearsal]
     uv run python -m frostline.trial judge [--approved]
     uv run python -m frostline.trial status
+    uv run python -m frostline.trial backup --out FOLDER
+    uv run python -m frostline.trial restore FILE --into FOLDER
 
 The day's list comes from the daily job (frostline.trial.daily), whose `run` command also seals,
 stamps and publishes it; these commands do one step at a time. Printouts hold dates, sizes,
@@ -19,15 +21,17 @@ a wallet Tether has frozen, and in the judged summary's hits, which are frozen w
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import os
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import polars as pl
 
-from frostline.config import INTERIM
-from frostline.trial import blocks, judge, lists, stamp
+from frostline.config import INTERIM, load_env
+from frostline.trial import backup, blocks, judge, lists, stamp
 from frostline.trial.reveal import RevealRefused, reveal, verify_reveal
 
 REGISTRY = INTERIM / "registry" / "wallets.parquet"
@@ -47,6 +51,18 @@ def frozen_at(wallet: str, registry: Path = REGISTRY) -> datetime | None:
 def _need_approval(args: argparse.Namespace, what: str) -> None:
     if not args.approved:
         raise SystemExit(f"refused: {what} needs --approved, typed by the person at the laptop")
+
+
+def _password(*, confirm: bool) -> bytes:
+    """FROSTLINE_BACKUP_PASSWORD from .env, else typed (twice for a new backup); never shown."""
+    load_env()
+    given = os.environ.get("FROSTLINE_BACKUP_PASSWORD", "")
+    if given:
+        return given.encode()
+    first = getpass.getpass("backup password: ")
+    if confirm and getpass.getpass("the same password again: ") != first:
+        raise SystemExit("refused: the two passwords differ")
+    return first.encode()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -69,7 +85,22 @@ def main(argv: list[str] | None = None) -> int:
     seal_time.add_argument("--rehearsal", action="store_true")
     sub.add_parser("judge").add_argument("--approved", action="store_true")
     sub.add_parser("status")
+    sub.add_parser("backup").add_argument("--out", type=Path, required=True)
+    restore = sub.add_parser("restore")
+    restore.add_argument("backup_file", type=Path)
+    restore.add_argument("--into", type=Path, required=True)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+
+    if args.cmd in ("backup", "restore"):
+        try:
+            if args.cmd == "backup":
+                print(json.dumps(backup.make(args.out, _password(confirm=True))))
+            else:
+                names = backup.restore(args.backup_file, _password(confirm=False), args.into)
+                print(f"{len(names)} files restored into {args.into}")
+        except backup.BackupError as exc:
+            raise SystemExit(f"refused: {exc}") from exc
+        return 0
 
     if args.cmd == "seal":
         if not args.rehearsal:
