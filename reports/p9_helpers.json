@@ -1,0 +1,15 @@
+{
+ "model": "qwen2.5:7b",
+ "notes": 20,
+ "number_check": {
+  "first_try": 16,
+  "second_try": 2,
+  "template": 2
+ },
+ "seconds": {
+  "mean": 59.5,
+  "max": 102.6,
+  "under_a_minute": 14
+ },
+ "rule": "Plan 3.8: each candidate writes the same 20 notes; the one with the fewest number-check failures that writes a note in under a minute on the master laptop is kept. Seconds measured on the laptop that ran this."
+}

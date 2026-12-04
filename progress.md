@@ -157,7 +157,7 @@ Write in the session log which item you take, so two people do not build the sam
 
 | # | Work | Plan | Needs | Notes |
 |---|---|---|---|---|
-| 1 | P9's AI helpers (`frostline.ai.notes`) | 3.8 | – | **Built** 4 December; approved notes show in scene 9. Model: the one already on the collaborator laptop (`qwen2.5:7b`) until Qwen3 4B downloads; each note records its model; no comparison with other models. Whoever runs the notes step reviews each note. Still to do: `uv run python -m frostline.ai.notes --sample 20`, the model test of 3.8 |
+| 1 | P9's AI helpers (`frostline.ai.notes`) | 3.8 | – | **Built** 4 December; approved notes show in scene 9. Model: the one already on the collaborator laptop (`qwen2.5:7b`) until Qwen3 4B downloads; each note records its model; no comparison with other models. Whoever runs the notes step reviews each note. The 20-note test of 3.8 ran on 4 December (`reports/p9_helpers.json`): 16 notes passed the number check at once, 2 on the second try and 2 took the template; 59.5 seconds a note on average, 14 of 20 under a minute on the collaborator laptop |
 | 2 | List F (`data/raw/list_f.csv`, never committed) | 2.1, RQ5 | – | **Done** 4 December from protocols' own documents only: 15 TRON contracts of SUN.io, Butter Network and Allbridge, each source in `data/raw/SOURCES.md`. No exchange files (their terms are unclear), so exchanges stay unnamed and RQ5's share is a lower bound from protocols only. Next, on the master laptop with the file copied over (or rebuilt from `SOURCES.md`): `uv run python -m frostline.evaluate.offramp`, and the red flags that need service labels (A2, A3, A8, A9, A10) |
 | 3 | GraphSAGE, time-respecting (PyTorch Geometric, on Colab), built and tested on made-up data (decided 3 December) | 3.3 | Its Tune run needs the main pull's features | Run on Tune only if ready by 5 December; otherwise the lock reports it as not tested. Kept only if its AUPRC at 7 days beats LightGBM with the lower bound of the paired batch bootstrap above zero. **Built** 3 December (session log); **run on Tune** 3 December on the laptop with the main pull: tested and dropped (session log) |
 | 4 | Scene 7's meter: P7's step writes the median score of its 200 simulated targets after each planted deposit, for each version (Full, Clean, Owner-only); the API and scene 7 read it (decided 3 December) | 5.3, 7.3 | – | An aggregate, so no single wallet's score is shown. Until the step runs, scene 7 keeps its labelled sample data. **Done** 3 December (session log) |
@@ -256,6 +256,14 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 | Interim report date, if there is one | Course date |
 
 ## 10. Session log (newest first)
+
+### 4 December 2026, night · collaborator laptop · Claude Code session · the AI helpers' 20-note test
+
+- **Asked:** fetch Kartik's updates and work by `CLAUDE.md`; then the next open item for any laptop (section 5, item 1).
+- **Done:** `main` pulled (`ea17d5f`); pytest 395 passed and ruff passes on it here, and its new dependency was already installed. `uv run python -m frostline.ai.notes --sample 20 --model qwen2.5:7b`, the model already on this laptop (Kartik, 4 December): 20 wallets Tether froze, drawn with a fixed seed, as of now, from public facts only. 16 notes passed the number check at once, 2 on the second try, 2 took the template; 59.5 seconds a note on average, 102.6 at most, 14 of 20 under a minute. `reports/p9_helpers.json` holds the counts only; the notes stay in `data/notes/`, not reviewed, so none shows on the dashboard.
+- **Choices:** none new.
+- **Checks:** the wording check over `reports/`; no address in the report; the pre-commit hooks.
+- **Next step:** any laptop: section 5, items 12 (P10's 24-hour run), 14 and 15. A note shows in scene 9 only after a person runs `uv run python -m frostline.ai.notes --latest` on the laptop that serves the dashboard and says yes.
 
 ### 4 December 2026, night · master laptop · Claude Code session · rehearsal 1; one command for the daily list; the lock-day check; the encrypted backup
 
