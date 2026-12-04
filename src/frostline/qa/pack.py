@@ -636,7 +636,22 @@ def red_flags(s: Sources) -> Table:
     if not r:
         t.missing = LOCK
         return t
-    flags = (r.get("red_flags") or {}).get("flags") or {}
+    red = r.get("red_flags") or {}
+    flags = dict(red.get("flags") or {})
+    service = red.get("service_flags") or {}
+    for code, f in (service.get("flags") or {}).items():
+        if "not_testable" in f:
+            t.notes.append(f"{code} ({f.get('rule')}): not testable, {f['not_testable']}.")
+        else:
+            flags[f"{f.get('rule') or code} (list F)"] = f
+    if service.get("not_run"):
+        t.notes.append(f"The red flags from service labels did not run: {service['not_run']}.")
+    if service.get("list_f"):
+        kinds = ", ".join(f"{count(n)} {k}" for k, n in service["list_f"].items())
+        t.notes.append(
+            f"Service labels from list F ({kinds}): a flag counts a wallet's transfers with "
+            "labelled contracts, either way, so a service reached through others is missed."
+        )
     above = 0
     for name, f in flags.items():
         lo, hi = (f.get("odds_ratio_95") or [None, None])[:2]

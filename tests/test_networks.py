@@ -6,13 +6,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import networkx as nx
 import numpy as np
 import polars as pl
 import pytest
 
+from frostline.clean import transfers as clean
 from frostline.evaluate import clusters, networks, offramp
 from frostline.models import data
 from frostline.tron import hex_to_base58
@@ -103,6 +104,94 @@ def test_a_flag_that_fires_in_neither_group_gets_no_odds_ratio(p4):
     assert flag["cut_off"] == 1.0
     assert flag["later_frozen_share"] == flag["set_b_share"] == 0
     assert flag["odds_ratio"] is None and flag["odds_ratio_95"] is None
+
+
+def test_service_counts_read_only_real_labelled_transfers_before_t():
+    w, v, n, quiet, other, bridge, swap = made_up(7, "services")
+    t = datetime(2025, 6, 1, tzinfo=UTC)
+
+    def tr(src: str, dst: str, days: float, small: bool = False) -> dict:
+        return {"src": src, "dst": dst, "ts": t - timedelta(days=days), "small": small,
+                "planted_until": None}  # fmt: skip
+
+    transfers = pl.DataFrame(
+        [
+            tr(w, bridge, 2),
+            tr(bridge, w, 5),  # two with a bridge in the last 7 days, each way
+            tr(bridge, w, 1, small=True),  # planted at its own time (2.4): never counted
+            tr(w, swap, 20),
+            tr(w, bridge, 20),  # a swap and a bridge 20 days before t
+            tr(w, other, 100),  # active long before
+            tr(w, bridge, 0),
+            tr(w, bridge, -1),  # at t and after it: never counted
+            tr(v, other, 100),
+            tr(v, bridge, 1),
+            tr(bridge, v, 3),  # quiet, then two bridges
+            tr(n, bridge, 1),
+            tr(n, bridge, 2),  # new: two bridges and nothing before
+        ],  # fmt: skip
+        schema={
+            "src": pl.String,
+            "dst": pl.String,
+            "ts": TS,
+            "small": pl.Boolean,
+            "planted_until": TS,
+        },  # fmt: skip
+    )
+    list_f = pl.DataFrame({"wallet": [bridge, swap], "kind": ["bridge", "swap"]})
+    rows = pl.DataFrame(
+        {"obs_id": [1, 2, 3, 4], "wallet": [w, v, n, quiet], "t": [t] * 4},
+        schema={"obs_id": pl.Int64, "wallet": pl.String, "t": TS},
+    )
+    counts = networks.service_counts(rows, transfers, list_f).sort("obs_id")
+    assert counts.row(0, named=True) == {
+        "obs_id": 1,
+        "bridge_7d": 2,
+        "bridge_30d": 3,
+        "swap_30d": 1,
+        "exchange_out_30d": 0,
+        "exchange_in_30d": 0,
+        "quiet": 2,
+        "earlier": 1,
+    }
+    assert counts.row(3, named=True) == {"obs_id": 4} | dict.fromkeys(counts.columns[1:], 0)
+    fired = {k: v.tolist() for k, v in networks.service_fires(rows, counts).items()}
+    assert fired == {
+        "A2": [False, True, False, False],  # w was busy just before, n was new
+        "A3": [False, False, False, False],
+        "A8": [True, True, True, False],
+        "A9": [True, True, True, False],
+        "A10": [True, False, False, False],
+    }
+
+
+def test_service_flags_compare_the_same_rows_and_say_what_list_f_cannot_test(p4):
+    learn = tables(p4, "learn")
+    cases = learn.filter((pl.col("moment") == "7d") & (pl.col("label") == 1))
+    paid = (
+        p4.transfers()
+        .filter(~clean.planted_at(pl.col("ts")))
+        .join(cases.select(pl.col("wallet").alias("src"), "t"), on="src")
+        .filter((pl.col("ts") < pl.col("t")) & (pl.col("ts") >= pl.col("t") - pl.duration(days=30)))
+    )
+    labelled = paid["dst"].unique().sort().to_list()[:4]  # made-up services, paid before t
+    assert len(labelled) == 4
+    list_f = pl.DataFrame({"wallet": labelled, "kind": ["bridge", "swap"] * 2})
+    got = networks.red_flags(
+        learn, learn, p4.set_b(), resamples=50, services=(p4.transfers(), list_f)
+    )
+    service = got["service_flags"]
+    assert service["list_f"] == {"bridge": 2, "swap": 2}
+    assert list(service["flags"]) == ["A2", "A3", "A8", "A9", "A10"]
+    assert service["flags"]["A3"]["not_testable"] == "list F names no exchange"
+    for code in ("A2", "A8", "A9", "A10"):
+        flag = service["flags"][code]
+        assert flag["annex_a"] == code and flag["rule"]
+        assert 0 <= flag["later_frozen_share"] <= 1 and 0 <= flag["set_b_share"] <= 1
+    assert service["flags"]["A8"]["later_frozen_share"] > 0
+    assert len(got["flags"]) == 7  # the checklist's flags are unchanged
+    assert "service_flags" not in networks.red_flags(learn, learn, p4.set_b(), resamples=5)
+    assert not ADDRESS.search(json.dumps(got))
 
 
 def test_networks_wait_for_the_lock_for_test_months(tmp_path):

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "lint": "biome check .",
     "e2e": "playwright test",
+    "fps": "pnpm build && playwright test -c playwright.fps.config.ts",
     "api-types": "openapi-typescript ../src/frostline/serve/openapi.json -o src/lib/api-schema.d.ts"
   },
   "dependencies": {

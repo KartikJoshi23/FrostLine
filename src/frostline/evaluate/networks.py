@@ -13,8 +13,13 @@
   baseline shuffles the batch labels, which keeps every batch's size.
 - Red flags (RQ3): the checklist's rules, mapped to FATF Annex A in plan 3.1 (T2, T3, T4, T15,
   T16), at seven days before the vote, in later-frozen wallets against their Set B matches; odds
-  ratios with 95% intervals from resampling freeze batches. The rules have not been checked
-  against the Annex A text yet (progress.md, section 9).
+  ratios with 95% intervals from resampling freeze batches. Checked against the Annex A text on
+  4 December; the differences are in the lock draft (docs/analysis-lock.md, section 12, item 7).
+- Red flags from service labels (RQ3, plan 3.1), when list F is on the laptop: five of Annex A's
+  anonymity indicators in part (A2, A3, A8, A9, A10), from a wallet's real transfers with list
+  F's bridges, swap contracts and exchanges, either way, before t, compared in the same rows and
+  the same way. What TRON cannot show (the other chains, amounts there, silence after t) is left
+  out, and a flag whose kind of service list F does not name is reported as not testable.
 
 Learn and Tune before the analysis lock; Test only after it. Results are aggregates.
 """
@@ -228,15 +233,151 @@ def _odds(a: float, b: float, c: float, d: float) -> float:
     return ((a + 0.5) * (d + 0.5)) / ((b + 0.5) * (c + 0.5))
 
 
+def _compare(
+    x: np.ndarray,
+    y: np.ndarray,
+    case_unit: np.ndarray,
+    match_unit: np.ndarray,
+    picks: list[np.ndarray],
+) -> dict[str, Any]:
+    """A flag in later-frozen rows (x) and their Set B matches (y): both shares, the odds ratio,
+    and its 95% interval from the resampled freeze batches (picks)."""
+    shares = {"later_frozen_share": float(x.mean()), "set_b_share": float(y.mean())}
+    if not x.any() and not y.any():
+        # It fires in neither group (a share's cut-off can be the most it can be, 1.0); with
+        # half a count in each cell the odds ratio would only reflect the groups' sizes.
+        return shares | {"odds_ratio": None, "odds_ratio_95": None}
+    point = _odds(x.sum(), (~x).sum(), y.sum(), (~y).sum())
+    draws = []
+    for pick in picks:
+        cx = np.concatenate([x[case_unit == u] for u in pick])
+        my = np.concatenate([y[match_unit == u] for u in pick])
+        draws.append(np.log(_odds(cx.sum(), (~cx).sum(), my.sum(), (~my).sum())))
+    lo, hi = np.exp(np.percentile(draws, [2.5, 97.5]))
+    return shares | {"odds_ratio": float(point), "odds_ratio_95": [float(lo), float(hi)]}
+
+
+# --- red flags from service labels (list F) ----------------------------------------------------
+
+WINDOW_DAYS = 180  # the features' window (plan 2.4)
+QUIET_DAYS = 30  # A2's "long period of inactivity", just before the last 7 days
+
+
+def _kind(kind: str) -> pl.Expr:
+    return (pl.col("kind") == kind).fill_null(False)
+
+
+# Annex A's anonymity indicators that list F's labels test in part (plan 3.1; the text read on
+# 4 December): the code, the rule as reported, the kinds of service it needs, and when it fires.
+SERVICE_FLAGS: tuple[tuple[str, str, tuple[str, ...], pl.Expr], ...] = (
+    (
+        "A2",
+        "Two or more transfers with a bridge in the 7 days before t, after 30 days without any "
+        "transfer, in a wallet active before",
+        ("bridge",),
+        (pl.col("bridge_7d") >= 2) & (pl.col("quiet") == 0) & (pl.col("earlier") > 0),
+    ),
+    (
+        "A3",
+        "Transfers both to and from a labelled exchange in the 30 days before t",
+        ("exchange",),
+        (pl.col("exchange_out_30d") > 0) & (pl.col("exchange_in_30d") > 0),
+    ),
+    (
+        "A8",
+        "A transfer with a bridge in the 30 days before t",
+        ("bridge",),
+        pl.col("bridge_30d") > 0,
+    ),
+    (
+        "A9",
+        "Two or more transfers with a bridge in the 7 days before t",
+        ("bridge",),
+        pl.col("bridge_7d") >= 2,
+    ),
+    (
+        "A10",
+        "Transfers with both a bridge and a swap contract in the 30 days before t",
+        ("bridge", "swap"),
+        (pl.col("bridge_30d") > 0) & (pl.col("swap_30d") > 0),
+    ),
+)
+
+
+def service_counts(
+    rows: pl.DataFrame, transfers: pl.DataFrame, list_f: pl.DataFrame
+) -> pl.DataFrame:
+    """obs_id and what the service flags read, from each row's wallet's transfers that were real
+    at their own time (2.4), either way, before t: those with list F's bridges in the last 7 and
+    30 days, with its swap contracts and (each way) its exchanges in the last 30; and transfers
+    of any kind in the 30 days before the last 7 (quiet) and earlier in the 180 (earlier)."""
+    kinds = list_f.select(pl.col("wallet").alias("other"), "kind")
+    real = transfers.filter(~clean.planted_at(pl.col("ts")))
+    wallets = rows["wallet"].unique().implode()
+    legs = pl.concat(
+        [
+            real.filter(pl.col("src").is_in(wallets)).select(
+                pl.col("src").alias("wallet"),
+                pl.col("dst").alias("other"),
+                "ts",
+                pl.lit("out").alias("way"),
+            ),
+            real.filter(pl.col("dst").is_in(wallets)).select(
+                pl.col("dst").alias("wallet"),
+                pl.col("src").alias("other"),
+                "ts",
+                pl.lit("in").alias("way"),
+            ),
+        ]
+    ).join(kinds, on="other", how="left")
+
+    def before(days: int) -> pl.Expr:
+        return pl.col("t") - pl.duration(days=days)
+
+    def n(hit: pl.Expr) -> pl.Expr:
+        return hit.cast(pl.Int64).sum()
+
+    last7, last30 = pl.col("ts") >= before(7), pl.col("ts") >= before(30)
+    out, into = pl.col("way") == "out", pl.col("way") == "in"
+    counts = (
+        rows.select("obs_id", "wallet", "t")
+        .join(legs, on="wallet")
+        .filter((pl.col("ts") < pl.col("t")) & (pl.col("ts") >= before(WINDOW_DAYS)))
+        .group_by("obs_id")
+        .agg(
+            n(_kind("bridge") & last7).alias("bridge_7d"),
+            n(_kind("bridge") & last30).alias("bridge_30d"),
+            n(_kind("swap") & last30).alias("swap_30d"),
+            n(_kind("exchange") & out & last30).alias("exchange_out_30d"),
+            n(_kind("exchange") & into & last30).alias("exchange_in_30d"),
+            n(~last7 & (pl.col("ts") >= before(7 + QUIET_DAYS))).alias("quiet"),
+            n(pl.col("ts") < before(7 + QUIET_DAYS)).alias("earlier"),
+        )
+    )
+    return rows.select("obs_id").unique().join(counts, on="obs_id", how="left").fill_null(0)
+
+
+def service_fires(frame: pl.DataFrame, counts: pl.DataFrame) -> dict[str, np.ndarray]:
+    """Whether each service flag fires on each row of frame, in frame's order."""
+    c = frame.select("obs_id").join(counts, on="obs_id", how="left", maintain_order="left")
+    c = c.fill_null(0)
+    return {
+        code: c.select(fire.alias(code))[code].to_numpy().astype(bool)
+        for code, _, _, fire in SERVICE_FLAGS
+    }
+
+
 def red_flags(
     learn: pl.DataFrame,
     table: pl.DataFrame,
     set_b: pl.DataFrame,
     resamples: int | None = None,
     seed: int = SEED,
+    services: tuple[pl.DataFrame, pl.DataFrame] | None = None,
 ) -> dict[str, Any]:
     """Each flag's prevalence in later-frozen rows at the moment and in their Set B matches, the
-    odds ratio, and its 95% interval from resampling freeze batches."""
+    odds ratio, and its 95% interval from resampling freeze batches. With services (the cleaned
+    transfers and list F), the flags from service labels too, in the same rows."""
     resamples = settings()["warnings"]["bootstrap_resamples"] if resamples is None else resamples
     cases = table.filter((pl.col("moment") == MOMENT) & (pl.col("label") == 1))
     pairs = set_b.filter(pl.col("case_obs_id").is_in(cases["obs_id"].implode()))
@@ -247,7 +388,7 @@ def red_flags(
     matched = matched.drop("unit").join(unit, on="case_obs_id")
     out: dict[str, Any] = {"later_frozen_rows": cases.height, "set_b_rows": matched.height}
     if cases.is_empty() or matched.is_empty():
-        return out | {"flags": {}}
+        return out | {"flags": {}} | ({"service_flags": {}} if services is not None else {})
     rules = flag_rules(learn)
     units = np.unique(cases["unit"].to_numpy())
     rng = np.random.default_rng(seed)
@@ -256,27 +397,29 @@ def red_flags(
     flags = {}
     for rule in rules:
         x, y = fires(cases, rule), fires(matched, rule)
-        name = f"{rule[0]} ({rule[1]})"
-        shares = {
-            "annex_a": rule[2],
-            "cut_off": rule[3],
-            "later_frozen_share": float(x.mean()),
-            "set_b_share": float(y.mean()),
-        }
-        if not x.any() and not y.any():
-            # It fires in neither group (a share's cut-off can be the most it can be, 1.0); with
-            # half a count in each cell the odds ratio would only reflect the groups' sizes.
-            flags[name] = shares | {"odds_ratio": None, "odds_ratio_95": None}
-            continue
-        point = _odds(x.sum(), (~x).sum(), y.sum(), (~y).sum())
-        draws = []
-        for pick in picks:
-            cx = np.concatenate([x[case_unit == u] for u in pick])
-            my = np.concatenate([y[match_unit == u] for u in pick])
-            draws.append(np.log(_odds(cx.sum(), (~cx).sum(), my.sum(), (~my).sum())))
-        lo, hi = np.exp(np.percentile(draws, [2.5, 97.5]))
-        flags[name] = shares | {"odds_ratio": float(point), "odds_ratio_95": [float(lo), float(hi)]}
-    return out | {"flags": flags}
+        flags[f"{rule[0]} ({rule[1]})"] = {"annex_a": rule[2], "cut_off": rule[3]} | _compare(
+            x, y, case_unit, match_unit, picks
+        )
+    out["flags"] = flags
+    if services is None:
+        return out
+    transfers, list_f = services
+    rows = pl.concat(
+        [cases.select("obs_id", "wallet", "t"), matched.select("obs_id", "wallet", "t")]
+    )
+    counts = service_counts(rows, transfers, list_f)
+    x, y = service_fires(cases, counts), service_fires(matched, counts)
+    named = dict(list_f.group_by("kind").len().sort("kind").iter_rows())
+    service = {}
+    for code, rule, needs, _ in SERVICE_FLAGS:
+        missing = [k for k in needs if k not in named]
+        service[code] = {"annex_a": code, "rule": rule} | (
+            {"not_testable": f"list F names no {' or '.join(missing)}"}
+            if missing
+            else _compare(x[code], y[code], case_unit, match_unit, picks)
+        )
+    out["service_flags"] = {"list_f": named, "flags": service}
+    return out
 
 
 # --- the run ------------------------------------------------------------------------------------
@@ -300,13 +443,16 @@ def main(argv: list[str] | None = None) -> int:
     registry = pl.read_parquet(build.REGISTRY)
     learn = data.table("learn")
     set_b = pl.read_parquet(build.OUT / "set_b.parquet")
+    from frostline.evaluate import offramp  # here, since offramp imports this module
+
+    services = (transfers, offramp.load_list_f()) if offramp.LIST_F.is_file() else None
     report = {}
     for split in splits:
         table = learn if split == "learn" else data.table(split)
-        report[split] = {
-            "network": network_report(transfers, registry, split),
-            "red_flags": red_flags(learn, table, set_b),
-        }
+        flags = red_flags(learn, table, set_b, services=services)
+        if services is None:
+            flags["service_flags"] = {"not_run": "no list F (data/raw/list_f.csv) on this laptop"}
+        report[split] = {"network": network_report(transfers, registry, split), "red_flags": flags}
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     old = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {}
     REPORT.write_text(

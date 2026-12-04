@@ -200,6 +200,32 @@ def test_made_up_reports_fill_every_table_with_their_numbers(tmp_path):
     assert FROZEN not in tables and FROZEN not in slides
 
 
+def test_the_red_flags_table_adds_the_service_flags_and_says_which_cannot_be_tested(tmp_path):
+    sources = made_up_reports(tmp_path)
+    networks = sources.reports / "p8_networks.json"
+    body = json.loads(networks.read_text(encoding="utf-8"))
+    body["test"]["red_flags"]["service_flags"] = {
+        "list_f": {"bridge": 5, "swap": 10},
+        "flags": {
+            "A3": {"annex_a": "A3", "rule": "Transfers both to and from a labelled exchange",
+                   "not_testable": "list F names no exchange"},
+            "A8": {"annex_a": "A8", "rule": "A transfer with a bridge in the 30 days before t",
+                   "later_frozen_share": 0.05, "set_b_share": 0.01, "odds_ratio": 5.2,
+                   "odds_ratio_95": [1.9, 14.0]},
+        },
+    }  # fmt: skip
+    networks.write_text(json.dumps(body), encoding="utf-8")
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    tables = (tmp_path / "tables.md").read_text(encoding="utf-8")
+    slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
+    assert (
+        "| A transfer with a bridge in the 30 days before t (list F) | A8 | 5.0% | 1.0% |" in tables
+    )
+    assert "A3 (Transfers both to and from a labelled exchange): not testable" in tables
+    assert "Service labels from list F (5 bridge, 10 swap)" in tables
+    assert "2 of 3 red flags are more common in later-frozen wallets" in slides
+
+
 def test_writing_stops_on_a_banned_word_or_a_full_address(tmp_path):
     sources = made_up_reports(tmp_path)
     networks = sources.reports / "p8_networks.json"

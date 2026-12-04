@@ -3,6 +3,7 @@ as Server-Sent Events (sse-starlette), and /live/health the latest health messag
 with the member's own key and never scores a wallet or sends anything on-chain.
 
     uv run python -m frostline.live serve                    # live, on http://127.0.0.1:8765
+    uv run python -m frostline.live serve --minutes 1440     # P10's 24-hour run, then its checks
     uv run python -m frostline.live record --minutes 60      # a recording, no server
     uv run python -m frostline.live replay <file> --speed 4  # recorded mode, with its badge
 """
