@@ -306,7 +306,10 @@ def cost_to_frame(p7: dict | None) -> Figure | None:
 
 def red_flags(p8: dict | None) -> Figure | None:
     """Table 12: each red flag's odds ratio, later-frozen wallets against Set B, 95% intervals."""
-    flags = ((((p8 or {}).get("test") or {}).get("red_flags") or {}).get("flags")) or {}
+    red = (((p8 or {}).get("test") or {}).get("red_flags")) or {}
+    flags = dict(red.get("flags") or {})
+    for code, f in ((red.get("service_flags") or {}).get("flags") or {}).items():
+        flags[f"{code}, service labels (list F)"] = f  # one not testable has no odds ratio
     rows = [(k, f) for k, f in flags.items() if _n(f.get("odds_ratio")) and f["odds_ratio"] > 0]
     if not rows:
         return None

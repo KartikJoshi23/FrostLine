@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from frostline.config import settings
+from frostline.live import __main__ as cli
 from frostline.live import messages as msg
 from frostline.live import recorded, service
 from frostline.live.hub import Hub
@@ -296,3 +297,33 @@ def test_health_endpoint():
         msg.make("health", NOW, mode="recorded", badge="Recorded on 2 December 2026, 12:00 UTC")
     )
     assert client.get("/live/health").json()["badge"].startswith("Recorded on")
+
+
+# --- P10's run: the service stops by itself and checks what it sent -----------------------------
+
+
+def test_a_run_passes_only_without_failed_polls_or_quota_pauses():
+    calm = [
+        msg.make("health", NOW, mode="live", calls_today=4, paused_for_quota=False),
+        msg.make("block", NOW + 1000, number=1),
+    ]
+    assert cli.problems(calm) == []
+    failed = msg.make("health", NOW + 2000, mode="live", error="ConnectError")
+    assert cli.problems([*calm, failed, failed]) == ["failed polls: 2 (ConnectError)"]
+    paused = msg.make("health", NOW + 3000, mode="live", calls_today=20_000, paused_for_quota=True)
+    assert cli.problems([*calm, paused]) == ["paused for the daily quota: 1 of 2 health messages"]
+    day = cli.calls_by_day([*calm, paused])
+    assert list(day.values()) == [20_000]
+
+
+def test_serve_with_minutes_stops_by_itself_and_checks_its_run(tmp_path, monkeypatch):
+    def watcher(hub):
+        quota = DailyQuota(tmp_path / "quota.json")
+        return Watcher(FakeTronGrid().client(), quota, hub.publish, now_ms=lambda: NOW)
+
+    monkeypatch.setattr(cli, "_watcher", watcher)
+    monkeypatch.setattr(cli, "Store", lambda: Store(None, tmp_path / "recordings"))
+    assert cli.serve("127.0.0.1", 0, minutes=0.02) == []  # about a second, then it stops
+    (recording,) = (tmp_path / "recordings").glob("*.jsonl")
+    kinds = {m["kind"] for m in recorded.read(recording)}
+    assert {"vote", "freeze", "health"} <= kinds and "transfers" not in kinds  # nobody watched
