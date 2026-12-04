@@ -1,5 +1,16 @@
-"""P12: the daily list job, steps 1 to 3 of plan 6.9. Its output is the day's list that
-`frostline.trial seal` reads: a CSV with the columns wallet and rank_band.
+"""P12: the daily list job, steps 1 to 4 of plan 6.9. One command runs the whole day:
+
+    uv run python -m frostline.trial.daily run [--date YYYY-MM-DD] [--rehearsal] [--no-publish]
+
+It runs each step that has not run yet for that day, so a stopped run is started again with the
+same command: the screen (inside BigQuery's free tier), P1's refresh of the registry when it is
+older than the data cut-off, the history, the score, the seal, the time stamp, the Bitcoin part
+of earlier days' proofs with their seal times, and the publishing (a commit of the day's public
+files only, then git pull and git push). A live list is made on its own date (UTC), the default.
+Printouts are counts, sizes and roots only. Dagster runs the same for the live list every day at
+00:30 UTC once its schedule is turned on (pipelines/definitions.py).
+
+The steps one at a time, as the rehearsals ran them:
 
     uv run python -m frostline.trial.daily screen --date YYYY-MM-DD [--rehearsal] --dry-run
     uv run python -m frostline.trial.daily screen --date YYYY-MM-DD [--rehearsal] --approved-bytes N
@@ -30,8 +41,9 @@ printed: only the wallets at or above the line, with their rank band. Printouts 
 When it may run. A cut-off after the held-out start (1 November 2026, 00:00 UTC) is refused until
 the analysis lock is recorded (plan 6.6), and a live list needs the lock. Before the lock the job
 runs only as a rehearsal, with an older cut-off: two rehearsals, each the whole job for one day
-in late December 2025, inside the Tune months (Kartik, 3 December; lock draft, section 11). Its
-BigQuery step dry-runs freely and runs only with the approved bytes typed on the command line.
+in late December 2025, inside the Tune months (Kartik, 3 December; lock draft, section 11). The
+screen step alone dry-runs freely and runs with the bytes typed on the command line; `run` runs it
+at its dry-run bytes when this month's billed bytes stay inside the free 1 TiB (CLAUDE.md).
 
 Known differences from the P4 features, for the lock (progress.md, session log):
 - "So far" counts (the rule of 3 real payments) see only the 180 days read, not since 2024;
@@ -45,8 +57,9 @@ import argparse
 import csv
 import hashlib
 import json
+import subprocess
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -56,14 +69,22 @@ import joblib
 import numpy as np
 import polars as pl
 
-from frostline.bq import DATASET, GuardedClient
+from frostline.bq import (
+    DATASET,
+    FREE_TIER_BYTES,
+    QUERY_LOG,
+    GuardedClient,
+    QueryRefused,
+    billing_cap,
+    month_billed,
+)
 from frostline.clean import transfers as clean
 from frostline.config import FINAL, INTERIM, ROOT, load_env, settings
 from frostline.controls import sets as controls
 from frostline.features import build
 from frostline.models import data
 from frostline.pull.transfers import TRANSFER, UDF_SQL
-from frostline.trial import lists
+from frostline.trial import blocks, lists, stamp
 from frostline.tron import bigquery_form, is_address
 
 TUNE_REPORT = ROOT / "reports" / "p5_tune.json"
@@ -583,6 +604,304 @@ def score(
     return {"step": "score", **counts}
 
 
+# --- the whole day, one command (plan 6.9, steps 1 to 4) ------------------------------------------
+
+
+@dataclass
+class Outside:
+    """What a run reaches beyond the laptop. The BigQuery and TronGrid clients are made only when
+    a step needs them, so a resumed run needs nothing for the steps already done. Tests pass
+    stand-ins for all of it."""
+
+    bigquery: Callable[[], Any]
+    tron: Callable[[], Any]
+    quota: Any
+    refresh: Callable[[Any, Any], dict[str, Any]]
+    stamp_file: Callable[[Path], Path]
+    upgrade_file: Callable[[Path], bool]
+    write_seal: Callable[..., dict[str, Any]]
+    git: Callable[[list[str]], tuple[int, str]] | None
+
+
+def run_git(args: list[str], repo: Path = ROOT) -> tuple[int, str]:
+    done = subprocess.run(
+        ["git", *args],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    return done.returncode, (done.stdout + done.stderr).strip()
+
+
+def real_outside(*, publish: bool = True) -> Outside:
+    from frostline.live.quota import DailyQuota
+    from frostline.trongrid import TronGrid
+
+    return Outside(
+        bigquery=GuardedClient,
+        tron=TronGrid,
+        quota=DailyQuota(QUOTA_FILE),
+        refresh=refresh_registry,
+        stamp_file=stamp.stamp_file,
+        upgrade_file=stamp.upgrade_file,
+        write_seal=blocks.write_seal,
+        git=run_git if publish else None,
+    )
+
+
+def check_free_tier(
+    n: int, now: datetime, *, free_tier: int = FREE_TIER_BYTES, query_log: Path = QUERY_LOG
+) -> int:
+    """Refuse a query that would take this month's billed bytes past BigQuery's free tier:
+    spending real money is Kartik's decision (CLAUDE.md). Returns the bytes billed so far."""
+    used = month_billed(now.strftime("%Y-%m"), query_log)
+    if used + billing_cap(n) > free_tier:
+        raise JobRefused(
+            f"the screen would take this month's BigQuery bytes to "
+            f"{(used + billing_cap(n)) / 1e9:.1f} GB, past the free {free_tier / 1e9:.1f} GB; "
+            "spending real money is Kartik's decision"
+        )
+    return used
+
+
+def refresh_registry(tron: Any, quota: Any) -> dict[str, Any]:
+    """P1's refresh before the history step skips voted wallets: new freeze and vote events from
+    TronGrid (append-only), the registry with its audit check, and the evidence graph. Its calls
+    come out of the day's quota."""
+    from frostline import kg
+    from frostline.registry import build as registry_build
+    from frostline.registry import pull as registry_pull
+
+    if not quota.allows(1):
+        raise JobRefused("today's TronGrid quota is used up (plan 7.2)")
+    added = registry_pull.pull_all(tron)
+    quota.spend(added["calls"])
+    summary = registry_build.build()
+    if summary["audit_differences"]:
+        raise JobRefused(
+            "the refreshed registry no longer reproduces the audited numbers: "
+            + ", ".join(summary["audit_differences"])
+        )
+    kg.build()
+    return {
+        "registry_calls": added["calls"],
+        "events_added": sum(v for k, v in added.items() if k != "calls"),
+    }
+
+
+def upgrade_earlier(
+    list_date: date, outside: Outside, *, rehearsal: bool, public: Path = lists.PUBLIC
+) -> tuple[dict[str, str], list[Path]]:
+    """Ask the calendars for the Bitcoin part of earlier days' proofs, and write each day's seal
+    time once its proof is confirmed. Waiting is normal for some hours, so nothing here stops the
+    run. Returns each day's state and the public files that changed."""
+    base = public / "rehearsals" if rehearsal else public
+    state: dict[str, str] = {}
+    files: list[Path] = []
+    for proof in sorted(base.glob("????-??-??/root.json.ots")):
+        day = date.fromisoformat(proof.parent.name)
+        if day >= list_date or (proof.parent / "seal.json").is_file():
+            continue
+        try:
+            if outside.upgrade_file(proof):
+                files.append(proof)
+            if not stamp.proof_summary(proof)["bitcoin_heights"]:
+                state[day.isoformat()] = "waiting for Bitcoin"
+                continue
+            outside.write_seal(day, rehearsal=rehearsal, public=public)
+            files += [proof, proof.parent / "seal.json"]
+            state[day.isoformat()] = "seal time written"
+        except Exception as exc:  # noqa: BLE001 - a calendar or explorer is down: the next run tries
+            state[day.isoformat()] = f"not yet ({type(exc).__name__})"
+    return state, list(dict.fromkeys(files))
+
+
+def _last(out: str) -> str:
+    lines = out.strip().splitlines()
+    return lines[-1] if lines else "no message"
+
+
+def publish(
+    files: list[Path],
+    message: str,
+    git: Callable[[list[str]], tuple[int, str]],
+    repo: Path = ROOT,
+) -> str:
+    """Commit these public files and nothing else, then pull and push (plan 6.9: a root is pushed
+    within an hour of sealing). A commit left unpushed by an earlier run is pushed now. A failed
+    pull is undone, so the laptop is never left in the middle of a merge."""
+    rel = [f.relative_to(repo).as_posix() for f in dict.fromkeys(files) if f.is_file()]
+    if not rel:
+        return "nothing to publish"
+    code, changed = git(["status", "--porcelain", "--", *rel])
+    if code:
+        return f"not published: git status failed: {_last(changed)}"
+    if changed:
+        for args in (["add", "--", *rel], ["commit", "-m", message, "--", *rel]):
+            code, out = git(args)
+            if code:
+                return f"not published: git {args[0]} failed: {_last(out)}"
+    code, ahead = git(["log", "--oneline", "@{u}..HEAD", "--", *rel])
+    if code == 0 and not ahead:
+        return "published before"
+    code, out = git(["pull", "--no-rebase", "--no-edit"])
+    if code:
+        git(["merge", "--abort"])
+        return f"committed, not pushed: git pull failed: {_last(out)}; push by hand"
+    code, out = git(["push"])
+    if code:
+        return f"committed, not pushed: git push failed: {_last(out)}; push by hand"
+    return "published"
+
+
+def run_day(
+    list_date: date,
+    outside: Outside,
+    *,
+    rehearsal: bool,
+    choices: Choices | None = None,
+    kept: tuple[Any, str, float] | None = None,
+    facts: pl.DataFrame | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    say: Callable[[str], None] = lambda _: None,
+    free_tier: int = FREE_TIER_BYTES,
+    query_log: Path = QUERY_LOG,
+    registry: Path = REGISTRY,
+    registry_summary: Path = REGISTRY_SUMMARY,
+    store: Path = lists.STORE,
+    public: Path = lists.PUBLIC,
+    repo: Path = ROOT,
+    lock: Path = build.LOCK,
+    progress: Path = build.PROGRESS,
+) -> dict[str, Any]:
+    """The day's whole run: every step not yet done, in order, then the earlier days' proofs and
+    the publishing. A refusal (the lock, the date, the free tier, a failed check) stops it; a
+    calendar or git failure is reported in "problems" and the same command later finishes it.
+    Returns counts, the root and what each step did, never a wallet."""
+    gates = {"lock": lock, "progress": progress}
+    t = check_run(list_date, rehearsal=rehearsal, **gates)
+    if not rehearsal and list_date != clock().date():
+        raise JobRefused(
+            f"a live list is made on its own date (UTC): {list_date} is not today "
+            f"({clock().date()}); a missed day stays without a list"
+        )
+    choices = choices or default_choices()
+    folder = day_store(list_date, rehearsal=rehearsal, store=store)
+    pub_dir, _ = lists.day_dirs(list_date, rehearsal=rehearsal, public=public, store=store)
+    root_file = pub_dir / "root.json"
+
+    def has(*names: str) -> bool:
+        return all((folder / name).is_file() for name in names)
+
+    sealed = root_file.is_file()
+    scored = sealed or has("list.csv", "statuses.parquet")
+    read = scored or has("history.parquet", "history_status.parquet")
+    screened = read or has("screen.parquet")
+    done: dict[str, Any] = {
+        "list_date": list_date.isoformat(),
+        "kind": "rehearsal" if rehearsal else "live",
+    }
+    problems: list[str] = []
+    if not scored:
+        kept = kept or load_kept()  # its fingerprint is checked before a byte or call is spent
+
+    if screened:
+        done["screen"] = "done before"
+    else:
+        client = outside.bigquery()
+        dry = screen(
+            list_date,
+            client,
+            choices,
+            rehearsal=rehearsal,
+            approved_bytes=None,
+            store=store,
+            **gates,
+        )
+        n = dry["dry_run_bytes"]
+        used = check_free_tier(n, clock(), free_tier=free_tier, query_log=query_log)
+        done["screen"] = screen(
+            list_date, client, choices, rehearsal=rehearsal, approved_bytes=n, store=store, **gates
+        )
+        done["screen"]["month_billed_before_gb"] = round(used / 1e9, 2)
+    say(f"screen: {json.dumps(done['screen'])}")
+
+    if read:
+        done["history"] = "done before"
+    else:
+        tron = outside.tron()
+        try:
+            check_registry(t, registry_summary)
+        except JobRefused:
+            done["registry"] = outside.refresh(tron, outside.quota)
+            say(f"registry: {json.dumps(done['registry'])}")
+        done["history"] = history(
+            list_date,
+            tron,
+            outside.quota,
+            choices,
+            rehearsal=rehearsal,
+            registry=registry,
+            registry_summary=registry_summary,
+            store=store,
+            **gates,
+        )
+    say(f"history: {json.dumps(done['history'])}")
+
+    if scored:
+        done["score"] = "done before"
+    else:
+        done["score"] = score(
+            list_date, choices, rehearsal=rehearsal, facts=facts, kept=kept, store=store, **gates
+        )
+    say(f"score: {json.dumps(done['score'])}")
+
+    if sealed:
+        done["seal"] = "done before"
+        record = lists.load_public(list_date, rehearsal=rehearsal, public=public)
+    else:
+        entries = lists.read_list_csv(folder / "list.csv")
+        record = lists.seal(
+            entries, list_date, rehearsal=rehearsal, now=clock(), public=public, store=store
+        )
+        done["seal"] = "sealed"
+    done.update({k: record[k] for k in ("size", "root", "sealed_utc")})
+    say(f"seal: size {record['size']}, root {record['root']}")
+
+    proof = stamp.ots_path(root_file)
+    if proof.is_file():
+        done["stamp"] = "done before"
+    else:
+        try:
+            outside.stamp_file(root_file)
+            done["stamp"] = "sent to the calendars"
+        except Exception as exc:  # noqa: BLE001 - the root is still published; the next run stamps
+            done["stamp"] = "failed"
+            problems.append(f"stamp: {exc}")
+    say(f"stamp: {done['stamp']}")
+
+    done["earlier_proofs"], changed = upgrade_earlier(
+        list_date, outside, rehearsal=rehearsal, public=public
+    )
+    if outside.git is None:
+        done["publish"] = "not asked"
+    else:
+        kind = "Rehearsal list" if rehearsal else "List"
+        message = f"{kind} of {list_date}: size {record['size']}, root {record['root'][:16]}"
+        if changed:
+            days = sorted({f.parent.name for f in changed})
+            message += f"; the Bitcoin proofs of {', '.join(days)}"
+        done["publish"] = publish([root_file, proof, *changed], message, outside.git, repo)
+        if not done["publish"].startswith("published"):
+            problems.append(f"publish: {done['publish']}")
+    say(f"publish: {done['publish']}")
+    done["problems"] = problems
+    return done
+
+
 # --- the command line ----------------------------------------------------------------------------
 
 
@@ -606,14 +925,38 @@ def main(argv: list[str] | None = None) -> int:
     how.add_argument("--approved-bytes", type=int)
     s.add_argument("--number", choices=sorted(SCREEN_SQL))
     s.add_argument("--cap", type=int)
-    h = sub.choices["history"]
-    h.add_argument("--calls", type=int)
-    h.add_argument("--pages", type=int)
+    r = sub.add_parser("run")
+    r.add_argument("--date", type=date.fromisoformat, help="the list date; today (UTC) if left out")
+    r.add_argument("--rehearsal", action="store_true")
+    r.add_argument("--no-publish", action="store_true", help="commit and push nothing")
+    for name in ("history", "run"):
+        sub.choices[name].add_argument("--calls", type=int)
+        sub.choices[name].add_argument("--pages", type=int)
     sub.choices["score"].add_argument("--bands", type=_edges)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.cmd == "run" and args.rehearsal and args.date is None:
+        parser.error("a rehearsal needs --date")
 
     load_env()
     choices = default_choices()
+    if args.cmd == "run":
+        choices = replace(
+            choices,
+            calls_per_run=args.calls or choices.calls_per_run,
+            pages_per_wallet=args.pages or choices.pages_per_wallet,
+        )
+        try:
+            result = run_day(
+                args.date or datetime.now(UTC).date(),
+                real_outside(publish=not args.no_publish),
+                rehearsal=args.rehearsal,
+                choices=choices,
+                say=lambda line: print(line, flush=True),
+            )
+        except (JobRefused, QueryRefused, lists.SealRefused) as exc:
+            raise SystemExit(f"refused: {exc}") from exc
+        print(json.dumps(result))
+        return 1 if result["problems"] else 0
     if args.cmd == "screen":
         choices = replace(
             choices,

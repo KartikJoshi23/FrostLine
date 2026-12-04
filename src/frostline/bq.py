@@ -25,12 +25,23 @@ from typing import Any
 from google.cloud import bigquery
 
 from frostline.config import RAW, settings
-from frostline.jsonl import append_jsonl
+from frostline.jsonl import append_jsonl, read_jsonl
 
 DATASET = "bigquery-public-data.goog_blockchain_tron_mainnet_us"
 LOCATION = "US"
 QUERY_LOG = RAW / "bigquery" / "queries.jsonl"
 MIB = 1024 * 1024
+FREE_TIER_BYTES = 1024**4  # BigQuery's free tier: 1 TiB of queries a month
+
+
+def month_billed(month: str, log_path: Path = QUERY_LOG) -> int:
+    """Bytes billed in a UTC month ("YYYY-MM") by the queries this laptop ran, from its log.
+    Each laptop has its own log and its own Google Cloud project."""
+    return sum(
+        int(row.get("bytes_billed") or 0)
+        for row in read_jsonl(log_path)
+        if row.get("kind") == "run" and str(row.get("utc", "")).startswith(month)
+    )
 
 
 def billing_cap(limit: int) -> int:

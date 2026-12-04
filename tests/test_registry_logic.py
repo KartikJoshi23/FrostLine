@@ -80,3 +80,28 @@ def test_the_usdt_contract_itself_is_not_a_wallet():
     events = [Event("freeze", W1, t0, "tx", 1, 1, None)]
     rows, _ = build_wallets(events, {}, {})
     assert rows == []
+
+
+def test_a_refresh_adds_only_new_events_and_logs_its_calls(tmp_path):
+    import json
+
+    from frostline.registry import pull
+
+    class Client:
+        has_key, calls = False, 0
+
+        def events(self, contract, event, min_ts=0):
+            self.calls += 1
+            seen = {"transaction_id": "aa", "event_index": 0, "block_timestamp": 1}
+            new = {"transaction_id": "bb", "event_index": 0, "block_timestamp": 2}
+            return [seen, new] if event == "AddedBlackList" else []
+
+    (tmp_path / "AddedBlackList.jsonl").write_text(
+        json.dumps({"transaction_id": "aa", "event_index": 0, "block_timestamp": 1}) + "\n",
+        encoding="utf-8",
+    )
+    got = pull.pull_all(Client(), tmp_path)
+    assert got["AddedBlackList"] == 1 and got["calls"] == len(pull.EVENTS)
+    assert got["proposal_transactions"] == 0
+    log = [json.loads(line) for line in (tmp_path / "pulls.jsonl").read_text("utf-8").splitlines()]
+    assert log[0]["calls"] == len(pull.EVENTS) and log[0]["added"]["AddedBlackList"] == 1

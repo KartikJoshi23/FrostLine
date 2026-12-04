@@ -143,3 +143,13 @@ def test_every_leakage_check_is_a_blocking_dagster_check_on_the_features(tmp_pat
         if spec.asset_key == dg.AssetKey("features"):
             results[spec.name] = checks(dg.build_asset_check_context())
     assert {n: r.passed for n, r in results.items()} == {n: n != "L7" for n in leakage.CHECKS}
+
+
+def test_the_daily_list_has_a_job_and_a_schedule_that_starts_turned_off():
+    import dagster as dg
+    from pipelines.definitions import defs
+
+    assert defs.resolve_job_def("daily_list").name == "daily_list"
+    schedule = defs.resolve_schedule_def("daily_list_schedule")
+    assert schedule.cron_schedule == "30 0 * * *" and schedule.execution_timezone == "UTC"
+    assert schedule.default_status == dg.DefaultScheduleStatus.STOPPED  # turned on by hand

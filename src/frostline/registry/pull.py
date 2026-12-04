@@ -69,24 +69,32 @@ def pull_unexecuted_proposals(client: TronGrid, raw_dir: Path = TRONGRID_RAW) ->
     return n
 
 
-def main() -> int:
-    load_env()
-    client = TronGrid()
-    started = datetime.now(UTC)
-    added = pull_events(client)
-    added["proposal_transactions"] = pull_unexecuted_proposals(client)
+def pull_all(client: TronGrid, raw_dir: Path = TRONGRID_RAW) -> dict[str, int]:
+    """New events and the never-executed votes' transactions, logged in pulls.jsonl. Returns
+    the number added per kind and the calls made."""
+    started, before = datetime.now(UTC), client.calls
+    added = pull_events(client, raw_dir)
+    added["proposal_transactions"] = pull_unexecuted_proposals(client, raw_dir)
+    calls = client.calls - before
     append_jsonl(
-        TRONGRID_RAW / "pulls.jsonl",
+        raw_dir / "pulls.jsonl",
         [
             {
                 "started_utc": started.isoformat(timespec="seconds"),
                 "finished_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-                "calls": client.calls,
+                "calls": calls,
                 "with_key": client.has_key,
                 "added": added,
             }
         ],
     )
+    return {**added, "calls": calls}
+
+
+def main() -> int:
+    load_env()
+    client = TronGrid()
+    pull_all(client)
     print(f"done: {client.calls} calls, key used: {client.has_key}")
     return 0
 

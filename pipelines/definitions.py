@@ -1,6 +1,7 @@
 """Dagster runs the P1 steps, the P2 benchmark, the P3 checks and the P4 and P5 steps in order; a
 failed blocking check stops the line (plan 7.1). The P5 Test steps refuse to run until the analysis
-lock is recorded (plan 6.6).
+lock is recorded (plan 6.6). The job `daily_list` makes the day's live list (plan 6.9); its schedule
+runs it at 00:30 UTC once it is turned on in Dagster's page, on the master laptop only.
 
 uv run dagster dev -m pipelines.definitions
 """
@@ -8,6 +9,7 @@ uv run dagster dev -m pipelines.definitions
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 
 import dagster as dg
 
@@ -29,6 +31,7 @@ from frostline.models import graphsage, p5
 from frostline.pull import quality
 from frostline.registry import build as registry_build
 from frostline.registry import pull as registry_pull
+from frostline.trial import daily
 from frostline.trongrid import TronGrid
 
 EXPECTED_LISTS = {"OFAC": 352, "UK": 49, "EU": 3, "NBCTF": 688}
@@ -394,6 +397,30 @@ def d2_freeze_types_test() -> dg.MaterializeResult:
     return dg.MaterializeResult()
 
 
+@dg.op(description="Plan 6.9: screen, history, score, seal, stamp and publish today's list.")
+def make_daily_list(context) -> None:
+    load_env()
+    result = daily.run_day(
+        datetime.now(UTC).date(), daily.real_outside(), rehearsal=False, say=context.log.info
+    )
+    if result["problems"]:
+        raise dg.Failure(description="; ".join(result["problems"]))
+
+
+@dg.job(description="The day's live list, one run a day on the master laptop (plan 6.9).")
+def daily_list() -> None:
+    make_daily_list()
+
+
+daily_list_schedule = dg.ScheduleDefinition(
+    job=daily_list,
+    cron_schedule="30 0 * * *",
+    execution_timezone="UTC",
+    default_status=dg.DefaultScheduleStatus.STOPPED,
+    description="Half an hour after the data cut-off; turned on by hand on the master laptop.",
+)
+
+
 defs = dg.Definitions(
     assets=[
         trongrid_events,
@@ -425,4 +452,6 @@ defs = dg.Definitions(
         zenodo_gap_explained,
         *(_leakage_check(name, text) for name, text in leakage.CHECKS.items()),
     ],
+    jobs=[daily_list],
+    schedules=[daily_list_schedule],
 )

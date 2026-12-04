@@ -268,5 +268,5 @@ def test_steps_that_send_or_publish_need_approval(tmp_path):
     f.write_text("wallet,rank_band\n")
     for argv in (["seal", "--input", str(f)], ["stamp", "--date", "2026-12-05"],
                  ["reveal", "--date", "2026-12-05", "--wallet", wallets(1)[0]]):  # fmt: skip
-        with pytest.raises(SystemExit, match="needs Kartik's approval"):
+        with pytest.raises(SystemExit, match="needs --approved"):
             trial_main(argv)

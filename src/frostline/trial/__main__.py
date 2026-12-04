@@ -10,7 +10,8 @@
     uv run python -m frostline.trial judge [--approved]
     uv run python -m frostline.trial status
 
-The day's list comes from the daily job (frostline.trial.daily). Printouts hold dates, sizes,
+The day's list comes from the daily job (frostline.trial.daily), whose `run` command also seals,
+stamps and publishes it; these commands do one step at a time. Printouts hold dates, sizes,
 roots, block heights and counts only; a wallet appears only in a reveal, which is made only for
 a wallet Tether has frozen, and in the judged summary's hits, which are frozen wallets too.
 """
@@ -45,7 +46,7 @@ def frozen_at(wallet: str, registry: Path = REGISTRY) -> datetime | None:
 
 def _need_approval(args: argparse.Namespace, what: str) -> None:
     if not args.approved:
-        raise SystemExit(f"refused: {what} needs Kartik's approval at that moment; add --approved")
+        raise SystemExit(f"refused: {what} needs --approved, typed by the person at the laptop")
 
 
 def main(argv: list[str] | None = None) -> int:

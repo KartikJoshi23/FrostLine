@@ -1,4 +1,4 @@
-"""P12's daily list job (plan 6.9), steps 1 to 3, on made-up data.
+"""P12's daily list job (plan 6.9), steps 1 to 4, on made-up data.
 
 No network: a stand-in TronGrid answers /v1/accounts/{address}/transactions/trc20 in pages, and a
 stand-in BigQuery client only reports bytes. Every wallet is made up (tests/p4world.py), and the
@@ -18,17 +18,19 @@ import joblib
 import numpy as np
 import polars as pl
 import pytest
+from opentimestamps.core.notary import BitcoinBlockHeaderAttestation, PendingAttestation
+from opentimestamps.core.timestamp import Timestamp
 from polars.testing import assert_frame_equal
 
 from frostline import kg
-from frostline.bq import GuardedClient, QueryRefused
+from frostline.bq import FREE_TIER_BYTES, GuardedClient, QueryRefused
 from frostline.clean import transfers as clean
 from frostline.config import settings
 from frostline.controls import sets as controls
 from frostline.features import build
 from frostline.live.quota import DailyQuota
 from frostline.models import data
-from frostline.trial import daily, lists
+from frostline.trial import daily, lists, stamp
 from frostline.trongrid import TronGrid
 from p4world import plain, transfer_frame
 
@@ -415,3 +417,215 @@ def test_the_kept_model_is_checked_against_its_fingerprint(tmp_path):
     report.write_text(json.dumps({"kept_model": {**kept, "file_sha256": "0" * 64}}), "utf-8")
     with pytest.raises(daily.JobRefused, match="SHA-256"):
         daily.load_kept(report, models)
+
+
+# --- the whole day, one command ------------------------------------------------------------------
+
+
+class Calendar:
+    """A calendar that answers at once with a pending attestation, and with a Bitcoin block when
+    asked again."""
+
+    def __init__(self, url: str):
+        self.url = url
+
+    def submit(self, digest, timeout=None):
+        t = Timestamp(digest)
+        t.attestations.add(PendingAttestation("https://alice.btc.calendar.opentimestamps.org"))
+        return t
+
+    def get_timestamp(self, commitment, timeout=None):
+        t = Timestamp(commitment)
+        t.attestations.add(BitcoinBlockHeaderAttestation(926_100))
+        return t
+
+
+class FakeGit:
+    """Answers the git commands the run uses, from the files themselves; it can fail one command."""
+
+    def __init__(self, repo, fail: str | None = None):
+        self.repo, self.fail = repo, fail
+        self.calls: list[list[str]] = []
+        self.committed: dict[str, bytes] = {}
+        self.unpushed = 0
+
+    def __call__(self, args: list[str]) -> tuple[int, str]:
+        self.calls.append(args)
+        if args[0] == self.fail:
+            return 1, f"fatal: could not {args[0]}"
+        paths = args[args.index("--") + 1 :] if "--" in args else []
+        if args[0] == "status":
+            new = [p for p in paths if self.committed.get(p) != (self.repo / p).read_bytes()]
+            return 0, "\n".join(f"?? {p}" for p in new)
+        if args[0] == "commit":
+            self.committed.update({p: (self.repo / p).read_bytes() for p in paths})
+            self.unpushed += 1
+        if args[0] == "log":
+            return 0, "abc1234 a list\n" * self.unpushed
+        if args[0] == "push":
+            self.unpushed = 0
+        return 0, ""
+
+    def commits(self) -> list[list[str]]:
+        return [c[c.index("--") + 1 :] for c in self.calls if c[0] == "commit"]
+
+
+def write_seal(day, *, rehearsal, public):
+    pub, _ = lists.day_dirs(day, rehearsal=rehearsal, public=public)
+    (pub / "seal.json").write_text(json.dumps({"bitcoin_height": 926_100}), encoding="utf-8")
+    return {}
+
+
+def day_world(tmp_path, built="2025-12-10T06:00:00+00:00"):
+    """A rehearsal day on made-up data: the registry (Z voted), the screen's answer, the
+    histories, and stand-ins for BigQuery, TronGrid, the calendars and git."""
+    registry = tmp_path / "wallets.parquet"
+    pl.DataFrame(
+        {"wallet": [Z], "first_vote_at": [before(2)], "first_freeze_at": [None]},
+        schema={"wallet": pl.String, "first_vote_at": daily.TS, "first_freeze_at": daily.TS},
+    ).write_parquet(registry)
+    summary = tmp_path / "summary.json"
+    summary.write_text(json.dumps({"built_utc": built}), encoding="utf-8")
+    rows = [
+        SimpleNamespace(wallet=w, value=v, active=4_000_000)
+        for w, v in [(W, 9e6), (X, 5e6), (Z, 4e6), (S, 1e6)]
+    ]
+    world = SimpleNamespace(
+        bigquery=FakeBigQuery(3_800_000_000, rows),
+        tron=FakeTronGrid(views_of(ROWS + [(before(2), S, A1, 12)])),
+        git=FakeGit(tmp_path),
+        refreshed=[],
+    )
+
+    def refresh(tron, q):
+        world.refreshed.append(tron)
+        summary.write_text(json.dumps({"built_utc": "2025-12-10T06:00:00+00:00"}), "utf-8")
+        return {"registry_calls": 3, "events_added": 0}
+
+    world.outside = daily.Outside(
+        bigquery=lambda: GuardedClient(
+            world.bigquery, max_bytes=25 * 10**9, log_path=tmp_path / "q.jsonl"
+        ),
+        tron=lambda: world.tron.client,
+        quota=quota(tmp_path),
+        refresh=refresh,
+        stamp_file=lambda f: stamp.stamp_file(f, calendar=Calendar),
+        upgrade_file=lambda f: stamp.upgrade_file(f, calendar=Calendar),
+        write_seal=write_seal,
+        git=world.git,
+    )
+    world.paths = {
+        "registry": registry,
+        "registry_summary": summary,
+        "store": tmp_path / "trial_store",
+        "public": tmp_path / "trial",
+        "repo": tmp_path,
+        "query_log": tmp_path / "q.jsonl",
+        **lock_files(tmp_path, recorded=False),
+    }
+    world.inputs = {
+        "choices": choices(rank_band_edges=(1,)),
+        "kept": (FakeModel(), "with_balance", 0.5),
+        "facts": facts(),
+        "clock": lambda: T + timedelta(hours=3),
+    }
+    return world
+
+
+def run(world, **kw):
+    return daily.run_day(
+        DAY, world.outside, **{"rehearsal": True, **world.inputs, **world.paths, **kw}
+    )
+
+
+def test_one_command_runs_the_whole_day_once(tmp_path):
+    world = day_world(tmp_path, built="2025-12-09T23:00:00+00:00")  # older than the cut-off
+    got = run(world)
+    assert got["problems"] == [] and got["seal"] == "sealed" and got["size"] == 1
+    assert got["stamp"] == "sent to the calendars" and got["publish"] == "published"
+    assert got["registry"] == {"registry_calls": 3, "events_added": 0}  # refreshed first
+    assert got["history"]["skipped_voted"] == 1 and Z not in world.tron.windows
+    assert sum(not c.dry_run for c in world.bigquery.configs) == 1  # one screen run, capped
+    assert world.bigquery.configs[-1].maximum_bytes_billed >= 3_800_000_000
+    assert not ADDRESS.search(json.dumps(got))  # counts, sizes and the root only
+    day = "trial/rehearsals/2025-12-10"
+    assert world.git.commits() == [[f"{day}/root.json", f"{day}/root.json.ots"]]
+    assert world.git.calls[-2:] == [["pull", "--no-rebase", "--no-edit"], ["push"]]
+
+    queries, requests, calls = len(world.bigquery.sql), world.tron.requests, len(world.git.calls)
+    again = run(world)
+    assert [again[k] for k in ("screen", "history", "score", "seal", "stamp")] == [
+        "done before"
+    ] * 5
+    assert again["publish"] == "published before" and again["root"] == got["root"]
+    assert len(world.bigquery.sql) == queries and world.tron.requests == requests
+    assert len(world.refreshed) == 1 and len(world.git.calls) == calls + 2  # status and log
+
+
+def test_the_screen_never_passes_the_free_tier(tmp_path):
+    world = day_world(tmp_path)
+    used = {"utc": "2025-12-01T10:00:00+00:00", "kind": "run", "bytes_billed": FREE_TIER_BYTES}
+    other = {"utc": "2025-11-30T10:00:00+00:00", "kind": "run", "bytes_billed": FREE_TIER_BYTES}
+    with world.paths["query_log"].open("w", encoding="utf-8") as f:
+        f.write(json.dumps(other) + "\n")
+        f.write(json.dumps({**used, "bytes_billed": FREE_TIER_BYTES - 3 * 10**9}) + "\n")
+    with pytest.raises(daily.JobRefused, match="free"):
+        run(world)
+    assert all(c.dry_run for c in world.bigquery.configs)  # dry runs only, not charged
+    assert not (world.paths["store"] / "rehearsals").exists()
+    assert daily.check_free_tier(10**9, T, query_log=tmp_path / "none.jsonl") == 0
+
+
+def test_a_live_list_needs_the_lock_and_its_own_date(tmp_path):
+    world = day_world(tmp_path)
+    with pytest.raises(daily.JobRefused, match="needs the analysis lock"):
+        run(world, rehearsal=False)
+    opened = lock_files(tmp_path, recorded=True)
+    late = {**opened, "clock": lambda: T + timedelta(days=1, hours=3)}
+    with pytest.raises(daily.JobRefused, match="its own date"):
+        run(world, rehearsal=False, **late)
+    assert world.bigquery.sql == [] and world.tron.requests == 0
+
+
+def test_a_stamp_or_a_push_that_fails_is_finished_by_the_next_run(tmp_path):
+    world = day_world(tmp_path)
+
+    def calendars_down(f):
+        raise stamp.StampError("only 0 of 4 calendars answered, 2 are needed")
+
+    world.outside.stamp_file, world.git.fail = calendars_down, "push"
+    got = run(world)
+    assert got["stamp"] == "failed" and got["publish"].startswith("committed, not pushed")
+    assert [p.split(":")[0] for p in got["problems"]] == ["stamp", "publish"]
+    day = "trial/rehearsals/2025-12-10"
+    assert world.git.commits() == [[f"{day}/root.json"]]  # the root goes out first
+
+    world.outside.stamp_file = lambda f: stamp.stamp_file(f, calendar=Calendar)
+    world.git.fail = None
+    again = run(world)
+    assert again["problems"] == [] and again["stamp"] == "sent to the calendars"
+    assert world.git.commits()[-1] == [f"{day}/root.json", f"{day}/root.json.ots"]
+    assert world.git.unpushed == 0
+
+
+def test_a_failed_pull_is_undone(tmp_path):
+    world = day_world(tmp_path)
+    world.git.fail = "pull"
+    got = run(world)
+    assert "git pull failed" in got["publish"] and ["merge", "--abort"] in world.git.calls
+
+
+def test_earlier_days_get_their_bitcoin_block_and_seal_time(tmp_path):
+    world = day_world(tmp_path)
+    public, store = world.paths["public"], world.paths["store"]
+    earlier = DAY - timedelta(days=1)
+    lists.seal([(Y, "all")], earlier, rehearsal=True, now=T, public=public, store=store)
+    pub, _ = lists.day_dirs(earlier, rehearsal=True, public=public)
+    stamp.stamp_file(pub / "root.json", calendar=Calendar)
+    got = run(world)
+    assert got["earlier_proofs"] == {"2025-12-09": "seal time written"}
+    assert got["history"]["skipped_listed"] == 0  # Y was never screened on this day
+    files = world.git.commits()[0]
+    assert "trial/rehearsals/2025-12-09/root.json.ots" in files
+    assert "trial/rehearsals/2025-12-09/seal.json" in files
+    assert "2025-12-09" in world.git.calls[[c[0] for c in world.git.calls].index("commit")][2]
