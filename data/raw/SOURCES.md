@@ -15,5 +15,6 @@ The files from Zenodo 24031003, 24124768 and 24124771 match the MD5 values publi
 | uk_sanctions | https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv | Open Government Licence v3.0 (linked from the publication page) | Names of people; 50 MB |
 | eu_sanctions | https://webgate.ec.europa.eu/fsd/fsf (public CSV 1.1) | European Commission reuse notice | Names of people; 25 MB |
 | references | UAE supervisory paper, https://www.centralbank.ae/media/z02hk1ct/jointp-3.pdf | Published by the Central Bank of the UAE; copy kept for reading only | Third-party document |
+| references/fatf | FATF, *Targeted Report on Stablecoins and Unhosted Wallets – Peer-to-Peer Transactions*, March 2026, https://www.fatf-gafi.org/en/publications/Virtualassets/targeted-report-stablecoins-unhosted-wallets.html. Saved by hand from a browser on 4 December 2026 (the site refuses automated downloads); SHA-256 `39dc7aa7ce8735ae95c0d22c176dbc5d020d10203723b793b7386cd45a7642e0` | "© 2026 FATF/OECD. All rights reserved"; no reproduction without FATF's written permission, so the copy is kept for reading only and its indicators are cited by number | Third-party document; no reproduction |
 
 Names in the sanctions files are never loaded. Only TRON addresses and list dates are used.
