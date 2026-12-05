@@ -1,16 +1,14 @@
 # FrostLine: analysis lock
 
-> **DRAFT, written 2 December 2026. This is not the lock yet.**
-> Its SHA-256 is not in `progress.md`, so the Test months stay shut (`frostline.features.build.lock_recorded`).
-> Kartik settled every item that was marked OPEN on 3 December 2026 (`progress.md`, section 2). What is left for the lock day is in section 0.
-
 ## 0. How this draft becomes the lock (plan 6.6)
 
-1. Kartik settles every open item (done on 3 December 2026). On the lock day the fingerprints of section 2 are checked again and the ones left for that day are filled in; then the draft banner is removed and section 14 is filled in.
+1. Kartik settles every open item (done on 3 December 2026). On the lock day the fingerprints of section 2 are checked again, the ones left for that day are filled in and the draft banner is removed (done on 5 December 2026); then section 14 is filled in.
 2. The file is committed to `main`. After that it is never edited: one changed byte changes its SHA-256 and shuts the Test step again.
 3. ⛔ With Kartik's approval at that moment, its SHA-256 is written in `progress.md`, section 8. This opens the Test features and `p5 test`.
-4. ⛔ Its SHA-256 is stamped with OpenTimestamps (`frostline.trial.stamp.stamp_file`); the `.ots` proof is committed once Bitcoin confirms it.
+4. ⛔ Its SHA-256 is stamped with OpenTimestamps (`frostline.trial.stamp.stamp_file`); the `.ots` proof is committed at once, and again when Bitcoin confirms it.
 5. Then the nine model files are checked against section 2, and only then run `uv run python -m frostline.models.p5 test`, waterfall steps 3 to 7, and the held-out pull (about 21 GB, inside BigQuery's free tier).
+
+Section 14 and steps 2 to 4 are one command, which Kartik types on the master laptop: `uv run python -m frostline.qa.lockcheck record --names "..." --approved`. It refuses unless every fingerprint of section 2 is the same, and it never prints the full SHA-256.
 
 Lock date 5 December 2026 (Kartik, 3 December), latest 6 December (`config/settings.toml`, `[trial]`).
 
@@ -20,14 +18,20 @@ From the moment its SHA-256 is recorded, everything below is fixed: the ten rule
 
 ## 2. Fingerprints
 
-Values on the day of this draft. They are checked again on the lock day.
+Values of the lock day, 5 December 2026, taken again from the files on the master laptop with `uv run python -m frostline.qa.lockcheck`.
 
 | What | SHA-256 or version |
 |---|---|
-| Code | Commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`, the P5 Tune run. Since then, code was added for P6 to P13 and the dashboard, and P5 gained its 100 and 500 lines, scene 5's counts and the model-file check; none of it changes P5's features, models or kept line. **On the lock day:** the commit of `main` that the Test step runs on |
+| Code | Commit `f64c1e802b7975c7244560982a2e66679cee5e0a`, the commit of `main` the Test step runs on (5 December 2026). The P5 Tune run was commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`; the code added since then (P6 to P13, the dashboard, the daily list, GraphSAGE, P5's 100 and 500 lines, scenes 4 and 5's numbers and the model-file check) changes none of P5's features, models or kept line |
 | `config/settings.toml` | `9cef5c043d7352ec4d6d7b0094dd24652bbd283256ef4d22de1ebfa12edfdb7e`, after `lock_target` became 5 December on 3 December (before, `8e2cd722…`) |
 | `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
-| GraphSAGE on Tune and P6 to P8 on Learn and Tune, 3 December (`reports/p5_graphsage.json`, `p6_freeze_types.json`, `p7_cost_to_frame.json`, `p8_networks.json`, `p8_clusters.json`) | Taken on the lock day: P7 and P8 may run again before it (scene 7's meter; list F) |
+| `reports/p5_graphsage.json`, GraphSAGE on Tune, 3 December: tested and dropped | `8e1cb367e44b6133735fabd494b27101c593f8535c09f74fcac1b0b8304c3949` |
+| `reports/p6_freeze_types.json`, P6 on Learn and Tune, 3 December | `f0a1fdf8fe4611ad3f8541a104118208485120374f357272dd86de503ff91f42` |
+| `reports/p7_cost_to_frame.json`, P7 on Learn and Tune, with scene 7's meter, 3 December | `af14eb25ef215ccfa67b31b0e32bde92b6291c996d3964ed2b3be397d4086ada` |
+| `reports/p8_networks.json`, P8 on Learn and Tune; its red flags from list F, 5 December | `17c0836b3ec4406282fdebb0852c067ca7066bde6198b063ce46c119fbd10ba2` |
+| `reports/p8_clusters.json`, P8's clusters on Learn and Tune, 3 December | `8413c0a3b6949df190a81c9784574c44e7ddc2c4514d393b1224d85414eea8af` |
+| `reports/p8_offramp.json`, RQ5's off-ramp range on Learn and Tune, 5 December | `5cf10603c25e9058b95cacd241a3b62e883f955da52521e67c97d38866477672` |
+| `data/raw/list_f.csv`, list F: 15 TRON contracts (10 swap, 5 bridge), rebuilt on 5 December from the pages `data/raw/SOURCES.md` names; never committed | `0169d211489ff9eda8eddcb0d556e0d432e3aa215fb147c4c5f5ccfe0cf965ff` |
 | Seed list, fixed 26 November 2026 | `546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c` |
 
 **Data** (`data/interim/`, as in `data/MANIFEST.csv`; never committed):
