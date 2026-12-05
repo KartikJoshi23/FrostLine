@@ -1,0 +1,11 @@
+{
+ "list_date": "2025-12-30",
+ "bitcoin_height": 978773,
+ "block_hash": "0000000000000000000065ab47e79ffd4eb4338f31e476db564dd57a822d6659",
+ "seal_utc": "2026-12-04T17:25:16Z",
+ "sources": [
+  "https://mempool.space/api",
+  "https://blockstream.info/api"
+ ],
+ "checked": "header hash, agreement of every source, and the proof's digest as the header's Merkle root (OpenTimestamps)"
+}

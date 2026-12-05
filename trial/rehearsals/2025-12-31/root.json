@@ -1,0 +1,10 @@
+{
+ "list_date": "2025-12-31",
+ "kind": "rehearsal",
+ "data_cutoff_utc": "2025-12-31T00:00:00Z",
+ "sealed_utc": "2026-12-05T13:14:29Z",
+ "size": 1,
+ "root": "4c939d9a8b0fc44675d1c008f722b1d292c4d2d7d2dfebc05b3dad62d1aa37c1",
+ "tree": "RFC 6962: SHA-256, leaves prefixed 0x00, nodes 0x01; leaves in the order of their hashes",
+ "leaf": "frostline-entry-v1: compact JSON with sorted keys of format, list_date, rank_band, salt (64 hex characters) and wallet"
+}
