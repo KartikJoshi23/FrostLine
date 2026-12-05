@@ -8,8 +8,8 @@ Reports read:
 
 - `reports/p2_benchmark.json`: SHA-256 `1c731e051d7e50c7`
 - `reports/p5_tune.json`: SHA-256 `0de93e0db12fdab3`
-- `reports/p5_test.json`: not written yet
-- `reports/p5_waterfall.json`: not written yet
+- `reports/p5_test.json`: SHA-256 `a95cd06952fc4605`
+- `reports/p5_waterfall.json`: SHA-256 `800dff5113f3e275`
 - `reports/p6_freeze_types.json`: SHA-256 `f0a1fdf8fe4611ad`
 - `reports/p7_cost_to_frame.json`: SHA-256 `af14eb25ef215ccf`
 - `reports/p8_networks.json`: SHA-256 `17c0836b3ec44062`
@@ -36,7 +36,20 @@ Step 2, without the features that rebuild the balance (in_value, out_value, pass
 
 Plan 6.1 (P5). Source: reports/p5_waterfall.json, cumulative and alone.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Step | AUROC, steps taken in turn | AUROC, this step alone |
+|---|---|---|
+| 2. The anchor: the authors' features and cut, on our own pull | 0.9471 | – |
+| 3. Cut at the public vote (S minus 1 hour) | 0.9459 | 0.9459 |
+| 4. Our cleaning instead of the dust rule | 0.9468 | 0.9456 |
+| 5a. Comparison wallets from Set A | 0.9602 | 0.9597 |
+| 5b. Comparison wallets from Set B | 0.8822 | 0.8796 |
+| 6. Each batch's learning weight capped | 0.8829 | 0.9510 |
+| 7a. Seven days before the vote | 0.8712 | – |
+| 7b. Thirty days before the vote | 0.8906 | – |
+
+Steps 1 and 2 on the authors' data are in Table 1. Each step is also taken alone on the anchor, because order matters (6.1).
+
+Figure: `reports/figures/waterfall.png`.
 
 ## Table 3. Fixed on the Tune months, before the lock
 
@@ -60,31 +73,80 @@ The Tune months are where the model, the line and the screen were chosen. These 
 
 Plan 6.7 (P5). Source: reports/p5_test.json, check_1_real_by_moment, check_2_better, check_3_useful, check_4_strong and verdict.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Check | What was measured | Passed |
+|---|---|---|
+| 1. Real | AUROC against Set B at 7 days 0.851 (0.832 to 0.869); strongest single number 0.753 (0.726 to 0.778); difference 0.098 (0.086 to 0.111); p from shuffling labels by batch 0.0010 | yes |
+| 2. Better | early catches 17 against 0 for the checklist, difference 17.0 (8.0 to 28.0); early catches 17 against 14 for the strongest single number, difference 3.0 (-13.0 to 19.0) | no |
+| 3. Useful | net benefit at the 4% yield line -0.00000 (-0.00000 to -0.00000) | no |
+| 4. Strong | not held: without released wallets, without listed wallets, without the largest batches, without balance features, clean version, three of four Test quarters; 0 of 4 Test quarters | no |
+| Verdict | It is real, but no better than a checklist. |  |
+
+All four checks are made at 7 days before the vote, as fixed before testing.
 
 ## Table 5. How early: AUROC against Set B at the eight moments
 
 Plan RQ2, 6.3 (P5). Source: reports/p5_test.json, check_1_real_by_moment and rq2_checklist_by_moment.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Before the vote | Our model | Strongest single number | Checklist |
+|---|---|---|---|
+| 90 days | 0.849 (0.828 to 0.869) | 0.740 (0.707 to 0.773) | 0.502 (0.462 to 0.541) |
+| 60 days | 0.834 (0.811 to 0.854) | 0.738 (0.708 to 0.769) | 0.501 (0.469 to 0.536) |
+| 30 days | 0.845 (0.824 to 0.867) | 0.745 (0.715 to 0.775) | 0.504 (0.469 to 0.538) |
+| 14 days | 0.846 (0.829 to 0.865) | 0.750 (0.725 to 0.776) | 0.507 (0.479 to 0.536) |
+| 7 days | 0.851 (0.832 to 0.869) | 0.753 (0.726 to 0.778) | 0.510 (0.481 to 0.538) |
+| 3 days | 0.852 (0.834 to 0.870) | 0.758 (0.731 to 0.782) | 0.510 (0.483 to 0.539) |
+| 1 day | 0.872 (0.853 to 0.889) | 0.782 (0.756 to 0.807) | 0.515 (0.484 to 0.545) |
+| 1 hour | 0.876 (0.857 to 0.891) | 0.789 (0.763 to 0.811) | 0.512 (0.482 to 0.544) |
+
+AUROC with 95% intervals from resampling freeze batches; all three on the same matched sets of later-frozen wallets and their Set B wallets.
+
+Figure: `reports/figures/lead_times.png`.
 
 ## Table 6. The honest count: right, early and wrong per 1,000 warnings
 
 Plan RQ2, 6.2, 6.7 (P5); scene 5. Source: reports/p5_test.json, honest_count.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Line set for | Line | Warnings a month on Test | Right | Early | Wrong |
+|---|---|---|---|---|---|
+| 100 a month | 0.9846 | 1 | 666.7 (333.3 to 1,000.0) | 111.1 (0.0 to 333.3) | 333.3 (0.0 to 666.7) |
+| 500 a month | 0.9619 | 1,029 | 4.6 (2.6 to 8.9) | 1.7 (0.7 to 3.5) | 995.4 (991.1 to 997.4) |
+| 1,000 a month | 0.9585 | 1,271 | 4.4 (2.5 to 8.3) | 1.5 (0.6 to 3.3) | 995.6 (991.7 to 997.5) |
+
+Early: right, with the public vote at least 7 days after the warning. Precision measured this way is a lower bound: some wallets not frozen at the time may be frozen later.
+
+Figure: `reports/figures/honest_count.png`.
 
 ## Table 7. The calendar replay of the Test months
 
 Plan RQ2 (P5). Source: reports/p5_test.json, test_replay.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| What | Count |
+|---|---|
+| Public votes in the Test months | 3,680 |
+| Caught: warned in the 30 days before the vote | 50 |
+| Caught early: warned at least 7 days before | 17 |
+| Missed, though scored | 2,462 |
+| Missed, set aside (not enough history to score) | 342 |
+| Missed, not active | 826 |
+| Median lead time, days | 3.7 |
+| Warnings a month at the line, network-wide | 1,271 |
 
 ## Table 8. RQ1: the 10 largest differences from Set B at 7 days
 
 Plan RQ1 (P5). Source: reports/p5_test.json, rq1_against_set_b.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Feature | Standardised difference | q | Passes 5% false-discovery control |
+|---|---|---|---|
+| new_share_30d | 0.396 (0.307 to 0.496) | 0.0014 | yes |
+| new_share_90d | 0.369 (0.267 to 0.478) | 0.0014 | yes |
+| new_share_7d | 0.341 (0.261 to 0.425) | 0.0014 | yes |
+| max_usdt_7d | 0.311 (0.251 to 0.383) | 0.0014 | yes |
+| senders_180d | 0.305 (0.236 to 0.394) | 0.0014 | yes |
+| round_share_180d | 0.297 (0.225 to 0.370) | 0.0014 | yes |
+| senders_90d | 0.294 (0.225 to 0.377) | 0.0014 | yes |
+| round_share_90d | 0.293 (0.224 to 0.362) | 0.0014 | yes |
+| dwell_median_hours_180d | 0.280 (0.193 to 0.360) | 0.0014 | yes |
+| counterparties_180d | 0.280 (0.199 to 0.366) | 0.0014 | yes |
 
 ## Table 9. RQ4: freezes matched to dated public lists, as a range
 

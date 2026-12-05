@@ -479,15 +479,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("step", choices=["types", "grid", "court"])
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    registry = pl.read_parquet(build.REGISTRY)
+    split = None if args.step == "types" else _splits(args.test, build.LOCK, build.PROGRESS)[0]
+    from frostline.registry import locked
+
+    # The Test months read the registry and evidence graph as locked (plan 6.6).
+    path = locked.ensure() if split == "test" else build.REGISTRY
+    registry = pl.read_parquet(path)
     types = freeze_types(registry, pl.read_parquet(LISTS / "list_entries.parquet"))
     if args.step == "types":
         report = {"types": {"composition": composition(types), "list_range": list_range(types)}}
     else:
-        split = _splits(args.test, build.LOCK, build.PROGRESS)[0]
         fit, feature_set = kept_fit()
         if args.step == "grid":
-            learn, test = data.table("learn"), data.table(split)
+            learn, test = data.table("learn", registry=path), data.table(split, registry=path)
             report = {
                 f"grid_{split}": {
                     col: type_grid(learn, test, types, col, fit, feature_set)
@@ -499,13 +503,14 @@ def main(argv: list[str] | None = None) -> int:
 
             court = pl.read_parquet(LISTS / "court_labels.parquet")["wallet"].to_list()
             transfers = pl.read_parquet(clean.OUT / "transfers.parquet")
-            model = fit(data.table("learn"))
+            model = fit(data.table("learn", registry=path))
+            edges = locked.edges() if split == "test" else kg.load_edges()
             report = {
                 f"court_{split}": court_test(
                     court,
                     transfers,
                     registry,
-                    build.local_facts(kg.load_edges()),
+                    build.local_facts(edges),
                     model,
                     feature_set,
                     (split,),

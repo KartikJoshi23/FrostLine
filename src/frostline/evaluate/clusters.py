@@ -191,18 +191,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     splits = _splits(args.test, build.LOCK, build.PROGRESS)
+    from frostline.registry import locked
+
+    # The Test months read the registry as locked (plan 6.6); the daily list refreshes its own.
+    path = locked.ensure() if args.test else build.REGISTRY
     types = None
     try:  # freeze types come from P6 (frostline.evaluate.freeze_types), once it is merged
         from frostline.config import INTERIM
         from frostline.evaluate import freeze_types
 
         types = freeze_types.freeze_types(
-            pl.read_parquet(build.REGISTRY),
+            pl.read_parquet(path),
             pl.read_parquet(INTERIM / "lists" / "list_entries.parquet"),
         ).select("wallet", "origin")
     except ImportError:
         types = None
-    report = {split: cluster_report(data.table(split), types=types) for split in splits}
+    report = {
+        split: cluster_report(data.table(split, registry=path), types=types) for split in splits
+    }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     old = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {}
     REPORT.write_text(

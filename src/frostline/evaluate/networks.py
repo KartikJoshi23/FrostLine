@@ -439,16 +439,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     splits = _splits(args.test, build.LOCK, build.PROGRESS)
+    from frostline.registry import locked
+
+    # The Test months read the registry as locked (plan 6.6); the daily list refreshes its own.
+    path = locked.ensure() if args.test else build.REGISTRY
     transfers = pl.read_parquet(clean.OUT / "transfers.parquet")
-    registry = pl.read_parquet(build.REGISTRY)
-    learn = data.table("learn")
+    registry = pl.read_parquet(path)
+    learn = data.table("learn", registry=path)
     set_b = pl.read_parquet(build.OUT / "set_b.parquet")
     from frostline.evaluate import offramp  # here, since offramp imports this module
 
     services = (transfers, offramp.load_list_f()) if offramp.LIST_F.is_file() else None
     report = {}
     for split in splits:
-        table = learn if split == "learn" else data.table(split)
+        table = learn if split == "learn" else data.table(split, registry=path)
         flags = red_flags(learn, table, set_b, services=services)
         if services is None:
             flags["service_flags"] = {"not_run": "no list F (data/raw/list_f.csv) on this laptop"}

@@ -323,3 +323,28 @@ def test_the_real_lock_and_progress_have_what_the_record_step_fills_in():
     row = next(line for line in progress.splitlines() if line.startswith(lockcheck.ROW))
     block = [c.strip() for c in row.strip().strip("|").split("|")][3]  # "–", pending or a block
     assert lockcheck.lock_row(progress, block=block) == progress  # one row, five cells, kept as is
+
+
+def test_once_recorded_the_registry_is_read_from_its_locked_copy(tmp_path, monkeypatch):
+    from frostline.registry import locked
+
+    interim = tmp_path / "interim"
+    (interim / "registry").mkdir(parents=True)
+    (interim / "registry" / "wallets.parquet").write_bytes(b"refreshed by a daily list")
+    (tmp_path / "registry-lock").mkdir()
+    (tmp_path / "registry-lock" / "wallets.parquet").write_bytes(b"as locked")
+    lock = tmp_path / "analysis-lock.md"
+    lock.write_text(
+        "## 2. Fingerprints\n\n**Data** (`data/interim/`):\n\n| File | SHA-256 |\n|---|---|\n"
+        f"| `registry/wallets.parquet` | `{sha(b'as locked')}` |\n\n## 3. The ten rules\n",
+        encoding="utf-8",
+    )
+    progress = tmp_path / "progress.md"
+    progress.write_text("not recorded\n", encoding="utf-8")
+    monkeypatch.setattr(build, "REGISTRY", interim / "registry" / "wallets.parquet")
+    monkeypatch.setattr(locked, "OUT", tmp_path / "registry-lock")
+    where = {"tables": {"**Data**": interim}, "progress": progress}
+    assert [r.state for r in lockcheck.check(lock, **where)] == ["DIFFERENT"]
+    progress.write_text(f"| lock | SHA-256 `{sha(lock.read_bytes())}` |\n", encoding="utf-8")
+    (found,) = lockcheck.check(lock, **where)
+    assert (found.state, found.path) == ("same", tmp_path / "registry-lock" / "wallets.parquet")

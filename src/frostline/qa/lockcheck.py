@@ -7,7 +7,9 @@ step will run on.
 One line per file: "same", "DIFFERENT" or "MISSING", and "to record" with the full SHA-256 for
 the files the draft leaves to the lock day. Then the commit of `main` and the start of the lock
 file's own SHA-256. It changes no file; the data and model files exist only on the master laptop,
-so the check runs there. It exits 1 when any file differs or is missing.
+so the check runs there. It exits 1 when any file differs or is missing. Once the lock is
+recorded, the registry is read from data/interim/registry-lock (`uv run python -m
+frostline.registry.locked` builds it), since each daily list refreshes data/interim/registry.
 
 The lock file's full SHA-256 is printed only with --lock-sha: the Test step opens as soon as that
 value appears anywhere in progress.md (frostline.features.build.lock_recorded), so a pasted
@@ -113,9 +115,17 @@ def check(
     root: Path = ROOT,
     tables: dict[str, Path] | None = None,
     seed: Path = SEED_LIST,
+    progress: Path = build.PROGRESS,
 ) -> list[Found]:
+    """Once the lock is recorded, the registry is taken from its locked copy: each daily list
+    refreshes data/interim/registry, as the live trial needs (frostline.registry.locked)."""
+    from frostline.registry import locked
+
+    recorded = build.lock_recorded(lock, progress)
     results = []
     for path, expected in entries(lock, root=root, tables=tables, seed=seed):
+        if recorded and path == build.REGISTRY:
+            path = locked.OUT / build.REGISTRY.name
         now = sha256(path) if path.is_file() else None
         if now is None:
             state = "MISSING"

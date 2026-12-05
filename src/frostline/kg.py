@@ -173,10 +173,12 @@ def build_transfer_facts(
     return summary
 
 
-def build() -> dict:
-    wallets = pl.read_parquet(REGISTRY / "wallets.parquet")
-    events = pl.read_parquet(REGISTRY / "events.parquet")
-    props = pl.read_parquet(REGISTRY / "proposals.parquet")
+def build(registry: Path = REGISTRY, out: Path = OUT) -> dict:
+    """The base facts from P1's registry folder (the daily list's refreshed one by default; the
+    one the analysis lock fixed in frostline.registry.locked)."""
+    wallets = pl.read_parquet(registry / "wallets.parquet")
+    events = pl.read_parquet(registry / "events.parquet")
+    props = pl.read_parquet(registry / "proposals.parquet")
     entries = pl.read_parquet(LISTS / "list_entries.parquet")
     court = pl.read_parquet(LISTS / "court_labels.parquet")
     run = datetime.now(UTC).isoformat(timespec="seconds")
@@ -249,9 +251,9 @@ def build() -> dict:
         .with_columns(pl.col("node").str.split(":").list.first().alias("kind"))
         .sort("node")
     )
-    OUT.mkdir(parents=True, exist_ok=True)
-    frame.write_parquet(OUT / "edges.parquet")
-    nodes.write_parquet(OUT / "nodes.parquet")
+    out.mkdir(parents=True, exist_ok=True)
+    frame.write_parquet(out / "edges.parquet")
+    nodes.write_parquet(out / "nodes.parquet")
     summary = {
         "run_id": run,
         "nodes": nodes.height,
@@ -259,7 +261,7 @@ def build() -> dict:
         "edges_by_relation": dict(frame.group_by("relation").len().sort("relation").iter_rows()),
         "undated_edges": frame.filter(pl.col("known_from").is_null()).height,
     }
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return summary
 
 

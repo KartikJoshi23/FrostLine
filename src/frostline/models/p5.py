@@ -669,7 +669,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{budget} warnings a month: line {v['line']:.6f}, {v['per_month']:.0f} a month")
         return 0
     if args == ["test"]:
-        report = test()
+        from frostline.registry import locked
+
+        # The registry and evidence graph as locked; the daily list refreshes its own (plan 6.6).
+        try:
+            report = test(registry_path=locked.ensure(), edges=locked.edges())
+        except locked.Refused as e:
+            print(f"refused: {e}")
+            return 1
         strip = report.pop("time_machine")
         write_report(report, TEST_REPORT)
         write_report(strip, TIME_MACHINE)

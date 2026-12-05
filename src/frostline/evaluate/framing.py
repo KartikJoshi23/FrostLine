@@ -427,15 +427,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     split = _split(args.test, build.LOCK, build.PROGRESS)
     from frostline import kg
+    from frostline.registry import locked
 
+    # The Test months read the registry and evidence graph as locked (plan 6.6).
+    registry = locked.ensure() if args.test else build.REGISTRY
+    edges = locked.edges() if args.test else kg.load_edges()
     fit, kept = kept_fit()
-    learn = {v: data.table("learn", v) for v in ("full", "clean")}
-    tune = {v: data.table(split, v) for v in ("full", "clean")}
+    learn = {v: data.table("learn", v, registry=registry) for v in ("full", "clean")}
+    tune = {v: data.table(split, v, registry=registry) for v in ("full", "clean")}
     report = run(
         learn,
         tune,
         pl.read_parquet(clean.OUT / "transfers.parquet"),
-        build.local_facts(kg.load_edges()),
+        build.local_facts(edges),
         fit,
         kept["line"],
         kept["feature_set"],

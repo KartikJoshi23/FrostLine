@@ -1,0 +1,7483 @@
+{
+ "kept_model": {
+  "name": "lightgbm",
+  "feature_set": "with_balance",
+  "params": {
+   "num_leaves": 15
+  },
+  "line": 0.9584987427279826,
+  "file_sha256": "00977f50d00b8fb22928ae3f9af5881ce5b382fef1301a9205a6b74eaf1f002d",
+  "lines": {
+   "100": {
+    "line": 0.9846443085727514,
+    "per_month": 1.3333333333333333
+   },
+   "500": {
+    "line": 0.9618719508610594,
+    "per_month": 413.3333333333333
+   },
+   "1000": {
+    "line": 0.9584987427279826,
+    "per_month": 816.0
+   }
+  }
+ },
+ "test_by_moment": {
+  "lightgbm": {
+   "90d": {
+    "rows": 48875,
+    "later_frozen": 1226,
+    "auroc": 0.9613585263283374,
+    "auprc_sample": 0.41900089971275206,
+    "recall_at_false_alarm": {
+     "0.0001": 0.011419249592169658,
+     "0.001": 0.07259380097879282,
+     "0.01": 0.3523654159869494
+    }
+   },
+   "60d": {
+    "rows": 49557,
+    "later_frozen": 1437,
+    "auroc": 0.9587493891613925,
+    "auprc_sample": 0.45900530927634264,
+    "recall_at_false_alarm": {
+     "0.0001": 0.011830201809324982,
+     "0.001": 0.06610995128740431,
+     "0.01": 0.3813500347947112
+    }
+   },
+   "30d": {
+    "rows": 50431,
+    "later_frozen": 1689,
+    "auroc": 0.9657833784039962,
+    "auprc_sample": 0.5285801645007681,
+    "recall_at_false_alarm": {
+     "0.0001": 0.019538188277087035,
+     "0.001": 0.08229721728833629,
+     "0.01": 0.43043220840734164
+    }
+   },
+   "14d": {
+    "rows": 50634,
+    "later_frozen": 1922,
+    "auroc": 0.9662880805537842,
+    "auprc_sample": 0.570422565280902,
+    "recall_at_false_alarm": {
+     "0.0001": 0.014568158168574402,
+     "0.001": 0.08272632674297607,
+     "0.01": 0.4505723204994797
+    }
+   },
+   "7d": {
+    "rows": 51023,
+    "later_frozen": 2033,
+    "auroc": 0.9695164168747609,
+    "auprc_sample": 0.6139440222564138,
+    "recall_at_false_alarm": {
+     "0.0001": 0.027545499262174127,
+     "0.001": 0.10919822921790458,
+     "0.01": 0.4815543531726513
+    }
+   },
+   "3d": {
+    "rows": 51493,
+    "later_frozen": 2196,
+    "auroc": 0.9709573656544441,
+    "auprc_sample": 0.6546064380385265,
+    "recall_at_false_alarm": {
+     "0.0001": 0.015938069216757743,
+     "0.001": 0.14344262295081966,
+     "0.01": 0.5063752276867031
+    }
+   },
+   "1d": {
+    "rows": 51415,
+    "later_frozen": 2374,
+    "auroc": 0.973780171742539,
+    "auprc_sample": 0.6895375111013938,
+    "recall_at_false_alarm": {
+     "0.0001": 0.03580454928390901,
+     "0.001": 0.15964616680707666,
+     "0.01": 0.5497051390058972
+    }
+   },
+   "1h": {
+    "rows": 51794,
+    "later_frozen": 2534,
+    "auroc": 0.9763993726602035,
+    "auprc_sample": 0.726247597810194,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0489344909234412,
+     "0.001": 0.1621941594317285,
+     "0.01": 0.5816890292028414
+    }
+   }
+  },
+  "checklist": {
+   "90d": {
+    "rows": 48875,
+    "later_frozen": 1226,
+    "auroc": 0.6765526295052953,
+    "auprc_sample": 0.058143752352725925,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.0,
+     "0.01": 0.018760195758564437
+    }
+   },
+   "60d": {
+    "rows": 49557,
+    "later_frozen": 1437,
+    "auroc": 0.6737065781046698,
+    "auprc_sample": 0.0642753413169698,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.0006958942240779402,
+     "0.01": 0.020180932498260265
+    }
+   },
+   "30d": {
+    "rows": 50431,
+    "later_frozen": 1689,
+    "auroc": 0.6883173439807062,
+    "auprc_sample": 0.082290817305503,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.002368265245707519,
+     "0.01": 0.03137951450562463
+    }
+   },
+   "14d": {
+    "rows": 50634,
+    "later_frozen": 1922,
+    "auroc": 0.7017684155625964,
+    "auprc_sample": 0.10248590607362418,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.002081165452653486,
+     "0.01": 0.041103017689906346
+    }
+   },
+   "7d": {
+    "rows": 51023,
+    "later_frozen": 2033,
+    "auroc": 0.7060452433553195,
+    "auprc_sample": 0.11217194392956753,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.001967535661583866,
+     "0.01": 0.04918839153959666
+    }
+   },
+   "3d": {
+    "rows": 51493,
+    "later_frozen": 2196,
+    "auroc": 0.7172702711746033,
+    "auprc_sample": 0.1256820426793579,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.005919854280510018,
+     "0.01": 0.050546448087431695
+    }
+   },
+   "1d": {
+    "rows": 51415,
+    "later_frozen": 2374,
+    "auroc": 0.727494978457638,
+    "auprc_sample": 0.13826217672111882,
+    "recall_at_false_alarm": {
+     "0.0001": 0.00042122999157540015,
+     "0.001": 0.003369839932603201,
+     "0.01": 0.05475989890480202
+    }
+   },
+   "1h": {
+    "rows": 51794,
+    "later_frozen": 2534,
+    "auroc": 0.7397615168132763,
+    "auprc_sample": 0.15610633020853476,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0,
+     "0.001": 0.0023677979479084454,
+     "0.01": 0.06550907655880031
+    }
+   }
+  },
+  "single_number": {
+   "90d": {
+    "rows": 48875,
+    "later_frozen": 1226,
+    "auroc": 0.9293786770060035,
+    "auprc_sample": 0.28304587505204065,
+    "recall_at_false_alarm": {
+     "0.0001": 0.004893964110929853,
+     "0.001": 0.02202283849918434,
+     "0.01": 0.22593800978792822
+    }
+   },
+   "60d": {
+    "rows": 49557,
+    "later_frozen": 1437,
+    "auroc": 0.9281549097356145,
+    "auprc_sample": 0.3309360251221628,
+    "recall_at_false_alarm": {
+     "0.0001": 0.011134307585247043,
+     "0.001": 0.03618649965205289,
+     "0.01": 0.23799582463465555
+    }
+   },
+   "30d": {
+    "rows": 50431,
+    "later_frozen": 1689,
+    "auroc": 0.9389824107588177,
+    "auprc_sample": 0.3762100700620168,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0041444641799881585,
+     "0.001": 0.037300177619893425,
+     "0.01": 0.2498519834221433
+    }
+   },
+   "14d": {
+    "rows": 50634,
+    "later_frozen": 1922,
+    "auroc": 0.9399503033235996,
+    "auprc_sample": 0.41971582567787535,
+    "recall_at_false_alarm": {
+     "0.0001": 0.010926118626430802,
+     "0.001": 0.04214360041623309,
+     "0.01": 0.26222684703433924
+    }
+   },
+   "7d": {
+    "rows": 51023,
+    "later_frozen": 2033,
+    "auroc": 0.9414213134718211,
+    "auprc_sample": 0.4431164057562065,
+    "recall_at_false_alarm": {
+     "0.0001": 0.0054107230693556324,
+     "0.001": 0.04525332021642892,
+     "0.01": 0.27889818002951305
+    }
+   },
+   "3d": {
+    "rows": 51493,
+    "later_frozen": 2196,
+    "auroc": 0.9426440685048616,
+    "auprc_sample": 0.4594833948346534,
+    "recall_at_false_alarm": {
+     "0.0001": 0.006830601092896175,
+     "0.001": 0.0441712204007286,
+     "0.01": 0.27823315118397085
+    }
+   },
+   "1d": {
+    "rows": 51415,
+    "later_frozen": 2374,
+    "auroc": 0.9455635856166185,
+    "auprc_sample": 0.47681508718841475,
+    "recall_at_false_alarm": {
+     "0.0001": 0.009267059814658803,
+     "0.001": 0.038331929233361414,
+     "0.01": 0.2662173546756529
+    }
+   },
+   "1h": {
+    "rows": 51794,
+    "later_frozen": 2534,
+    "auroc": 0.9471277899171757,
+    "auprc_sample": 0.5084709398589998,
+    "recall_at_false_alarm": {
+     "0.0001": 0.009471191791633781,
+     "0.001": 0.0473559589581689,
+     "0.01": 0.2904498816101026
+    }
+   }
+  }
+ },
+ "check_1_real_by_moment": {
+  "14d": {
+   "passed": true,
+   "matched_sets": 1351,
+   "auroc": {
+    "value": 0.846099,
+    "low": 0.82887,
+    "high": 0.864766
+   },
+   "auroc_single_number": {
+    "value": 0.74984,
+    "low": 0.725432,
+    "high": 0.775752
+   },
+   "difference": {
+    "value": 0.096259,
+    "low": 0.084356,
+    "high": 0.108148
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "1d": {
+   "passed": true,
+   "matched_sets": 1341,
+   "auroc": {
+    "value": 0.871936,
+    "low": 0.853453,
+    "high": 0.889222
+   },
+   "auroc_single_number": {
+    "value": 0.782357,
+    "low": 0.756253,
+    "high": 0.807274
+   },
+   "difference": {
+    "value": 0.08958,
+    "low": 0.07801,
+    "high": 0.101747
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "1h": {
+   "passed": true,
+   "matched_sets": 1304,
+   "auroc": {
+    "value": 0.875552,
+    "low": 0.857006,
+    "high": 0.891429
+   },
+   "auroc_single_number": {
+    "value": 0.789272,
+    "low": 0.762846,
+    "high": 0.811273
+   },
+   "difference": {
+    "value": 0.08628,
+    "low": 0.076203,
+    "high": 0.098459
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "30d": {
+   "passed": true,
+   "matched_sets": 1226,
+   "auroc": {
+    "value": 0.845066,
+    "low": 0.824085,
+    "high": 0.866894
+   },
+   "auroc_single_number": {
+    "value": 0.745305,
+    "low": 0.715429,
+    "high": 0.775382
+   },
+   "difference": {
+    "value": 0.099761,
+    "low": 0.086291,
+    "high": 0.113031
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "3d": {
+   "passed": true,
+   "matched_sets": 1423,
+   "auroc": {
+    "value": 0.852279,
+    "low": 0.833748,
+    "high": 0.869714
+   },
+   "auroc_single_number": {
+    "value": 0.758453,
+    "low": 0.731451,
+    "high": 0.782164
+   },
+   "difference": {
+    "value": 0.093826,
+    "low": 0.082651,
+    "high": 0.106323
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "60d": {
+   "passed": true,
+   "matched_sets": 1021,
+   "auroc": {
+    "value": 0.834038,
+    "low": 0.811455,
+    "high": 0.85385
+   },
+   "auroc_single_number": {
+    "value": 0.738432,
+    "low": 0.708051,
+    "high": 0.768767
+   },
+   "difference": {
+    "value": 0.095606,
+    "low": 0.081602,
+    "high": 0.109416
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "7d": {
+   "passed": true,
+   "matched_sets": 1385,
+   "auroc": {
+    "value": 0.8508,
+    "low": 0.832178,
+    "high": 0.868931
+   },
+   "auroc_single_number": {
+    "value": 0.752695,
+    "low": 0.726073,
+    "high": 0.77786
+   },
+   "difference": {
+    "value": 0.098105,
+    "low": 0.08642,
+    "high": 0.110908
+   },
+   "p_shuffle": 0.000999000999000999
+  },
+  "90d": {
+   "passed": true,
+   "matched_sets": 842,
+   "auroc": {
+    "value": 0.848573,
+    "low": 0.827645,
+    "high": 0.869259
+   },
+   "auroc_single_number": {
+    "value": 0.739835,
+    "low": 0.707188,
+    "high": 0.773074
+   },
+   "difference": {
+    "value": 0.108738,
+    "low": 0.091507,
+    "high": 0.124852
+   },
+   "p_shuffle": 0.000999000999000999
+  }
+ },
+ "check_2_better": {
+  "passed": false,
+  "checklist": {
+   "early_model": 17,
+   "early_baseline": 0,
+   "votes": 3680,
+   "difference": {
+    "value": 17,
+    "low": 8.0,
+    "high": 28.024999999999977
+   },
+   "passed": true
+  },
+  "single_number": {
+   "early_model": 17,
+   "early_baseline": 14,
+   "votes": 3680,
+   "difference": {
+    "value": 3,
+    "low": -13.0,
+    "high": 19.0
+   },
+   "passed": false
+  }
+ },
+ "check_3_useful": {
+  "passed": false,
+  "at_yield_line": {
+   "value": -1.9371734563961895e-07,
+   "low": -2.943027332035562e-07,
+   "high": -1.0615501062973961e-07
+  },
+  "by_threshold": {
+   "0.01": {
+    "value": -2.955061590632767e-08,
+    "low": -5.656778641541604e-08,
+    "high": -5.421522367527935e-09
+   },
+   "0.02": {
+    "value": -8.315607867638197e-08,
+    "low": -1.348481837294953e-07,
+    "high": -3.831408996335216e-08
+   },
+   "0.03": {
+    "value": -1.3786680872004563e-07,
+    "low": -2.1377142136095285e-07,
+    "high": -7.188485482919335e-08
+   },
+   "0.04": {
+    "value": -1.9371734563961895e-07,
+    "low": -2.943027332035562e-07,
+    "high": -1.0615501062973961e-07
+   },
+   "0.05": {
+    "value": -2.5074368333644646e-07,
+    "low": -3.765294410849512e-07,
+    "high": -1.4114664339450783e-07
+   },
+   "0.06": {
+    "value": -3.0898334736724905e-07,
+    "low": -4.605056533893545e-07,
+    "high": -1.7688277898405842e-07
+   },
+   "0.07": {
+    "value": -3.684754772911871e-07,
+    "low": -5.46287805743315e-07,
+    "high": -2.133874336185456e-07
+   },
+   "0.08": {
+    "value": -4.2926091438738464e-07,
+    "low": -6.339347874962746e-07,
+    "high": -2.506856677016085e-07
+   },
+   "0.09": {
+    "value": -4.913822951560261e-07,
+    "low": -7.235080765405079e-07,
+    "high": -2.8880364319309045e-07
+   },
+   "0.1": {
+    "value": -5.548841510528598e-07,
+    "low": -8.150718831190577e-07,
+    "high": -3.2776868480660525e-07
+   }
+  }
+ },
+ "check_4_strong": {
+  "result": {
+   "passed": false,
+   "variants": {
+    "without_released_wallets": false,
+    "without_listed_wallets": false,
+    "without_the_largest_batches": false,
+    "without_balance_features": false,
+    "clean_version": false
+   },
+   "quarters": {
+    "Q1": false,
+    "Q2": false,
+    "Q3": false,
+    "Q4": false
+   },
+   "failed": [
+    "without_released_wallets",
+    "without_listed_wallets",
+    "without_the_largest_batches",
+    "without_balance_features",
+    "clean_version",
+    "three of four Test quarters"
+   ]
+  },
+  "variants": {
+   "without_released_wallets": {
+    "real": {
+     "passed": true,
+     "matched_sets": 1159,
+     "auroc": {
+      "value": 0.847422,
+      "low": 0.826465,
+      "high": 0.866754
+     },
+     "auroc_single_number": {
+      "value": 0.749787,
+      "low": 0.717977,
+      "high": 0.77651
+     },
+     "difference": {
+      "value": 0.097635,
+      "low": 0.085002,
+      "high": 0.112088
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 17,
+      "early_baseline": 0,
+      "votes": 3047,
+      "difference": {
+       "value": 17,
+       "low": 7.0,
+       "high": 29.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 17,
+      "early_baseline": 14,
+      "votes": 3047,
+      "difference": {
+       "value": 3,
+       "low": -13.0,
+       "high": 19.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "without_listed_wallets": {
+    "real": {
+     "passed": true,
+     "matched_sets": 1312,
+     "auroc": {
+      "value": 0.853609,
+      "low": 0.837214,
+      "high": 0.870246
+     },
+     "auroc_single_number": {
+      "value": 0.756191,
+      "low": 0.729705,
+      "high": 0.781269
+     },
+     "difference": {
+      "value": 0.097418,
+      "low": 0.085065,
+      "high": 0.11124
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 15,
+      "early_baseline": 0,
+      "votes": 3346,
+      "difference": {
+       "value": 15,
+       "low": 6.0,
+       "high": 26.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 15,
+      "early_baseline": 13,
+      "votes": 3346,
+      "difference": {
+       "value": 2,
+       "low": -14.0,
+       "high": 16.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "without_the_largest_batches": {
+    "real": {
+     "passed": true,
+     "matched_sets": 998,
+     "auroc": {
+      "value": 0.852728,
+      "low": 0.837544,
+      "high": 0.868392
+     },
+     "auroc_single_number": {
+      "value": 0.759146,
+      "low": 0.738853,
+      "high": 0.779048
+     },
+     "difference": {
+      "value": 0.093582,
+      "low": 0.082409,
+      "high": 0.104248
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 9,
+      "early_baseline": 0,
+      "votes": 2527,
+      "difference": {
+       "value": 9,
+       "low": 3.9750000000000014,
+       "high": 15.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 9,
+      "early_baseline": 14,
+      "votes": 2527,
+      "difference": {
+       "value": -5,
+       "low": -20.0,
+       "high": 6.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "without_balance_features": {
+    "real": {
+     "passed": true,
+     "matched_sets": 1385,
+     "auroc": {
+      "value": 0.846255,
+      "low": 0.826914,
+      "high": 0.865279
+     },
+     "auroc_single_number": {
+      "value": 0.752695,
+      "low": 0.726073,
+      "high": 0.77786
+     },
+     "difference": {
+      "value": 0.09356,
+      "low": 0.082802,
+      "high": 0.10476
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 18,
+      "early_baseline": 0,
+      "votes": 3680,
+      "difference": {
+       "value": 18,
+       "low": 8.0,
+       "high": 31.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 18,
+      "early_baseline": 14,
+      "votes": 3680,
+      "difference": {
+       "value": 4,
+       "low": -12.024999999999999,
+       "high": 20.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "clean_version": {
+    "real": {
+     "passed": true,
+     "matched_sets": 1385,
+     "auroc": {
+      "value": 0.848674,
+      "low": 0.830169,
+      "high": 0.867092
+     },
+     "auroc_single_number": {
+      "value": 0.752695,
+      "low": 0.726073,
+      "high": 0.77786
+     },
+     "difference": {
+      "value": 0.095979,
+      "low": 0.084211,
+      "high": 0.108007
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 16,
+      "early_baseline": 0,
+      "votes": 3680,
+      "difference": {
+       "value": 16,
+       "low": 8.0,
+       "high": 25.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 16,
+      "early_baseline": 14,
+      "votes": 3680,
+      "difference": {
+       "value": 2,
+       "low": -9.0,
+       "high": 13.0
+      },
+      "passed": false
+     }
+    }
+   }
+  },
+  "quarters": {
+   "Q1": {
+    "real": {
+     "passed": true,
+     "matched_sets": 420,
+     "auroc": {
+      "value": 0.856332,
+      "low": 0.831526,
+      "high": 0.88307
+     },
+     "auroc_single_number": {
+      "value": 0.754131,
+      "low": 0.717142,
+      "high": 0.795122
+     },
+     "difference": {
+      "value": 0.102201,
+      "low": 0.080207,
+      "high": 0.122226
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 2,
+      "early_baseline": 0,
+      "votes": 970,
+      "difference": {
+       "value": 2,
+       "low": 0.0,
+       "high": 5.0
+      },
+      "passed": false
+     },
+     "single_number": {
+      "early_model": 2,
+      "early_baseline": 3,
+      "votes": 970,
+      "difference": {
+       "value": -1,
+       "low": -5.0,
+       "high": 3.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "Q2": {
+    "real": {
+     "passed": true,
+     "matched_sets": 398,
+     "auroc": {
+      "value": 0.859265,
+      "low": 0.82875,
+      "high": 0.888918
+     },
+     "auroc_single_number": {
+      "value": 0.762492,
+      "low": 0.719666,
+      "high": 0.803925
+     },
+     "difference": {
+      "value": 0.096772,
+      "low": 0.078215,
+      "high": 0.115699
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 5,
+      "early_baseline": 0,
+      "votes": 1033,
+      "difference": {
+       "value": 5,
+       "low": 1.0,
+       "high": 10.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 5,
+      "early_baseline": 6,
+      "votes": 1033,
+      "difference": {
+       "value": -1,
+       "low": -15.0,
+       "high": 8.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "Q3": {
+    "real": {
+     "passed": true,
+     "matched_sets": 421,
+     "auroc": {
+      "value": 0.839306,
+      "low": 0.802623,
+      "high": 0.874474
+     },
+     "auroc_single_number": {
+      "value": 0.741349,
+      "low": 0.683826,
+      "high": 0.793899
+     },
+     "difference": {
+      "value": 0.097957,
+      "low": 0.073431,
+      "high": 0.123458
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 5,
+      "early_baseline": 0,
+      "votes": 1196,
+      "difference": {
+       "value": 5,
+       "low": 1.0,
+       "high": 10.0
+      },
+      "passed": true
+     },
+     "single_number": {
+      "early_model": 5,
+      "early_baseline": 3,
+      "votes": 1196,
+      "difference": {
+       "value": 2,
+       "low": -3.0,
+       "high": 7.0
+      },
+      "passed": false
+     }
+    }
+   },
+   "Q4": {
+    "real": {
+     "passed": true,
+     "matched_sets": 146,
+     "auroc": {
+      "value": 0.853812,
+      "low": 0.80258,
+      "high": 0.89709
+     },
+     "auroc_single_number": {
+      "value": 0.761547,
+      "low": 0.686215,
+      "high": 0.820736
+     },
+     "difference": {
+      "value": 0.092265,
+      "low": 0.058499,
+      "high": 0.131939
+     },
+     "p_shuffle": 0.000999000999000999
+    },
+    "better": {
+     "passed": false,
+     "checklist": {
+      "early_model": 5,
+      "early_baseline": 0,
+      "votes": 481,
+      "difference": {
+       "value": 5,
+       "low": 0.0,
+       "high": 14.0
+      },
+      "passed": false
+     },
+     "single_number": {
+      "early_model": 5,
+      "early_baseline": 2,
+      "votes": 481,
+      "difference": {
+       "value": 3,
+       "low": -3.0,
+       "high": 12.024999999999977
+      },
+      "passed": false
+     }
+    }
+   }
+  }
+ },
+ "verdict": {
+  "verdict": "It is real, but no better than a checklist.",
+  "row": 3
+ },
+ "test_replay": {
+  "per_month": 1271.4,
+  "warnings_judged": 128,
+  "right": 48.0,
+  "wrong": 10862.0,
+  "right_per_1000": 4.399633363886343,
+  "votes": 3680,
+  "caught": 50,
+  "caught_early": 17,
+  "missed_scored": 2462,
+  "missed_set_aside": 342,
+  "missed_not_active": 826,
+  "median_lead_days": 3.7443229166666665,
+  "scored_wallet_days": 2088524040.0
+ },
+ "honest_count": {
+  "100": {
+   "line": 0.9846443085727514,
+   "per_month": 0.9,
+   "warnings_judged": 9,
+   "resamples": 1000,
+   "units": 9,
+   "right": {
+    "value": 666.666667,
+    "low": 333.333333,
+    "high": 1000.0
+   },
+   "early": {
+    "value": 111.111111,
+    "low": 0.0,
+    "high": 333.333333
+   },
+   "wrong": {
+    "value": 333.333333,
+    "low": 0.0,
+    "high": 666.666667
+   }
+  },
+  "500": {
+   "line": 0.9618719508610594,
+   "per_month": 1029.2,
+   "warnings_judged": 104,
+   "resamples": 1000,
+   "units": 98,
+   "right": {
+    "value": 4.62097,
+    "low": 2.602513,
+    "high": 8.898332
+   },
+   "early": {
+    "value": 1.650347,
+    "low": 0.706788,
+    "high": 3.470533
+   },
+   "wrong": {
+    "value": 995.37903,
+    "low": 991.101668,
+    "high": 997.397487
+   }
+  },
+  "1000": {
+   "line": 0.9584987427279826,
+   "per_month": 1271.4,
+   "warnings_judged": 128,
+   "resamples": 1000,
+   "units": 121,
+   "right": {
+    "value": 4.399633,
+    "low": 2.482552,
+    "high": 8.33641
+   },
+   "early": {
+    "value": 1.466544,
+    "low": 0.613482,
+    "high": 3.273858
+   },
+   "wrong": {
+    "value": 995.600367,
+    "low": 991.66359,
+    "high": 997.517448
+   }
+  }
+ },
+ "rq2_checklist_by_moment": {
+  "14d": {
+   "matched_sets": 1351,
+   "auroc": {
+    "value": 0.507192,
+    "low": 0.478865,
+    "high": 0.535937
+   }
+  },
+  "1d": {
+   "matched_sets": 1341,
+   "auroc": {
+    "value": 0.514932,
+    "low": 0.484484,
+    "high": 0.545184
+   }
+  },
+  "1h": {
+   "matched_sets": 1304,
+   "auroc": {
+    "value": 0.512275,
+    "low": 0.481607,
+    "high": 0.544202
+   }
+  },
+  "30d": {
+   "matched_sets": 1226,
+   "auroc": {
+    "value": 0.503842,
+    "low": 0.468716,
+    "high": 0.538371
+   }
+  },
+  "3d": {
+   "matched_sets": 1423,
+   "auroc": {
+    "value": 0.510221,
+    "low": 0.482933,
+    "high": 0.53891
+   }
+  },
+  "60d": {
+   "matched_sets": 1021,
+   "auroc": {
+    "value": 0.501112,
+    "low": 0.468574,
+    "high": 0.535938
+   }
+  },
+  "7d": {
+   "matched_sets": 1385,
+   "auroc": {
+    "value": 0.510017,
+    "low": 0.481261,
+    "high": 0.538346
+   }
+  },
+  "90d": {
+   "matched_sets": 842,
+   "auroc": {
+    "value": 0.501632,
+    "low": 0.462397,
+    "high": 0.541057
+   }
+  }
+ },
+ "rq1_against_set_b": {
+  "14d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1287,
+    "low": 0.0594,
+    "high": 0.203,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1268,
+    "low": 0.0604,
+    "high": 0.1984,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1171,
+    "low": 0.065,
+    "high": 0.1932,
+    "p": 0.004,
+    "q": 0.005524,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.2061,
+    "low": 0.1414,
+    "high": 0.2817,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1322,
+    "low": 0.0574,
+    "high": 0.2093,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.0687,
+    "low": -0.0052,
+    "high": 0.1512,
+    "p": 0.072,
+    "q": 0.087,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1193,
+    "low": 0.0403,
+    "high": 0.205,
+    "p": 0.004,
+    "q": 0.005524,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.2005,
+    "low": 0.1114,
+    "high": 0.2948,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.1313,
+    "low": 0.044,
+    "high": 0.2139,
+    "p": 0.006,
+    "q": 0.008156,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.1901,
+    "low": 0.0931,
+    "high": 0.2688,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0622,
+    "low": 0.0543,
+    "high": 0.1523,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.0029,
+    "low": -0.0551,
+    "high": 0.1073,
+    "p": 0.898,
+    "q": 0.908442,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2111,
+    "low": 0.1498,
+    "high": 0.278,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1341,
+    "low": 0.0609,
+    "high": 0.2169,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2046,
+    "low": 0.1321,
+    "high": 0.2795,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.1558,
+    "low": 0.0548,
+    "high": 0.2522,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3327,
+    "low": 0.2338,
+    "high": 0.4301,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.2403,
+    "low": 0.1615,
+    "high": 0.3168,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.0714,
+    "low": 0.0302,
+    "high": 0.1106,
+    "p": 0.016032,
+    "q": 0.021133,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": 0.0132,
+    "low": -0.0584,
+    "high": 0.0854,
+    "p": 0.718,
+    "q": 0.738988,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1036,
+    "low": -0.2031,
+    "high": -0.0046,
+    "p": 0.038,
+    "q": 0.048618,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1233,
+    "low": 0.056,
+    "high": 0.187,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.121,
+    "low": 0.0536,
+    "high": 0.1838,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.1029,
+    "low": 0.0557,
+    "high": 0.1513,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.1712,
+    "low": 0.077,
+    "high": 0.2884,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1251,
+    "low": 0.0433,
+    "high": 0.2065,
+    "p": 0.004,
+    "q": 0.005524,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.0764,
+    "low": -0.0035,
+    "high": 0.1585,
+    "p": 0.066,
+    "q": 0.080873,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1181,
+    "low": 0.0321,
+    "high": 0.2105,
+    "p": 0.008,
+    "q": 0.010708,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2187,
+    "low": 0.1267,
+    "high": 0.3143,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.1317,
+    "low": 0.0718,
+    "high": 0.2295,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2893,
+    "low": 0.2062,
+    "high": 0.3621,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0727,
+    "low": 0.0541,
+    "high": 0.1176,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.0327,
+    "low": -0.0422,
+    "high": 0.174,
+    "p": 0.402,
+    "q": 0.442709,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2701,
+    "low": 0.2058,
+    "high": 0.3359,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.1887,
+    "low": 0.1149,
+    "high": 0.2717,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2747,
+    "low": 0.206,
+    "high": 0.3484,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1021,
+    "low": -0.0091,
+    "high": 0.2119,
+    "p": 0.076,
+    "q": 0.090575,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.405,
+    "low": 0.3025,
+    "high": 0.5097,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.3076,
+    "low": 0.2361,
+    "high": 0.3778,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.0461,
+    "low": -0.0214,
+    "high": 0.1241,
+    "p": 0.18,
+    "q": 0.206053,
+    "passes_fdr": false
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": -0.0045,
+    "low": -0.0703,
+    "high": 0.067,
+    "p": 0.914,
+    "q": 0.914,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1351,
+    "low": -0.2247,
+    "high": -0.0541,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1505,
+    "low": 0.1051,
+    "high": 0.2229,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1479,
+    "low": 0.1004,
+    "high": 0.2194,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1006,
+    "low": 0.0479,
+    "high": 0.1396,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.1805,
+    "low": 0.1002,
+    "high": 0.2917,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1386,
+    "low": 0.0586,
+    "high": 0.2156,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.0818,
+    "low": -0.0013,
+    "high": 0.1573,
+    "p": 0.054,
+    "q": 0.067114,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1263,
+    "low": 0.0448,
+    "high": 0.2057,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.191,
+    "low": 0.1021,
+    "high": 0.284,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.167,
+    "low": 0.1047,
+    "high": 0.2609,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2959,
+    "low": 0.2217,
+    "high": 0.3712,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0322,
+    "low": -0.0228,
+    "high": 0.1486,
+    "p": 0.454,
+    "q": 0.48763,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.0253,
+    "low": -0.0407,
+    "high": 0.2759,
+    "p": 0.452,
+    "q": 0.48763,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.3085,
+    "low": 0.2322,
+    "high": 0.383,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.1963,
+    "low": 0.1156,
+    "high": 0.2823,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2637,
+    "low": 0.1913,
+    "high": 0.339,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.0647,
+    "low": -0.1654,
+    "high": 0.0396,
+    "p": 0.206,
+    "q": 0.232753,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3732,
+    "low": 0.2611,
+    "high": 0.4836,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.3233,
+    "low": 0.2566,
+    "high": 0.3898,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.0733,
+    "low": 0.0066,
+    "high": 0.1398,
+    "p": 0.032,
+    "q": 0.041552,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.0469,
+    "low": -0.0249,
+    "high": 0.1202,
+    "p": 0.172,
+    "q": 0.19952,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.2091,
+    "low": -0.2877,
+    "high": -0.1306,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1749,
+    "low": 0.1233,
+    "high": 0.246,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1719,
+    "low": 0.1215,
+    "high": 0.2394,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.0934,
+    "low": 0.0435,
+    "high": 0.1388,
+    "p": 0.004,
+    "q": 0.005524,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.1973,
+    "low": 0.1196,
+    "high": 0.3008,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1345,
+    "low": 0.0553,
+    "high": 0.2225,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.0833,
+    "low": 0.0023,
+    "high": 0.1589,
+    "p": 0.04,
+    "q": 0.050435,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1252,
+    "low": 0.0412,
+    "high": 0.207,
+    "p": 0.004,
+    "q": 0.005524,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.1947,
+    "low": 0.0909,
+    "high": 0.2995,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.2076,
+    "low": 0.1481,
+    "high": 0.3052,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.3029,
+    "low": 0.2365,
+    "high": 0.3717,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0056,
+    "low": -0.0237,
+    "high": 0.1229,
+    "p": 0.722,
+    "q": 0.738988,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.0327,
+    "low": -0.0361,
+    "high": 0.3086,
+    "p": 0.38,
+    "q": 0.423846,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.3028,
+    "low": 0.23,
+    "high": 0.3806,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.177,
+    "low": 0.1066,
+    "high": 0.2489,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.2798,
+    "low": 0.2123,
+    "high": 0.3529,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.1652,
+    "low": -0.2567,
+    "high": -0.0746,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.3273,
+    "low": 0.2565,
+    "high": 0.3974,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1114,
+    "low": 0.0425,
+    "high": 0.1904,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0566,
+    "low": -0.0115,
+    "high": 0.1281,
+    "p": 0.104,
+    "q": 0.12227,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.2617,
+    "low": -0.3445,
+    "high": -0.1864,
+    "p": 0.000999,
+    "q": 0.001738,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0292,
+    "low": -0.1085,
+    "high": 0.164,
+    "p": 0.704,
+    "q": 0.737928,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1351,
+    "low": -0.2217,
+    "high": -0.0459,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1682,
+    "low": -0.2706,
+    "high": -0.07,
+    "p": 0.002,
+    "q": 0.003,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": 0.0237,
+    "low": -0.0622,
+    "high": 0.1121,
+    "p": 0.614,
+    "q": 0.651439,
+    "passes_fdr": false
+   }
+  ],
+  "1d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1149,
+    "low": 0.0874,
+    "high": 0.2316,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1016,
+    "low": 0.0755,
+    "high": 0.2025,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1615,
+    "low": 0.1042,
+    "high": 0.2428,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.2266,
+    "low": 0.1603,
+    "high": 0.3124,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1834,
+    "low": 0.1085,
+    "high": 0.2541,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.1285,
+    "low": 0.0589,
+    "high": 0.2012,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1818,
+    "low": 0.1065,
+    "high": 0.2604,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.2432,
+    "low": 0.1496,
+    "high": 0.3423,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.1342,
+    "low": 0.0887,
+    "high": 0.2178,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.1892,
+    "low": 0.1055,
+    "high": 0.2596,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0141,
+    "low": -0.0428,
+    "high": 0.098,
+    "p": 0.708,
+    "q": 0.733286,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.1651,
+    "low": 0.1027,
+    "high": 0.2679,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2413,
+    "low": 0.1536,
+    "high": 0.3233,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.184,
+    "low": 0.1208,
+    "high": 0.248,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2525,
+    "low": 0.1756,
+    "high": 0.3264,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.1876,
+    "low": 0.0862,
+    "high": 0.2853,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3662,
+    "low": 0.2745,
+    "high": 0.4651,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.3056,
+    "low": 0.2376,
+    "high": 0.3773,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.1623,
+    "low": 0.092,
+    "high": 0.2431,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": 0.0152,
+    "low": -0.0696,
+    "high": 0.1015,
+    "p": 0.768,
+    "q": 0.77693,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1772,
+    "low": -0.2599,
+    "high": -0.0962,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1327,
+    "low": 0.1022,
+    "high": 0.2266,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.123,
+    "low": 0.0938,
+    "high": 0.2079,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.156,
+    "low": 0.0974,
+    "high": 0.224,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.2553,
+    "low": 0.2001,
+    "high": 0.3214,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1665,
+    "low": 0.0966,
+    "high": 0.2352,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.1149,
+    "low": 0.0436,
+    "high": 0.1825,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1587,
+    "low": 0.0865,
+    "high": 0.237,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2295,
+    "low": 0.1412,
+    "high": 0.3271,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.137,
+    "low": 0.08,
+    "high": 0.2138,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2582,
+    "low": 0.1726,
+    "high": 0.3329,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0128,
+    "low": -0.0254,
+    "high": 0.1185,
+    "p": 0.602,
+    "q": 0.631012,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.1669,
+    "low": 0.0666,
+    "high": 0.3086,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2695,
+    "low": 0.1916,
+    "high": 0.3459,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.225,
+    "low": 0.1548,
+    "high": 0.2928,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2893,
+    "low": 0.2198,
+    "high": 0.3586,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1832,
+    "low": 0.0758,
+    "high": 0.2851,
+    "p": 0.002,
+    "q": 0.002289,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.3916,
+    "low": 0.3148,
+    "high": 0.4802,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.3119,
+    "low": 0.2436,
+    "high": 0.382,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.1708,
+    "low": 0.1165,
+    "high": 0.2475,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": 0.0074,
+    "low": -0.0652,
+    "high": 0.0903,
+    "p": 0.878,
+    "q": 0.878,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1836,
+    "low": -0.2648,
+    "high": -0.1,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1331,
+    "low": 0.1004,
+    "high": 0.2123,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1269,
+    "low": 0.0944,
+    "high": 0.1993,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1348,
+    "low": 0.0825,
+    "high": 0.2039,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2817,
+    "low": 0.2265,
+    "high": 0.3474,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1482,
+    "low": 0.0795,
+    "high": 0.2138,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.106,
+    "low": 0.0392,
+    "high": 0.1699,
+    "p": 0.002,
+    "q": 0.002289,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1415,
+    "low": 0.0697,
+    "high": 0.2127,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2115,
+    "low": 0.1309,
+    "high": 0.2993,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.1757,
+    "low": 0.1208,
+    "high": 0.2576,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2684,
+    "low": 0.1873,
+    "high": 0.3456,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.1103,
+    "low": 0.0752,
+    "high": 0.1453,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.3153,
+    "low": 0.272,
+    "high": 0.383,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2882,
+    "low": 0.2239,
+    "high": 0.3508,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.2586,
+    "low": 0.1979,
+    "high": 0.3214,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.283,
+    "low": 0.2212,
+    "high": 0.3437,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": 0.0277,
+    "low": -0.0681,
+    "high": 0.1176,
+    "p": 0.58,
+    "q": 0.615366,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3579,
+    "low": 0.2721,
+    "high": 0.4513,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.3126,
+    "low": 0.2411,
+    "high": 0.382,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1829,
+    "low": 0.1278,
+    "high": 0.2575,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.0387,
+    "low": -0.0384,
+    "high": 0.1181,
+    "p": 0.312,
+    "q": 0.335111,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.204,
+    "low": -0.2751,
+    "high": -0.1233,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.115,
+    "low": 0.0878,
+    "high": 0.2215,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1107,
+    "low": 0.0833,
+    "high": 0.2133,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.134,
+    "low": 0.081,
+    "high": 0.2034,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.2972,
+    "low": 0.2423,
+    "high": 0.3626,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1511,
+    "low": 0.0784,
+    "high": 0.2215,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.1087,
+    "low": 0.0403,
+    "high": 0.1744,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.143,
+    "low": 0.0682,
+    "high": 0.2158,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.2073,
+    "low": 0.1151,
+    "high": 0.2996,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.2063,
+    "low": 0.147,
+    "high": 0.2987,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.2975,
+    "low": 0.2205,
+    "high": 0.3752,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.1035,
+    "low": 0.0739,
+    "high": 0.1393,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.3537,
+    "low": 0.313,
+    "high": 0.4326,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.294,
+    "low": 0.2327,
+    "high": 0.3525,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.2705,
+    "low": 0.2181,
+    "high": 0.334,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.325,
+    "low": 0.2635,
+    "high": 0.3879,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.0744,
+    "low": -0.1672,
+    "high": 0.0214,
+    "p": 0.124,
+    "q": 0.13485,
+    "passes_fdr": false
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.3106,
+    "low": 0.2376,
+    "high": 0.385,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.2208,
+    "low": 0.1734,
+    "high": 0.276,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0676,
+    "low": -0.0058,
+    "high": 0.1442,
+    "p": 0.07,
+    "q": 0.078077,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.2385,
+    "low": -0.3092,
+    "high": -0.1595,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0267,
+    "low": -0.1011,
+    "high": 0.1431,
+    "p": 0.756,
+    "q": 0.773788,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1886,
+    "low": -0.2948,
+    "high": -0.09,
+    "p": 0.000999,
+    "q": 0.001175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.142,
+    "low": -0.2512,
+    "high": -0.0332,
+    "p": 0.008,
+    "q": 0.009039,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": 0.086,
+    "low": -0.0128,
+    "high": 0.1931,
+    "p": 0.094,
+    "q": 0.103519,
+    "passes_fdr": false
+   }
+  ],
+  "1h": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1586,
+    "low": 0.1292,
+    "high": 0.2073,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1441,
+    "low": 0.1098,
+    "high": 0.2071,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1548,
+    "low": 0.105,
+    "high": 0.2294,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.1761,
+    "low": 0.1422,
+    "high": 0.4006,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.132,
+    "low": 0.0801,
+    "high": 0.2005,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.1173,
+    "low": 0.0473,
+    "high": 0.1873,
+    "p": 0.002,
+    "q": 0.002522,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1458,
+    "low": 0.0814,
+    "high": 0.2148,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.2082,
+    "low": 0.1203,
+    "high": 0.3038,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.142,
+    "low": 0.0927,
+    "high": 0.2429,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.1764,
+    "low": 0.0876,
+    "high": 0.2549,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0149,
+    "low": -0.0512,
+    "high": 0.1166,
+    "p": 0.676,
+    "q": 0.706357,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.0887,
+    "low": 0.0746,
+    "high": 0.2874,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2089,
+    "low": 0.1376,
+    "high": 0.2843,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1858,
+    "low": 0.1196,
+    "high": 0.2525,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2365,
+    "low": 0.1663,
+    "high": 0.3077,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.2144,
+    "low": 0.1138,
+    "high": 0.3155,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3802,
+    "low": 0.2826,
+    "high": 0.476,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.2781,
+    "low": 0.2076,
+    "high": 0.3578,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.1729,
+    "low": 0.1101,
+    "high": 0.2488,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": -0.0053,
+    "low": -0.0755,
+    "high": 0.0663,
+    "p": 0.854,
+    "q": 0.87,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1402,
+    "low": -0.2284,
+    "high": -0.0471,
+    "p": 0.006,
+    "q": 0.00725,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1506,
+    "low": 0.121,
+    "high": 0.1966,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1384,
+    "low": 0.1052,
+    "high": 0.1818,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.1388,
+    "low": 0.0875,
+    "high": 0.1895,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.2086,
+    "low": 0.1615,
+    "high": 0.3472,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1256,
+    "low": 0.0563,
+    "high": 0.1965,
+    "p": 0.002,
+    "q": 0.002522,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.0956,
+    "low": 0.0229,
+    "high": 0.1683,
+    "p": 0.012,
+    "q": 0.01392,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1232,
+    "low": 0.0491,
+    "high": 0.2001,
+    "p": 0.002,
+    "q": 0.002522,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2105,
+    "low": 0.1236,
+    "high": 0.2926,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.135,
+    "low": 0.0826,
+    "high": 0.2221,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2304,
+    "low": 0.1269,
+    "high": 0.3148,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0962,
+    "low": 0.062,
+    "high": 0.1292,
+    "p": 0.002,
+    "q": 0.002522,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.1239,
+    "low": 0.1012,
+    "high": 0.339,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2082,
+    "low": 0.1588,
+    "high": 0.3104,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.1998,
+    "low": 0.1362,
+    "high": 0.2663,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2482,
+    "low": 0.1906,
+    "high": 0.3208,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1881,
+    "low": 0.0776,
+    "high": 0.2933,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.344,
+    "low": 0.2568,
+    "high": 0.437,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.326,
+    "low": 0.2578,
+    "high": 0.3991,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.1762,
+    "low": 0.1366,
+    "high": 0.2375,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": -0.0209,
+    "low": -0.0914,
+    "high": 0.0511,
+    "p": 0.57,
+    "q": 0.604756,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1396,
+    "low": -0.2203,
+    "high": -0.06,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1488,
+    "low": 0.1243,
+    "high": 0.2184,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.141,
+    "low": 0.1162,
+    "high": 0.1991,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1225,
+    "low": 0.0674,
+    "high": 0.1721,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2339,
+    "low": 0.1806,
+    "high": 0.3631,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1035,
+    "low": 0.0308,
+    "high": 0.1828,
+    "p": 0.008,
+    "q": 0.009405,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.0873,
+    "low": 0.0163,
+    "high": 0.1602,
+    "p": 0.016,
+    "q": 0.018078,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1025,
+    "low": 0.032,
+    "high": 0.1871,
+    "p": 0.008,
+    "q": 0.009405,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2163,
+    "low": 0.1263,
+    "high": 0.2975,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.1675,
+    "low": 0.1238,
+    "high": 0.2489,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2346,
+    "low": 0.1294,
+    "high": 0.322,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0936,
+    "low": 0.0465,
+    "high": 0.1312,
+    "p": 0.002,
+    "q": 0.002522,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.1442,
+    "low": 0.1171,
+    "high": 0.3837,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2582,
+    "low": 0.2034,
+    "high": 0.3283,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.2134,
+    "low": 0.1412,
+    "high": 0.2929,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2506,
+    "low": 0.19,
+    "high": 0.3129,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": 0.0287,
+    "low": -0.0655,
+    "high": 0.1177,
+    "p": 0.546,
+    "q": 0.586444,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3261,
+    "low": 0.2341,
+    "high": 0.4171,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.3246,
+    "low": 0.2543,
+    "high": 0.4041,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1807,
+    "low": 0.1358,
+    "high": 0.2374,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": -0.0022,
+    "low": -0.0695,
+    "high": 0.0679,
+    "p": 0.994,
+    "q": 0.994,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.1644,
+    "low": -0.2375,
+    "high": -0.0896,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1642,
+    "low": 0.1389,
+    "high": 0.2249,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1564,
+    "low": 0.1296,
+    "high": 0.2057,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.1192,
+    "low": 0.0614,
+    "high": 0.169,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.2409,
+    "low": 0.1852,
+    "high": 0.3713,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1006,
+    "low": 0.0392,
+    "high": 0.1673,
+    "p": 0.006,
+    "q": 0.00725,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.085,
+    "low": 0.0192,
+    "high": 0.1568,
+    "p": 0.014,
+    "q": 0.016026,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1024,
+    "low": 0.0353,
+    "high": 0.1726,
+    "p": 0.004,
+    "q": 0.004971,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.2158,
+    "low": 0.1293,
+    "high": 0.2967,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.1895,
+    "low": 0.146,
+    "high": 0.2833,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.2716,
+    "low": 0.1761,
+    "high": 0.3569,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0969,
+    "low": 0.0538,
+    "high": 0.138,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.1527,
+    "low": 0.1233,
+    "high": 0.4412,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.259,
+    "low": 0.2008,
+    "high": 0.3358,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.2208,
+    "low": 0.1452,
+    "high": 0.305,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.2877,
+    "low": 0.2263,
+    "high": 0.3599,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.0651,
+    "low": -0.1516,
+    "high": 0.0233,
+    "p": 0.152,
+    "q": 0.1653,
+    "passes_fdr": false
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.3235,
+    "low": 0.2539,
+    "high": 0.4007,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.192,
+    "low": 0.1439,
+    "high": 0.2479,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0119,
+    "low": -0.054,
+    "high": 0.0786,
+    "p": 0.682,
+    "q": 0.706357,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.1902,
+    "low": -0.2648,
+    "high": -0.11,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0155,
+    "low": -0.1156,
+    "high": 0.1496,
+    "p": 0.86,
+    "q": 0.87,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1841,
+    "low": -0.2962,
+    "high": -0.0779,
+    "p": 0.000999,
+    "q": 0.001358,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1454,
+    "low": -0.2641,
+    "high": -0.0248,
+    "p": 0.028,
+    "q": 0.031231,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": 0.0998,
+    "low": -0.003,
+    "high": 0.2089,
+    "p": 0.06,
+    "q": 0.066076,
+    "passes_fdr": false
+   }
+  ],
+  "30d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1563,
+    "low": 0.1088,
+    "high": 0.2131,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1485,
+    "low": 0.0979,
+    "high": 0.2037,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1467,
+    "low": 0.0973,
+    "high": 0.2379,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.2788,
+    "low": 0.2173,
+    "high": 0.3601,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1109,
+    "low": 0.0068,
+    "high": 0.2016,
+    "p": 0.038,
+    "q": 0.045917,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.0708,
+    "low": -0.008,
+    "high": 0.1612,
+    "p": 0.09,
+    "q": 0.101688,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1033,
+    "low": 0.0054,
+    "high": 0.2088,
+    "p": 0.034,
+    "q": 0.042257,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.1949,
+    "low": 0.0809,
+    "high": 0.3199,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.1379,
+    "low": 0.04,
+    "high": 0.2427,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.2103,
+    "low": 0.1252,
+    "high": 0.2947,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0736,
+    "low": 0.0001,
+    "high": 0.1542,
+    "p": 0.05,
+    "q": 0.058784,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.0782,
+    "low": 0.0073,
+    "high": 0.1456,
+    "p": 0.036,
+    "q": 0.044113,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.1977,
+    "low": 0.1209,
+    "high": 0.2697,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1616,
+    "low": 0.076,
+    "high": 0.2505,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2142,
+    "low": 0.1241,
+    "high": 0.2961,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.1921,
+    "low": 0.0718,
+    "high": 0.3044,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3342,
+    "low": 0.2393,
+    "high": 0.4394,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.2878,
+    "low": 0.2043,
+    "high": 0.3728,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": -0.0379,
+    "low": -0.0728,
+    "high": -0.0241,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": -0.0853,
+    "low": -0.1556,
+    "high": -0.008,
+    "p": 0.03,
+    "q": 0.038382,
+    "passes_fdr": true
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.0213,
+    "low": -0.1219,
+    "high": 0.073,
+    "p": 0.65,
+    "q": 0.665294,
+    "passes_fdr": false
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1575,
+    "low": 0.1081,
+    "high": 0.2079,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1509,
+    "low": 0.0996,
+    "high": 0.1996,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.134,
+    "low": 0.0791,
+    "high": 0.2011,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.2957,
+    "low": 0.2322,
+    "high": 0.3742,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1391,
+    "low": 0.0363,
+    "high": 0.2289,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.0972,
+    "low": 0.0143,
+    "high": 0.1852,
+    "p": 0.026,
+    "q": 0.033761,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1309,
+    "low": 0.0307,
+    "high": 0.2265,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2207,
+    "low": 0.1137,
+    "high": 0.3345,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.1757,
+    "low": 0.0838,
+    "high": 0.2666,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2886,
+    "low": 0.1634,
+    "high": 0.3976,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0733,
+    "low": -0.0054,
+    "high": 0.1422,
+    "p": 0.06,
+    "q": 0.0696,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.1038,
+    "low": 0.0615,
+    "high": 0.198,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2718,
+    "low": 0.1871,
+    "high": 0.3522,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.2049,
+    "low": 0.119,
+    "high": 0.2892,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2782,
+    "low": 0.1897,
+    "high": 0.3627,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.105,
+    "low": -0.0362,
+    "high": 0.2247,
+    "p": 0.136,
+    "q": 0.151692,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.3993,
+    "low": 0.3122,
+    "high": 0.4919,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.3476,
+    "low": 0.2732,
+    "high": 0.422,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.068,
+    "low": 0.0056,
+    "high": 0.1311,
+    "p": 0.032,
+    "q": 0.040348,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": 0.0153,
+    "low": -0.0551,
+    "high": 0.0887,
+    "p": 0.7,
+    "q": 0.7,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1036,
+    "low": -0.1863,
+    "high": -0.0281,
+    "p": 0.002,
+    "q": 0.0029,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1604,
+    "low": 0.1179,
+    "high": 0.2139,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1578,
+    "low": 0.1126,
+    "high": 0.2107,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1218,
+    "low": 0.0676,
+    "high": 0.1894,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2567,
+    "low": 0.1965,
+    "high": 0.389,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1491,
+    "low": 0.0466,
+    "high": 0.2369,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.1023,
+    "low": 0.0148,
+    "high": 0.1863,
+    "p": 0.024,
+    "q": 0.031636,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1393,
+    "low": 0.0368,
+    "high": 0.2315,
+    "p": 0.002,
+    "q": 0.0029,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2114,
+    "low": 0.1054,
+    "high": 0.3191,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.2125,
+    "low": 0.1148,
+    "high": 0.3095,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2744,
+    "low": 0.158,
+    "high": 0.3754,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0491,
+    "low": 0.0445,
+    "high": 0.1587,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.0351,
+    "low": -0.0322,
+    "high": 0.2567,
+    "p": 0.398,
+    "q": 0.422268,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.309,
+    "low": 0.2249,
+    "high": 0.388,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.225,
+    "low": 0.1361,
+    "high": 0.3147,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2764,
+    "low": 0.1839,
+    "high": 0.3613,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.0726,
+    "low": -0.2091,
+    "high": 0.042,
+    "p": 0.242,
+    "q": 0.259926,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3681,
+    "low": 0.2638,
+    "high": 0.4884,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.345,
+    "low": 0.2725,
+    "high": 0.4231,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1109,
+    "low": 0.0632,
+    "high": 0.1679,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.0549,
+    "low": -0.0189,
+    "high": 0.1303,
+    "p": 0.174,
+    "q": 0.189225,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.1541,
+    "low": -0.2279,
+    "high": -0.08,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1315,
+    "low": 0.0915,
+    "high": 0.2363,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1305,
+    "low": 0.0896,
+    "high": 0.2348,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.1158,
+    "low": 0.0605,
+    "high": 0.1796,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.2657,
+    "low": 0.2102,
+    "high": 0.3702,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1348,
+    "low": 0.038,
+    "high": 0.2268,
+    "p": 0.002,
+    "q": 0.0029,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.0879,
+    "low": 0.0019,
+    "high": 0.1739,
+    "p": 0.042,
+    "q": 0.050055,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1232,
+    "low": 0.0237,
+    "high": 0.2188,
+    "p": 0.012,
+    "q": 0.016062,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.2013,
+    "low": 0.0928,
+    "high": 0.3139,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.2641,
+    "low": 0.1731,
+    "high": 0.3505,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.2668,
+    "low": 0.1441,
+    "high": 0.3719,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0711,
+    "low": 0.0529,
+    "high": 0.1286,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.0263,
+    "low": -0.0392,
+    "high": 0.2541,
+    "p": 0.518,
+    "q": 0.5365,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.315,
+    "low": 0.2337,
+    "high": 0.3936,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.2072,
+    "low": 0.1246,
+    "high": 0.2934,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.3071,
+    "low": 0.2243,
+    "high": 0.3884,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.1801,
+    "low": -0.2944,
+    "high": -0.0734,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.338,
+    "low": 0.26,
+    "high": 0.4156,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1327,
+    "low": 0.0836,
+    "high": 0.1942,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0575,
+    "low": -0.0149,
+    "high": 0.1339,
+    "p": 0.142,
+    "q": 0.15638,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.215,
+    "low": -0.2881,
+    "high": -0.1429,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0548,
+    "low": -0.0759,
+    "high": 0.1839,
+    "p": 0.436,
+    "q": 0.457012,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1533,
+    "low": -0.2589,
+    "high": -0.0548,
+    "p": 0.000999,
+    "q": 0.001525,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1222,
+    "low": -0.2467,
+    "high": 0.0051,
+    "p": 0.062,
+    "q": 0.070974,
+    "passes_fdr": false
+   },
+   {
+    "feature": "activation_ratio",
+    "value": -0.0172,
+    "low": -0.1035,
+    "high": 0.083,
+    "p": 0.694,
+    "q": 0.7,
+    "passes_fdr": false
+   }
+  ],
+  "3d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1768,
+    "low": 0.1373,
+    "high": 0.2347,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1567,
+    "low": 0.1164,
+    "high": 0.2092,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1418,
+    "low": 0.0916,
+    "high": 0.1893,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.2543,
+    "low": 0.1965,
+    "high": 0.3377,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1733,
+    "low": 0.0972,
+    "high": 0.2453,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.1256,
+    "low": 0.0376,
+    "high": 0.2049,
+    "p": 0.004,
+    "q": 0.004833,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1756,
+    "low": 0.088,
+    "high": 0.2559,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.231,
+    "low": 0.1225,
+    "high": 0.3315,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.116,
+    "low": 0.0381,
+    "high": 0.2095,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.2032,
+    "low": 0.093,
+    "high": 0.2944,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0246,
+    "low": -0.0337,
+    "high": 0.0977,
+    "p": 0.526,
+    "q": 0.538376,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.1311,
+    "low": 0.099,
+    "high": 0.2328,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.1792,
+    "low": 0.1213,
+    "high": 0.2706,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1733,
+    "low": 0.0913,
+    "high": 0.2531,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.211,
+    "low": 0.1373,
+    "high": 0.2877,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.1669,
+    "low": 0.0564,
+    "high": 0.2756,
+    "p": 0.006,
+    "q": 0.007054,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3901,
+    "low": 0.2965,
+    "high": 0.4747,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.3017,
+    "low": 0.2303,
+    "high": 0.3819,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.1299,
+    "low": 0.0621,
+    "high": 0.1863,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": -0.0309,
+    "low": -0.0975,
+    "high": 0.0407,
+    "p": 0.384,
+    "q": 0.402506,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.2092,
+    "low": -0.3082,
+    "high": -0.1133,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1609,
+    "low": 0.1241,
+    "high": 0.2073,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1549,
+    "low": 0.1172,
+    "high": 0.2011,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.1525,
+    "low": 0.1114,
+    "high": 0.207,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.2696,
+    "low": 0.2186,
+    "high": 0.3221,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1662,
+    "low": 0.0838,
+    "high": 0.2414,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.1291,
+    "low": 0.0373,
+    "high": 0.2099,
+    "p": 0.01,
+    "q": 0.0116,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1657,
+    "low": 0.0746,
+    "high": 0.2485,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2512,
+    "low": 0.1504,
+    "high": 0.3548,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.1337,
+    "low": 0.0562,
+    "high": 0.2325,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2595,
+    "low": 0.1606,
+    "high": 0.3389,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0649,
+    "low": 0.0016,
+    "high": 0.1141,
+    "p": 0.05,
+    "q": 0.055769,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.2217,
+    "low": 0.1583,
+    "high": 0.2937,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.232,
+    "low": 0.1683,
+    "high": 0.3161,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.2199,
+    "low": 0.1437,
+    "high": 0.2917,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2675,
+    "low": 0.195,
+    "high": 0.3384,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1209,
+    "low": -0.0011,
+    "high": 0.2328,
+    "p": 0.056,
+    "q": 0.061671,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.4093,
+    "low": 0.3218,
+    "high": 0.4994,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.3635,
+    "low": 0.2996,
+    "high": 0.4278,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.1237,
+    "low": 0.0808,
+    "high": 0.1754,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": -0.046,
+    "low": -0.111,
+    "high": 0.0228,
+    "p": 0.188,
+    "q": 0.20445,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.2036,
+    "low": -0.297,
+    "high": -0.1186,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1697,
+    "low": 0.1302,
+    "high": 0.2159,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1645,
+    "low": 0.1237,
+    "high": 0.2096,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1394,
+    "low": 0.0981,
+    "high": 0.1842,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2998,
+    "low": 0.2455,
+    "high": 0.3529,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1476,
+    "low": 0.0613,
+    "high": 0.2264,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.1155,
+    "low": 0.0301,
+    "high": 0.188,
+    "p": 0.012,
+    "q": 0.013737,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1417,
+    "low": 0.0541,
+    "high": 0.2198,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2151,
+    "low": 0.1214,
+    "high": 0.312,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.1648,
+    "low": 0.0823,
+    "high": 0.2667,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2971,
+    "low": 0.2033,
+    "high": 0.3802,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0931,
+    "low": 0.0501,
+    "high": 0.1404,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.2257,
+    "low": 0.1784,
+    "high": 0.3447,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2754,
+    "low": 0.2034,
+    "high": 0.3475,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.2376,
+    "low": 0.1663,
+    "high": 0.3026,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2678,
+    "low": 0.1925,
+    "high": 0.3374,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.0292,
+    "low": -0.1325,
+    "high": 0.0729,
+    "p": 0.574,
+    "q": 0.580674,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3638,
+    "low": 0.2658,
+    "high": 0.4659,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.3582,
+    "low": 0.2938,
+    "high": 0.426,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1375,
+    "low": 0.0948,
+    "high": 0.1879,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": -0.0424,
+    "low": -0.1045,
+    "high": 0.0295,
+    "p": 0.26,
+    "q": 0.275854,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.2215,
+    "low": -0.3025,
+    "high": -0.1389,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1576,
+    "low": 0.1137,
+    "high": 0.2324,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1536,
+    "low": 0.1096,
+    "high": 0.2278,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.1339,
+    "low": 0.0916,
+    "high": 0.1772,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.3104,
+    "low": 0.2567,
+    "high": 0.3634,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.144,
+    "low": 0.0618,
+    "high": 0.2237,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.1082,
+    "low": 0.0235,
+    "high": 0.1835,
+    "p": 0.02,
+    "q": 0.022597,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1344,
+    "low": 0.0522,
+    "high": 0.215,
+    "p": 0.006,
+    "q": 0.007054,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.2117,
+    "low": 0.1193,
+    "high": 0.3056,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.1979,
+    "low": 0.1132,
+    "high": 0.3049,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.2933,
+    "low": 0.2023,
+    "high": 0.373,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0702,
+    "low": 0.0518,
+    "high": 0.1312,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.2447,
+    "low": 0.1931,
+    "high": 0.3775,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.2921,
+    "low": 0.2167,
+    "high": 0.3647,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.2302,
+    "low": 0.1678,
+    "high": 0.3055,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.3013,
+    "low": 0.2265,
+    "high": 0.3772,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.139,
+    "low": -0.2343,
+    "high": -0.0428,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.3637,
+    "low": 0.2976,
+    "high": 0.4339,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1669,
+    "low": 0.124,
+    "high": 0.2101,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": -0.0261,
+    "low": -0.0888,
+    "high": 0.0439,
+    "p": 0.464,
+    "q": 0.480571,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.262,
+    "low": -0.345,
+    "high": -0.1789,
+    "p": 0.000999,
+    "q": 0.00138,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0324,
+    "low": -0.0916,
+    "high": 0.1574,
+    "p": 0.67,
+    "q": 0.67,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1581,
+    "low": -0.2552,
+    "high": -0.0643,
+    "p": 0.002,
+    "q": 0.002486,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1666,
+    "low": -0.2729,
+    "high": -0.0535,
+    "p": 0.004,
+    "q": 0.004833,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": 0.057,
+    "low": -0.0256,
+    "high": 0.1453,
+    "p": 0.206,
+    "q": 0.221259,
+    "passes_fdr": false
+   }
+  ],
+  "60d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1346,
+    "low": 0.0887,
+    "high": 0.1752,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1296,
+    "low": 0.0821,
+    "high": 0.1706,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.0981,
+    "low": 0.0505,
+    "high": 0.2153,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.178,
+    "low": 0.1368,
+    "high": 0.2852,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1421,
+    "low": 0.043,
+    "high": 0.2284,
+    "p": 0.002,
+    "q": 0.002806,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.1077,
+    "low": 0.0279,
+    "high": 0.1808,
+    "p": 0.006,
+    "q": 0.007791,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1436,
+    "low": 0.0489,
+    "high": 0.2253,
+    "p": 0.002,
+    "q": 0.002806,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.1979,
+    "low": 0.0935,
+    "high": 0.3045,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.1019,
+    "low": 0.0072,
+    "high": 0.1917,
+    "p": 0.036,
+    "q": 0.040675,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.3238,
+    "low": 0.2087,
+    "high": 0.4263,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.1141,
+    "low": 0.0125,
+    "high": 0.2273,
+    "p": 0.026,
+    "q": 0.029763,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.1121,
+    "low": 0.0414,
+    "high": 0.181,
+    "p": 0.002,
+    "q": 0.002806,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2068,
+    "low": 0.1144,
+    "high": 0.3059,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1533,
+    "low": 0.0708,
+    "high": 0.2377,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2125,
+    "low": 0.1281,
+    "high": 0.2977,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.2174,
+    "low": 0.0827,
+    "high": 0.3381,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3514,
+    "low": 0.2469,
+    "high": 0.4646,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.2879,
+    "low": 0.2018,
+    "high": 0.3816,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": -0.0169,
+    "low": -0.0479,
+    "high": 0.0772,
+    "p": 0.542373,
+    "q": 0.561743,
+    "passes_fdr": false
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": -0.0595,
+    "low": -0.1397,
+    "high": 0.0311,
+    "p": 0.196,
+    "q": 0.207951,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1259,
+    "low": -0.2277,
+    "high": -0.0178,
+    "p": 0.02,
+    "q": 0.023836,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1597,
+    "low": 0.1175,
+    "high": 0.2099,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1516,
+    "low": 0.1112,
+    "high": 0.2012,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.1111,
+    "low": 0.07,
+    "high": 0.1727,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.1769,
+    "low": 0.1395,
+    "high": 0.3075,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1498,
+    "low": 0.055,
+    "high": 0.2387,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.1339,
+    "low": 0.0497,
+    "high": 0.2053,
+    "p": 0.002,
+    "q": 0.002806,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1597,
+    "low": 0.0667,
+    "high": 0.2396,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2505,
+    "low": 0.148,
+    "high": 0.3599,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.168,
+    "low": 0.0694,
+    "high": 0.268,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.3389,
+    "low": 0.2277,
+    "high": 0.433,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.1047,
+    "low": 0.0294,
+    "high": 0.2223,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.0658,
+    "low": 0.0557,
+    "high": 0.2041,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.26,
+    "low": 0.1799,
+    "high": 0.3562,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.2274,
+    "low": 0.1409,
+    "high": 0.3093,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2866,
+    "low": 0.2064,
+    "high": 0.3716,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1571,
+    "low": 0.0351,
+    "high": 0.2798,
+    "p": 0.008,
+    "q": 0.010087,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.3979,
+    "low": 0.2988,
+    "high": 0.516,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.3351,
+    "low": 0.2576,
+    "high": 0.4147,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.0595,
+    "low": -0.0105,
+    "high": 0.1029,
+    "p": 0.104,
+    "q": 0.111704,
+    "passes_fdr": false
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": 0.0075,
+    "low": -0.0691,
+    "high": 0.0897,
+    "p": 0.87,
+    "q": 0.87,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1332,
+    "low": -0.2261,
+    "high": -0.0482,
+    "p": 0.006,
+    "q": 0.007791,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1506,
+    "low": 0.1001,
+    "high": 0.246,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1445,
+    "low": 0.095,
+    "high": 0.2364,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.105,
+    "low": 0.0622,
+    "high": 0.1636,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.1864,
+    "low": 0.1265,
+    "high": 0.3039,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.134,
+    "low": 0.0362,
+    "high": 0.2341,
+    "p": 0.006,
+    "q": 0.007791,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.1274,
+    "low": 0.0363,
+    "high": 0.2059,
+    "p": 0.01,
+    "q": 0.012429,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1466,
+    "low": 0.05,
+    "high": 0.2302,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2414,
+    "low": 0.1361,
+    "high": 0.3487,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.2553,
+    "low": 0.162,
+    "high": 0.3556,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.3268,
+    "low": 0.2197,
+    "high": 0.4216,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0492,
+    "low": -0.0071,
+    "high": 0.1649,
+    "p": 0.088,
+    "q": 0.0957,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.0829,
+    "low": 0.0711,
+    "high": 0.2662,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2849,
+    "low": 0.2096,
+    "high": 0.3711,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.2534,
+    "low": 0.169,
+    "high": 0.3383,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2846,
+    "low": 0.2037,
+    "high": 0.3661,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.1244,
+    "low": -0.2348,
+    "high": -0.027,
+    "p": 0.018,
+    "q": 0.02175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.4035,
+    "low": 0.3056,
+    "high": 0.518,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.3548,
+    "low": 0.2812,
+    "high": 0.4415,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1116,
+    "low": 0.0473,
+    "high": 0.1647,
+    "p": 0.004,
+    "q": 0.005438,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.0676,
+    "low": -0.0104,
+    "high": 0.1548,
+    "p": 0.086,
+    "q": 0.094709,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.2186,
+    "low": -0.303,
+    "high": -0.1382,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1175,
+    "low": 0.0831,
+    "high": 0.2495,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1139,
+    "low": 0.0804,
+    "high": 0.241,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.1043,
+    "low": 0.0632,
+    "high": 0.1594,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.1942,
+    "low": 0.1347,
+    "high": 0.292,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1124,
+    "low": 0.0113,
+    "high": 0.229,
+    "p": 0.022,
+    "q": 0.025865,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.1167,
+    "low": 0.0181,
+    "high": 0.1944,
+    "p": 0.024,
+    "q": 0.02784,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1302,
+    "low": 0.0258,
+    "high": 0.2239,
+    "p": 0.008,
+    "q": 0.010087,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.227,
+    "low": 0.1128,
+    "high": 0.3388,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.299,
+    "low": 0.2108,
+    "high": 0.3921,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.3464,
+    "low": 0.262,
+    "high": 0.4263,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0137,
+    "low": -0.027,
+    "high": 0.1175,
+    "p": 0.538,
+    "q": 0.561743,
+    "passes_fdr": false
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.0937,
+    "low": 0.079,
+    "high": 0.3077,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.2792,
+    "low": 0.2003,
+    "high": 0.3685,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.2442,
+    "low": 0.1517,
+    "high": 0.3339,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.3155,
+    "low": 0.2313,
+    "high": 0.4022,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.2361,
+    "low": -0.339,
+    "high": -0.1387,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.3538,
+    "low": 0.2766,
+    "high": 0.4413,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1325,
+    "low": 0.0564,
+    "high": 0.2048,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0815,
+    "low": 0.0013,
+    "high": 0.1685,
+    "p": 0.046,
+    "q": 0.051308,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.2461,
+    "low": -0.336,
+    "high": -0.166,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0429,
+    "low": -0.0992,
+    "high": 0.1769,
+    "p": 0.572,
+    "q": 0.585459,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1172,
+    "low": -0.214,
+    "high": -0.018,
+    "p": 0.018,
+    "q": 0.02175,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1706,
+    "low": -0.2815,
+    "high": -0.0759,
+    "p": 0.000999,
+    "q": 0.001499,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": -0.0237,
+    "low": -0.1152,
+    "high": 0.0749,
+    "p": 0.596,
+    "q": 0.60293,
+    "passes_fdr": false
+   }
+  ],
+  "7d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1804,
+    "low": 0.1334,
+    "high": 0.2307,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1755,
+    "low": 0.1265,
+    "high": 0.2262,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.2257,
+    "low": 0.15,
+    "high": 0.3039,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.3109,
+    "low": 0.2514,
+    "high": 0.3825,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.1733,
+    "low": 0.1097,
+    "high": 0.2355,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.0868,
+    "low": 0.0081,
+    "high": 0.1766,
+    "p": 0.03,
+    "q": 0.036761,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1557,
+    "low": 0.0835,
+    "high": 0.2279,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.2187,
+    "low": 0.1349,
+    "high": 0.3082,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.1564,
+    "low": 0.073,
+    "high": 0.2548,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.2246,
+    "low": 0.117,
+    "high": 0.3264,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.0734,
+    "low": 0.0084,
+    "high": 0.131,
+    "p": 0.032,
+    "q": 0.038137,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": 0.0368,
+    "low": -0.0355,
+    "high": 0.1164,
+    "p": 0.346,
+    "q": 0.381038,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2223,
+    "low": 0.1642,
+    "high": 0.2901,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1275,
+    "low": 0.035,
+    "high": 0.2616,
+    "p": 0.006,
+    "q": 0.007676,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2087,
+    "low": 0.123,
+    "high": 0.3011,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.1823,
+    "low": 0.0722,
+    "high": 0.2877,
+    "p": 0.002,
+    "q": 0.002719,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.3408,
+    "low": 0.2605,
+    "high": 0.4251,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.2557,
+    "low": 0.1733,
+    "high": 0.3386,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.0242,
+    "low": -0.0436,
+    "high": 0.0946,
+    "p": 0.53,
+    "q": 0.555542,
+    "passes_fdr": false
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": -0.0151,
+    "low": -0.0927,
+    "high": 0.0693,
+    "p": 0.726,
+    "q": 0.734442,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1395,
+    "low": -0.2446,
+    "high": -0.0445,
+    "p": 0.006,
+    "q": 0.007676,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1941,
+    "low": 0.1493,
+    "high": 0.2511,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1876,
+    "low": 0.142,
+    "high": 0.242,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.1556,
+    "low": 0.1128,
+    "high": 0.2279,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.2694,
+    "low": 0.1909,
+    "high": 0.3497,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1615,
+    "low": 0.0902,
+    "high": 0.2236,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.0916,
+    "low": 0.0111,
+    "high": 0.1787,
+    "p": 0.028,
+    "q": 0.0348,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.151,
+    "low": 0.0704,
+    "high": 0.2259,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2329,
+    "low": 0.1432,
+    "high": 0.3242,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.1706,
+    "low": 0.0781,
+    "high": 0.2753,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.2717,
+    "low": 0.1824,
+    "high": 0.3529,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0736,
+    "low": 0.0436,
+    "high": 0.1151,
+    "p": 0.004,
+    "q": 0.005273,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.0885,
+    "low": 0.0059,
+    "high": 0.223,
+    "p": 0.04,
+    "q": 0.0464,
+    "passes_fdr": true
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2581,
+    "low": 0.1958,
+    "high": 0.3382,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.1683,
+    "low": 0.0715,
+    "high": 0.2873,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.2528,
+    "low": 0.1688,
+    "high": 0.3401,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1246,
+    "low": 0.002,
+    "high": 0.2299,
+    "p": 0.04,
+    "q": 0.0464,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.3962,
+    "low": 0.3071,
+    "high": 0.4956,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.279,
+    "low": 0.2087,
+    "high": 0.3521,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.061,
+    "low": 0.0134,
+    "high": 0.1016,
+    "p": 0.026,
+    "q": 0.032783,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": -0.0234,
+    "low": -0.0927,
+    "high": 0.0455,
+    "p": 0.496,
+    "q": 0.526244,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.1398,
+    "low": -0.2337,
+    "high": -0.0627,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1837,
+    "low": 0.1504,
+    "high": 0.2673,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1795,
+    "low": 0.146,
+    "high": 0.2578,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.1301,
+    "low": 0.0951,
+    "high": 0.1949,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2532,
+    "low": 0.1876,
+    "high": 0.3503,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1528,
+    "low": 0.0802,
+    "high": 0.22,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.0828,
+    "low": 0.0073,
+    "high": 0.1521,
+    "p": 0.042,
+    "q": 0.048079,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1358,
+    "low": 0.0567,
+    "high": 0.206,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.1925,
+    "low": 0.1059,
+    "high": 0.2785,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.1709,
+    "low": 0.0988,
+    "high": 0.2784,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.2665,
+    "low": 0.1764,
+    "high": 0.3474,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0474,
+    "low": 0.0432,
+    "high": 0.1497,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": 0.0499,
+    "low": -0.02,
+    "high": 0.2903,
+    "p": 0.228,
+    "q": 0.254308,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2944,
+    "low": 0.2252,
+    "high": 0.3772,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.1789,
+    "low": 0.0729,
+    "high": 0.2913,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.2421,
+    "low": 0.1516,
+    "high": 0.3335,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.0372,
+    "low": -0.1455,
+    "high": 0.0572,
+    "p": 0.432,
+    "q": 0.464,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.3686,
+    "low": 0.2668,
+    "high": 0.478,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.2926,
+    "low": 0.2238,
+    "high": 0.3625,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.0878,
+    "low": 0.064,
+    "high": 0.1515,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.0092,
+    "low": -0.0619,
+    "high": 0.0825,
+    "p": 0.786,
+    "q": 0.786,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.1829,
+    "low": -0.2621,
+    "high": -0.1097,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.2031,
+    "low": 0.1603,
+    "high": 0.2824,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1987,
+    "low": 0.1556,
+    "high": 0.2757,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.1274,
+    "low": 0.0866,
+    "high": 0.2056,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.2669,
+    "low": 0.204,
+    "high": 0.3495,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1399,
+    "low": 0.0655,
+    "high": 0.2156,
+    "p": 0.002,
+    "q": 0.002719,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.0842,
+    "low": 0.0124,
+    "high": 0.1531,
+    "p": 0.032,
+    "q": 0.038137,
+    "passes_fdr": true
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1287,
+    "low": 0.0526,
+    "high": 0.2033,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.1862,
+    "low": 0.0887,
+    "high": 0.2792,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.2069,
+    "low": 0.1358,
+    "high": 0.317,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.2801,
+    "low": 0.1933,
+    "high": 0.3604,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.0775,
+    "low": 0.0604,
+    "high": 0.1301,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": 0.0578,
+    "low": -0.0166,
+    "high": 0.322,
+    "p": 0.164,
+    "q": 0.185299,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.3051,
+    "low": 0.2356,
+    "high": 0.3937,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.1846,
+    "low": 0.0947,
+    "high": 0.2833,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.2799,
+    "low": 0.1985,
+    "high": 0.3661,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.1474,
+    "low": -0.2512,
+    "high": -0.0553,
+    "p": 0.002,
+    "q": 0.002719,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.2971,
+    "low": 0.2251,
+    "high": 0.3699,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1482,
+    "low": 0.0983,
+    "high": 0.2008,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.0321,
+    "low": -0.0401,
+    "high": 0.1027,
+    "p": 0.352,
+    "q": 0.3828,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.2422,
+    "low": -0.3228,
+    "high": -0.1692,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0257,
+    "low": -0.1086,
+    "high": 0.1504,
+    "p": 0.68,
+    "q": 0.696,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1787,
+    "low": -0.2581,
+    "high": -0.1019,
+    "p": 0.000999,
+    "q": 0.001425,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1588,
+    "low": -0.2746,
+    "high": -0.0544,
+    "p": 0.004,
+    "q": 0.005273,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": 0.0227,
+    "low": -0.057,
+    "high": 0.1101,
+    "p": 0.566,
+    "q": 0.586214,
+    "passes_fdr": false
+   }
+  ],
+  "90d": [
+   {
+    "feature": "in_usdt_7d",
+    "value": 0.1338,
+    "low": 0.0636,
+    "high": 0.2436,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_7d",
+    "value": 0.1318,
+    "low": 0.0621,
+    "high": 0.2361,
+    "p": 0.002,
+    "q": 0.003346,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_7d",
+    "value": 0.1601,
+    "low": 0.1019,
+    "high": 0.2601,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_7d",
+    "value": 0.2585,
+    "low": 0.1699,
+    "high": 0.3772,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_7d",
+    "value": 0.14,
+    "low": 0.0208,
+    "high": 0.2597,
+    "p": 0.03,
+    "q": 0.037826,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_7d",
+    "value": 0.0656,
+    "low": -0.0572,
+    "high": 0.176,
+    "p": 0.272,
+    "q": 0.2958,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_7d",
+    "value": 0.1201,
+    "low": -0.011,
+    "high": 0.2459,
+    "p": 0.068,
+    "q": 0.082167,
+    "passes_fdr": false
+   },
+   {
+    "feature": "active_days_7d",
+    "value": 0.201,
+    "low": 0.0872,
+    "high": 0.3424,
+    "p": 0.002,
+    "q": 0.003346,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_7d",
+    "value": 0.0757,
+    "low": -0.0285,
+    "high": 0.195,
+    "p": 0.17,
+    "q": 0.187215,
+    "passes_fdr": false
+   },
+   {
+    "feature": "dwell_median_hours_7d",
+    "value": 0.2314,
+    "low": 0.1071,
+    "high": 0.3322,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_7d",
+    "value": 0.1435,
+    "low": 0.0596,
+    "high": 0.2086,
+    "p": 0.004,
+    "q": 0.006327,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_7d",
+    "value": -0.0163,
+    "low": -0.0778,
+    "high": 0.0909,
+    "p": 0.742,
+    "q": 0.7685,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_7d",
+    "value": 0.2342,
+    "low": 0.1268,
+    "high": 0.3378,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_7d",
+    "value": 0.1592,
+    "low": 0.0573,
+    "high": 0.2618,
+    "p": 0.004,
+    "q": 0.006327,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_7d",
+    "value": 0.2316,
+    "low": 0.1265,
+    "high": 0.3357,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_7d",
+    "value": 0.2577,
+    "low": 0.1003,
+    "high": 0.407,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "new_share_7d",
+    "value": 0.2728,
+    "low": 0.1756,
+    "high": 0.3763,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_7d",
+    "value": 0.3555,
+    "low": 0.2542,
+    "high": 0.4513,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_7d",
+    "value": 0.0906,
+    "low": 0.0558,
+    "high": 0.1423,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_7d",
+    "value": 0.0015,
+    "low": -0.0916,
+    "high": 0.0995,
+    "p": 0.98,
+    "q": 0.984,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_7d",
+    "value": -0.1873,
+    "low": -0.3069,
+    "high": -0.0825,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_30d",
+    "value": 0.1398,
+    "low": 0.0784,
+    "high": 0.2326,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_30d",
+    "value": 0.1388,
+    "low": 0.0762,
+    "high": 0.2322,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_30d",
+    "value": 0.0971,
+    "low": 0.0128,
+    "high": 0.188,
+    "p": 0.01,
+    "q": 0.015536,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_usdt_30d",
+    "value": 0.262,
+    "low": 0.1787,
+    "high": 0.3445,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_30d",
+    "value": 0.1611,
+    "low": 0.0377,
+    "high": 0.2801,
+    "p": 0.014,
+    "q": 0.020644,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_30d",
+    "value": 0.0915,
+    "low": -0.0287,
+    "high": 0.198,
+    "p": 0.114,
+    "q": 0.13224,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_30d",
+    "value": 0.1466,
+    "low": 0.0218,
+    "high": 0.2673,
+    "p": 0.026,
+    "q": 0.033265,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_30d",
+    "value": 0.2433,
+    "low": 0.121,
+    "high": 0.3794,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_30d",
+    "value": 0.1325,
+    "low": 0.0247,
+    "high": 0.2761,
+    "p": 0.02,
+    "q": 0.027188,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_30d",
+    "value": 0.3526,
+    "low": 0.2134,
+    "high": 0.4637,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_30d",
+    "value": 0.0647,
+    "low": 0.0551,
+    "high": 0.16,
+    "p": 0.002,
+    "q": 0.003346,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_30d",
+    "value": 0.0083,
+    "low": -0.0687,
+    "high": 0.1252,
+    "p": 0.884,
+    "q": 0.9048,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_30d",
+    "value": 0.2849,
+    "low": 0.1798,
+    "high": 0.382,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_30d",
+    "value": 0.2289,
+    "low": 0.1325,
+    "high": 0.3156,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_30d",
+    "value": 0.3039,
+    "low": 0.2009,
+    "high": 0.3966,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_30d",
+    "value": 0.1274,
+    "low": -0.0429,
+    "high": 0.2716,
+    "p": 0.15,
+    "q": 0.169481,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_30d",
+    "value": 0.4654,
+    "low": 0.3617,
+    "high": 0.5785,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_30d",
+    "value": 0.4137,
+    "low": 0.3329,
+    "high": 0.4933,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_30d",
+    "value": 0.0734,
+    "low": 0.0314,
+    "high": 0.1299,
+    "p": 0.018,
+    "q": 0.025258,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_30d",
+    "value": 0.0628,
+    "low": -0.0292,
+    "high": 0.1549,
+    "p": 0.156,
+    "q": 0.174,
+    "passes_fdr": false
+   },
+   {
+    "feature": "shared_funder_share_30d",
+    "value": -0.2124,
+    "low": -0.3054,
+    "high": -0.1215,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_90d",
+    "value": 0.1181,
+    "low": 0.0764,
+    "high": 0.2589,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_90d",
+    "value": 0.1181,
+    "low": 0.0769,
+    "high": 0.2544,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_90d",
+    "value": 0.0759,
+    "low": -0.0007,
+    "high": 0.1849,
+    "p": 0.052,
+    "q": 0.063718,
+    "passes_fdr": false
+   },
+   {
+    "feature": "max_usdt_90d",
+    "value": 0.2543,
+    "low": 0.1969,
+    "high": 0.3454,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_90d",
+    "value": 0.1544,
+    "low": 0.0389,
+    "high": 0.2685,
+    "p": 0.012,
+    "q": 0.018316,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_90d",
+    "value": 0.0883,
+    "low": -0.0236,
+    "high": 0.1903,
+    "p": 0.114,
+    "q": 0.13224,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_90d",
+    "value": 0.1412,
+    "low": 0.024,
+    "high": 0.2561,
+    "p": 0.022,
+    "q": 0.028567,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_90d",
+    "value": 0.2374,
+    "low": 0.1188,
+    "high": 0.3659,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_90d",
+    "value": 0.2157,
+    "low": 0.1009,
+    "high": 0.3541,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_90d",
+    "value": 0.335,
+    "low": 0.2002,
+    "high": 0.4372,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_90d",
+    "value": 0.0922,
+    "low": 0.0604,
+    "high": 0.1406,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_90d",
+    "value": -0.0063,
+    "low": -0.0751,
+    "high": 0.1468,
+    "p": 0.984,
+    "q": 0.984,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_90d",
+    "value": 0.2884,
+    "low": 0.1828,
+    "high": 0.3829,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_90d",
+    "value": 0.2131,
+    "low": 0.1207,
+    "high": 0.3064,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_90d",
+    "value": 0.253,
+    "low": 0.1569,
+    "high": 0.3503,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_90d",
+    "value": -0.1218,
+    "low": -0.2751,
+    "high": 0.0202,
+    "p": 0.092,
+    "q": 0.109644,
+    "passes_fdr": false
+   },
+   {
+    "feature": "new_share_90d",
+    "value": 0.4919,
+    "low": 0.3959,
+    "high": 0.6045,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_90d",
+    "value": 0.4414,
+    "low": 0.3415,
+    "high": 0.5349,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_90d",
+    "value": 0.1054,
+    "low": 0.0125,
+    "high": 0.1912,
+    "p": 0.022,
+    "q": 0.028567,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_90d",
+    "value": 0.1064,
+    "low": 0.0143,
+    "high": 0.2078,
+    "p": 0.016,
+    "q": 0.02282,
+    "passes_fdr": true
+   },
+   {
+    "feature": "shared_funder_share_90d",
+    "value": -0.2762,
+    "low": -0.3677,
+    "high": -0.1858,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "in_usdt_180d",
+    "value": 0.1123,
+    "low": 0.0755,
+    "high": 0.2187,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "out_usdt_180d",
+    "value": 0.1127,
+    "low": 0.0769,
+    "high": 0.2219,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "median_usdt_180d",
+    "value": 0.0815,
+    "low": 0.0005,
+    "high": 0.1842,
+    "p": 0.05,
+    "q": 0.062143,
+    "passes_fdr": false
+   },
+   {
+    "feature": "max_usdt_180d",
+    "value": 0.2334,
+    "low": 0.179,
+    "high": 0.3136,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_in_180d",
+    "value": 0.1434,
+    "low": 0.028,
+    "high": 0.2477,
+    "p": 0.014,
+    "q": 0.020644,
+    "passes_fdr": true
+   },
+   {
+    "feature": "n_out_180d",
+    "value": 0.0835,
+    "low": -0.0209,
+    "high": 0.1759,
+    "p": 0.118,
+    "q": 0.135079,
+    "passes_fdr": false
+   },
+   {
+    "feature": "per_day_180d",
+    "value": 0.1336,
+    "low": 0.0196,
+    "high": 0.238,
+    "p": 0.022,
+    "q": 0.028567,
+    "passes_fdr": true
+   },
+   {
+    "feature": "active_days_180d",
+    "value": 0.2175,
+    "low": 0.0898,
+    "high": 0.3375,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "max_per_hour_180d",
+    "value": 0.2468,
+    "low": 0.1308,
+    "high": 0.374,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "dwell_median_hours_180d",
+    "value": 0.3576,
+    "low": 0.2476,
+    "high": 0.4519,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "pass_through_180d",
+    "value": 0.068,
+    "low": 0.0538,
+    "high": 0.1471,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "net_flow_usdt_180d",
+    "value": -0.0225,
+    "low": -0.0837,
+    "high": 0.1927,
+    "p": 0.72,
+    "q": 0.754699,
+    "passes_fdr": false
+   },
+   {
+    "feature": "senders_180d",
+    "value": 0.284,
+    "low": 0.1801,
+    "high": 0.3809,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "receivers_180d",
+    "value": 0.193,
+    "low": 0.0944,
+    "high": 0.3004,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "counterparties_180d",
+    "value": 0.2812,
+    "low": 0.1774,
+    "high": 0.3831,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "top_share_180d",
+    "value": -0.275,
+    "low": -0.4138,
+    "high": -0.1414,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "round_share_180d",
+    "value": 0.4507,
+    "low": 0.3541,
+    "high": 0.5445,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "frozen_cp_share_180d",
+    "value": 0.1234,
+    "low": 0.019,
+    "high": 0.2316,
+    "p": 0.016,
+    "q": 0.02282,
+    "passes_fdr": true
+   },
+   {
+    "feature": "reciprocity_180d",
+    "value": 0.1269,
+    "low": 0.038,
+    "high": 0.2354,
+    "p": 0.002,
+    "q": 0.003346,
+    "passes_fdr": true
+   },
+   {
+    "feature": "shared_funder_share_180d",
+    "value": -0.3076,
+    "low": -0.4011,
+    "high": -0.2123,
+    "p": 0.000999,
+    "q": 0.001811,
+    "passes_fdr": true
+   },
+   {
+    "feature": "days_since_first",
+    "value": 0.0636,
+    "low": -0.0979,
+    "high": 0.2076,
+    "p": 0.416,
+    "q": 0.441366,
+    "passes_fdr": false
+   },
+   {
+    "feature": "days_since_last",
+    "value": -0.1377,
+    "low": -0.2474,
+    "high": -0.0371,
+    "p": 0.004,
+    "q": 0.006327,
+    "passes_fdr": true
+   },
+   {
+    "feature": "longest_silence_days",
+    "value": -0.1428,
+    "low": -0.2834,
+    "high": -0.0236,
+    "p": 0.02,
+    "q": 0.027188,
+    "passes_fdr": true
+   },
+   {
+    "feature": "activation_ratio",
+    "value": -0.0448,
+    "low": -0.144,
+    "high": 0.06,
+    "p": 0.386,
+    "q": 0.414593,
+    "passes_fdr": false
+   }
+  ]
+ },
+ "rq2_at_or_above_line_by_moment": {
+  "90d": {
+   "later_frozen": 1226,
+   "at_or_above_line": 8,
+   "cohort_seen_at_90d": 1226,
+   "cohort_at_or_above_line": 8
+  },
+  "60d": {
+   "later_frozen": 1437,
+   "at_or_above_line": 5,
+   "cohort_seen_at_90d": 1103,
+   "cohort_at_or_above_line": 4
+  },
+  "30d": {
+   "later_frozen": 1689,
+   "at_or_above_line": 8,
+   "cohort_seen_at_90d": 1080,
+   "cohort_at_or_above_line": 5
+  },
+  "14d": {
+   "later_frozen": 1922,
+   "at_or_above_line": 15,
+   "cohort_seen_at_90d": 1067,
+   "cohort_at_or_above_line": 8
+  },
+  "7d": {
+   "later_frozen": 2033,
+   "at_or_above_line": 16,
+   "cohort_seen_at_90d": 1056,
+   "cohort_at_or_above_line": 10
+  },
+  "3d": {
+   "later_frozen": 2196,
+   "at_or_above_line": 18,
+   "cohort_seen_at_90d": 1053,
+   "cohort_at_or_above_line": 6
+  },
+  "1d": {
+   "later_frozen": 2374,
+   "at_or_above_line": 23,
+   "cohort_seen_at_90d": 1060,
+   "cohort_at_or_above_line": 5
+  },
+  "1h": {
+   "later_frozen": 2534,
+   "at_or_above_line": 33,
+   "cohort_seen_at_90d": 1060,
+   "cohort_at_or_above_line": 7
+  }
+ },
+ "statement": "A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing."
+}

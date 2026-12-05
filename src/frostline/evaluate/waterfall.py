@@ -258,8 +258,10 @@ def main() -> int:
     if not build.lock_recorded():
         print("refused: waterfall steps 3 to 7 wait for the analysis lock (plan 6.6)")
         return 1
+    from frostline.registry import locked
+
     table, _ = benchmark.load()
-    registry = pl.read_parquet(build.REGISTRY)
+    registry = pl.read_parquet(locked.ensure())  # as locked; the daily list refreshes its own
     obs = pl.read_parquet(build.OUT / "observations.parquet")
     pairs = pl.read_parquet(build.OUT / "set_b.parquet")
     positives, normals, set_a, set_b = assemble(table, registry, obs, pairs)

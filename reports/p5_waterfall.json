@@ -1,0 +1,84 @@
+{
+ "cumulative": {
+  "2_on_our_pull": {
+   "auroc": 0.9471,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  },
+  "3_cut_at_the_vote": {
+   "auroc": 0.9459,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  },
+  "4_cleaning": {
+   "auroc": 0.9468,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  },
+  "5a_set_a": {
+   "auroc": 0.9602,
+   "train": 71398,
+   "test": 72534,
+   "frozen_test": 3454
+  },
+  "5b_set_b": {
+   "auroc": 0.8822,
+   "train": 7660,
+   "test": 8200,
+   "frozen_test": 3454
+  },
+  "6_batch_cap": {
+   "auroc": 0.8829,
+   "train": 7660,
+   "test": 8200,
+   "frozen_test": 3454
+  },
+  "7a_seven_days": {
+   "auroc": 0.8712,
+   "train": 7831,
+   "test": 8496,
+   "frozen_test": 3454
+  },
+  "7b_thirty_days": {
+   "auroc": 0.8906,
+   "train": 7271,
+   "test": 7948,
+   "frozen_test": 3454
+  }
+ },
+ "alone": {
+  "3_cut_at_the_vote": {
+   "auroc": 0.9459,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  },
+  "4_cleaning": {
+   "auroc": 0.9456,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  },
+  "5a_set_a": {
+   "auroc": 0.9597,
+   "train": 71398,
+   "test": 72534,
+   "frozen_test": 3454
+  },
+  "5b_set_b": {
+   "auroc": 0.8796,
+   "train": 7660,
+   "test": 8200,
+   "frozen_test": 3454
+  },
+  "6_batch_cap": {
+   "auroc": 0.951,
+   "train": 7878,
+   "test": 8583,
+   "frozen_test": 3454
+  }
+ }
+}

@@ -207,8 +207,11 @@ def main(argv: list[str] | None = None) -> int:
             "could be reported"
         )
     named = load_list_f()
+    from frostline.registry import locked
+
+    # The Test months read the registry as locked (plan 6.6); the daily list refreshes its own.
     transfers = pl.read_parquet(clean.OUT / "transfers.parquet")
-    registry = pl.read_parquet(build.REGISTRY)
+    registry = pl.read_parquet(locked.ensure() if args.test else build.REGISTRY)
     deposits = deposit_like(read_recipients())
     report = {
         split: offramp_range(pre_vote_outflows(transfers, registry, split), deposits, named)

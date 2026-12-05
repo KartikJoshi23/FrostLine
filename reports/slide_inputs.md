@@ -21,7 +21,8 @@ Terms to use (plan 10.2):
 
 - 4 of the 4 AUC figures the benchmark reports were rebuilt to three decimals. (Table 1)
 - Without the features that rebuild the balance, AUROC changes by -0.017 (-0.022 to -0.013). (Table 1)
-- Table 2, The AUC waterfall, steps 2 to 7: Not run yet: it waits for the analysis lock (plan 6.6).
+- From the anchor on our own pull to seven days before the vote against Set B, AUROC goes from 0.9471 to 0.8712. (Table 2)
+- Figure for this slide: `reports/figures/waterfall.png` (Table 2)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
@@ -33,26 +34,29 @@ Terms to use (plan 10.2):
 
 ## Slide 3. The verdict
 
-- Table 4, The four checks and the verdict: Not run yet: it waits for the analysis lock (plan 6.6).
+- The verdict, one of six sentences fixed before the Test: It is real, but no better than a checklist. (Table 4)
+- Checks passed: 1. Real (of 1. Real, 2. Better, 3. Useful, 4. Strong). (Table 4)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 4. How early
 
-- Table 5, How early: AUROC against Set B at the eight moments: Not run yet: it waits for the analysis lock (plan 6.6).
-- Table 7, The calendar replay of the Test months: Not run yet: it waits for the analysis lock (plan 6.6).
+- At 7 days before the vote, AUROC against Set B is 0.851 (0.832 to 0.869) for our model and 0.753 (0.726 to 0.778) for the strongest single number. (Table 5)
+- Figure for this slide: `reports/figures/lead_times.png` (Table 5)
+- 17 of 3,680 public votes in the Test months were caught early: warned at least 7 days before. (Table 7)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 5. The honest count
 
-- Table 6, The honest count: right, early and wrong per 1,000 warnings: Not run yet: it waits for the analysis lock (plan 6.6).
+- Per 1,000 warnings at the line for 1,000 a month: 4.4 (2.5 to 8.3) right, 1.5 (0.6 to 3.3) early, 995.6 (991.7 to 997.5) wrong. (Table 6)
+- Figure for this slide: `reports/figures/honest_count.png` (Table 6)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 6. How the wallets differ
 
-- Table 8, RQ1: the 10 largest differences from Set B at 7 days: Not run yet: it waits for the analysis lock (plan 6.6).
+- 76 of 87 features differ from Set B at 7 days after false-discovery control at 5%. (Table 8)
 - Table 12, RQ3: red flags in later-frozen wallets and in Set B (Test months): Not run yet: it waits for the analysis lock (plan 6.6).
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
