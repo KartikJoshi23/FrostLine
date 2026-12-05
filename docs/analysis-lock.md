@@ -22,7 +22,7 @@ Values of the lock day, 5 December 2026, taken again from the files on the maste
 
 | What | SHA-256 or version |
 |---|---|
-| Code | Commit `f64c1e802b7975c7244560982a2e66679cee5e0a`, the commit of `main` the Test step runs on (5 December 2026). The P5 Tune run was commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`; the code added since then (P6 to P13, the dashboard, the daily list, GraphSAGE, P5's 100 and 500 lines, scenes 4 and 5's numbers and the model-file check) changes none of P5's features, models or kept line |
+| Code | Commit `3b4fc46101e1d78e26023fd57e52e0735df0809d`, the commit of `main` the Test step runs on (5 December 2026). The P5 Tune run was commit `4f7fbf785f1b167cb710bc30f275944c0a18910a`; the code added since then (P6 to P13, the dashboard, the daily list, GraphSAGE, P5's 100 and 500 lines, scenes 4 and 5's numbers and the model-file check) changes none of P5's features, models or kept line |
 | `config/settings.toml` | `9cef5c043d7352ec4d6d7b0094dd24652bbd283256ef4d22de1ebfa12edfdb7e`, after `lock_target` became 5 December on 3 December (before, `8e2cd722…`) |
 | `reports/p5_tune.json` | `0de93e0db12fdab3343d719de46afbc05833201f9f327e1082d89a260a3b9f7d`, the file as git stores it (Unix line endings), after `p5 lines` added the 100 and 500 lines on 3 December. The value here before, `64104f01…`, was of a copy with Windows line endings; the file in git was `1bea6932…` |
 | `reports/p5_graphsage.json`, GraphSAGE on Tune, 3 December: tested and dropped | `8e1cb367e44b6133735fabd494b27101c593f8535c09f74fcac1b0b8304c3949` |
@@ -210,6 +210,7 @@ What they measured (4 and 5 December):
 - Rehearsal 2 (cut-off 31 December 2025): TronGrid refused our key after 9,001 more calls, about 15,000 that day ("Exceed the user daily usage"). TronGrid publishes no fixed daily limit. The history step then kept nothing; it now keeps what was read and counts the rest as not read.
 - Rehearsal 2 again (5 December, 1,000 calls): every step ran. 1,000 calls read 137 wallets (60 whole, 77 cut at 10 pages), about 7.3 calls a wallet at the top of the screen; the list was sealed, stamped and published. The same run wrote rehearsal 1's seal time from its Bitcoin block, 33 minutes after its stamp.
 - So a run reads with a budget of 13,000 calls (about four hours), which reaches about nine in ten of the wallets to read (our estimate from rehearsal 1). The quota guard stops at 15,000 calls a day, shared with the live service (plan 7.2). Wallets not read are set aside and counted.
+- A live list is sealed only on its own date (UTC), so its history step starts no wallet after 23:30 UTC of that date: the list is then scored and sealed with what was read, and the wallets not read are set aside and counted. A run started after 23:30 UTC reads nothing, and that day stays without a list. To read its whole budget, a run starts by about 19:30 UTC (23:30 in Dubai).
 
 **Sealing.**
 
