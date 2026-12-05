@@ -320,4 +320,6 @@ def test_the_real_lock_and_progress_have_what_the_record_step_fills_in():
     assert lockcheck.CODE.search(text)
     assert lockcheck.BLANK.search(text) or lockcheck.AGREED.search(text)
     progress = build.PROGRESS.read_text(encoding="utf-8")
-    assert lockcheck.lock_row(progress, block="–") == progress  # one row, five cells, kept as is
+    row = next(line for line in progress.splitlines() if line.startswith(lockcheck.ROW))
+    block = [c.strip() for c in row.strip().strip("|").split("|")][3]  # "–", pending or a block
+    assert lockcheck.lock_row(progress, block=block) == progress  # one row, five cells, kept as is
