@@ -1,0 +1,96 @@
+{
+ "learn": {
+  "all": {
+   "wallets": 2284,
+   "usdt": 40680451612.53703,
+   "by_value": {
+    "lower": 0.00011388126825315937,
+    "upper": 0.30664386234829155,
+    "unlabelled": 0.6933561376517082
+   },
+   "by_wallet": {
+    "lower": 0.01795096322241681,
+    "upper": 0.7543782837127846
+   }
+  },
+  "ten_largest": {
+   "wallets": 10,
+   "usdt": 19363835622.288643,
+   "by_value": {
+    "lower": 0.0,
+    "upper": 0.4224729093019622,
+    "unlabelled": 0.577527090698038
+   },
+   "by_wallet": {
+    "lower": 0.0,
+    "upper": 1.0
+   }
+  },
+  "the_rest": {
+   "wallets": 2274,
+   "usdt": 21316615990.248386,
+   "by_value": {
+    "lower": 0.00021733005955853026,
+    "upper": 0.20142572516726442,
+    "unlabelled": 0.7985742748327355
+   },
+   "by_wallet": {
+    "lower": 0.01802990325417766,
+    "upper": 0.7532981530343008
+   }
+  },
+  "named_entries": 15,
+  "named_by_kind": {
+   "bridge": 5,
+   "swap": 10
+  },
+  "cannot_say": "country, owner, payout, or whether a deposit was paid out"
+ },
+ "tune": {
+  "all": {
+   "wallets": 464,
+   "usdt": 15760223281.767693,
+   "by_value": {
+    "lower": 0.00010714973574350226,
+    "upper": 0.535717062987081,
+    "unlabelled": 0.4642829370129187
+   },
+   "by_wallet": {
+    "lower": 0.08836206896551724,
+    "upper": 0.8103448275862069
+   }
+  },
+  "ten_largest": {
+   "wallets": 10,
+   "usdt": 12924324110.598772,
+   "by_value": {
+    "lower": 0.00012917912036350588,
+    "upper": 0.601150276951862,
+    "unlabelled": 0.39884972304813787
+   },
+   "by_wallet": {
+    "lower": 0.1,
+    "upper": 1.0
+   }
+  },
+  "the_rest": {
+   "wallets": 454,
+   "usdt": 2835899171.168921,
+   "by_value": {
+    "lower": 6.7530398099824645e-06,
+    "upper": 0.23751179762484032,
+    "unlabelled": 0.7624882023751598
+   },
+   "by_wallet": {
+    "lower": 0.0881057268722467,
+    "upper": 0.8061674008810573
+   }
+  },
+  "named_entries": 15,
+  "named_by_kind": {
+   "bridge": 5,
+   "swap": 10
+  },
+  "cannot_say": "country, owner, payout, or whether a deposit was paid out"
+ }
+}

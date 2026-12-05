@@ -123,6 +123,51 @@
       2.1411002198286497
      ]
     }
+   },
+   "service_flags": {
+    "list_f": {
+     "bridge": 5,
+     "swap": 10
+    },
+    "flags": {
+     "A2": {
+      "annex_a": "A2",
+      "rule": "Two or more transfers with a bridge in the 7 days before t, after 30 days without any transfer, in a wallet active before",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A3": {
+      "annex_a": "A3",
+      "rule": "Transfers both to and from a labelled exchange in the 30 days before t",
+      "not_testable": "list F names no exchange"
+     },
+     "A8": {
+      "annex_a": "A8",
+      "rule": "A transfer with a bridge in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A9": {
+      "annex_a": "A9",
+      "rule": "Two or more transfers with a bridge in the 7 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A10": {
+      "annex_a": "A10",
+      "rule": "Transfers with both a bridge and a swap contract in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     }
+    }
    }
   }
  },
@@ -249,6 +294,51 @@
       0.6018548160305878,
       3.1672538867666162
      ]
+    }
+   },
+   "service_flags": {
+    "list_f": {
+     "bridge": 5,
+     "swap": 10
+    },
+    "flags": {
+     "A2": {
+      "annex_a": "A2",
+      "rule": "Two or more transfers with a bridge in the 7 days before t, after 30 days without any transfer, in a wallet active before",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A3": {
+      "annex_a": "A3",
+      "rule": "Transfers both to and from a labelled exchange in the 30 days before t",
+      "not_testable": "list F names no exchange"
+     },
+     "A8": {
+      "annex_a": "A8",
+      "rule": "A transfer with a bridge in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A9": {
+      "annex_a": "A9",
+      "rule": "Two or more transfers with a bridge in the 7 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A10": {
+      "annex_a": "A10",
+      "rule": "Transfers with both a bridge and a swap contract in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     }
     }
    }
   }

@@ -12,8 +12,8 @@ Reports read:
 - `reports/p5_waterfall.json`: not written yet
 - `reports/p6_freeze_types.json`: SHA-256 `f0a1fdf8fe4611ad`
 - `reports/p7_cost_to_frame.json`: SHA-256 `af14eb25ef215ccf`
-- `reports/p8_networks.json`: SHA-256 `af67295447ac1f78`
-- `reports/p8_offramp.json`: not written yet
+- `reports/p8_networks.json`: SHA-256 `17c0836b3ec44062`
+- `reports/p8_offramp.json`: SHA-256 `5cf10603c25e9058`
 - `trial/summary.json`: not written yet
 
 ## Table 1. The Zenodo benchmark, rebuilt
