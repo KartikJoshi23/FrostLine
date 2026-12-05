@@ -308,10 +308,11 @@ def main(argv: list[str] | None = None) -> int:
         f"code       commit {head or 'unknown'}; tracked files unchanged: "
         f"{'yes' if clean else 'no'}; same as origin/main: {'yes' if head == upstream else 'no'}"
     )
-    print(
-        f"lock file  {args.lock.name}: SHA-256 begins {sha256(args.lock)[:12]}; Kartik records "
-        "the full value (--lock-sha) in progress.md, section 8"
-    )
+    if build.lock_recorded(args.lock):
+        state = "recorded in progress.md, section 8"
+    else:
+        state = 'Kartik records it with `lockcheck record --names "..." --approved`'
+    print(f"lock file  {args.lock.name}: SHA-256 begins {sha256(args.lock)[:12]}; {state}")
     bad = [r for r in results if r.state in ("DIFFERENT", "MISSING")]
     print(f"{len(results) - len(bad)} of {len(results)} files found; {len(bad)} differ or missing")
     return 1 if bad else 0
