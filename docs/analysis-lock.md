@@ -268,4 +268,4 @@ These choices were made during P4 and P5 (`progress.md`, section 10, 2 December 
 
 ## 14. Agreement
 
-Agreed by: ________ (names) · Date: ________
+Agreed by: Kartik Joshi, Prem Kukreja, Samuel Alex, Gagandeep Singh · Date: 5 December 2026
