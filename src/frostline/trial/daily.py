@@ -33,8 +33,9 @@ Choices the plan does not fix stay settings (`Choices`), each with its default, 
 settled them on 3 December 2026 (progress.md, sections 2 and 9): the screen number and its cap of
 3,000 wallets a day (lock draft, section 6), the call budget of a run and the pages read per wallet
 (13,000 calls and 10 pages: the rehearsals of 4 December found about 4.7 calls a wallet, and
-TronGrid refused our key after about 15,000 calls in one day), and the rank bands 1-10, 11-25
-and 26-plus (lock draft, section 11).
+TronGrid refused our key after about 15,000 calls in one day), the end of a live list's reading
+(23:30 UTC of its date, since a live list is sealed only on its own date), and the rank bands
+1-10, 11-25 and 26-plus (lock draft, section 11).
 
 What the job keeps private. Every file it writes names wallets that were not frozen, so it goes to
 trial_store/ (never committed; the pre-commit safety hook blocks it). Scores are never written or
@@ -137,7 +138,14 @@ class Choices:
     screen_cap: int = 3000  # config/settings.toml, [trial] screen_max_per_day
     calls_per_run: int = 13000  # the rehearsals, 4 December: TronGrid's day ends near 15,000
     pages_per_wallet: int = 10  # up to 2,000 transfers; a longer history is set aside, counted
+    read_until: time = time(23, 30)  # UTC: a live list is sealed on its own date (5 December)
     rank_band_edges: tuple[int, ...] = (10, 25)  # 1-10, 11-25, 26-plus (lock draft, section 11)
+
+
+def read_until(list_date: date, choices: Choices, *, rehearsal: bool) -> datetime | None:
+    """When a live list's reading ends: `choices.read_until` (23:30 UTC) of its own date, so it
+    is scored and sealed that day (frostline.trial.lists.seal). A rehearsal's has no end."""
+    return None if rehearsal else datetime.combine(list_date, choices.read_until, UTC)
 
 
 def default_choices(report: Path = TUNE_REPORT) -> Choices:
@@ -446,6 +454,8 @@ def read_history(
     *,
     parts: Path | None = None,
     every: int | None = None,
+    until: datetime | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> tuple[pl.DataFrame, pl.DataFrame, dict[str, Any]]:
     """Each wallet's USDT transfers in the 180 days before t, one page at a time, within the
     run's call budget and the daily quota. Returns the transfers (each once), the status of each
@@ -459,7 +469,11 @@ def read_history(
     2026: after about 15,000 calls). A call that still fails after the client's retries ends the
     reading: what was read is kept, the wallet in progress and the rest are not_read, and the
     counts say why ("stopped"). If nothing at all was read that day, nothing is kept and the step
-    is refused, so the same command can run it later the same day."""
+    is refused, so the same command can run it later the same day.
+
+    With `until` (a live list: 23:30 UTC of its date), no wallet is started after that time, so
+    the list is scored and sealed on its own date: the rest are not_read, and the counts say why.
+    If nothing was read by then, the step is refused: a missed day stays without a list."""
     contract = settings()["contracts"]["usdt"]
     end_ms = int(t.timestamp() * 1000)
     start_ms = end_ms - HISTORY_DAYS * controls.DAY_MS
@@ -473,6 +487,13 @@ def read_history(
     for wallet in wallets:
         if wallet in earlier:
             continue
+        if not stopped and until is not None and clock() >= until:
+            if calls == 0:
+                raise JobRefused(
+                    f"a live list is read until {until:%H:%M} UTC of its date, to be sealed that "
+                    "day; nothing was read, and a missed day stays without a list"
+                )
+            stopped = f"its reading time ended at {until:%H:%M} UTC, to seal it on its own date"
         if stopped or calls >= choices.calls_per_run or not quota.allows(1):
             status[wallet] = "not_read"
             continue
@@ -548,6 +569,7 @@ def history(
     store: Path = lists.STORE,
     lock: Path = build.LOCK,
     progress: Path = build.PROGRESS,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> dict[str, Any]:
     t = check_run(list_date, rehearsal=rehearsal, lock=lock, progress=progress)
     check_registry(t, registry_summary)
@@ -557,7 +579,10 @@ def history(
     listed = listed_before(list_date, rehearsal=rehearsal, store=store)
     todo = [w for w in screened if w not in voted and w not in listed]
     parts = folder / PARTS
-    transfers, statuses, counts = read_history(todo, tron, quota, t, choices, parts=parts)
+    until = read_until(list_date, choices, rehearsal=rehearsal)
+    transfers, statuses, counts = read_history(
+        todo, tron, quota, t, choices, parts=parts, until=until, clock=clock
+    )
     skipped = pl.DataFrame(
         [
             (w, "skipped_voted" if w in voted else "skipped_listed")
@@ -968,6 +993,7 @@ def run_day(
             registry=registry,
             registry_summary=registry_summary,
             store=store,
+            clock=clock,
             **gates,
         )
         if done["history"].get("stopped"):

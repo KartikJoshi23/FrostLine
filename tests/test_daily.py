@@ -314,6 +314,38 @@ def test_a_refusal_ends_the_reading_and_keeps_what_was_read(tmp_path, monkeypatc
         daily.read_history([W, X], tron.client, quota(tmp_path / "b"), T, choices())
 
 
+def test_a_live_list_stops_reading_in_time_to_be_sealed_on_its_own_date(tmp_path):
+    many = {w: [record(before(1), A1, w, 20 + k)] for k, w in enumerate([W, X, Y])}
+    until = datetime(2026, 12, 5, 23, 30, tzinfo=UTC)
+    ticks = iter([until - timedelta(minutes=2), until - timedelta(minutes=1), until])
+    transfers, status, counts = daily.read_history(
+        [W, X, Y],
+        FakeTronGrid(many).client,
+        quota(tmp_path),
+        T,
+        choices(),
+        until=until,
+        clock=lambda: next(ticks),
+    )
+    assert dict(status.iter_rows()) == {W: "read", X: "read", Y: "not_read"}
+    assert counts["stopped"] == "its reading time ended at 23:30 UTC, to seal it on its own date"
+    assert counts["history_not_read"] == 1 and set(transfers["dst"]) == {W, X}
+
+    # started after 23:30: nothing is read, and the day stays without a list
+    with pytest.raises(daily.JobRefused, match="a missed day stays without a list"):
+        daily.read_history(
+            [W],
+            FakeTronGrid(many).client,
+            quota(tmp_path / "b"),
+            T,
+            choices(),
+            until=until,
+            clock=lambda: until,
+        )
+    assert daily.read_until(date(2026, 12, 5), choices(), rehearsal=False) == until
+    assert daily.read_until(date(2025, 12, 31), choices(), rehearsal=True) is None  # no end
+
+
 def test_a_stopped_history_picks_up_where_it_stopped(tmp_path):
     many = {
         w: [record(before(k + 1), A1, w, 20 + k) for k in range(n)]
