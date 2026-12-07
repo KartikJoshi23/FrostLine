@@ -66,6 +66,8 @@ Terms to use (plan 10.2):
 - Between 7.5% and 10.6% of ever-frozen wallets were matched to dated public lists. (Table 9)
 - Figure for this slide: `reports/figures/rq4_range.png` (Table 9)
 - Learned on every origin, AUROC on the Test months ranges from 0.904 to 0.980 across the 3 origins. (Table 10)
+- Learned on every outcome, AUROC on the Test months ranges from 0.963 to 0.979 across the 3 outcomes. (Table 10)
+- The court-label test makes no claim: 3 court-named wallets survive cleaning in the Test months, fewer than the plan asks. (Table 10)
 - Figure for this slide: `reports/figures/type_grid.png` (Table 10)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

@@ -156,7 +156,23 @@ def made_up_reports(root) -> pack.Sources:
                                                               "all": 0.66}},
                 "all": {"learn_wallets": 3000, "test": {"OFAC": 0.75, "other list": 0.7,
                                                         "all": 0.72}},
+            }, "leave_one_out": {
+                "OFAC": {"learn_wallets_without": 2700, "auroc_on_type_without_it": 0.71,
+                         "auroc_on_type_with_all": 0.75, "auroc_on_all_without_it": 0.7,
+                         "auroc_on_all_with_all": 0.72},
+            }}, "outcome": {"grid": {
+                "destroyed": {"learn_wallets": 900, "test": {"destroyed": 0.8, "released": 0.62,
+                                                             "all": 0.7}},
+                "released": {"learn_wallets": 120, "test": {"destroyed": 0.66, "released": 0.6,
+                                                            "all": 0.64}},
+                "all": {"learn_wallets": 3000, "test": {"destroyed": 0.78, "released": 0.68,
+                                                        "all": 0.72}},
             }}},
+            "court_test": {"court_wallets": 640, "with_real_transfers": 317,
+                           "active_on_or_after_1_july_2024": 201,
+                           "first_seen_on_or_after_1_july_2024": 129, "splits": ["test"],
+                           "months_scored": 3, "comparison_rows": 3, "survivors": 3,
+                           "claim": False, "auroc": 0.56, "auroc_95": [0.0, 1.0]},
         },
         "p7_cost_to_frame.json": {"cost_to_frame_test": {
             "targets_drawn": 200,
@@ -457,6 +473,41 @@ def test_the_held_out_table_reads_its_report(tmp_path):
     t = pack.heldout(sources)
     assert ["Right per 1,000 judged warnings", "–"] in t.rows
     assert "no warning had its 30 days end inside them" in t.headline[0]
+
+
+def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_path):
+    sources = made_up_reports(tmp_path)
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
+    slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
+    assert "| Learn on an origin, then test on | OFAC | other list | all |" in table
+    assert "| Learn on an outcome, then test on | destroyed | released | all |" in table
+    assert "| released (120 wallets) | 0.660 | 0.600 | 0.640 |" in table
+    assert "| origin: OFAC | 2,700 | 0.710 | 0.750 | 0.700 | 0.720 |" in table
+    # P6's grid scores the later-frozen wallets against Set A at its weights, not Set B.
+    assert "against Set A, the population sample" in table and "Set B is not used" in table
+    # 3 survivors are fewer than plan 5.2 asks: a description, with no AUROC.
+    assert "of the 640 wallets named in the Taiwanese court labels, 317 have" in table
+    assert "3 of them survive cleaning and matching in the Test months" in table
+    assert "description with no claim, and its AUROC is not reported." in table
+    assert "0.560" not in table
+    assert "across the 2 outcomes. (Table 10)" in slides
+    assert "- The court-label test makes no claim: 3 court-named wallets" in slides
+
+    p6 = sources.reports / "p6_freeze_types.json"
+    body = json.loads(p6.read_text(encoding="utf-8"))
+    body["court_test"] |= {"survivors": 160, "claim": True, "auroc": 0.6, "auroc_95": [0.5, 0.7]}
+    p6.write_text(json.dumps(body), encoding="utf-8")
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
+    assert "AUROC 0.600 (0.500 to 0.700), with a 95% band from resampling court wallets." in table
+    assert "makes no claim" not in (tmp_path / "slides.md").read_text(encoding="utf-8")
+
+    del body["court_test"]
+    p6.write_text(json.dumps(body), encoding="utf-8")
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
+    assert "The court-label test (plan 5.2, step 4) has not run on the Test months yet." in table
 
 
 def test_the_red_flags_table_adds_the_service_flags_and_says_which_cannot_be_tested(tmp_path):

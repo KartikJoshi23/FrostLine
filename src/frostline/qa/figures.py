@@ -236,7 +236,8 @@ def type_grid(p6: dict | None) -> Figure | None:
     types = sorted(k for k in grid if k != "all") + (["all"] if "all" in grid else [])
     fig, ax = _frame(
         "Learn on one freeze origin, test on another",
-        "AUROC against Set B at 7 days, Test months; darker is higher",
+        "AUROC at 7 days against Set A, weighted to the network's mix; Test months; "
+        "darker is higher",
     )
     ax.grid(False)
     for side in ("left", "bottom"):

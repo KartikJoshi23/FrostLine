@@ -244,6 +244,21 @@ class Sources:
         return sorted(shown)
 
 
+def _grid(header: list[str], rows: list[list[str]]) -> list[str]:
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    out += ["| " + " | ".join(c.replace("|", "/") for c in row) + " |" for row in rows]
+    return [*out, ""]
+
+
+@dataclass
+class Part:
+    """A further grid of the same table, under its own caption."""
+
+    caption: str
+    header: list[str]
+    rows: list[list[str]]
+
+
 @dataclass
 class Table:
     title: str
@@ -256,6 +271,7 @@ class Table:
     headline: list[str] = field(default_factory=list)  # sentences for the slide inputs
     number: int = 0
     figure: str | None = None  # its figure in reports/figures/, once drawn
+    parts: list[Part] = field(default_factory=list)  # further grids, after the first
 
     def markdown(self) -> str:
         out = [
@@ -266,9 +282,9 @@ class Table:
         ]
         if self.missing:
             return "\n".join([*out, self.missing, ""])
-        out += ["| " + " | ".join(self.header) + " |", "|" + "---|" * len(self.header)]
-        out += ["| " + " | ".join(c.replace("|", "/") for c in row) + " |" for row in self.rows]
-        out.append("")
+        out += _grid(self.header, self.rows)
+        for part in self.parts:
+            out += [part.caption, "", *_grid(part.header, part.rows)]
         for note in self.notes:
             out += [note, ""]
         if self.figure:
@@ -645,36 +661,128 @@ def rq4_range(s: Sources) -> Table:
     return t
 
 
+def _types(g: dict) -> list[str]:
+    return sorted(k for k in g if k != "all") + (["all"] if "all" in g else [])
+
+
+def _type_rows(g: dict) -> list[list[str]]:
+    """One row a type learned on: its later-frozen wallets, then the AUROC on each type."""
+    return [
+        [
+            f"{a} ({count(g[a].get('learn_wallets'))} wallets)",
+            *[num((g[a].get("test") or {}).get(b)) for b in _types(g)],
+        ]
+        for a in _types(g)
+    ]
+
+
+def _range_on_all(g: dict, kind: str) -> str | None:
+    every = (g.get("all") or {}).get("test") or {}
+    values = [every[b] for b in _types(g) if b != "all" and _is_number(every.get(b))]
+    if not values:
+        return None
+    return (
+        f"Learned on every {kind}, AUROC on the Test months ranges from {num(min(values))} to "
+        f"{num(max(values))} across the {len(values)} {kind}s."
+    )
+
+
+LEAVE_ONE_OUT = [
+    "Type left out",
+    "Later-frozen wallets learned on without it",
+    "AUROC on it: learned without it",
+    "AUROC on it: learned on all",
+    "AUROC on all: learned without it",
+    "AUROC on all: learned on all",
+]
+
+
+def _court(c: dict) -> str:
+    """The court-label test (5.2, step 4): the recount, then its AUROC only when the plan allows
+    a claim; with fewer survivors it is a description with no claim."""
+    from frostline.evaluate.freeze_types import MIN_COURT
+
+    if not c:
+        return "The court-label test (plan 5.2, step 4) has not run on the Test months yet."
+    recount = (
+        f"Court-label test (plan 5.2, step 4): of the {count(c.get('court_wallets'))} wallets "
+        f"named in the Taiwanese court labels, {count(c.get('with_real_transfers'))} have a real "
+        f"transfer in the main pull; {count(c.get('active_on_or_after_1_july_2024'))} were active "
+        f"on or after 1 July 2024, and {count(c.get('first_seen_on_or_after_1_july_2024'))} were "
+        "first seen on or after it."
+    )
+    scored = (
+        f"{count(c.get('survivors'))} of them survive cleaning and matching in the Test months, "
+        f"scored on {count(c.get('months_scored'))} wallet-months against "
+        f"{count(c.get('comparison_rows'))} matched comparison rows"
+    )
+    if c.get("claim"):
+        band = c.get("auroc_95") or [None, None]
+        auroc = iv({"value": c.get("auroc"), "low": band[0], "high": band[1]})
+        return f"{recount} {scored}: AUROC {auroc}, with a 95% band from resampling court wallets."
+    return (
+        f"{recount} {scored}: fewer than the {MIN_COURT} the plan asks, so the test is a "
+        "description with no claim, and its AUROC is not reported."
+    )
+
+
 def type_grid(s: Sources) -> Table:
     t = Table(
-        "D2: learn on one freeze origin, test on another (Test months)",
-        "5.2, steps 2 and 3 (P6)",
-        "reports/p6_freeze_types.json, grid_test.origin",
+        "D2: learn on one freeze type, test on another; the court-label test (Test months)",
+        "5.2, steps 2 to 4 (P6)",
+        "reports/p6_freeze_types.json, grid_test and court_test",
         ["Learn on"],
     )
-    g = (
-        ((s.read("reports/p6_freeze_types.json") or {}).get("grid_test") or {}).get("origin") or {}
-    ).get("grid")
+    report = s.read("reports/p6_freeze_types.json") or {}
+    grids = report.get("grid_test") or {}
+    g = (grids.get("origin") or {}).get("grid")
     if not g:
         t.missing = LOCK
         return t
-    types = sorted(k for k in g if k != "all") + (["all"] if "all" in g else [])
-    t.header = ["Learn on, then test on", *types]
-    for a in types:
-        test = g[a].get("test") or {}
-        t.rows.append(
-            [
-                f"{a} ({count(g[a].get('learn_wallets'))} wallets)",
-                *[num(test.get(b)) for b in types],
-            ]
+    t.header = ["Learn on an origin, then test on", *_types(g)]
+    t.rows = _type_rows(g)
+    outcome = (grids.get("outcome") or {}).get("grid")
+    if outcome:
+        t.parts.append(
+            Part(
+                "Learn on one outcome, then test on another:",
+                ["Learn on an outcome, then test on", *_types(outcome)],
+                _type_rows(outcome),
+            )
         )
-    t.notes.append("AUROC of later-frozen wallets of each origin against Set B, at 7 days.")
-    every = (g.get("all") or {}).get("test") or {}
-    values = [every[b] for b in types if b != "all" and _is_number(every.get(b))]
-    if values:
+    keys = (
+        "auroc_on_type_without_it",
+        "auroc_on_type_with_all",
+        "auroc_on_all_without_it",
+        "auroc_on_all_with_all",
+    )
+    loo = [
+        [f"{column}: {a}", count(r.get("learn_wallets_without")), *[num(r.get(k)) for k in keys]]
+        for column in ("origin", "outcome")
+        for a, r in ((grids.get(column) or {}).get("leave_one_out") or {}).items()
+    ]
+    if loo:
+        t.parts.append(
+            Part(
+                "Leave one out: each type is left out of learning, and the model is tested on it "
+                "and on all types:",
+                LEAVE_ONE_OUT,
+                loo,
+            )
+        )
+    t.notes.append(
+        "Each AUROC is at 7 days before the vote: the later-frozen wallets of a type against Set "
+        "A, the population sample, weighted to the network's real mix. Set B is not used here."
+    )
+    court = report.get("court_test") or {}
+    t.notes.append(_court(court))
+    for line in (_range_on_all(g, "origin"), _range_on_all(outcome or {}, "outcome")):
+        if line:
+            t.headline.append(line)
+    if court and not court.get("claim"):
         t.headline.append(
-            f"Learned on every origin, AUROC on the Test months ranges from {num(min(values))} to "
-            f"{num(max(values))} across the {len(values)} origins."
+            f"The court-label test makes no claim: {count(court.get('survivors'))} court-named "
+            "wallets survive cleaning in the Test months, fewer than the plan asks."
         )
     return t
 

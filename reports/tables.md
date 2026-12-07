@@ -163,18 +163,40 @@ Lower: on a list with a usable date no later than two days after the freeze. Upp
 
 Figure: `reports/figures/rq4_range.png`.
 
-## Table 10. D2: learn on one freeze origin, test on another (Test months)
+## Table 10. D2: learn on one freeze type, test on another; the court-label test (Test months)
 
-Plan 5.2, steps 2 and 3 (P6). Source: reports/p6_freeze_types.json, grid_test.origin.
+Plan 5.2, steps 2 to 4 (P6). Source: reports/p6_freeze_types.json, grid_test and court_test.
 
-| Learn on, then test on | OFAC | none of the four lists | other list | all |
+| Learn on an origin, then test on | OFAC | none of the four lists | other list | all |
 |---|---|---|---|---|
 | OFAC (44 wallets) | 0.846 | 0.921 | 0.895 | 0.918 |
 | none of the four lists (1,827 wallets) | 0.902 | 0.971 | 0.977 | 0.969 |
 | other list (137 wallets) | 0.854 | 0.922 | 0.955 | 0.920 |
 | all (2,008 wallets) | 0.904 | 0.971 | 0.980 | 0.970 |
 
-AUROC of later-frozen wallets of each origin against Set B, at 7 days.
+Learn on one outcome, then test on another:
+
+| Learn on an outcome, then test on | destroyed | released | still frozen | all |
+|---|---|---|---|---|
+| destroyed (409 wallets) | 0.978 | 0.958 | 0.967 | 0.966 |
+| released (167 wallets) | 0.965 | 0.930 | 0.955 | 0.951 |
+| still frozen (1,432 wallets) | 0.978 | 0.961 | 0.968 | 0.967 |
+| all (2,008 wallets) | 0.979 | 0.963 | 0.970 | 0.970 |
+
+Leave one out: each type is left out of learning, and the model is tested on it and on all types:
+
+| Type left out | Later-frozen wallets learned on without it | AUROC on it: learned without it | AUROC on it: learned on all | AUROC on all: learned without it | AUROC on all: learned on all |
+|---|---|---|---|---|---|
+| origin: OFAC | 1,964 | 0.900 | 0.904 | 0.969 | 0.970 |
+| origin: none of the four lists | 181 | 0.925 | 0.971 | 0.924 | 0.970 |
+| origin: other list | 1,871 | 0.978 | 0.980 | 0.969 | 0.970 |
+| outcome: destroyed | 1,599 | 0.978 | 0.979 | 0.968 | 0.970 |
+| outcome: released | 1,841 | 0.964 | 0.963 | 0.969 | 0.970 |
+| outcome: still frozen | 576 | 0.967 | 0.970 | 0.966 | 0.970 |
+
+Each AUROC is at 7 days before the vote: the later-frozen wallets of a type against Set A, the population sample, weighted to the network's real mix. Set B is not used here.
+
+Court-label test (plan 5.2, step 4): of the 640 wallets named in the Taiwanese court labels, 317 have a real transfer in the main pull; 201 were active on or after 1 July 2024, and 129 were first seen on or after it. 3 of them survive cleaning and matching in the Test months, scored on 3 wallet-months against 3 matched comparison rows: fewer than the 150 the plan asks, so the test is a description with no claim, and its AUROC is not reported.
 
 Figure: `reports/figures/type_grid.png`.
 
