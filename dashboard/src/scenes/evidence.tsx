@@ -201,8 +201,12 @@ export function S9Evidence({ def, variant }: SceneProps) {
   useEffect(() => {
     if (day >= 0) setPlaying(false);
   }, [day]);
+  // Every wallet drawn is in view on every date, so the count runs over all of them, not only
+  // over those frozen at some point.
   const frozen = data.nodes.filter((n) => frozenBy(n, day)).length;
-  const total = data.nodes.filter((n) => n.frozenDay !== null).length;
+  const total = data.nodes.length;
+  // The read-only API marks no exchanges; the legend names a role only when the graph has it.
+  const exchanges = data.nodes.some((n) => n.role === "exchange");
   const webgl = quality !== "off" && webglAvailable();
   return (
     <Scene
@@ -267,17 +271,33 @@ export function S9Evidence({ def, variant }: SceneProps) {
               Tether froze.
             </p>
           )}
+          {/* The key takes its colours from the palette the graph is drawn with. */}
           <ul className="grid gap-2 text-sm">
             <li className="flex items-center gap-2">
-              <span className="size-3 rounded-full bg-freeze" aria-hidden="true" /> Frozen by this
-              date
+              <span
+                className="size-3 rounded-full"
+                style={{ background: PALETTE.ice }}
+                aria-hidden="true"
+              />
+              Frozen by this date
             </li>
+            {exchanges && (
+              <li className="flex items-center gap-2">
+                <span
+                  className="size-3 rounded-full"
+                  style={{ background: PALETTE.mist }}
+                  aria-hidden="true"
+                />
+                Exchange-labelled service
+              </li>
+            )}
             <li className="flex items-center gap-2">
-              <span className="size-3 rounded-full bg-mist" aria-hidden="true" /> Exchange-labelled
-              service
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="size-3 rounded-full bg-steel" aria-hidden="true" /> Counterparty
+              <span
+                className="size-3 rounded-full"
+                style={{ background: PALETTE.slate }}
+                aria-hidden="true"
+              />
+              Not frozen by this date
             </li>
           </ul>
           <p className="text-xs text-mist">

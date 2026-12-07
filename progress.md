@@ -309,6 +309,14 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 
 ## 10. Session log (newest first)
 
+### 7 December 2026, morning (07:20 UTC) · Gagandeep's laptop · Claude Code session · GS6, part 1: scene 9's count and key
+
+- **Asked:** list GS, the next item (GS6). The session stopped early: its usage limit was reached. GS6 stays In progress.
+- **Done:** scene 9 (`dashboard/src/scenes/evidence.tsx`). The count under the slider now runs over every wallet drawn; it counted only the wallets frozen at some point, while its sentence says "wallets in view". The key takes its colours from the same palette values the graph is drawn with; it used separate colour classes, so a match was not guaranteed. "Exchange-labelled service" shows only when the graph has such a wallet (the read-only API marks none). The slate entry reads "Not frozen by this date".
+- **Checks:** `pnpm lint`, `pnpm test` (30 passed) and `pnpm build` pass. Not yet looked at in a browser.
+- **Left in GS6:** scenes 1 and 2 (`live.tsx`) and scene 3 (in Prem's `results.tsx`: touch only `S3VoteWindow` and `VoteTimeline`); clear loading, empty and error states (today the sample shows in all three); a test for the count; screenshots at 1920×1080 and 1366×768. The browser pane runs at about 2 frames a second on this laptop, so take them with Playwright headless and reduced motion, as `e2e/dashboard.spec.ts` does.
+- **Next:** finish GS6.
+
 ### 7 December 2026, morning (07:15 UTC) · Gagandeep's laptop · Claude Code session · GS5: the report pack's last tables
 
 - **Asked:** list GS, the next item.
