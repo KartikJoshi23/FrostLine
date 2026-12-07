@@ -1,10 +1,11 @@
 // Shared parts: frosted glass, the scene frame, numbers that show their exact value and source on
 // hover (plan 7.3.3), the standard sentence (10.2) and the sample-data badge.
 
-import { CircleDashed, Info } from "lucide-react";
+import { CircleAlert, CircleDashed, Info } from "lucide-react";
 import { animate, motion } from "motion/react";
 import { Tooltip } from "radix-ui";
 import {
+  Component,
   type PointerEvent,
   type ReactNode,
   type RefObject,
@@ -103,6 +104,23 @@ export function Num({
   );
 }
 
+/** In the place of a number a result does not have: a dash on screen, the reason in words on hover
+ * and for screen readers. */
+export function NoValue({
+  className = "",
+  why = "Not in this result",
+}: {
+  className?: string;
+  why?: string;
+}) {
+  return (
+    <span className={`text-mist ${className}`} title={why}>
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">{why}</span>
+    </span>
+  );
+}
+
 /** The pixel size of an element, kept up to date, so charts draw at their real size. */
 export function useSize<T extends HTMLElement>(): [RefObject<T | null>, { w: number; h: number }] {
   const ref = useRef<T>(null);
@@ -192,6 +210,39 @@ export function Scene({
       )}
     </section>
   );
+}
+
+/** Holds one scene's failure inside its own frame: a scene that cannot draw (an answer in a shape
+ * it does not expect, say) says so, and the other scenes, the scene buttons and the status bar
+ * keep working, where an error would otherwise blank the whole page mid-presentation. */
+export class SceneBoundary extends Component<
+  { def: SceneDef; variant: Variant; children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error(`Scene ${this.props.def.id} could not be drawn:`, error);
+  }
+
+  render() {
+    const { error } = this.state;
+    if (!error) return this.props.children;
+    return (
+      <Scene def={this.props.def} variant={this.props.variant}>
+        <p role="alert" className="flex max-w-3xl items-start gap-2 text-sm text-mist">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span>
+            This scene could not be drawn ({error.message}). The other scenes are not affected.
+          </span>
+        </p>
+      </Scene>
+    );
+  }
 }
 
 /** A labelled figure: icon and word as well as colour (plan 7.3.3). */

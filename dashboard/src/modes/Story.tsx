@@ -7,6 +7,7 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import gsap from "gsap";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
+import { SceneBoundary } from "../components/ui";
 import { useReducedMotion } from "../lib/motion";
 import { SCENES } from "../scenes";
 import { Backdrop } from "../webgl/Backdrop";
@@ -80,7 +81,9 @@ export function Story() {
     <>
       <Backdrop scene={scene} river={scene <= 2} />
       <main ref={layer} key={def.id} className="story-layer">
-        <def.Component def={def} variant="story" />
+        <SceneBoundary def={def} variant="story">
+          <def.Component def={def} variant="story" />
+        </SceneBoundary>
       </main>
       <nav className="story-nav" aria-label="Scenes">
         <button

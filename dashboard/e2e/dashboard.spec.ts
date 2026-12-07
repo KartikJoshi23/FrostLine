@@ -296,6 +296,14 @@ test.describe("with results ready", () => {
     });
   }
 
+  test("scene 8 writes its dates one way and shows a day without a list", async ({ page }) => {
+    const errors = await open(page, "/?scene=8", "off", MADE_UP);
+    await expect(page.getByRole("row", { name: /^5 Dec 2026 00:00 UTC 08:00 UTC/ })).toBeVisible();
+    await expect(page.getByRole("row", { name: "6 Dec 2026 No list" })).toBeVisible();
+    await expect(page.getByText("On our sealed list since 5 Dec 2026")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("the system health reads the lock, the model, the checks and the last run", async ({
     page,
   }) => {
@@ -325,6 +333,17 @@ test("the arrow keys and a clicker's page keys move between scenes", async ({ pa
   await expect(page).toHaveURL(/scene=10/);
   await page.keyboard.press("Home");
   await expect(page).toHaveURL(/scene=1/);
+});
+
+test("a scene that cannot draw says so, and the others keep working", async ({ page }) => {
+  // A trial answer in an older shape, without the days that have no list (PK4).
+  const { daysWithoutList: _, ...older } = NO_TRIAL;
+  const errors = await open(page, "/?scene=8", "off", { trial: older });
+  await expect(page.getByRole("alert")).toContainText("This scene could not be drawn");
+  await expect(page.getByText("Scene 8 of 10")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("Scene 9 of 10")).toBeVisible();
+  expect(errors.some((e) => e.includes("Scene 8 could not be drawn"))).toBe(true);
 });
 
 test.describe("with WebGL and motion", () => {

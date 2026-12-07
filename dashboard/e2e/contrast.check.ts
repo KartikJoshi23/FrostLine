@@ -98,6 +98,7 @@ function answer(url: string): unknown {
       kind: "verdict pending",
       label: "so far",
       lists: [],
+      daysWithoutList: [],
       funnel: null,
       heldOut: null,
       reveals: [],

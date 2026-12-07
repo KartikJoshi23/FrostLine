@@ -7,11 +7,11 @@
 
 import { CircleCheck, CircleDashed, CircleX, KeyRound, Lock, Snowflake } from "lucide-react";
 import { motion } from "motion/react";
-import { Glass, Num, Scene } from "../components/ui";
+import { Glass, NoValue, Num, Scene } from "../components/ui";
 import { CHECKS, VERDICTS } from "../data/facts";
 import { trialDays, useTrial, useVerdict } from "../data/results";
 import type { Schemas } from "../lib/api";
-import { fmtInt, utcDate } from "../lib/format";
+import { fmt1, fmtDay, fmtInt, fmtTimeOn, shortSha } from "../lib/format";
 import { useReducedMotion } from "../lib/motion";
 import { type RevealEvent, useLive } from "../store/live";
 import type { SceneProps } from "./types";
@@ -107,9 +107,9 @@ function revealsOf(live: RevealEvent[], stored: Schemas["Reveal"][]): Shown[] {
 
 function Count({ n }: { n: number | null }) {
   return n === null ? (
-    <span className="text-mist">–</span>
+    <NoValue why="Not counted yet" />
   ) : (
-    <Num value={n} source={TRIAL_SOURCE} />
+    <Num value={n} text={fmtInt(n)} source={TRIAL_SOURCE} />
   );
 }
 
@@ -132,20 +132,46 @@ export function S8Sealed({ def, variant }: SceneProps) {
       }
     >
       {/* min-w-0 on both columns: the list table scrolls inside its own panel when the scene is
-          narrower than the table (console mode), instead of widening the grid past its panel. */}
+          narrower than the table (console mode), instead of widening the grid past its panel.
+          The reveals stand under the capsule, so the table keeps the height for its rows (ten
+          days by 14 December) on a short screen; the capsule gives way to them first. */}
       <div className="grid h-full min-h-0 gap-5 @4xl:grid-cols-[0.8fr_2fr]">
-        <Glass className="flex min-w-0 flex-col items-center justify-center gap-3 p-5" lift={false}>
-          <Capsule sealed={Boolean(latest)} />
-          <p className="flex items-center gap-2 text-sm text-mist">
-            <Lock aria-hidden="true" className="size-4" />
-            {latest ? `Latest list: ${latest.listDate}` : "No lists yet"}
-          </p>
-          {latest && <p className="text-xs text-mist">Trial status: {trial.kind}</p>}
-        </Glass>
+        <div className="flex min-h-0 min-w-0 flex-col gap-5">
+          <Glass
+            className="flex min-h-48 flex-1 flex-col items-center justify-center gap-3 p-5"
+            lift={false}
+          >
+            <Capsule sealed={Boolean(latest)} />
+            <p className="flex items-center gap-2 text-sm text-mist">
+              <Lock aria-hidden="true" className="size-4" />
+              {latest ? `Latest list: ${fmtDay(latest.listDate)}` : "No lists yet"}
+            </p>
+            {latest && <p className="text-xs text-mist">Trial status: {trial.kind}</p>}
+          </Glass>
+          {reveals.length > 0 && (
+            <Glass className="min-h-0 overflow-auto p-5" lift={false} delay={0.18}>
+              <h3 className="flex items-center gap-2 font-display text-xl">
+                <Snowflake aria-hidden="true" className="size-4 text-freeze" /> Revealed after a
+                freeze
+              </h3>
+              <ul className="mt-2 grid gap-2">
+                {reveals.map((r) => (
+                  <li key={`${r.wallet}-${r.listDate}`} className="text-sm">
+                    <span className="break-all font-mono text-snow">{r.wallet}</span>
+                    <span className="block text-mist">
+                      On our sealed list since {fmtDay(r.listDate)} · root {shortSha(r.root)}
+                      {r.frozenUtc ? ` · frozen ${fmtDay(r.frozenUtc)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Glass>
+          )}
+        </div>
         <div className="flex min-h-0 min-w-0 flex-col gap-5">
           {/* One row a day from the lock, so the table may outgrow a short screen: it shrinks
               and scrolls inside its panel, and the panels below keep their size. */}
-          <Glass className="min-h-0 overflow-auto p-4" lift={false} delay={0.06}>
+          <Glass className="min-h-0 overflow-auto p-5" lift={false} delay={0.06}>
             {/* Rows of roots and dates need the width (they scroll); the empty table does not. */}
             <table
               className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[46rem]" : ""}`}
@@ -160,25 +186,44 @@ export function S8Sealed({ def, variant }: SceneProps) {
                 </tr>
               </thead>
               <tbody>
+                {/* Times on the list's own date are written without the date. */}
                 {days.map(({ date, list: l }) =>
                   l ? (
-                    <tr key={date} className="border-t border-white/5 font-mono">
-                      <td className="py-1.5">{l.listDate}</td>
-                      <td>{l.cutoff}</td>
-                      <td>{l.sealUtc ?? "waiting for Bitcoin"}</td>
-                      <td>{l.root.slice(0, 12)}…</td>
-                      <td>{l.bitcoinBlock === null ? "–" : fmtInt(l.bitcoinBlock)}</td>
-                      <td>{l.daysElapsed ?? "–"}</td>
-                      <td>
+                    <tr key={date} className="border-t border-white/5">
+                      <td className="py-1.5 pr-3">{fmtDay(l.listDate)}</td>
+                      <td className="pr-3 font-mono">{fmtTimeOn(l.listDate, l.cutoff)}</td>
+                      <td className="pr-3 font-mono">
+                        {l.sealUtc ? (
+                          fmtTimeOn(l.listDate, l.sealUtc)
+                        ) : (
+                          <span className="font-sans text-mist">Waiting for Bitcoin</span>
+                        )}
+                      </td>
+                      <td className="pr-3 font-mono">{shortSha(l.root)}</td>
+                      <td className="pr-3 font-mono">
+                        {l.bitcoinBlock === null ? (
+                          <NoValue why="Waiting for Bitcoin" />
+                        ) : (
+                          fmtInt(l.bitcoinBlock)
+                        )}
+                      </td>
+                      <td className="pr-3 font-mono">
+                        {l.daysElapsed === null ? (
+                          <NoValue why="Not counted yet" />
+                        ) : (
+                          fmt1(l.daysElapsed)
+                        )}
+                      </td>
+                      <td className="pr-3 font-mono">
                         <Count n={l.hitsSoFar} />
                       </td>
-                      <td>
+                      <td className="font-mono">
                         <Count n={l.earlyHitsSoFar} />
                       </td>
                     </tr>
                   ) : (
                     <tr key={date} className="border-t border-white/5">
-                      <td className="py-1.5 font-mono">{date}</td>
+                      <td className="py-1.5 pr-3">{fmtDay(date)}</td>
                       <td colSpan={cols.length - 1} className="text-mist">
                         No list
                       </td>
@@ -202,8 +247,8 @@ export function S8Sealed({ def, variant }: SceneProps) {
             )}
           </Glass>
           <div className="grid shrink-0 gap-5 @2xl:grid-cols-2">
-            <Glass className="p-4" lift={false} delay={0.1}>
-              <h3 className="flex items-center gap-2 font-display text-lg">
+            <Glass className="p-5" lift={false} delay={0.1}>
+              <h3 className="flex items-center gap-2 font-display text-xl">
                 <KeyRound aria-hidden="true" className="size-4 text-mist" /> The held-out check
               </h3>
               <p className="mt-2 text-sm text-mist">
@@ -211,10 +256,11 @@ export function S8Sealed({ def, variant }: SceneProps) {
                   "Not run yet. The days from 1 November to the lock are scored once, after the lock, in the same daily rhythm."}
               </p>
             </Glass>
-            <Glass className="p-4" lift={false} delay={0.14}>
-              <h3 className="font-display text-lg">The latest run, as counts only</h3>
+            <Glass className="p-5" lift={false} delay={0.14}>
+              <h3 className="font-display text-xl">The latest run, as counts only</h3>
               {trial.funnel ? (
-                <ol className="mt-2 grid grid-cols-4 gap-2 text-center text-sm">
+                // Each count as wide as it needs: a day's active wallets run to millions.
+                <ol className="mt-2 flex justify-between gap-3 text-center text-sm">
                   {(
                     [
                       ["Active", trial.funnel.active],
@@ -225,7 +271,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
                   ).map(([label, n]) => (
                     <li key={label}>
                       {n === null ? (
-                        <span className="font-mono text-xl text-mist">–</span>
+                        <NoValue className="font-mono text-xl" why="Not counted in this run" />
                       ) : (
                         <Num
                           value={n}
@@ -245,25 +291,6 @@ export function S8Sealed({ def, variant }: SceneProps) {
               )}
             </Glass>
           </div>
-          {reveals.length > 0 && (
-            <Glass className="shrink-0 p-4" lift={false}>
-              <h3 className="flex items-center gap-2 font-display text-lg">
-                <Snowflake aria-hidden="true" className="size-4 text-freeze" /> Revealed after a
-                freeze
-              </h3>
-              <ul className="mt-2 grid gap-2">
-                {reveals.map((r) => (
-                  <li key={`${r.wallet}-${r.listDate}`} className="text-sm">
-                    <span className="break-all font-mono text-snow">{r.wallet}</span>
-                    <span className="block text-mist">
-                      On our sealed list since {r.listDate} · root {r.root.slice(0, 12)}…
-                      {r.frozenUtc ? ` · frozen ${utcDate(Date.parse(r.frozenUtc))}` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Glass>
-          )}
         </div>
       </div>
     </Scene>
@@ -319,7 +346,7 @@ export function S10Verdict({ def, variant }: SceneProps) {
           {CHECKS.map((c, i) => (
             <motion.li
               key={c.n}
-              className="glass flex flex-col gap-2 p-4"
+              className="glass flex flex-col gap-2 p-5"
               initial={slow ? { opacity: 0, y: 10 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: slow ? 0.6 + i * 1.1 : 0, duration: slow ? 1.2 : 0 }}
@@ -346,13 +373,15 @@ export function S10Verdict({ def, variant }: SceneProps) {
             Read from the top; the verdict is the earliest row that fits. Precision measured this
             way is a lower bound.
           </p>
-          <ol className="mt-3 grid gap-1.5">
+          {/* Each row has room inside its ring; the list's margin keeps the text in line with
+              the paragraph above. */}
+          <ol className="-mx-2 mt-3 grid gap-0.5">
             {VERDICTS.map((v) => {
               const lit = v.sentence === verdict?.sentence;
               return (
                 <li
                   key={v.sentence}
-                  className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 rounded-md text-sm ${lit ? "bg-freeze/10 ring-1 ring-freeze/40" : ""}`}
+                  className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 rounded-md px-2 py-1 text-sm ${lit ? "bg-freeze/10 ring-1 ring-freeze/40" : ""}`}
                   aria-current={lit ? "true" : undefined}
                 >
                   <span className="text-mist">{v.when}</span>

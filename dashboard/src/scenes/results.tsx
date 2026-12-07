@@ -9,8 +9,8 @@ import { area, curveMonotoneX, line, scaleLinear, scalePoint } from "d3";
 import gsap from "gsap";
 import { CircleCheck, CircleX, Pause, Play, Snowflake, Vote } from "lucide-react";
 import { Slider, ToggleGroup } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
-import { Glass, Num, SampleBadge, Scene, useRolling, useSize } from "../components/ui";
+import { useEffect, useId, useRef, useState } from "react";
+import { Glass, NoValue, Num, SampleBadge, Scene, useRolling, useSize } from "../components/ui";
 import { VOTE_WINDOW } from "../data/facts";
 import {
   useFraming,
@@ -34,7 +34,7 @@ import {
   VIEWS,
   type WarningsAMonth,
 } from "../data/sample";
-import { fmt2, fmtInt, fmtPct } from "../lib/format";
+import { fmt1, fmt2, fmtInt, fmtInterval, fmtPct, fmtScore } from "../lib/format";
 import { useReducedMotion } from "../lib/motion";
 import type { SceneProps } from "./types";
 
@@ -330,7 +330,7 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
                   textAnchor="end"
                   className="fill-mist font-mono text-[11px]"
                 >
-                  {v.toFixed(1)}
+                  {fmt1(v)}
                 </text>
               </g>
             ))}
@@ -565,37 +565,45 @@ export function S4FrostLine({ def, variant }: SceneProps) {
     >
       <div className={`grid h-full min-h-0 gap-5 ${story ? "grid-rows-[1.1fr_1fr]" : ""}`}>
         <div className="grid min-h-0 gap-5 @4xl:grid-cols-[1.6fr_1fr]">
-          <Glass className="flex min-h-0 flex-col p-4" lift={false}>
+          <Glass className="flex min-h-0 flex-col p-5" lift={false}>
             <PanelBadge scene={scene} sample={leads.sample} />
             <LeadTimeChart rows={leads.data} />
           </Glass>
-          <Glass className="flex flex-col justify-center gap-4 p-5" lift={false} delay={0.08}>
+          <Glass className="flex min-h-0 flex-col gap-3 p-5" lift={false} delay={0.08}>
             <PanelBadge scene={scene} sample={counts.sample} />
-            <p className="text-sm text-mist">Per 1,000 warnings, at 1,000 warnings a month</p>
-            {[
-              { label: "Right", v: c?.right ?? null, tone: "text-freeze", icon: CircleCheck },
-              { label: "Early", v: c?.early ?? null, tone: "text-freeze", icon: Snowflake },
-              { label: "Wrong", v: c?.wrong ?? null, tone: "text-mist", icon: CircleX },
-            ].map(({ label, v, tone, icon: Icon }) => (
-              <div key={label} className="flex items-baseline justify-between gap-3">
-                <span className="flex items-center gap-2 text-snow">
-                  <Icon aria-hidden="true" className={`size-4 ${tone}`} /> {label}
-                </span>
-                {v ? (
-                  <Num
-                    value={v.mid}
-                    text={fmtInt(v.mid)}
-                    source={sourceOf(counts.sample)}
-                    className={`font-mono text-3xl ${tone}`}
-                  />
-                ) : (
-                  <span className="font-mono text-3xl text-mist">–</span>
-                )}
-              </div>
-            ))}
+            <div>
+              <h3 className="font-display text-xl">Per 1,000 warnings</h3>
+              <p className="text-xs text-mist">With the line set for 1,000 warnings a month</p>
+            </div>
+            {/* The three counts stand in the middle of the panel, larger on a tall screen. */}
+            <dl className="flex flex-1 flex-col justify-center gap-3 tall:gap-5">
+              {[
+                { label: "Right", v: c?.right ?? null, tone: "text-freeze", icon: CircleCheck },
+                { label: "Early", v: c?.early ?? null, tone: "text-freeze", icon: Snowflake },
+                { label: "Wrong", v: c?.wrong ?? null, tone: "text-mist", icon: CircleX },
+              ].map(({ label, v, tone, icon: Icon }) => (
+                <div key={label} className="flex items-baseline justify-between gap-3">
+                  <dt className="flex items-center gap-2 text-snow">
+                    <Icon aria-hidden="true" className={`size-4 ${tone}`} /> {label}
+                  </dt>
+                  <dd>
+                    {v ? (
+                      <Num
+                        value={v.mid}
+                        text={fmtInt(v.mid)}
+                        source={sourceOf(counts.sample)}
+                        className={`font-mono text-3xl ${story ? "tall:text-5xl" : ""} ${tone}`}
+                      />
+                    ) : (
+                      <NoValue className={`font-mono text-3xl ${story ? "tall:text-5xl" : ""}`} />
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Glass>
         </div>
-        <Glass className="flex min-h-0 flex-col p-4" lift={false} delay={0.12}>
+        <Glass className="flex min-h-0 flex-col p-5" lift={false} delay={0.12}>
           <PanelBadge scene={scene} sample={replay.sample} />
           <Replay data={replay.data} autoplay={story && !still} />
         </Glass>
@@ -606,25 +614,34 @@ export function S4FrostLine({ def, variant }: SceneProps) {
 
 // --- Scene 5: the honest count -----------------------------------------------------------------
 
-/** The ribbon's range, widened in steps of 100 when a value falls outside it. */
-function widen(v: Interval, [a, b]: [number, number]): [number, number] {
-  const lo = Math.min(a, Math.floor((v.lo ?? v.mid) / 100) * 100);
-  const hi = Math.max(b, Math.ceil((v.hi ?? v.mid) / 100) * 100);
-  return [lo, hi];
+const REACH = [10, 20, 50, 100, 200, 500, 1000];
+
+/** The ribbons' scale: the smallest of these reaches that holds every value, so an interval of a
+ * few per 1,000 is drawn wide enough to see. Right and Early share it, from 0; Wrong mirrors it,
+ * up to 1,000. Each ribbon writes its scale's two ends. */
+function reachOf(n: number): number {
+  return REACH.find((r) => n <= r) ?? 1000;
+}
+
+/** A count's 95% interval in words, or why there is none. */
+function intervalText(v: Interval, write: (n: number) => string): string {
+  return v.lo !== null && v.hi !== null
+    ? fmtInterval(v.lo, v.hi, write)
+    : "No interval in this result";
 }
 
 function Ribbon({ v, domain, tone }: { v: Interval; domain: [number, number]; tone: string }) {
   const x = scaleLinear().domain(domain).range([8, 292]).clamp(true);
-  const id = `soft-${domain[0]}-${tone.replace(/[^a-z]/g, "")}`;
+  const id = useId();
   const band = v.lo !== null && v.hi !== null ? { lo: x(v.lo), hi: x(v.hi) } : null;
   return (
     <svg
       viewBox="0 0 300 40"
       className="w-full"
       role="img"
-      aria-label={band ? `95% band from ${v.lo} to ${v.hi}` : `${v.mid}; no band in this result`}
+      aria-label={`${fmtInt(v.mid)}: ${intervalText(v, fmtInt)}, on a scale from ${fmtInt(domain[0])} to ${fmtInt(domain[1])}`}
     >
-      <title>{band ? "95% band" : "No band"}</title>
+      <title>{intervalText(v, fmtInt)}</title>
       <defs>
         <filter id={id} x="-20%" y="-200%" width="140%" height="500%">
           <feGaussianBlur stdDeviation="4" />
@@ -656,10 +673,10 @@ function Ribbon({ v, domain, tone }: { v: Interval; domain: [number, number]; to
       )}
       <line x1={x(v.mid)} x2={x(v.mid)} y1={9} y2={31} stroke="var(--color-snow)" strokeWidth="2" />
       <text x={8} y={39} className="fill-mist font-mono text-[9px]">
-        {domain[0]}
+        {fmtInt(domain[0])}
       </text>
       <text x={292} y={39} textAnchor="end" className="fill-mist font-mono text-[9px]">
-        {domain[1]}
+        {fmtInt(domain[1])}
       </text>
     </svg>
   );
@@ -701,17 +718,14 @@ function CountCard({
             source={source}
             className={`self-start font-mono text-6xl ${tone}`}
           />
-          <Ribbon v={v} domain={widen(v, domain)} tone={colour} />
+          <Ribbon v={v} domain={domain} tone={colour} />
           <p className="text-sm text-mist">
-            {v.lo !== null && v.hi !== null
-              ? `95% band ${fmtInt(v.lo)} to ${fmtInt(v.hi)}.`
-              : "No band in this result."}{" "}
-            {note}
+            {intervalText(v, fmtInt)}. {note}
           </p>
         </>
       ) : (
         <>
-          <span className="self-start font-mono text-6xl text-mist">–</span>
+          <NoValue className="self-start font-mono text-6xl" />
           <p className="text-sm text-mist">Not in this result. {note}</p>
         </>
       )}
@@ -728,6 +742,9 @@ export function S5HonestCount({ def, variant }: SceneProps) {
   const view = views.includes(picked) ? picked : (views.at(-1) ?? 1000);
   const c = data[viewKey(view)];
   const source = sourceOf(sample);
+  const top = (v: Interval | null | undefined) => (v ? (v.hi ?? v.mid) : 0);
+  const reach = reachOf(Math.max(top(c?.right), top(c?.early)));
+  const wrongReach = reachOf(c?.wrong ? 1000 - (c.wrong.lo ?? c.wrong.mid) : 0);
   return (
     <Scene
       def={def}
@@ -764,7 +781,7 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             tone="text-freeze"
             colour="var(--color-freeze)"
             v={c?.right ?? null}
-            domain={[0, 200]}
+            domain={[0, reach]}
             delay={0}
             source={source}
             note="Voted on within 30 days of the warning."
@@ -776,7 +793,7 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             tone="text-freeze"
             colour="var(--color-freeze)"
             v={c?.early ?? null}
-            domain={[0, 200]}
+            domain={[0, reach]}
             delay={0.08}
             source={source}
             note="Right, and at least 7 days before the vote."
@@ -788,7 +805,7 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             tone="text-mist"
             colour="var(--color-mist)"
             v={c?.wrong ?? null}
-            domain={[800, 1000]}
+            domain={[1000 - wrongReach, 1000]}
             delay={0.16}
             source={source}
             note="No vote within 30 days."
@@ -950,7 +967,10 @@ export function S6FairClear({ def, variant }: SceneProps) {
               {sets.data.map((s) => {
                 const a = s.auroc;
                 return (
-                  <li key={s.key} className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3">
+                  <li
+                    key={s.key}
+                    className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-x-3 gap-y-0.5"
+                  >
                     <span className="text-sm text-snow">{s.name}</span>
                     <span className="relative h-2 rounded-full bg-white/5">
                       {a && a.lo !== null && a.hi !== null && (
@@ -974,8 +994,11 @@ export function S6FairClear({ def, variant }: SceneProps) {
                         className="justify-self-end font-mono text-snow"
                       />
                     ) : (
-                      <span className="justify-self-end font-mono text-mist">–</span>
+                      <NoValue className="justify-self-end font-mono" />
                     )}
+                    <span className="col-start-2 col-end-4 text-xs text-mist">
+                      {a ? intervalText(a, fmt2) : "Not in this result"}
+                    </span>
                   </li>
                 );
               })}
@@ -1016,7 +1039,7 @@ export function S6FairClear({ def, variant }: SceneProps) {
                           }}
                         >
                           {v === null ? (
-                            <span className="text-mist">–</span>
+                            <NoValue />
                           ) : (
                             <Num value={v} text={fmt2(v)} source={sourceOf(grid.sample)} />
                           )}
@@ -1148,9 +1171,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
   const verdict =
     final === null
       ? "The meter is not in this result."
-      : final >= line
-        ? "above this version's warning line"
-        : "below this version's warning line";
+      : `${final >= line ? "Above" : "Below"} this version's warning line, ${fmtScore(line)}`;
   return (
     <Scene
       def={def}
@@ -1180,7 +1201,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
           ))}
         </ToggleGroup.Root>
         <div className="grid min-h-0 flex-1 gap-5 @4xl:grid-cols-[1.3fr_0.55fr_1fr]">
-          <Glass className="flex min-h-0 flex-col p-4" lift={false}>
+          <Glass className="flex min-h-0 flex-col p-5" lift={false}>
             <div className="min-h-32 flex-1">
               <Sparks shield={version !== "Full"} />
             </div>
@@ -1192,15 +1213,19 @@ export function S7Tricked({ def, variant }: SceneProps) {
                   : "Owner-only: only records the wallet signed itself count."}
             </p>
           </Glass>
-          <Glass className="flex flex-col items-center gap-3 p-4" lift={false} delay={0.08}>
+          <Glass
+            className="flex flex-col items-center justify-center gap-3 p-5"
+            lift={false}
+            delay={0.08}
+          >
             <p className="text-center text-sm text-mist">
               Median resemblance after {payments} planted payments of 10 USDT
             </p>
             <div
-              className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5 short:h-40"
+              className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5 short:h-40 tall:h-72"
               role="img"
               aria-label={
-                final === null ? verdict : `Median resemblance ${fmt2(final)}, ${verdict}`
+                final === null ? verdict : `Median resemblance ${fmtScore(final)}: ${verdict}`
               }
             >
               <div
@@ -1213,55 +1238,60 @@ export function S7Tricked({ def, variant }: SceneProps) {
               />
             </div>
             {final === null ? (
-              <span className="font-mono text-3xl text-mist">–</span>
+              <NoValue className="font-mono text-3xl" />
             ) : (
               <Num
                 value={final}
-                text={fmt2(final)}
+                text={fmtScore(final)}
                 source={source}
                 className="font-mono text-3xl text-snow"
               />
             )}
             <p className="text-center text-xs text-mist">{verdict}</p>
           </Glass>
-          <Glass className="flex flex-col gap-3 p-4" lift={false} delay={0.12}>
+          <Glass className="flex flex-col gap-3 p-5" lift={false} delay={0.12}>
             <h3 className="font-display text-xl">Cost to push one over the line</h3>
-            <ul className="grid gap-2">
-              {BUDGETS.map((b, i) => {
-                const share = framed[i] ?? null;
-                return (
-                  <li
-                    key={b}
-                    className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-sm"
-                  >
-                    <span className="text-mist">{b}</span>
-                    <span className="h-1.5 overflow-hidden rounded-full bg-white/5">
-                      <span
-                        className="block h-full rounded-full bg-warning/70 transition-[width] duration-700"
-                        style={{ width: `${(share ?? 0) * 100}%` }}
-                      />
-                    </span>
-                    {share === null ? (
-                      <span className="justify-self-end font-mono text-mist">–</span>
-                    ) : (
-                      <Num
-                        value={share}
-                        text={fmtPct(share)}
-                        source={source}
-                        className="justify-self-end font-mono text-snow"
-                      />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="text-sm text-mist">
-              Share of comparison wallets below the line pushed over it, by budget. Median cost:{" "}
-              <span className="font-mono text-snow">
-                {cost === null ? "not reached with 10,000 USDT" : `${fmtInt(cost)} USDT`}
-              </span>
-              .
-            </p>
+            {/* The bars stand in the middle of the panel, wider apart on a tall screen. */}
+            <div className="flex flex-1 flex-col justify-center gap-3">
+              <ul className="grid gap-2 tall:gap-3">
+                {BUDGETS.map((b, i) => {
+                  const share = framed[i] ?? null;
+                  return (
+                    <li
+                      key={b}
+                      className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-sm"
+                    >
+                      <span className="text-mist">{b}</span>
+                      <span className="h-1.5 overflow-hidden rounded-full bg-white/5">
+                        <span
+                          className="block h-full rounded-full bg-warning/70 transition-[width] duration-700"
+                          style={{ width: `${(share ?? 0) * 100}%` }}
+                        />
+                      </span>
+                      {share === null ? (
+                        <NoValue className="justify-self-end font-mono" />
+                      ) : (
+                        <Num
+                          value={share}
+                          text={fmtPct(share)}
+                          source={source}
+                          className="justify-self-end font-mono text-snow"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="text-sm text-mist">
+                Share of comparison wallets below the line pushed over it, by budget. Median cost:{" "}
+                {cost === null ? (
+                  <span className="text-snow">not reached with 10,000 USDT</span>
+                ) : (
+                  <span className="font-mono text-snow">{fmtInt(cost)} USDT</span>
+                )}
+                .
+              </p>
+            </div>
           </Glass>
         </div>
         <p className="text-sm text-mist">

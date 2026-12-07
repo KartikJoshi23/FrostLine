@@ -3,7 +3,7 @@
 
 import { ToggleGroup } from "radix-ui";
 import { useState } from "react";
-import { Glass } from "../components/ui";
+import { Glass, SceneBoundary } from "../components/ui";
 import { SCENES } from "../scenes";
 import type { Group } from "../scenes/types";
 import { SystemHealth } from "./SystemHealth";
@@ -58,7 +58,9 @@ export function Console() {
         </Glass>
         {shown.map((def) => (
           <Glass key={def.id} className={`p-5 ${SPAN[def.id] ?? "xl:col-span-6"}`} lift={false}>
-            <def.Component def={def} variant="console" />
+            <SceneBoundary def={def} variant="console">
+              <def.Component def={def} variant="console" />
+            </SceneBoundary>
           </Glass>
         ))}
       </div>

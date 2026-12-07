@@ -31,7 +31,7 @@ describe("scene 8's days (PK4)", () => {
     ]);
   });
 
-  it("has no rows before the first day is over", () => {
+  it("has no rows until a day since the lock is over", () => {
     expect(trialDays(EMPTY_TRIAL)).toEqual([]);
   });
 });

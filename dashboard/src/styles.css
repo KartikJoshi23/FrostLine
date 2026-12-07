@@ -36,6 +36,13 @@ html {
   color: var(--color-snow);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+  /* A panel that scrolls (scene 8's list table, console mode) shows a thin, faint scrollbar on
+     the glass instead of the system's. The colour is inherited; the width is not. */
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+
+* {
+  scrollbar-width: thin;
 }
 
 body {
@@ -234,6 +241,27 @@ body {
     background: linear-gradient(180deg, rgb(5 7 13 / 0.85), transparent);
   }
 
+  /* Console mode's page scrolls under the bar, so there the bar is solid and has an edge: no
+     panel's text shows through it (PK5). */
+  body:has(.console) .statusbar {
+    background: rgb(5 7 13 / 0.94);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08);
+  }
+
+  /* "Loading FrostLine…" (index.html) until the page draws, which waits for the API's answers
+     (main.tsx). It fades in only after half a second, so a quick answer never flashes it. */
+  .boot {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-mist);
+    opacity: 0;
+    animation: boot-in 0.3s ease 0.5s forwards;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
@@ -347,8 +375,10 @@ body {
     box-shadow: 0 0 0 4px rgb(255 255 255 / 0.1);
   }
 
-  /* Frost grows across a freeze card from its edges (7.3.2, scene 2). At most 14% ice, so the
-     card's grey lines keep 4.5 to 1 where the frost is thickest (PK2; it was 32%, 3 to 1). */
+  /* Frost grows across a freeze card from its edges (7.3.2, scene 2). At most 10% ice, so the
+     card's grey lines keep 4.5 to 1 where the frost is thickest, over the backdrop's brightest
+     frames too: at 14% (PK2; it was 32%, 3 to 1) one run of the contrast check found a freeze's
+     time at 4.42 to 1 (PK5). */
   .frost::after {
     content: "";
     position: absolute;
@@ -357,9 +387,9 @@ body {
     pointer-events: none;
     background: linear-gradient(
       135deg,
-      rgb(165 236 254 / 0.14),
+      rgb(165 236 254 / 0.1),
       rgb(238 243 255 / 0.03) 45%,
-      rgb(165 236 254 / 0.12)
+      rgb(165 236 254 / 0.09)
     );
     -webkit-mask: radial-gradient(
       farthest-side,
@@ -429,6 +459,11 @@ body {
     --frost: 0.6;
   }
 }
+@keyframes boot-in {
+  to {
+    opacity: 1;
+  }
+}
 @keyframes line-pulse {
   0%,
   100% {
@@ -483,6 +518,11 @@ body {
 
   .frost::after {
     --frost: 0.6;
+  }
+
+  /* No fade: the loading line is simply there until the page draws. */
+  .boot {
+    opacity: 1;
   }
 
   /* The sparks as a still image: strung out from the left towards the wallet or the shield. */
