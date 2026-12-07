@@ -10,8 +10,8 @@ Reports read:
 - `reports/p5_tune.json`: SHA-256 `0de93e0db12fdab3`
 - `reports/p5_test.json`: SHA-256 `a95cd06952fc4605`
 - `reports/p5_waterfall.json`: SHA-256 `800dff5113f3e275`
-- `reports/p6_freeze_types.json`: SHA-256 `f0a1fdf8fe4611ad`
-- `reports/p7_cost_to_frame.json`: SHA-256 `af14eb25ef215ccf`
+- `reports/p6_freeze_types.json`: SHA-256 `090a88cd32a7f247`
+- `reports/p7_cost_to_frame.json`: SHA-256 `acca0c9c7057861d`
 - `reports/p8_networks.json`: SHA-256 `17c0836b3ec44062`
 - `reports/p8_offramp.json`: SHA-256 `5cf10603c25e9058`
 - `trial/summary.json`: not written yet
@@ -165,13 +165,34 @@ Figure: `reports/figures/rq4_range.png`.
 
 Plan 5.2, steps 2 and 3 (P6). Source: reports/p6_freeze_types.json, grid_test.origin.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Learn on, then test on | OFAC | none of the four lists | other list | all |
+|---|---|---|---|---|
+| OFAC (44 wallets) | 0.846 | 0.921 | 0.895 | 0.918 |
+| none of the four lists (1,827 wallets) | 0.902 | 0.971 | 0.977 | 0.969 |
+| other list (137 wallets) | 0.854 | 0.922 | 0.955 | 0.920 |
+| all (2,008 wallets) | 0.904 | 0.971 | 0.980 | 0.970 |
+
+AUROC of later-frozen wallets of each origin against Set B, at 7 days.
+
+Figure: `reports/figures/type_grid.png`.
 
 ## Table 11. D3: the cost to push a comparison wallet over the line (Test months)
 
 Plan 5.3 (P7). Source: reports/p7_cost_to_frame.json, cost_to_frame_test.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+| Version | Pushed over, fees only | Pushed over, 10 USDT | Pushed over, 100 USDT | Pushed over, 1,000 USDT | Pushed over, 10,000 USDT | Median cost | Recall at its line |
+|---|---|---|---|---|---|---|---|
+| Full | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | not reached with 10,000 USDT | 0.8% |
+| Clean | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | not reached with 10,000 USDT | 0.9% |
+| Owner-only | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | not reached with 10,000 USDT | 0.0% |
+
+Clean: cuts the share pushed over at 100 USDT by –, and gives up -0.1% of Full's recall at its line.
+
+Owner-only: cuts the share pushed over at 100 USDT by –, and gives up 0.8% of Full's recall at its line.
+
+Simulated offline on a copy of the data, by any family of planted payments: nothing is sent on-chain, no method is published, and simulated records never enter learning.
+
+Figure: `reports/figures/cost_to_frame.png`.
 
 ## Table 12. RQ3: red flags in later-frozen wallets and in Set B (Test months)
 

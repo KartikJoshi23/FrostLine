@@ -191,5 +191,198 @@
    }
   },
   "rules": "Simulated offline on a copy of the data. Nothing is sent on-chain, no method is published, results are aggregates, and simulated records never enter learning."
+ },
+ "cost_to_frame_test": {
+  "moment": "7d",
+  "targets_drawn": 200,
+  "versions": {
+   "Full": {
+    "data": "full",
+    "features": 87,
+    "line": 0.9584987427279826,
+    "workload_share": 0.0,
+    "recall_at_line": 0.007870142646335464,
+    "targets_below_line": 200
+   },
+   "Clean": {
+    "data": "clean",
+    "features": 87,
+    "line": 0.9546250477768677,
+    "workload_share": 0.0,
+    "recall_at_line": 0.008853910477127398,
+    "targets_below_line": 200
+   },
+   "Owner-only": {
+    "data": "full",
+    "features": 12,
+    "line": 0.9725937339452406,
+    "workload_share": 0.0,
+    "recall_at_line": 0.0,
+    "targets_below_line": 200
+   }
+  },
+  "framed_share": {
+   "Full": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   },
+   "Clean": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   },
+   "Owner-only": {
+    "zero_value": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "small": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "large": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    },
+    "any family": {
+     "fees only": 0.0,
+     "10 USDT": 0.0,
+     "100 USDT": 0.0,
+     "1,000 USDT": 0.0,
+     "10,000 USDT": 0.0
+    }
+   }
+  },
+  "median_cost_usdt": {
+   "Full": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   },
+   "Clean": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   },
+   "Owner-only": {
+    "zero_value": "not reached with 10,000 USDT",
+    "small": "not reached with 10,000 USDT",
+    "large": "not reached with 10,000 USDT",
+    "any family": "not reached with 10,000 USDT"
+   }
+  },
+  "success_test": {
+   "Clean": {
+    "cut_at_100_usdt": null,
+    "halved": null,
+    "recall_loss": -0.0009837678307919335
+   },
+   "Owner-only": {
+    "cut_at_100_usdt": null,
+    "halved": null,
+    "recall_loss": 0.007870142646335464
+   }
+  },
+  "meter": {
+   "payment_usdt": 10,
+   "median_score": {
+    "Full": [
+     0.0005929943510732287,
+     0.0009491021666343657,
+     0.0012881551370927742,
+     0.0013492332428923944,
+     0.001478828615623604,
+     0.001596045965859599,
+     0.0016330995806553084,
+     0.0015317229766631914,
+     0.0013268533938447916
+    ],
+    "Clean": [
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397,
+     0.0005901316585604397
+    ],
+    "Owner-only": [
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344,
+     0.00206485997437344
+    ]
+   }
+  },
+  "rules": "Simulated offline on a copy of the data. Nothing is sent on-chain, no method is published, results are aggregates, and simulated records never enter learning."
  }
 }

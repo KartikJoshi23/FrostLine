@@ -521,5 +521,155 @@
   "claim": false,
   "auroc": null,
   "auroc_95": null
+ },
+ "grid_test": {
+  "origin": {
+   "column": "origin",
+   "moment": "7d",
+   "grid": {
+    "OFAC": {
+     "learn_wallets": 44,
+     "test": {
+      "OFAC": 0.8456999613126586,
+      "none of the four lists": 0.9205297984371956,
+      "other list": 0.8953766253656567,
+      "all": 0.9175548709439699
+     }
+    },
+    "none of the four lists": {
+     "learn_wallets": 1827,
+     "test": {
+      "OFAC": 0.9016678280561935,
+      "none of the four lists": 0.9705093206146445,
+      "other list": 0.9772707394441021,
+      "all": 0.9685961218521386
+     }
+    },
+    "other list": {
+     "learn_wallets": 137,
+     "test": {
+      "OFAC": 0.8544166286100211,
+      "none of the four lists": 0.9216272054284753,
+      "other list": 0.9545875248498108,
+      "all": 0.9204854061785248
+     }
+    },
+    "all": {
+     "learn_wallets": 2008,
+     "test": {
+      "OFAC": 0.9036558783670439,
+      "none of the four lists": 0.9713492580977908,
+      "other list": 0.9797568176850447,
+      "all": 0.9695164168747609
+     }
+    }
+   },
+   "leave_one_out": {
+    "OFAC": {
+     "learn_wallets_without": 1964,
+     "auroc_on_type_without_it": 0.8998719334932055,
+     "auroc_on_type_with_all": 0.9036558783670439,
+     "auroc_on_all_without_it": 0.96924916225286,
+     "auroc_on_all_with_all": 0.9695164168747609
+    },
+    "none of the four lists": {
+     "learn_wallets_without": 181,
+     "auroc_on_type_without_it": 0.9252700775494499,
+     "auroc_on_type_with_all": 0.9713492580977908,
+     "auroc_on_all_without_it": 0.9240017903896499,
+     "auroc_on_all_with_all": 0.9695164168747609
+    },
+    "other list": {
+     "learn_wallets_without": 1871,
+     "auroc_on_type_without_it": 0.9777615324424751,
+     "auroc_on_type_with_all": 0.9797568176850447,
+     "auroc_on_all_without_it": 0.9687956055078867,
+     "auroc_on_all_with_all": 0.9695164168747609
+    }
+   }
+  },
+  "outcome": {
+   "column": "outcome",
+   "moment": "7d",
+   "grid": {
+    "destroyed": {
+     "learn_wallets": 409,
+     "test": {
+      "destroyed": 0.9779661816175917,
+      "released": 0.9582926990072422,
+      "still frozen": 0.966655664067132,
+      "all": 0.9658048862088595
+     }
+    },
+    "released": {
+     "learn_wallets": 167,
+     "test": {
+      "destroyed": 0.9648248660892845,
+      "released": 0.9299635088331296,
+      "still frozen": 0.9549709357625081,
+      "all": 0.9510829214662694
+     }
+    },
+    "still frozen": {
+     "learn_wallets": 1432,
+     "test": {
+      "destroyed": 0.978328384567466,
+      "released": 0.9610412854950567,
+      "still frozen": 0.9676106174555015,
+      "all": 0.9670450968519813
+     }
+    },
+    "all": {
+     "learn_wallets": 2008,
+     "test": {
+      "destroyed": 0.9794155698489244,
+      "released": 0.9632986973964908,
+      "still frozen": 0.9702327797069822,
+      "all": 0.9695164168747609
+     }
+    }
+   },
+   "leave_one_out": {
+    "destroyed": {
+     "learn_wallets_without": 1599,
+     "auroc_on_type_without_it": 0.9784617162564536,
+     "auroc_on_type_with_all": 0.9794155698489244,
+     "auroc_on_all_without_it": 0.9679711584795851,
+     "auroc_on_all_with_all": 0.9695164168747609
+    },
+    "released": {
+     "learn_wallets_without": 1841,
+     "auroc_on_type_without_it": 0.9639836446045184,
+     "auroc_on_type_with_all": 0.9632986973964908,
+     "auroc_on_all_without_it": 0.9688368679181071,
+     "auroc_on_all_with_all": 0.9695164168747609
+    },
+    "still frozen": {
+     "learn_wallets_without": 576,
+     "auroc_on_type_without_it": 0.9673400854185936,
+     "auroc_on_type_with_all": 0.9702327797069822,
+     "auroc_on_all_without_it": 0.9664683415882289,
+     "auroc_on_all_with_all": 0.9695164168747609
+    }
+   }
+  }
+ },
+ "court_test": {
+  "court_wallets": 640,
+  "with_real_transfers": 317,
+  "active_on_or_after_1_july_2024": 201,
+  "first_seen_on_or_after_1_july_2024": 129,
+  "splits": [
+   "test"
+  ],
+  "months_scored": 3,
+  "comparison_rows": 3,
+  "survivors": 3,
+  "claim": false,
+  "auroc": 0.5555555555555556,
+  "auroc_95": [
+   0.0,
+   1.0
+  ]
  }
 }

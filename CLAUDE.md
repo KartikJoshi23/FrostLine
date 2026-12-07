@@ -27,7 +27,7 @@ Keep it simple and fast. A collaborator is here to speed the work up, not to add
 - Do not create documents nobody asked for. Write in plain, direct language.
 
 ## Each session
-1. Pull `main`, read `progress.md`, and say in five lines where things stand and what you will do: the task the person at the laptop gives you, or else the next open item in section 5.
+1. Pull `main`, read `progress.md`, and say in five lines where things stand and what you will do: the task the person at the laptop gives you, or else the next open item of that person's own list in section 4 (a session started from `collaborator-prompt.md` first asks who is at the laptop, with Prem Kukreja and Gagandeep Singh as the options), or else the next open item in section 5.
 2. Build it, with tests wherever the plan defines a check. Run `uv run pytest`, `uv run ruff check .` and `uv run ruff format --check .`; for dashboard work also `pnpm lint`, `pnpm test` and `pnpm build` in `dashboard/`.
 3. Log it: a short entry at the top of section 10 of `progress.md` (what was done, the choices made, the checks, the next step). Commit, pull `main`, push to `main`.
-4. Take the next open item, unless the person at the laptop says otherwise.
+4. Take the next open item of the same list, unless the person at the laptop says otherwise.

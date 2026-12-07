@@ -65,13 +65,15 @@ Terms to use (plan 10.2):
 
 - Between 7.5% and 10.6% of ever-frozen wallets were matched to dated public lists. (Table 9)
 - Figure for this slide: `reports/figures/rq4_range.png` (Table 9)
-- Table 10, D2: learn on one freeze origin, test on another (Test months): Not run yet: it waits for the analysis lock (plan 6.6).
+- Learned on every origin, AUROC on the Test months ranges from 0.904 to 0.980 across the 3 origins. (Table 10)
+- Figure for this slide: `reports/figures/type_grid.png` (Table 10)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 8. Can it be tricked?
 
-- Table 11, D3: the cost to push a comparison wallet over the line (Test months): Not run yet: it waits for the analysis lock (plan 6.6).
+- At 100 USDT, the Clean version cuts the share of comparison wallets pushed over the line by –, against the Full version. (Table 11)
+- Figure for this slide: `reports/figures/cost_to_frame.png` (Table 11)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
