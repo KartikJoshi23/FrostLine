@@ -15,6 +15,7 @@ import pyarrow as pa
 import pytest
 
 from frostline.evaluate import heldout, replay
+from frostline.qa import pack
 from frostline.serve import results
 from frostline.serve.api import HeldOut
 from frostline.tron import bigquery_form
@@ -34,6 +35,23 @@ def lock_files(folder, recorded=True, agreed="5 December 2026"):
     progress = folder / "progress.md"
     progress.write_text(f"Lock `{sha if recorded else ''}`\n", encoding="utf-8")
     return {"lock": lock, "progress": progress}
+
+
+class Strict(dict):
+    """A report that fails on any key it lacks, nested ones included."""
+
+    def get(self, key, default=None):
+        assert key in self, f"the report pack reads {key!r}, which the report lacks"
+        value = self[key]
+        return Strict(value) if isinstance(value, dict) else value
+
+
+class StrictSources(pack.Sources):
+    """The report pack's sources, each report read as Strict."""
+
+    def read(self, name):
+        found = super().read(name)
+        return Strict(found) if isinstance(found, dict) else found
 
 
 def seed_file(folder, wallets):
@@ -374,6 +392,16 @@ def test_the_check_on_the_made_up_world_scores_once_and_keeps_counts_only(p4, tm
     # The read-only API serves the report as the check writes it (PK6).
     served = results.held_out(results.Paths(reports=tmp_path))
     assert served["ready"] and HeldOut.model_validate(served).data.days == 34
+    # The report pack's held-out table reads only keys the check writes (GS5). A dash in it is
+    # a value the made-up world lacks: the stand-in model has no name, and no warning is judged.
+    shown = tmp_path / "pack"
+    shown.mkdir()
+    (shown / "p5_heldout.json").write_text(text, encoding="utf-8")
+    choice = next(iter(replay.SCREEN))
+    (shown / "p5_tune.json").write_text(json.dumps({"screen": {"choice": choice}}), "utf-8")
+    rows = dict(pack.heldout(StrictSources(reports=shown)).rows)
+    assert rows["Held-out days"] == "2026-11-01 to 2026-12-04 (34 days)"
+    assert "–" not in rows[f"Warnings the live screen ({choice}) would keep"]
     with pytest.raises(heldout.Refused, match="scored once"):
         heldout.check(**where)
 

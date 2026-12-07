@@ -104,7 +104,6 @@ async function open(page: Page, path: string, { live, evidence }: Options = {}) 
                 lists: [],
                 daysWithoutList: [],
                 funnel: null,
-                heldOut: null,
                 reveals: [],
               }
             : name === "/api/health"
