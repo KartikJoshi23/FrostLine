@@ -436,8 +436,13 @@ def write(model: Model, wallet: str, t: datetime, edges: pl.DataFrame, review: b
     return (graph, config, state) if review else state
 
 
-def save(wallet: str, t: datetime, state: dict, model_name: str, folder: Path = NOTES) -> Path:
-    """A note for a wallet Tether froze, kept with the data (never in git)."""
+def save(
+    wallet: str, t: datetime, state: dict, model_name: str, folder: Path | None = None
+) -> Path:
+    """A note for a wallet Tether froze, kept with the data (never in git). The folder is NOTES
+    as it is when the note is saved, so a test that points NOTES elsewhere never writes into the
+    real data/notes."""
+    folder = NOTES if folder is None else folder
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{case_id(wallet, t)}.json"
     record = {

@@ -196,11 +196,15 @@ def test_notes_are_saved_with_the_data_and_the_model_test_counts_only(tmp_path, 
             return '{"doubts": []}'
         return "Too short."
 
+    real = sorted(notes.DATA.joinpath("notes").glob("*.json"))
     report = notes.model_test(any_note, "stand-in", EDGES, n=5)
     assert report["notes"] == 2  # the two wallets Tether froze in the made-up facts
     assert sum(report["number_check"].values()) == 2
     assert report["number_check"]["template"] == 2
     assert not notes.ADDRESS.search(json.dumps(report))
+    # the model test's notes go to NOTES as the test set it, never into the real data/notes
+    assert len(list((tmp_path / "notes").glob("*.json"))) == 3
+    assert sorted(notes.DATA.joinpath("notes").glob("*.json")) == real
 
 
 @pytest.mark.parametrize("words", [79, 151])
