@@ -25,7 +25,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. Kartik set the analysis lock for 5 December on 3 December (latest 6 December), so the live lists run from 5 to 14 December: 10 lists (plan 9.2) |
 | Owners | From 7 December (Kartik): Kartik writes the interim report; Prem Kukreja and Gagandeep Singh take the development work that is left, in their lists in section 4; steps that need the master laptop's data run there (list K). Team roles from Submission 1 are in section 4 |
 | Blockers | None (checked 7 December). CI was red on `main` on 7 December from `7a72843` (06:45 UTC) and is green again since `5d47e34` (08:12 UTC): networkit's Linux wheel ships no licence file, which the licence test asked for (section 10). CI was red on `main` from 14:44 to 15:14 UTC on 5 December (a test expected the lock row's draft dash) and is green again since `2c76ede`. CI passes on `main` since pull request #19 was merged on 3 December, 07:35 UTC: it installs every optional group, PyTorch included; the last red run was at 07:12 UTC that day. The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
-| Last updated | 7 December 2026, afternoon (12:50 UTC): Gagandeep's laptop, Claude Code session (Table 10 completed: all of P6's Test results, against Set A as P6 scores them; Gagandeep's TronGrid key in place). Before it, the same day: Gagandeep's laptop (GS7's checks run early, all pass; GS6 done: dashboard scenes 1 to 3 and 9), the master laptop (K7: the interim report audited and corrected, 32 pages; phase board: P6 and P7 done), Prem's laptop (PK2, PK3 and PK4 done; CI green again), Gagandeep's laptop (GS1 to GS5, GS6 in progress), the master laptop (K7, the interim report drafted and compiled), Prem's laptop (PK1), and the master laptop's morning session (who does what from 7 December) |
+| Last updated | 7 December 2026, afternoon (12:55 UTC): the master laptop, Claude Code session (K7: the interim report rewritten so that it differs from the proposal, 41 pages). Before it, the same day: Gagandeep's laptop (Table 10 completed: all of P6's Test results, against Set A as P6 scores them; Gagandeep's TronGrid key in place), Gagandeep's laptop (GS7's checks run early, all pass; GS6 done: dashboard scenes 1 to 3 and 9), the master laptop (K7: the interim report audited and corrected, 32 pages; phase board: P6 and P7 done), Prem's laptop (PK2, PK3 and PK4 done; CI green again), Gagandeep's laptop (GS1 to GS5, GS6 in progress), the master laptop (K7, the interim report drafted and compiled), Prem's laptop (PK1), and the master laptop's morning session (who does what from 7 December) |
 
 ## 2. Gates and approvals
 
@@ -172,7 +172,7 @@ These need the master laptop's data, so they run in Claude Code sessions there w
 | K4 | **The Bitcoin blocks**: `uv run python -m frostline.qa.lockcheck record --approved` for the lock proof (commit `progress.md` first: the command commits it), and rehearsal 2's seal time (`frostline.trial seal-time --rehearsal`) | Section 8's block cells filled | Open |
 | K5 | **The live screen's losses on the Test months** (lock, section 6; plan 6.9): how many later-frozen wallets the locked screen would have dropped | In a report and in `reports/tables.md` | Open |
 | K6 | **P13's rerun from raw** on the registry as locked (section 5, item 13), and `uv run python -m frostline.qa.pack` after each step | The rerun's SHA-256 comparison passes | Open |
-| K7 | **The interim report** (Submission 2): Kartik | Submitted | In progress: draft of 7 Dec compiled, then audited and corrected (32 pages, `submission-2/`, not in git; section 10, 12:00 UTC); Kartik reviews and submits |
+| K7 | **The interim report** (Submission 2): Kartik | Submitted | In progress: drafted, audited and corrected, then rewritten so that it differs from the proposal and meets each Submission 2 requirement (41 pages, `submission-2/`, not in git; section 10, 12:55 UTC); Kartik reviews and submits |
 
 ## 5. Environment on the master laptop (26 November 2026)
 
@@ -308,6 +308,25 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 | Interim report date, if there is one | Course date |
 
 ## 10. Session log (newest first)
+
+### 7 December 2026, afternoon (12:55 UTC) · master laptop · Claude Code session · K7: the interim report rewritten so that it differs from the proposal
+
+- **Asked:** Kartik: apart from the abstract and similar parts, the interim report must differ in content from the proposal and be more detailed, so that it meets the Submission 2 requirements; re-read the requirements if needed.
+- **Done:**
+  - Requirements re-read. Structure: title, abstract, Introduction, Literature Survey, Data and Formulation, Results, references. Content: the problem and its proposed solution, the literature background, the data used, the progress so far and the plan for completion. Each has its own section; the plan for completion is Section 4.12.
+  - Text repeated from the proposal: 11 of the report's 460 sentences are still the same as in the proposal (sentence matching against `submission-1/`), and each must stay so: the problem statement (labelled "unchanged from the proposal"), RQ1 to RQ4, the standard sentence, the definition of a caught vote and two rows of the locked checks. Another 52 are close edits; the rest is new.
+  - Section 1: new text throughout. The six difficulties give our own evidence and the response as built; 1.5 names the eight changes of Table 24; 1.7 lists the five safeguards and how the code enforces each; a new 1.9 gives the structure of the report.
+  - Section 2: new text throughout, with more verified detail: Elliptic's precision and recall; the Early Detection sample (7,212 frozen, 9,249 normal wallets) and its AUCs; TESSERACT's 129,000 apps; the 30 papers of Arp et al.; the eight leakage types of Kapoor and Narayanan, each mapped to our checks. New Table 2 (the ten pitfalls of Arp et al. and our response), a new 2.7 (the methods the solution builds on: risk-set sampling, standardised differences, false-discovery control, the cluster bootstrap, the models, clusters, decision curves and Merkle proofs), and five lessons in 2.8.
+  - Section 3: new Tables 5 (the registry by split), 7 (the 87 features by group and by who can write them) and 12 (the course topics); the problem written formally (equations 1 to 4); a column "State on 7 December" in the analysis plan.
+  - Section 4: new Tables 17 (check 4 by variant and quarter) and 18 (Set A at each of the eight moments), from the Test reports.
+  - References: 7 added (Austin, 2009; Benjamini and Hochberg, 1995; Essebag et al., 2005; Field and Welsh, 2007; Grinsztajn et al., 2022; Meiklejohn et al., 2013; Richardson, 2004), 67 in all. Each added detail was checked against the source's text or abstract.
+  - 41 pages: 4 front pages, 33 of text, 4 of references. `submission-2/` (the .tex and the PDF) stays out of git.
+- **Checks:** the build has no overfull box and no undefined reference; each section starts on a new page and ends at least half-way down its last page; every page inspected; the banned-word scan finds only other studies' own labels and one reference title, as before; every citation has a reference and every reference is cited (FATF is cited by its short name).
+- **Decisions:**
+  - Not changed in this pass: the title, the abstract and the keywords. The problem statement and the research questions stay as in the proposal.
+  - Table 17 leaves out the model's AUROC intervals (the paired difference keeps its interval), and Table 18 gives the rows per moment (48,875 to 51,794) and the single number's recall at 1% (0.226 to 0.290) in its caption, so that each row takes one line.
+  - Table 3 sits early in the source of 2.7, so that it opens the page on which 2.8 starts and Section 2 ends with text.
+- **Next:** Kartik reviews and submits. Still for Kartik: Table 25 has one item "Not yet assigned"; Table 1 names no overseer for the Results section; confirm the report's date, the sentences of 1.8 and the split in Table 25.
 
 ### 7 December 2026, afternoon (12:50 UTC) · Gagandeep's laptop · Claude Code session · Table 10 completed; the TronGrid key
 
