@@ -69,7 +69,6 @@ const NO_TRIAL = {
   lists: [],
   daysWithoutList: [],
   funnel: null,
-  heldOut: null,
   reveals: [],
 };
 const NO_HEALTH = {
@@ -151,6 +150,35 @@ const MADE_UP: Results = {
     failed: ["Better"],
     note: null,
   },
+  "held-out": {
+    first: "2026-11-01",
+    last: "2026-12-04",
+    days: 34,
+    line: 0.9585,
+    censusUtc: "2026-12-08T10:00:00+00:00",
+    scoredUtc: "2026-12-08T12:00:00+00:00",
+    heldOut: {
+      right: band(40, 20, 60),
+      early: band(25, 10, 40),
+      wrong: band(960, 940, 980),
+      warningsJudged: 700,
+      votes: 310,
+      caught: 12,
+      caughtEarly: 7,
+    },
+    test: {
+      right: band(4.4, 2.48, 8.34),
+      early: band(1.5, 0.61, 3.27),
+      wrong: band(995.6, 991.66, 997.52),
+      warningsJudged: 128,
+      votes: 3680,
+      caught: 50,
+      caughtEarly: 17,
+    },
+    openWarnings: 1100,
+    rightSoFar: 9,
+    pending: 1091,
+  },
   evidence: {
     wallet: FROZEN,
     start: -180,
@@ -188,7 +216,6 @@ const MADE_UP: Results = {
     ],
     daysWithoutList: ["2026-12-06"],
     funnel: { active: 9_000_000, screened: 3000, scored: 1200, aboveLine: null },
-    heldOut: null,
     reveals: [
       { wallet: FROZEN, listDate: "2026-12-05", root: ROOT, frozenUtc: "2026-12-07T10:00:00Z" },
     ],
@@ -304,6 +331,21 @@ test.describe("with results ready", () => {
     expect(errors).toEqual([]);
   });
 
+  test("scene 8 shows the held-out check beside the Test months at its line", async ({ page }) => {
+    const errors = await open(page, "/?scene=8", "off", MADE_UP);
+    const span = "1 Nov to 4 Dec 2026 (34 days), scored once after the lock";
+    await expect(page.getByText(span, { exact: true })).toBeVisible();
+    const row = (name: string) => page.getByRole("row", { name, exact: true });
+    await expect(row("Count Held-out days Test months")).toBeVisible();
+    await expect(row("Right per 1,000 warnings 40 4")).toBeVisible();
+    await expect(row("95% interval 20 to 60 2 to 8")).toBeVisible();
+    await expect(row("Votes caught early 7 of 310 17 of 3,680")).toBeVisible();
+    const stillOpen = /network-wide: 9 right so far and 1,091 pending; none is counted wrong\./;
+    await expect(page.getByText(stillOpen)).toBeVisible();
+    await checkRules(page);
+    expect(errors).toEqual([]);
+  });
+
   test("the system health reads the lock, the model, the checks and the last run", async ({
     page,
   }) => {
@@ -314,6 +356,16 @@ test.describe("with results ready", () => {
     await checkRules(page);
     expect(errors).toEqual([]);
   });
+});
+
+test("the held-out panel says the check has not run, or that the API does not answer", async ({
+  page,
+}) => {
+  await open(page, "/?scene=8");
+  await expect(page.getByText(/^Not run yet\. The days from 1 November to the lock/)).toBeVisible();
+  await page.route("**/api/results/held-out", (route) => route.fulfill({ status: 503 }));
+  await page.reload();
+  await expect(page.getByText(/^No answer from the read-only API, so this page/)).toBeVisible();
 });
 
 test("a freeze shows its wallet; a vote shows only the short form", async ({ page }) => {

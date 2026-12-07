@@ -56,6 +56,13 @@ export function fmtDay(iso: string): string {
   return Number.isNaN(ms) ? iso : utcDate(ms);
 }
 
+/** A span of days: "1 Nov to 4 Dec 2026", with the year once when both days share it. */
+export function fmtDays(first: string, last: string): string {
+  const [a, b] = [fmtDay(first), fmtDay(last)];
+  const year = /\s\d{4}$/;
+  return year.test(a) && a.slice(-4) === b.slice(-4) ? `${a.slice(0, -5)} to ${b}` : `${a} to ${b}`;
+}
+
 /** "2026-12-07T19:40:00Z" as "7 Dec 2026, 19:40 UTC". */
 export function fmtWhen(iso: string): string {
   const ms = Date.parse(iso);

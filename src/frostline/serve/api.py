@@ -57,6 +57,36 @@ class HonestCounts(BaseModel):
     data: dict[Literal["100", "500", "1000"], Count] | None
 
 
+class Judged(Count):
+    """Right, early and wrong per 1,000 judged warnings at one line, with 95% intervals, and the
+    public votes caught, as the Test replay judges them (plan 6.9)."""
+
+    warningsJudged: int | None  # warnings whose 30 days ended inside the days scored
+    votes: int | None  # public votes judged
+    caught: int | None  # warned in the 30 days before the vote
+    caughtEarly: int | None  # warned at least 7 days before
+
+
+class HeldOutData(BaseModel):
+    first: str  # the held-out days, YYYY-MM-DD: 1 November 2026 to the day before the lock
+    last: str
+    days: int
+    line: float  # the locked line
+    censusUtc: str | None  # the registry copy the check judges with: no vote after it is known
+    scoredUtc: str | None  # when the check scored the days: once, after the lock
+    heldOut: Judged
+    test: Judged | None  # the Test months at the same line, beside the held-out days
+    openWarnings: float | None  # warnings still open at the census date, network-wide
+    rightSoFar: float | None  # of them right so far
+    pending: float | None  # of them pending: none is counted wrong
+
+
+class HeldOut(BaseModel):
+    ready: bool
+    source: str | None
+    data: HeldOutData | None
+
+
 class SetRow(BaseModel):
     key: Literal["A", "B"]
     name: str
@@ -176,7 +206,6 @@ class Trial(BaseModel):
     lists: list[TrialList]
     daysWithoutList: list[str]  # YYYY-MM-DD: over, and no root sealed (plan 6.9)
     funnel: Funnel | None
-    heldOut: str | None
     reveals: list[Reveal]
 
 
@@ -266,6 +295,7 @@ RESULT_MODELS = {
     "star-map": StarMap,
     "framing": Framing,
     "verdict": Verdict,
+    "held-out": HeldOut,
 }
 
 

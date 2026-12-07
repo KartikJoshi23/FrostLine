@@ -526,6 +526,145 @@
     "title": "Health",
     "type": "object"
    },
+   "HeldOut": {
+    "properties": {
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HeldOutData"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source"
+     }
+    },
+    "required": [
+     "ready",
+     "source",
+     "data"
+    ],
+    "title": "HeldOut",
+    "type": "object"
+   },
+   "HeldOutData": {
+    "properties": {
+     "censusUtc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Censusutc"
+     },
+     "days": {
+      "title": "Days",
+      "type": "integer"
+     },
+     "first": {
+      "title": "First",
+      "type": "string"
+     },
+     "heldOut": {
+      "$ref": "#/components/schemas/Judged"
+     },
+     "last": {
+      "title": "Last",
+      "type": "string"
+     },
+     "line": {
+      "title": "Line",
+      "type": "number"
+     },
+     "openWarnings": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Openwarnings"
+     },
+     "pending": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pending"
+     },
+     "rightSoFar": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rightsofar"
+     },
+     "scoredUtc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scoredutc"
+     },
+     "test": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Judged"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "first",
+     "last",
+     "days",
+     "line",
+     "censusUtc",
+     "scoredUtc",
+     "heldOut",
+     "test",
+     "openWarnings",
+     "rightSoFar",
+     "pending"
+    ],
+    "title": "HeldOutData",
+    "type": "object"
+   },
    "HonestCounts": {
     "properties": {
      "data": {
@@ -608,6 +747,96 @@
      "hi"
     ],
     "title": "Interval",
+    "type": "object"
+   },
+   "Judged": {
+    "description": "Right, early and wrong per 1,000 judged warnings at one line, with 95% intervals, and the\npublic votes caught, as the Test replay judges them (plan 6.9).",
+    "properties": {
+     "caught": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caught"
+     },
+     "caughtEarly": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caughtearly"
+     },
+     "early": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "right": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "votes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Votes"
+     },
+     "warningsJudged": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Warningsjudged"
+     },
+     "wrong": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Interval"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "right",
+     "early",
+     "wrong",
+     "warningsJudged",
+     "votes",
+     "caught",
+     "caughtEarly"
+    ],
+    "title": "Judged",
     "type": "object"
    },
    "KeptModel": {
@@ -1166,17 +1395,6 @@
        }
       ]
      },
-     "heldOut": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Heldout"
-     },
      "kind": {
       "enum": [
        "trial",
@@ -1215,7 +1433,6 @@
      "lists",
      "daysWithoutList",
      "funnel",
-     "heldOut",
      "reveals"
     ],
     "title": "Trial",
@@ -1572,6 +1789,24 @@
      }
     },
     "summary": "Results Framing"
+   }
+  },
+  "/api/results/held-out": {
+   "get": {
+    "operationId": "results_held_out",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HeldOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Results Held Out"
    }
   },
   "/api/results/honest-counts": {

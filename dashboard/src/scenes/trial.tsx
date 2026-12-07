@@ -2,21 +2,24 @@
 // as public facts only: dates, roots, Bitcoin blocks, sizes and counts, and each day that has no
 // list (a day without a root is never filled in later, PK4). A list is never shown; a
 // wallet appears only when its entry is revealed after Tether froze it (6.9, 10.1), from the trial
-// store or as the live feed sends it. Scene 10 shows the four checks and the six verdicts fixed in
+// store or as the live feed sends it. Beside the lists stands the held-out check, with the Test
+// months at the same line (PK6). Scene 10 shows the four checks and the six verdicts fixed in
 // advance; until the Test has run, nothing is lit.
 
 import { CircleCheck, CircleDashed, CircleX, KeyRound, Lock, Snowflake } from "lucide-react";
 import { motion } from "motion/react";
 import { Glass, NoValue, Num, Scene } from "../components/ui";
 import { CHECKS, VERDICTS } from "../data/facts";
-import { trialDays, useTrial, useVerdict } from "../data/results";
+import { type HeldOutAnswer, trialDays, useHeldOut, useTrial, useVerdict } from "../data/results";
 import type { Schemas } from "../lib/api";
-import { fmt1, fmtDay, fmtInt, fmtTimeOn, shortSha } from "../lib/format";
+import { fmt1, fmtDay, fmtDays, fmtInt, fmtTimeOn, fmtWhen, shortSha } from "../lib/format";
 import { useReducedMotion } from "../lib/motion";
 import { type RevealEvent, useLive } from "../store/live";
 import type { SceneProps } from "./types";
 
 const TRIAL_SOURCE = "Trial store: trial/YYYY-MM-DD/root.json and seal.json (plan 6.9)";
+const HELD_OUT_SOURCE = "reports/p5_heldout.json: the held-out check (plan 6.9)";
+const TEST_SOURCE = "reports/p5_test.json: the Test replay at the same line";
 
 function Capsule({ sealed }: { sealed: boolean }) {
   return (
@@ -110,6 +113,135 @@ function Count({ n }: { n: number | null }) {
     <NoValue why="Not counted yet" />
   ) : (
     <Num value={n} text={fmtInt(n)} source={TRIAL_SOURCE} />
+  );
+}
+
+/** What the held-out panel says until the check's answer is there; it has no sample. */
+function heldOutWaiting(standing: HeldOutAnswer["standing"]): string {
+  if (standing === "asking") return "Asking the read-only API…";
+  if (standing === "no answer")
+    return "No answer from the read-only API, so this page cannot tell whether the check has run.";
+  return "Not run yet. The days from 1 November to the lock are scored once, after the lock, in the same daily rhythm.";
+}
+
+type Side = [name: string, judged: Schemas["Judged"] | null, source: string];
+
+/** Why a side has no number: the Test months at another line, or no warning judged. */
+const noRate = (j: Schemas["Judged"] | null) =>
+  j ? "No warning had its 30 days end inside these days" : "No Test result at this line";
+
+/** The held-out days beside the Test months at the same line: right per 1,000 judged warnings, as
+ * scene 5 writes them, and the public votes caught early, as the report pack's held-out table gives
+ * them. The warnings still open at the census date are right so far or pending, never wrong; on a
+ * short screen (1366x768) that line is left to screen readers, so the list table above keeps rows
+ * in view, as scene 10 does with its rules. */
+function HeldOutTable({ h }: { h: Schemas["HeldOutData"] }) {
+  const sides: Side[] = [
+    ["Held-out days", h.heldOut, HELD_OUT_SOURCE],
+    ["Test months", h.test, TEST_SOURCE],
+  ];
+  return (
+    <>
+      <p
+        className="mt-1 text-xs text-mist"
+        title={h.scoredUtc ? `Scored on ${fmtWhen(h.scoredUtc)}` : undefined}
+      >
+        {fmtDays(h.first, h.last)} ({fmtInt(h.days)} days), scored once after the lock
+      </p>
+      <table className="mt-2 w-full text-left text-sm">
+        <thead>
+          <tr className="text-xs text-mist">
+            <th className="pb-1 font-normal">
+              <span className="sr-only">Count</span>
+            </th>
+            {sides.map(([name]) => (
+              <th
+                key={name}
+                className="whitespace-nowrap pb-1 pl-3 font-normal"
+                title={name === "Test months" ? "The Test months, at the same line" : undefined}
+              >
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-t border-white/5">
+            <th
+              scope="row"
+              className="pt-1 font-normal text-mist"
+              title="Per 1,000 judged warnings: those whose 30 days had ended"
+            >
+              Right per 1,000 warnings
+            </th>
+            {sides.map(([name, j, source]) => (
+              <td key={name} className="whitespace-nowrap pt-1 pl-3 font-mono text-snow">
+                {j?.right ? (
+                  <Num value={j.right.mid} text={fmtInt(j.right.mid)} source={source} />
+                ) : (
+                  <NoValue why={noRate(j)} />
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row" className="pb-1 text-xs font-normal text-mist">
+              95% interval
+            </th>
+            {sides.map(([name, j]) => (
+              <td key={name} className="whitespace-nowrap pb-1 pl-3 font-mono text-xs text-mist">
+                {j?.right && j.right.lo !== null && j.right.hi !== null ? (
+                  `${fmtInt(j.right.lo)} to ${fmtInt(j.right.hi)}`
+                ) : (
+                  <NoValue why={j?.right ? "No interval in this result" : noRate(j)} />
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr className="border-t border-white/5">
+            <th scope="row" className="py-1 font-normal text-mist">
+              Votes caught early
+            </th>
+            {sides.map(([name, j, source]) => (
+              <td key={name} className="whitespace-nowrap py-1 pl-3 font-mono text-snow">
+                {j && j.caughtEarly !== null && j.votes !== null ? (
+                  <Num
+                    value={j.caughtEarly}
+                    text={`${fmtInt(j.caughtEarly)} of ${fmtInt(j.votes)}`}
+                    source={source}
+                  />
+                ) : (
+                  <NoValue why={j ? "Not in this result" : noRate(j)} />
+                )}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      {h.rightSoFar !== null && h.pending !== null && (
+        <p className="mt-2 text-xs text-mist short:sr-only">
+          Warnings still open at the census date
+          {h.censusUtc ? ` (${fmtDay(h.censusUtc)})` : ""}, network-wide: {fmtInt(h.rightSoFar)}{" "}
+          right so far and {fmtInt(h.pending)} pending; none is counted wrong.
+        </p>
+      )}
+    </>
+  );
+}
+
+function HeldOutPanel() {
+  const { data, standing } = useHeldOut();
+  return (
+    <Glass className="p-5 short:p-4" lift={false} delay={0.1}>
+      <h3 className="flex items-center gap-2 font-display text-xl">
+        <KeyRound aria-hidden="true" className="size-4 text-mist" /> The held-out check
+      </h3>
+      {data ? (
+        <HeldOutTable h={data} />
+      ) : (
+        <p className="mt-2 text-sm text-mist">{heldOutWaiting(standing)}</p>
+      )}
+    </Glass>
   );
 }
 
@@ -247,15 +379,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
             )}
           </Glass>
           <div className="grid shrink-0 gap-5 @2xl:grid-cols-2">
-            <Glass className="p-5" lift={false} delay={0.1}>
-              <h3 className="flex items-center gap-2 font-display text-xl">
-                <KeyRound aria-hidden="true" className="size-4 text-mist" /> The held-out check
-              </h3>
-              <p className="mt-2 text-sm text-mist">
-                {trial.heldOut ??
-                  "Not run yet. The days from 1 November to the lock are scored once, after the lock, in the same daily rhythm."}
-              </p>
-            </Glass>
+            <HeldOutPanel />
             <Glass className="p-5" lift={false} delay={0.14}>
               <h3 className="font-display text-xl">The latest run, as counts only</h3>
               {trial.funnel ? (

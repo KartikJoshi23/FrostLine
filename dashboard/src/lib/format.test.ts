@@ -3,6 +3,7 @@ import {
   fmt1,
   fmt2,
   fmtDay,
+  fmtDays,
   fmtInt,
   fmtInterval,
   fmtScore,
@@ -42,6 +43,12 @@ describe("dates and times", () => {
   it("writes the API's dates and times in UTC", () => {
     expect(fmtDay("2026-12-07")).toBe("7 Dec 2026");
     expect(fmtWhen("2026-12-07T19:40:12Z")).toBe("7 Dec 2026, 19:40 UTC");
+  });
+
+  it("writes a span of days with its year once when both days share it", () => {
+    expect(fmtDays("2026-11-01", "2026-12-04")).toBe("1 Nov to 4 Dec 2026");
+    expect(fmtDays("2026-12-28", "2027-01-04")).toBe("28 Dec 2026 to 4 Jan 2027");
+    expect(fmtDays("not logged", "2026-12-04")).toBe("not logged to 4 Dec 2026");
   });
 
   it("writes a time on its own date without the date", () => {

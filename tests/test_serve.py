@@ -109,6 +109,7 @@ def test_results_wait_until_test_reports_exist(store):
         "star-map",
         "framing",
         "verdict",
+        "held-out",
     ):
         got = client.get(f"/api/results/{name}").json()
         assert got == {"ready": False, "source": None, "data": None}, name
@@ -234,6 +235,107 @@ def test_honest_counts_read_the_test_steps_honest_count(store):
     }
 
 
+def band(mid, lo, hi):
+    return {"value": mid, "low": lo, "high": hi}
+
+
+LINE = 0.9584987427279826
+HELD_OUT = {  # a made-up report with the keys the held-out check writes (tests/test_heldout.py)
+    "days": {"first": "2026-11-01", "last": "2026-12-04", "count": 34},
+    "lock_day": "2026-12-05",
+    "census": {"built_utc": "2026-12-08T10:00:00+00:00",
+               "last_event_utc": "2026-12-08T09:12:00+00:00", "wallets": 9800,
+               "wallets_sha256": "ab" * 32, "wallets_outside_the_fixed_seed_list": 420},
+    "pull": {"A-2026-11": {"start": "2026-11-01", "end": "2026-12-01", "bytes_billed": 10**10,
+                           "rows_by_part": {"transfer": 5000}}},
+    "load": {"held_out_rows": 5000, "added": 4800},
+    "kept_model": {"name": "lightgbm", "feature_set": "with_balance", "line": LINE},
+    "statuses": {"scored": {"rows": 70000, "network_wallet_days": 1e6}},
+    "replay": {"per_30_days": 990.0, "warnings_judged": 700, "right": 28.0, "wrong": 672.0,
+               "right_per_1000": 40.0, "votes": 310, "caught": 12, "caught_early": 7,
+               "missed_scored": 200, "missed_set_aside": 60, "missed_not_active": 38,
+               "median_lead_days": 9.5, "scored_wallet_days": 1e6},
+    "honest_count": {"warnings_judged": 700, "resamples": 2000, "units": 650,
+                     "right": band(40, 20, 60), "early": band(25, 10, 40),
+                     "wrong": band(960, 940, 980)},
+    "open_warnings": {"warnings": 300, "weight": 1100.0, "right_so_far": 9.0,
+                      "right_so_far_warnings": 9, "pending": 1091.0},
+    "at_or_above_line_7d_before_vote": {"votes": 150, "scored": 90, "at_or_above_line": 6,
+                                        "set_aside": 30, "not_active": 30},
+    "screen": {"usdt_7d": {"warnings_kept": 80, "right_kept": 5, "warnings": 700, "right": 28}},
+    "statement": "A made-up statement: the counts are small and their intervals wide.",
+    "scored_utc": "2026-12-08T12:00:00+00:00",
+}  # fmt: skip
+TEST_AT_LINE = {  # the Test step's report, with views at other lines too
+    "kept_model": {"name": "lightgbm", "line": LINE},
+    "honest_count": {
+        "500": {"line": 0.9619, "warnings_judged": 104, "right": band(4.6, 2.6, 8.9),
+                "early": band(1.7, 0.7, 3.5), "wrong": band(995.4, 991.1, 997.4)},
+        "1000": {"line": LINE, "warnings_judged": 128, "right": band(4.4, 2.5, 8.3),
+                 "early": band(1.5, 0.6, 3.3), "wrong": band(995.6, 991.7, 997.5)},
+    },
+    "test_replay": {"warnings_judged": 128, "right_per_1000": 4.4, "votes": 3680, "caught": 50,
+                    "caught_early": 17},
+}  # fmt: skip
+
+
+def test_the_held_out_check_stands_beside_the_test_results_at_its_line(store):
+    """PK6: counts only, the Test months at the same line beside them, and no address anywhere."""
+    (store.reports / "p5_heldout.json").write_text(json.dumps(HELD_OUT), "utf-8")
+    (store.reports / "p5_test.json").write_text(json.dumps(TEST_AT_LINE), "utf-8")
+    app = create_api(store)
+    got = TestClient(app).get("/api/results/held-out").json()
+    assert got["ready"] and got["source"].split(",")[0] == "reports/p5_heldout.json"
+    assert "reports/p5_test.json" in got["source"]
+    data = got["data"]
+    assert {k: data[k] for k in ("first", "last", "days", "line")} == {
+        "first": "2026-11-01",
+        "last": "2026-12-04",
+        "days": 34,
+        "line": LINE,
+    }
+    assert data["censusUtc"] == "2026-12-08T10:00:00+00:00"
+    assert data["scoredUtc"] == "2026-12-08T12:00:00+00:00"
+    assert data["heldOut"] == {
+        "right": {"mid": 40.0, "lo": 20.0, "hi": 60.0},
+        "early": {"mid": 25.0, "lo": 10.0, "hi": 40.0},
+        "wrong": {"mid": 960.0, "lo": 940.0, "hi": 980.0},
+        "warningsJudged": 700,
+        "votes": 310,
+        "caught": 12,
+        "caughtEarly": 7,
+    }
+    # Beside it, the Test months at the same line: the view of 1,000 warnings a month, not 500.
+    assert data["test"] == {
+        "right": {"mid": 4.4, "lo": 2.5, "hi": 8.3},
+        "early": {"mid": 1.5, "lo": 0.6, "hi": 3.3},
+        "wrong": {"mid": 995.6, "lo": 991.7, "hi": 997.5},
+        "warningsJudged": 128,
+        "votes": 3680,
+        "caught": 50,
+        "caughtEarly": 17,
+    }
+    assert (data["openWarnings"], data["rightSoFar"], data["pending"]) == (1100.0, 9.0, 1091.0)
+    # The never-frozen check finds no address in the answer (plan 10.1, 13.2).
+    assert never_frozen.check(app, {FROZEN, NEIGHBOUR}) == []
+
+
+def test_the_held_out_check_stands_alone_when_the_test_ran_at_another_line(store):
+    other = {**TEST_AT_LINE, "kept_model": {"name": "lightgbm", "line": 0.9}}
+    (store.reports / "p5_test.json").write_text(json.dumps(other), "utf-8")
+    # No warning judged: the honest count has no rates, as the check writes it then.
+    none_judged = {**HELD_OUT, "honest_count": {"warnings_judged": 0, "right": None,
+                                                "early": None, "wrong": None}}  # fmt: skip
+    (store.reports / "p5_heldout.json").write_text(json.dumps(none_judged), "utf-8")
+    got = TestClient(create_api(store)).get("/api/results/held-out").json()
+    assert got["ready"] and got["source"] == "reports/p5_heldout.json, the held-out check"
+    assert got["data"]["test"] is None
+    assert got["data"]["heldOut"]["right"] is None and got["data"]["heldOut"]["votes"] == 310
+    (store.reports / "p5_test.json").unlink()
+    got = TestClient(create_api(store)).get("/api/results/held-out").json()
+    assert got["ready"] and got["data"]["test"] is None
+
+
 def test_every_report_in_main_reaches_its_scene(store):
     """PK3: the Test months' reports committed in reports/ are served as results, so no scene that
     has a report shows its sample. Scene 4's strip is kept with the data, out of git, and P8's
@@ -245,6 +347,8 @@ def test_every_report_in_main_reaches_its_scene(store):
     got = {name: client.get(f"/api/results/{name}").json() for name in RESULTS}
     p8 = json.loads((paths.reports / "p8_clusters.json").read_text(encoding="utf-8"))
     star_map = {"star-map"} if (p8.get("test") or {}).get("map") else set()
+    # The held-out check writes its report once, on the master laptop (K3).
+    held_out = {"held-out"} if (paths.reports / "p5_heldout.json").is_file() else set()
     assert {name for name, a in got.items() if a["ready"]} == {
         "lead-times",
         "honest-counts",
@@ -252,7 +356,7 @@ def test_every_report_in_main_reaches_its_scene(store):
         "type-grid",
         "framing",
         "verdict",
-    } | star_map
+    } | star_map | held_out
     for name, a in got.items():
         if a["ready"]:  # each answer names the report it comes from, which is in main
             assert (ROOT / a["source"].split(",")[0]).is_file(), name

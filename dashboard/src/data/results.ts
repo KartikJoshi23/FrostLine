@@ -82,9 +82,31 @@ export const EMPTY_TRIAL: api.Schemas["Trial"] = {
   lists: [],
   daysWithoutList: [],
   funnel: null,
-  heldOut: null,
   reveals: [],
 };
+
+/** Scene 8's held-out check, with the Test months at the same line beside it (PK6), and where the
+ * API stands: "asking" until its first answer arrives. It has no sample: until the check has run,
+ * the scene says so. */
+export interface HeldOutAnswer {
+  data: api.Schemas["HeldOutData"] | null;
+  standing: api.Standing | "asking";
+}
+
+const HELD_OUT = {
+  queryKey: ["results", "held-out"],
+  queryFn: (): Promise<HeldOutAnswer> => api.heldOut(),
+  ...LATER,
+};
+
+export function useHeldOut(): HeldOutAnswer {
+  const { data } = useQuery({
+    ...HELD_OUT,
+    initialData: (): HeldOutAnswer => ({ data: null, standing: "asking" }),
+    initialDataUpdatedAt: 0, // ask the API at once
+  });
+  return data;
+}
 
 export interface TrialDay {
   date: string;
@@ -177,6 +199,7 @@ export async function prefetchAnswers(client: QueryClient, ms = 1500): Promise<v
       client.prefetchQuery({ queryKey, queryFn, ...LATER }),
     ),
     client.prefetchQuery(EVIDENCE),
+    client.prefetchQuery(HELD_OUT),
     client.prefetchQuery(VERDICT),
     client.prefetchQuery(TRIAL),
     client.prefetchQuery(HEALTH),

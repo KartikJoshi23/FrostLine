@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/results/held-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results Held Out */
+        get: operations["results_held_out"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/results/honest-counts": {
         parameters: {
             query?: never;
@@ -348,6 +365,37 @@ export interface components {
             lock: components["schemas"]["Lock"];
             tronGridCallsToday: components["schemas"]["Calls"] | null;
         };
+        /** HeldOut */
+        HeldOut: {
+            data: components["schemas"]["HeldOutData"] | null;
+            /** Ready */
+            ready: boolean;
+            /** Source */
+            source: string | null;
+        };
+        /** HeldOutData */
+        HeldOutData: {
+            /** Censusutc */
+            censusUtc: string | null;
+            /** Days */
+            days: number;
+            /** First */
+            first: string;
+            heldOut: components["schemas"]["Judged"];
+            /** Last */
+            last: string;
+            /** Line */
+            line: number;
+            /** Openwarnings */
+            openWarnings: number | null;
+            /** Pending */
+            pending: number | null;
+            /** Rightsofar */
+            rightSoFar: number | null;
+            /** Scoredutc */
+            scoredUtc: string | null;
+            test: components["schemas"]["Judged"] | null;
+        };
         /** HonestCounts */
         HonestCounts: {
             /** Data */
@@ -367,6 +415,24 @@ export interface components {
             lo: number | null;
             /** Mid */
             mid: number;
+        };
+        /**
+         * Judged
+         * @description Right, early and wrong per 1,000 judged warnings at one line, with 95% intervals, and the
+         *     public votes caught, as the Test replay judges them (plan 6.9).
+         */
+        Judged: {
+            /** Caught */
+            caught: number | null;
+            /** Caughtearly */
+            caughtEarly: number | null;
+            early: components["schemas"]["Interval"] | null;
+            right: components["schemas"]["Interval"] | null;
+            /** Votes */
+            votes: number | null;
+            /** Warningsjudged */
+            warningsJudged: number | null;
+            wrong: components["schemas"]["Interval"] | null;
         };
         /** KeptModel */
         KeptModel: {
@@ -523,8 +589,6 @@ export interface components {
             /** Dayswithoutlist */
             daysWithoutList: string[];
             funnel: components["schemas"]["Funnel"] | null;
-            /** Heldout */
-            heldOut: string | null;
             /**
              * Kind
              * @enum {string}
@@ -704,6 +768,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Framing"];
+                };
+            };
+        };
+    };
+    results_held_out: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeldOut"];
                 };
             };
         };

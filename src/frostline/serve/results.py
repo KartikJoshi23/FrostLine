@@ -6,9 +6,10 @@ the data checks, the query log and the live service's quota file. Every answer s
 result is ready; until the Test has run after the analysis lock, the results are not, and the
 dashboard shows its sample data with the label "Sample data — not results".
 
-Only reports of the Test months count as results ("*_test" keys, and reports/p5_test.json). Tune
-reports are development work and are never shown as results. A wallet appears only where Tether
-froze it: in reveals, and as the centre of the evidence graph.
+Only reports of the Test months count as results ("*_test" keys, and reports/p5_test.json), with
+the held-out check (reports/p5_heldout.json), which scores the days from 1 November to the lock
+once, after it. Tune reports are development work and are never shown as results. A wallet
+appears only where Tether froze it: in reveals, and as the centre of the evidence graph.
 """
 
 from __future__ import annotations
@@ -265,6 +266,62 @@ def replay_strip(paths: Paths) -> dict:
     return _answer(data, "data/final/p5_time_machine.json, the Test replay (kept out of git)")
 
 
+def _judged(honest: Any, rep: Any) -> dict:
+    """Right, early and wrong per 1,000 judged warnings with their intervals (replay.honest_count)
+    and the public votes caught (replay.judge), at one line."""
+    honest = honest if isinstance(honest, dict) else {}
+    rep = rep if isinstance(rep, dict) else {}
+    return {
+        **{name: _interval(honest.get(name)) for name in ("right", "early", "wrong")},
+        "warningsJudged": honest.get("warnings_judged"),
+        "votes": rep.get("votes"),
+        "caught": rep.get("caught"),
+        "caughtEarly": rep.get("caught_early"),
+    }
+
+
+def _test_at(paths: Paths, line: Any) -> dict | None:
+    """The Test months judged at a line: the Test step's honest count for the view with that line,
+    and its replay, which runs at the kept model's line. None when the Test report is missing or
+    its line is another: then nothing stands beside the held-out days."""
+    r = p5_test(paths) or {}
+    if not isinstance(line, (int, float)) or (r.get("kept_model") or {}).get("line") != line:
+        return None
+    views = (r.get("honest_count") or {}).values()
+    view = next((v for v in views if isinstance(v, dict) and v.get("line") == line), None)
+    return _judged(view, r.get("test_replay"))
+
+
+def held_out(paths: Paths) -> dict:
+    """The held-out check (plan 6.9; lock, section 11): the days from 1 November to the day before
+    the lock, scored once after the lock with the locked model and line, and beside them the Test
+    months at the same line. Counts only. Not ready until the check has written its report, on
+    the master laptop (K3)."""
+    r = _read(paths.reports / "p5_heldout.json")
+    if not r:
+        return _answer(None, None)
+    span, still = r.get("days") or {}, r.get("open_warnings") or {}
+    line = (r.get("kept_model") or {}).get("line")
+    test = _test_at(paths, line)
+    data = {
+        "first": span.get("first"),
+        "last": span.get("last"),
+        "days": span.get("count"),
+        "line": line,
+        "censusUtc": (r.get("census") or {}).get("built_utc"),
+        "scoredUtc": r.get("scored_utc"),
+        "heldOut": _judged(r.get("honest_count"), r.get("replay")),
+        "test": test,
+        "openWarnings": still.get("weight"),
+        "rightSoFar": still.get("right_so_far"),
+        "pending": still.get("pending"),
+    }
+    source = "reports/p5_heldout.json, the held-out check"
+    if test is not None:
+        source += "; beside it reports/p5_test.json, the Test replay at the same line"
+    return _answer(data, source)
+
+
 RESULTS = {
     "lead-times": lead_times,
     "replay": replay_strip,
@@ -274,6 +331,7 @@ RESULTS = {
     "star-map": star_map,
     "framing": framing,
     "verdict": verdict,
+    "held-out": held_out,
 }
 
 
@@ -341,7 +399,6 @@ def trial(paths: Paths, now: datetime | None = None) -> dict:
         "lists": out_lists,
         "daysWithoutList": without,
         "funnel": funnel,
-        "heldOut": None,
         "reveals": reveals,
     }
 

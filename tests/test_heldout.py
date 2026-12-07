@@ -15,6 +15,8 @@ import pyarrow as pa
 import pytest
 
 from frostline.evaluate import heldout, replay
+from frostline.serve import results
+from frostline.serve.api import HeldOut
 from frostline.tron import bigquery_form
 from p4world import MICRO, TS, addr, month_file, regular, utc
 
@@ -369,6 +371,9 @@ def test_the_check_on_the_made_up_world_scores_once_and_keeps_counts_only(p4, tm
     assert set(r["screen"]) == set(replay.SCREEN)
     text = where["report"].read_text(encoding="utf-8")
     assert not ADDRESS.search(text)
+    # The read-only API serves the report as the check writes it (PK6).
+    served = results.held_out(results.Paths(reports=tmp_path))
+    assert served["ready"] and HeldOut.model_validate(served).data.days == 34
     with pytest.raises(heldout.Refused, match="scored once"):
         heldout.check(**where)
 

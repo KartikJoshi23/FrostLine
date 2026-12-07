@@ -91,8 +91,35 @@ function streamPart(n: number): string {
   return `retry: 1000\n\n${events.join("")}`;
 }
 
+// The held-out check has no sample to show until it has run, so a made-up answer stands in for
+// it here: scene 8's held-out table is measured too (PK6).
+const band = (mid: number, lo: number, hi: number) => ({ mid, lo, hi });
+const judged = (right: number, lo: number, hi: number, votes: number, early: number) => ({
+  right: band(right, lo, hi),
+  early: null,
+  wrong: band(1000 - right, 1000 - hi, 1000 - lo),
+  warningsJudged: 700,
+  votes,
+  caught: early * 2,
+  caughtEarly: early,
+});
+const HELD_OUT = {
+  first: "2026-11-01",
+  last: "2026-12-04",
+  days: 34,
+  line: 0.9585,
+  censusUtc: "2026-12-08T10:00:00+00:00",
+  scoredUtc: "2026-12-08T12:00:00+00:00",
+  heldOut: judged(40, 20, 60, 310, 7),
+  test: judged(4.4, 2.48, 8.34, 3680, 17),
+  openWarnings: 1100,
+  rightSoFar: 9,
+  pending: 1091,
+};
+
 function answer(url: string): unknown {
   const name = new URL(url).pathname.replace(/^\/api\/(results\/)?/, "");
+  if (name === "held-out") return { ready: true, source: "made up", data: HELD_OUT };
   if (name === "trial")
     return {
       kind: "verdict pending",
@@ -100,7 +127,6 @@ function answer(url: string): unknown {
       lists: [],
       daysWithoutList: [],
       funnel: null,
-      heldOut: null,
       reveals: [],
     };
   if (name === "health")

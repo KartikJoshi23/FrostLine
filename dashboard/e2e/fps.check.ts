@@ -64,7 +64,6 @@ function answer(url: string): unknown {
       lists: [],
       daysWithoutList: [],
       funnel: null,
-      heldOut: null,
       reveals: [],
     };
   if (name === "health")

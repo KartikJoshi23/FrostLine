@@ -65,3 +65,7 @@ export async function health(): Promise<Schemas["Health"] | null> {
 /** The as-of graph around one wallet Tether froze, which the API picks, so the page never sends
  * an address; null until the API has one, with where it stands. */
 export const evidence = () => answer(() => api.GET("/api/evidence"));
+
+/** The held-out check, with the Test months at the same line beside it (PK6); null until the
+ * check has written its report, with where it stands. */
+export const heldOut = () => answer(() => api.GET("/api/results/held-out"));
