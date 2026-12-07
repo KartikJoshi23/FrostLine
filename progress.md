@@ -25,7 +25,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. Kartik set the analysis lock for 5 December on 3 December (latest 6 December), so the live lists run from 5 to 14 December: 10 lists (plan 9.2) |
 | Owners | From 7 December (Kartik): Kartik writes the interim report; Prem Kukreja and Gagandeep Singh take the development work that is left, in their lists in section 4; steps that need the master laptop's data run there (list K). Team roles from Submission 1 are in section 4 |
 | Blockers | None (checked 7 December). CI was red on `main` from 14:44 to 15:14 UTC on 5 December (a test expected the lock row's draft dash) and is green again since `2c76ede`. CI passes on `main` since pull request #19 was merged on 3 December, 07:35 UTC: it installs every optional group, PyTorch included; the last red run was at 07:12 UTC that day. The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
-| Last updated | 7 December 2026, morning: master laptop, Claude Code session (who does what from 7 December; the held-out check built; P6 and P7 on the Test months; no list on 5 or 6 December). Before it: 5 December 2026, evening, master laptop, Claude Code session |
+| Last updated | 7 December 2026, morning (06:40 UTC): master laptop, Claude Code session (K7, the interim report drafted and compiled). Before it, the same day: Gagandeep's laptop (GS1, GS2), Prem's laptop (PK1), and the master laptop's morning session (who does what from 7 December) |
 
 ## 2. Gates and approvals
 
@@ -172,7 +172,7 @@ These need the master laptop's data, so they run in Claude Code sessions there w
 | K4 | **The Bitcoin blocks**: `uv run python -m frostline.qa.lockcheck record --approved` for the lock proof (commit `progress.md` first: the command commits it), and rehearsal 2's seal time (`frostline.trial seal-time --rehearsal`) | Section 8's block cells filled | Open |
 | K5 | **The live screen's losses on the Test months** (lock, section 6; plan 6.9): how many later-frozen wallets the locked screen would have dropped | In a report and in `reports/tables.md` | Open |
 | K6 | **P13's rerun from raw** on the registry as locked (section 5, item 13), and `uv run python -m frostline.qa.pack` after each step | The rerun's SHA-256 comparison passes | Open |
-| K7 | **The interim report** (Submission 2): Kartik | Submitted | In progress |
+| K7 | **The interim report** (Submission 2): Kartik | Submitted | In progress: draft of 7 Dec compiled (32 pages, `submission-2/`, not in git); Kartik reviews and submits |
 
 ## 5. Environment on the master laptop (26 November 2026)
 
@@ -308,6 +308,22 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 | Interim report date, if there is one | Course date |
 
 ## 10. Session log (newest first)
+
+### 7 December 2026, morning (06:40 UTC) · master laptop · Claude Code session · K7: the interim report (Submission 2) drafted and compiled
+
+- **Asked:** Kartik: continue with his part, the interim report, without deviating from the course's instructions for Submission 2, in the same structure and LaTeX style as the proposal, compiled here.
+- **Done:**
+  - `submission-2/FrostLine_Submission2_Interim_Report.tex` and `.pdf`, 32 pages, on the master laptop only (`submission-*/` is git-ignored, as for Submission 1). Sections exactly as the rubric lists them: Title, Abstract, Introduction, Literature Survey, Data and Formulation, Results, References (APA 7). Format as the proposal: names-only title page, abstract and contents on their own pages, every section on a new page and ending at least 60% down its last page, full-grid tables, one border on every page.
+  - New for this stage: the solution flowchart and the seven-layer architecture, drawn from the system as built; progress by phase (figure and table, with the dates from plan section 9 and the phase board); the benchmark re-test step by step; the Tune choices, the lock, the four checks and the verdict, the lead-time curves, the honest count, RQ1, RQ4 and the cost to frame on the Test months; P8 on Learn and Tune, labelled preliminary; the live lists and the system; changes since the proposal; the plan for completion with the 7 December split (lists K, PK, GS) and GS2's data dictionary.
+  - Every number comes from the reports in `main` (`reports/p5_test.json`, `p5_tune.json`, `p8_offramp.json`, `reports/tables.md`) or from this file; no number was estimated.
+  - **A test that failed only on the master laptop**, GS2's `test_the_p1_tables_match_the_dictionary`: its made-up court file sat 267 characters deep in pytest's temporary folder, past the 260 that Windows can open, so the full run stopped there (CI on Linux passed). The fixture now builds its made-up `data/` under a short temporary root (`tmp_path_factory.mktemp("p1")`); what the test checks is unchanged.
+- **Checks run:** pytest 442 passed (434 this morning, plus GS2's 8); ruff and ruff format pass; CI is green on `main` to `eefd25d`. On the report: latexmk with no overfull box or undefined reference; every page rendered and inspected; all 60 references are cited and every citation has a reference; plan 10.2's banned words checked on the body (the only hits are other studies' own terms, such as Elliptic's "illicit" labels, as in the proposal, and ordinal "first").
+- **Decisions** (this session, under `CLAUDE.md`):
+  - The team table keeps the roles set for the proposal; the 7 December split appears only in the plan for completion, whose last row (final report and presentation) reads "All four members".
+  - The report says that Claude Code wrote most of the code and drafted documents, including a first draft of the report, and that the team set the direction, reviewed, ran and checked the work.
+  - Laurie et al. (2013) for RFC 6962 is back in the references, since Section 3.9 describes the sealed lists' Merkle tree; three method references are added for RQ3: Blondel et al. (2008), Campello et al. (2013), Hubert and Arabie (1985).
+- **For Kartik:** check the title page's date (7 December 2026), the team table and the AI-use sentence (Section 1.8), and the "Overseen by" column of the completion plan (Table 19), then submit.
+- **Next:** K1 tonight, started by about 19:30 UTC in its own PowerShell window; then K2 to K6.
 
 ### 7 December 2026, afternoon · Gagandeep's laptop · Claude Code session · GS2: the data dictionary
 
