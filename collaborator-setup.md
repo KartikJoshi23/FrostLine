@@ -115,7 +115,8 @@ This compares your files with the master copy listed in `data/MANIFEST.csv`. The
 - the sanctions lists, the TronGrid pulls and every file built from them, because those sources update every day;
 - the UAE paper, if you skipped it;
 - `raw/SOURCES.md`, a committed file that changed after the manifest was built (list F, 4 December);
-- "missing:" lines for the main BigQuery pull and every file built from it, which only the master laptop holds: `raw/bigquery/`, `interim/bigquery/`, `interim/transfers/`, `interim/features/`, `interim/kg/transfer_edges.parquet` and `transfer_summary.json`, `final/models/` and `mlflow/` (77 files on 7 December).
+- "missing:" lines for the main BigQuery pull and every file built from it, which only the master laptop holds: `raw/bigquery/`, `interim/bigquery/`, `interim/transfers/`, `interim/features/`, `interim/kg/transfer_edges.parquet` and `transfer_summary.json`, `final/models/` and `mlflow/` (77 files on 7 December);
+- "not in manifest:" lines for `live/`, the live service's own store, quota and recordings, once the live service has run on this laptop.
 
 Never run `manifest build` on this laptop, and never commit `data/MANIFEST.csv` from here.
 

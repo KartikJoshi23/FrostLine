@@ -472,6 +472,15 @@ def test_the_never_frozen_check_passes_a_clean_api_and_catches_a_leak(store, mon
     assert problems == ["/api/trial: an address of a wallet that was not frozen"]
 
 
+def test_the_never_frozen_check_reads_the_report_pack_and_trial_files(tmp_path):
+    (tmp_path / "tables.md").write_text(f"Revealed after its freeze: {FROZEN}.", "utf-8")
+    (tmp_path / "reveals.json").write_text(json.dumps([{"wallet": OTHER}]), "utf-8")
+    (tmp_path / "figure.png").write_bytes(OTHER.encode())  # not a text file: not read
+    problems = never_frozen.check_files([tmp_path], {FROZEN})
+    assert problems == [f"{tmp_path / 'reveals.json'}: an address of a wallet that was not frozen"]
+    assert never_frozen.check_files([tmp_path / "tables.md"], {FROZEN}) == []
+
+
 def test_the_wording_check_reads_outputs(tmp_path):
     (tmp_path / "ok.json").write_text(
         json.dumps({"note": "A simulated innocent wallet; the Clean version."}), "utf-8"
