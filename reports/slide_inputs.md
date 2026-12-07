@@ -57,7 +57,7 @@ Terms to use (plan 10.2):
 ## Slide 6. How the wallets differ
 
 - 76 of 87 features differ from Set B at 7 days after false-discovery control at 5%. (Table 8)
-- Table 12, RQ3: red flags in later-frozen wallets and in Set B (Test months): Not run yet: it waits for the analysis lock (plan 6.6).
+- Table 12, RQ3: red flags in later-frozen wallets and in Set B (Test months): Not run yet: it waits for P8's Test step on the master laptop (K2).
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
@@ -72,19 +72,30 @@ Terms to use (plan 10.2):
 
 ## Slide 8. Can it be tricked?
 
-- At 100 USDT, the Clean version cuts the share of comparison wallets pushed over the line by –, against the Full version. (Table 11)
+- In the simulation, planted payments of up to 10,000 USDT pushed none of the 200 comparison wallets drawn over the line, in any of the three versions. (Table 11)
+- Plan 5.3's test of success, a cut of at least half at 100 USDT, is not reached: Full pushes no comparison wallet over at 100 USDT, so there is no share to cut, and the versions are compared by how far planted payments move their scores (lock, section 13). (Table 11)
+- Scene 7's meter: with 8 planted payments of 10 USDT each, the median score of the comparison wallets drawn goes from 0.0006 to 0.0013 in Full (its line 0.9585), stays at 0.0006 in Clean (its line 0.9546) and stays at 0.0021 in Owner-only (its line 0.9726). (Table 11)
+- Recall at each version's line: Full 0.8%, Clean 0.9%, Owner-only 0.0%. (Table 11)
 - Figure for this slide: `reports/figures/cost_to_frame.png` (Table 11)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 9. Where the money appears to go
 
-- Table 13, RQ5: where USDT sent out before the vote appears to go (Test months): Not run yet: it needs list F (plan 2.1), and the Test months wait for the analysis lock (6.6).
+- Table 13, RQ5: where USDT sent out before the vote appears to go (Test months): Not run yet: it waits for P8's Test step on the master laptop (K2).
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 10. Sealed and live
 
-- Table 14, The live lists so far: No live list yet: lists begin at the analysis lock, one a day to 14 December (6.9).
+- No live list published yet. (Table 14)
+- No list on 5 and 6 December: a day without a published root is a day without a list, never filled in later. (Table 14)
+- With the Test verdict "It is real, but no better than a checklist.", the lists are shown as a demonstration of the method, not a trial (6.9). (Table 14)
+
+> A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
+
+## Slide 11. The days nobody had looked at
+
+- Table 15, The held-out check: the days nobody had looked at: Not run yet: `uv run python -m frostline.evaluate.heldout check` scores the held-out days once, on the master laptop (K3).
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

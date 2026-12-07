@@ -8,7 +8,12 @@ A table whose report does not exist yet says so and what it waits for, so the pa
 at any time and fills in as the steps run. Results of the Test months come only from
 p5_test.json, p5_waterfall.json and the "test" parts of the P6 to P8 reports, which exist only
 after the analysis lock (6.6); what the Tune months fixed before the lock is shown apart, as what
-it is.
+it is. The held-out days come only from p5_heldout.json, which the held-out check writes once.
+
+The live lists (Table 14) are the roots published in trial/YYYY-MM-DD/, one row a day from the day
+the lock was agreed (docs/analysis-lock.md, section 14) to 14 December. A day with no root once it
+is over, and the hour in which a root is pushed, is shown as "No list" (6.9): it is never filled
+in later.
 
 The outputs hold aggregates only. Writing stops if a text holds a full address (10.1, rule 4) or a
 banned word (10.2), with the checks the rest of P13 uses, so the pack never holds what the wording
@@ -24,18 +29,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
 from frostline.config import ROOT
 from frostline.qa.never_frozen import ADDRESS
 from frostline.qa.wording import banned_words
+from frostline.trial.judge import TRIAL_VERDICT, kind_of_lists
 
 REPORTS = ROOT / "reports"
 TRIAL = ROOT / "trial"
+LOCK_DOC = ROOT / "docs" / "analysis-lock.md"
 TABLES = REPORTS / "tables.md"
 SLIDES = REPORTS / "slide_inputs.md"
 FIGURES = REPORTS / "figures"
@@ -43,7 +52,17 @@ STANDARD = (
     "A freeze is an issuer decision. This score measures resemblance to wallets frozen in the "
     "past. It is not evidence of wrongdoing."
 )
-LOCK = "Not run yet: it waits for the analysis lock (plan 6.6)."
+LOCK = "Not run yet: the Test step writes it, after the analysis lock (plan 6.6)."
+P8_TEST = "Not run yet: it waits for P8's Test step on the master laptop (K2)."
+HELD_OUT = (
+    "Not run yet: `uv run python -m frostline.evaluate.heldout check` scores the held-out days "
+    "once, on the master laptop (K3)."
+)
+NO_LIST = "No list"
+LAST_LIST = date(2026, 12, 14)  # plan 6.9: one list a day from the lock to 14 December
+PUSH = timedelta(hours=1)  # plan 6.9: each root is pushed within an hour of sealing
+AGREED = re.compile(r"^Agreed by: .+ · Date: (\d{1,2} [A-Z][a-z]+ \d{4})\s*$", re.M)
+ROOT_SHOWN = 16  # hexadecimal characters of a root shown in Table 14
 MOMENTS = ("90d", "60d", "30d", "14d", "7d", "3d", "1d", "1h")
 LABEL = {
     "90d": "90 days",
@@ -68,8 +87,9 @@ READ = (
     "reports/p7_cost_to_frame.json",
     "reports/p8_networks.json",
     "reports/p8_offramp.json",
+    "reports/p5_heldout.json",
     "trial/summary.json",
-)
+)  # and the lock and the published lists' root.json and seal.json files (_read_list)
 SAY = (  # plan 10.2, the "Say" column
     "later-frozen wallet; wallet Tether froze on [date]",
     "resembles wallets that were later frozen",
@@ -132,18 +152,96 @@ def yes(x: Any) -> str:
     return "–" if x is None else ("yes" if x else "no")
 
 
+def points(x: Any) -> str:
+    """A difference of two shares, in percentage points."""
+    return f"{100 * abs(x):.1f} points" if _is_number(x) else "–"
+
+
+def day(d: date) -> str:
+    return f"{d.day} {d:%B}"
+
+
+def days_text(ds: list[date]) -> str:
+    """Days in words: "5 December", "5 and 6 December", "30 November and 1 December"."""
+    if len({(d.year, d.month) for d in ds}) == 1:
+        words = [str(d.day) for d in ds[:-1]] + [day(ds[-1])]
+    else:
+        words = [day(d) for d in ds]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def utc_minute(x: Any) -> str:
+    """An ISO time as "YYYY-MM-DD HH:MM UTC"."""
+    try:
+        moment = datetime.fromisoformat(str(x).replace("Z", "+00:00")).astimezone(UTC)
+    except ValueError:
+        return "–"
+    return f"{moment:%Y-%m-%d %H:%M} UTC"
+
+
 # --- tables -------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Published:
+    """One published live list: its public record (root.json) and, once fetched, its seal time
+    (seal.json, the Bitcoin block that confirms the root)."""
+
+    folder: Path
+    record: dict[str, Any]
+    seal: dict[str, Any] | None
 
 
 @dataclass(frozen=True)
 class Sources:
     reports: Path = REPORTS
     trial: Path = TRIAL
+    lock: Path = LOCK_DOC  # the live lists start on the day the lock was agreed (its section 14)
+    now: datetime | None = None  # the time the days without a list are counted to; None: now
 
     def read(self, name: str) -> Any:
         folder, file = name.split("/", 1)
         path = (self.trial if folder == "trial" else self.reports) / file
         return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+    def lock_day(self) -> date | None:
+        """The day the analysis lock was agreed, or None while it is not."""
+        found = (
+            AGREED.search(self.lock.read_text(encoding="utf-8")) if self.lock.is_file() else None
+        )
+        return datetime.strptime(found.group(1), "%d %B %Y").date() if found else None
+
+    def published(self) -> dict[date, Published]:
+        """Every live list published in trial/YYYY-MM-DD/, by its date; never a rehearsal."""
+        found = {}
+        for root_file in sorted(self.trial.glob("????-??-??/root.json")):
+            record = json.loads(root_file.read_text(encoding="utf-8"))
+            if record.get("kind") != "live":
+                continue
+            seal_file = root_file.parent / "seal.json"
+            seal = (
+                json.loads(seal_file.read_text(encoding="utf-8")) if seal_file.is_file() else None
+            )
+            found[date.fromisoformat(record["list_date"])] = Published(
+                root_file.parent, record, seal
+            )
+        return found
+
+    def list_days(self) -> list[date]:
+        """The days Table 14 shows: each day from the lock to 14 December that is over, with the
+        hour in which its root would have been pushed, and each day with a published list."""
+        shown = set(self.published())
+        first = self.lock_day()
+        if first is not None:
+            now = self.now or datetime.now(UTC)
+            d = first
+            while (
+                d <= LAST_LIST
+                and datetime.combine(d + timedelta(days=1), time(), UTC) + PUSH <= now
+            ):
+                shown.add(d)
+                d += timedelta(days=1)
+        return sorted(shown)
 
 
 @dataclass
@@ -607,22 +705,122 @@ def cost_to_frame(s: Sources) -> Table:
             ]
         )
     success = r.get("success_test") or {}
+    at_100 = {v: ((shares.get(v) or {}).get("any family") or {}).get("100 USDT") for v in VERSIONS}
+    recall = {v: (versions.get(v) or {}).get("recall_at_line") for v in VERSIONS}
     for v in ("Clean", "Owner-only"):
         x = success.get(v) or {}
         t.notes.append(
-            f"{v}: cuts the share pushed over at 100 USDT by {pct(x.get('cut_at_100_usdt'))}, and "
-            f"gives up {pct(x.get('recall_loss'))} of Full's recall at its line."
+            f"{v}: {_cut_at_100(x.get('cut_at_100_usdt'), at_100[v], at_100['Full'])} "
+            f"{_recall_against_full(x.get('recall_loss'), recall[v], recall['Full'])}"
         )
+    said = [x for x in (_success(success, at_100["Full"]), _meter(r)) if x]
+    if said:
+        t.notes.append(" ".join(said))
     t.notes.append(
         "Simulated offline on a copy of the data, by any family of planted payments: nothing is "
         "sent on-chain, no method is published, and simulated records never enter learning."
     )
-    clean = success.get("Clean") or {}
+    drawn = r.get("targets_drawn")
+    wallets = f"the {count(drawn)} comparison wallets drawn" if _is_number(drawn) else "them"
+    every = [
+        ((shares.get(v) or {}).get("any family") or {}).get(b) for v in VERSIONS for b in BUDGETS
+    ]
+    if every and all(_is_number(x) and x == 0 for x in every):
+        t.headline.append(
+            f"In the simulation, planted payments of up to {BUDGETS[-1]} pushed none of {wallets} "
+            "over the line, in any of the three versions."
+        )
+    else:
+        t.headline.append(
+            f"In the simulation, at 100 USDT planted payments pushed {pct(at_100['Full'])} of the "
+            f"comparison wallets over the Full version's line, {pct(at_100['Clean'])} over the "
+            f"Clean version's and {pct(at_100['Owner-only'])} over the Owner-only version's."
+        )
+    t.headline += said
     t.headline.append(
-        f"At 100 USDT, the Clean version cuts the share of comparison wallets pushed over the line "
-        f"by {pct(clean.get('cut_at_100_usdt'))}, against the Full version."
+        "Recall at each version's line: "
+        + ", ".join(f"{v} {pct(recall[v])}" for v in VERSIONS)
+        + "."
     )
     return t
+
+
+def _cut_at_100(cut: Any, share: Any, full: Any) -> str:
+    """How much a version cuts the share pushed over its line at 100 USDT, against Full, in words
+    (plan 5.3). The report's cut is 1 minus the version's share over Full's, and has no value when
+    Full pushes none over."""
+    if not (_is_number(share) and _is_number(full)):
+        return "the shares pushed over at 100 USDT are not in the report."
+    if full == 0:
+        if share == 0:
+            return (
+                "at 100 USDT no comparison wallet is pushed over its line or over Full's, so "
+                "there is nothing to cut."
+            )
+        return f"at 100 USDT it pushes {pct(share)} of comparison wallets over its line, Full none."
+    said = f"at 100 USDT it pushes {pct(share)} of comparison wallets over its line, against "
+    said += f"{pct(full)} for Full"
+    if not _is_number(cut) or cut == 0:
+        return said + "."
+    if cut > 0:
+        return said + f": a cut of {pct(cut)} of Full's share."
+    return said + f": {pct(-cut)} more than Full's share."
+
+
+def _recall_against_full(loss: Any, recall: Any, full: Any) -> str:
+    """A version's recall at its line beside Full's; the report's loss is Full's minus its own."""
+    if not (_is_number(recall) and _is_number(full)):
+        return "Its recall at its line is not in the report."
+    said = f"Its recall at its line is {pct(recall)}"
+    if not _is_number(loss) or round(100 * loss, 1) == 0:
+        return said + f", the same as Full's {pct(full)} to one decimal."
+    side = "below" if loss > 0 else "above"
+    return said + f", {points(loss)} {side} Full's {pct(full)}."
+
+
+def _success(success: dict, full_at_100: Any) -> str | None:
+    """Plan 5.3's test of success: Clean or Owner-only cuts the share pushed over at 100 USDT by
+    at least half. When Full pushes none over, it is not reached (lock, section 13)."""
+    test = "Plan 5.3's test of success, a cut of at least half at 100 USDT,"
+    halved = [v for v in ("Clean", "Owner-only") if (success.get(v) or {}).get("halved") is True]
+    tried = [v for v in ("Clean", "Owner-only") if (success.get(v) or {}).get("halved") is not None]
+    if halved:
+        return f"{test} is met by {' and '.join(halved)}."
+    if tried:
+        return f"{test} is not met."
+    if _is_number(full_at_100) and full_at_100 == 0:
+        return (
+            f"{test} is not reached: Full pushes no comparison wallet over at 100 USDT, so there "
+            "is no share to cut, and the versions are compared by how far planted payments move "
+            "their scores (lock, section 13)."
+        )
+    return None
+
+
+def _meter(r: dict) -> str | None:
+    """Scene 7's meter in words: each version's median score of the drawn comparison wallets with
+    no planted payment and with the most, beside its line."""
+    meter = r.get("meter") or {}
+    median = meter.get("median_score") or {}
+    versions = r.get("versions") or {}
+    parts, paid = [], None
+    for v in VERSIONS:
+        seq = median.get(v) or []
+        if len(seq) < 2 or not (_is_number(seq[0]) and _is_number(seq[-1])):
+            continue
+        paid = len(seq) - 1
+        a, b = num(seq[0], 4), num(seq[-1], 4)
+        moved = f"stays at {a}" if a == b else f"goes from {a} to {b}"
+        parts.append(f"{moved} in {v} (its line {num((versions.get(v) or {}).get('line'), 4)})")
+    if not parts:
+        return None
+    joined = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    each = meter.get("payment_usdt")
+    size = f" of {count(each)} USDT each" if _is_number(each) else ""
+    return (
+        f"Scene 7's meter: with {paid} planted payments{size}, the median score of the comparison "
+        f"wallets drawn {joined}."
+    )
 
 
 def red_flags(s: Sources) -> Table:
@@ -634,7 +832,7 @@ def red_flags(s: Sources) -> Table:
     )
     r = (s.read("reports/p8_networks.json") or {}).get("test")
     if not r:
-        t.missing = LOCK
+        t.missing = P8_TEST
         return t
     red = r.get("red_flags") or {}
     flags = dict(red.get("flags") or {})
@@ -696,10 +894,7 @@ def offramp(s: Sources) -> Table:
     )
     r = (s.read("reports/p8_offramp.json") or {}).get("test")
     if not r:
-        t.missing = (
-            "Not run yet: it needs list F (plan 2.1), and the Test months wait for the analysis "
-            "lock (6.6)."
-        )
+        t.missing = P8_TEST
         return t
     for key, label in (
         ("all", "All"),
@@ -737,40 +932,215 @@ def live_trial(s: Sources) -> Table:
     t = Table(
         "The live lists so far",
         "6.9 (P12)",
-        "trial/summary.json",
-        ["List date", "Wallets", "Days of 30", "Hits so far", "Early hits so far"],
+        "trial/YYYY-MM-DD/root.json and seal.json, and trial/summary.json, lists and votes",
+        [
+            "Day",
+            "List",
+            "Root",
+            "Bitcoin block",
+            "Wallets",
+            "Days of 30",
+            "Hits so far",
+            "Early hits so far",
+        ],
     )
-    r = s.read("trial/summary.json")
-    if not r or not r.get("lists"):
+    published, shown = s.published(), s.list_days()
+    if not shown:
         t.missing = (
             "No live list yet: lists begin at the analysis lock, one a day to 14 December (6.9)."
         )
         return t
-    for x in r["lists"]:
+    r = s.read("trial/summary.json") or {}
+    judged = {x.get("list_date"): x for x in r.get("lists") or []}
+    for d in shown:
+        p = published.get(d)
+        if p is None:
+            t.rows.append([d.isoformat(), NO_LIST, *["–"] * (len(t.header) - 2)])
+            continue
+        x = judged.get(d.isoformat()) or {}
+        height = (p.seal or {}).get("bitcoin_height")
         t.rows.append(
             [
-                str(x.get("list_date")),
-                count(x.get("size")),
+                d.isoformat(),
+                "Published",
+                f"`{str(p.record.get('root', ''))[:ROOT_SHOWN]}…`",
+                str(height) if _is_number(height) else "pending",
+                count(p.record.get("size")),
                 num(x.get("days_elapsed"), 1),
                 count(x.get("hits_so_far")),
                 count(x.get("early_hits_so_far")),
             ]
         )
-    v = r.get("votes") or {}
-    label = r.get("label", "so far")
-    t.notes.append(
-        f"Totals are {label}. Public votes after the earliest seal: "
-        f"{count(v.get('after_first_seal'))};"
-        f" caught {count(v.get('caught'))}, caught early {count(v.get('caught_early'))}, missed "
-        f"{count(v.get('missed'))}, set aside {count(v.get('set_aside'))}. Revealed entries: "
-        f"{len(r.get('frozen_hits') or [])}, each with its proof in trial/."
+    missed = [d for d in shown if d not in published]
+    if missed:
+        t.notes.append(
+            "A day without a published root is a day without a list, never filled in later "
+            "(6.9). A day is shown once it is over and the hour in which its root would be pushed "
+            "has passed."
+        )
+    if published:
+        t.notes.append(
+            f"Root: its leading {ROOT_SHOWN} hexadecimal characters; the full root is in "
+            "trial/YYYY-MM-DD/root.json, and the Bitcoin block that sets the list's seal time in "
+            "seal.json, pending until it is fetched."
+        )
+    if published and not r.get("lists"):
+        t.notes.append(
+            "Not judged yet: `uv run python -m frostline.trial judge --approved` writes the hits "
+            "to trial/summary.json."
+        )
+    final = r.get("label") == "final"  # every window closed; until then every total is "so far"
+    if r.get("lists"):
+        v = r.get("votes") or {}
+        t.notes.append(
+            f"{'Final totals' if final else 'Totals so far'}: "
+            f"{count(v.get('after_first_seal'))} public votes after the earliest seal; caught "
+            f"{count(v.get('caught'))}, caught early {count(v.get('caught_early'))}, missed "
+            f"{count(v.get('missed'))}, set aside {count(v.get('set_aside'))}. Revealed entries: "
+            f"{len(r.get('frozen_hits') or [])}, each with its proof in trial/."
+        )
+    waiting = r.get("lists_waiting_for_seal_time") or []
+    if waiting:
+        t.notes.append(
+            "Judged once the Bitcoin block that sets the seal time is known: "
+            f"{', '.join(map(str, waiting))}."
+        )
+    kind = _kind_of_lists(s)
+    t.notes.append(kind)
+
+    if not published:
+        t.headline.append("No live list published yet.")
+    elif len(published) == 1:
+        t.headline.append(f"1 list published, on {day(min(published))}.")
+    else:
+        t.headline.append(
+            f"{len(published)} lists published, from {day(min(published))} to "
+            f"{day(max(published))}."
+        )
+    if missed:
+        t.headline.append(
+            f"No list on {days_text(missed)}: a day without a published root is a day without a "
+            "list, never filled in later."
+        )
+    if r.get("lists"):
+        hits = sum(x.get("hits_so_far") or 0 for x in r["lists"])
+        early = sum(x.get("early_hits_so_far") or 0 for x in r["lists"])
+        t.headline.append(
+            f"{hits} {'hit' if hits == 1 else 'hits'} and {early} early "
+            f"{'hit' if early == 1 else 'hits'}, {'in total' if final else 'so far'}."
+        )
+    t.headline.append(kind)
+    return t
+
+
+def _kind_of_lists(s: Sources) -> str:
+    """Whether the lists are the live trial or a demonstration of the method (6.9), with the
+    verdict that decides it."""
+    kind = kind_of_lists(s.reports / "p5_test.json")
+    if kind == "trial":
+        return f'With the Test verdict "{TRIAL_VERDICT}", the lists are the live trial (6.9).'
+    if kind == "demonstration":
+        verdict = ((s.read("reports/p5_test.json") or {}).get("verdict") or {}).get("verdict")
+        return (
+            f'With the Test verdict "{verdict}", the lists are shown as a demonstration of the '
+            "method, not a trial (6.9)."
+        )
+    return (
+        "The Test verdict is pending: the lists are the live trial only if it is "
+        f'"{TRIAL_VERDICT}" (6.9).'
     )
-    hits = sum(x.get("hits_so_far") or 0 for x in r["lists"])
-    early = sum(x.get("early_hits_so_far") or 0 for x in r["lists"])
-    n = len(r["lists"])
+
+
+def heldout(s: Sources) -> Table:
+    t = Table(
+        "The held-out check: the days nobody had looked at",
+        "6.9; lock, section 11 (P5)",
+        "reports/p5_heldout.json, days, census, kept_model, replay, honest_count, open_warnings, "
+        "at_or_above_line_7d_before_vote and screen",
+        ["What", "Value"],
+    )
+    r = s.read("reports/p5_heldout.json")
+    if r is None:
+        t.missing = HELD_OUT
+        return t
+    span, census = r.get("days") or {}, r.get("census") or {}
+    kept, rep = r.get("kept_model") or {}, r.get("replay") or {}
+    honest, still = r.get("honest_count") or {}, r.get("open_warnings") or {}
+    before = r.get("at_or_above_line_7d_before_vote") or {}
+    first, last = span.get("first", "–"), span.get("last", "–")
+    t.rows += [
+        ["Held-out days", f"{first} to {last} ({count(span.get('count'))} days)"],
+        [
+            "Kept model and line",
+            f"{kept.get('name') or '–'} on {kept.get('feature_set') or '–'}, line "
+            f"{num(kept.get('line'), 4)}",
+        ],
+        [
+            "Census date (the registry copy the check judges with)",
+            utc_minute(census.get("built_utc")),
+        ],
+        ["Registry wallets at the census (voted on or frozen)", count(census.get("wallets"))],
+        [
+            "Of them outside the seed list fixed before the main pull",
+            count(census.get("wallets_outside_the_fixed_seed_list")),
+        ],
+        ["Warnings per 30 days at the line, network-wide", count(rep.get("per_30_days"))],
+        [
+            "Warnings judged: their 30 days ended inside the held-out days",
+            count(honest.get("warnings_judged")),
+        ],
+        ["Right per 1,000 judged warnings", iv(honest.get("right"), 1)],
+        ["Early per 1,000 judged warnings", iv(honest.get("early"), 1)],
+        ["Wrong per 1,000 judged warnings", iv(honest.get("wrong"), 1)],
+        ["Public votes judged", count(rep.get("votes"))],
+        ["Caught: warned in the 30 days before the vote", count(rep.get("caught"))],
+        ["Caught early: warned at least 7 days before", count(rep.get("caught_early"))],
+        ["Missed, though scored", count(rep.get("missed_scored"))],
+        ["Missed, set aside (not enough history to score)", count(rep.get("missed_set_aside"))],
+        ["Missed, not active", count(rep.get("missed_not_active"))],
+        ["Median lead time, days", num(rep.get("median_lead_days"), 1)],
+        ["Warnings still open at the census date, network-wide", count(still.get("weight"))],
+        ["Of them right so far", count(still.get("right_so_far"))],
+        ["Of them pending", count(still.get("pending"))],
+        [
+            "Votes whose daily run 7 days before fell on a held-out day",
+            count(before.get("votes")),
+        ],
+        ["Of them scored on that run", count(before.get("scored"))],
+        ["Of them at or above the line on that run", count(before.get("at_or_above_line"))],
+    ]
+    choice = ((s.read("reports/p5_tune.json") or {}).get("screen") or {}).get("choice")
+    kept_by = (r.get("screen") or {}).get(choice) if choice else None
+    if isinstance(kept_by, dict):
+        t.rows.append(
+            [
+                f"Warnings the live screen ({choice}) would keep",
+                f"{count(kept_by.get('warnings_kept'))} of {count(kept_by.get('warnings'))}; "
+                f"right: {count(kept_by.get('right_kept'))} of {count(kept_by.get('right'))}",
+            ]
+        )
+    t.notes.append(
+        "Right: a public vote within 30 days after the warning; early: right, with the vote at "
+        "least 7 days after. Per 1,000 judged warnings by weight, with 95% intervals from "
+        "resampling freeze batches. Network-wide counts weigh each wallet of the hash sample by "
+        "the wallets it stands for. Warnings whose 30 days had not ended by the census date are "
+        "right so far or pending, never wrong (6.9)."
+    )
+    if r.get("statement"):
+        t.notes.append(str(r["statement"]))
+    right = honest.get("right")
+    found = (
+        f"{iv(right, 1)} right per 1,000 judged warnings"
+        if isinstance(right, dict) and _is_number(right.get("value"))
+        else "no warning had its 30 days end inside them"
+    )
     t.headline.append(
-        f"{n} {'list' if n == 1 else 'lists'} sealed; {hits} {'hit' if hits == 1 else 'hits'} and "
-        f"{early} early {'hit' if early == 1 else 'hits'}, {label}."
+        f"The held-out days, {first} to {last}, scored once after the lock: {found}; "
+        f"{count(rep.get('caught_early'))} of {count(rep.get('votes'))} public votes caught early."
+    )
+    t.headline.append(
+        f"Warnings still open at the census date, network-wide: {count(still.get('right_so_far'))} "
+        f"right so far and {count(still.get('pending'))} pending; none is counted wrong."
     )
     return t
 
@@ -790,6 +1160,7 @@ BUILDERS: tuple[Callable[[Sources], Table], ...] = (
     red_flags,
     offramp,
     live_trial,
+    heldout,
 )
 
 # The slides, in the order of the talk, each with the tables its numbers come from.
@@ -804,6 +1175,7 @@ SLIDE_PLAN: tuple[tuple[str, tuple[int, ...]], ...] = (
     ("Can it be tricked?", (11,)),
     ("Where the money appears to go", (13,)),
     ("Sealed and live", (14,)),
+    ("The days nobody had looked at", (15,)),
 )
 
 
@@ -818,10 +1190,15 @@ def tables(s: Sources | None = None) -> list[Table]:
 
 
 def _read_list(s: Sources) -> list[str]:
-    out = []
+    files = []
     for name in READ:
         folder, file = name.split("/", 1)
-        path = (s.trial if folder == "trial" else s.reports) / file
+        files.append((name, (s.trial if folder == "trial" else s.reports) / file))
+    files.append(("docs/analysis-lock.md", s.lock))
+    for d, p in sorted(s.published().items()):
+        files += [(f"trial/{d}/{f}", p.folder / f) for f in ("root.json", "seal.json")]
+    out = []
+    for name, path in files:
         if path.is_file():
             out.append(
                 f"- `{name}`: SHA-256 `{hashlib.sha256(path.read_bytes()).hexdigest()[:16]}`"

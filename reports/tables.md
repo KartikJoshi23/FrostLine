@@ -14,7 +14,9 @@ Reports read:
 - `reports/p7_cost_to_frame.json`: SHA-256 `acca0c9c7057861d`
 - `reports/p8_networks.json`: SHA-256 `17c0836b3ec44062`
 - `reports/p8_offramp.json`: SHA-256 `5cf10603c25e9058`
+- `reports/p5_heldout.json`: not written yet
 - `trial/summary.json`: not written yet
+- `docs/analysis-lock.md`: SHA-256 `e945710fecdce3ab`
 
 ## Table 1. The Zenodo benchmark, rebuilt
 
@@ -186,9 +188,11 @@ Plan 5.3 (P7). Source: reports/p7_cost_to_frame.json, cost_to_frame_test.
 | Clean | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | not reached with 10,000 USDT | 0.9% |
 | Owner-only | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | not reached with 10,000 USDT | 0.0% |
 
-Clean: cuts the share pushed over at 100 USDT by –, and gives up -0.1% of Full's recall at its line.
+Clean: at 100 USDT no comparison wallet is pushed over its line or over Full's, so there is nothing to cut. Its recall at its line is 0.9%, 0.1 points above Full's 0.8%.
 
-Owner-only: cuts the share pushed over at 100 USDT by –, and gives up 0.8% of Full's recall at its line.
+Owner-only: at 100 USDT no comparison wallet is pushed over its line or over Full's, so there is nothing to cut. Its recall at its line is 0.0%, 0.8 points below Full's 0.8%.
+
+Plan 5.3's test of success, a cut of at least half at 100 USDT, is not reached: Full pushes no comparison wallet over at 100 USDT, so there is no share to cut, and the versions are compared by how far planted payments move their scores (lock, section 13). Scene 7's meter: with 8 planted payments of 10 USDT each, the median score of the comparison wallets drawn goes from 0.0006 to 0.0013 in Full (its line 0.9585), stays at 0.0006 in Clean (its line 0.9546) and stays at 0.0021 in Owner-only (its line 0.9726).
 
 Simulated offline on a copy of the data, by any family of planted payments: nothing is sent on-chain, no method is published, and simulated records never enter learning.
 
@@ -198,16 +202,29 @@ Figure: `reports/figures/cost_to_frame.png`.
 
 Plan RQ3, 3.4 (P8). Source: reports/p8_networks.json, test.red_flags and test.network.campaign_test.
 
-Not run yet: it waits for the analysis lock (plan 6.6).
+Not run yet: it waits for P8's Test step on the master laptop (K2).
 
 ## Table 13. RQ5: where USDT sent out before the vote appears to go (Test months)
 
 Plan RQ5, 2.1 (P8). Source: reports/p8_offramp.json, test.
 
-Not run yet: it needs list F (plan 2.1), and the Test months wait for the analysis lock (6.6).
+Not run yet: it waits for P8's Test step on the master laptop (K2).
 
 ## Table 14. The live lists so far
 
-Plan 6.9 (P12). Source: trial/summary.json.
+Plan 6.9 (P12). Source: trial/YYYY-MM-DD/root.json and seal.json, and trial/summary.json, lists and votes.
 
-No live list yet: lists begin at the analysis lock, one a day to 14 December (6.9).
+| Day | List | Root | Bitcoin block | Wallets | Days of 30 | Hits so far | Early hits so far |
+|---|---|---|---|---|---|---|---|
+| 2026-12-05 | No list | – | – | – | – | – | – |
+| 2026-12-06 | No list | – | – | – | – | – | – |
+
+A day without a published root is a day without a list, never filled in later (6.9). A day is shown once it is over and the hour in which its root would be pushed has passed.
+
+With the Test verdict "It is real, but no better than a checklist.", the lists are shown as a demonstration of the method, not a trial (6.9).
+
+## Table 15. The held-out check: the days nobody had looked at
+
+Plan 6.9; lock, section 11 (P5). Source: reports/p5_heldout.json, days, census, kept_model, replay, honest_count, open_warnings, at_or_above_line_7d_before_vote and screen.
+
+Not run yet: `uv run python -m frostline.evaluate.heldout check` scores the held-out days once, on the master laptop (K3).
