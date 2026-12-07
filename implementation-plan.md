@@ -846,7 +846,94 @@ Versions, release dates and licences as read on 26 November 2026. The exact vers
 | marimo | 0.26.0 (24 Nov 2026) | Apache-2.0 | Notebooks saved as plain `.py` files, so four people can merge them | **New.** Jupyter only on Colab |
 | git, GitHub, GitHub Actions | git 2.51.2, gh 2.87.0 (installed) | GPL-2.0 (git, used as a tool); GitHub terms | Code, reviews, CI | Keep. CI runs tests on every pull request |
 
-The dashboard's tools are listed with their versions in 7.3.4. Their licences: MIT for React, Vite, Motion, three, @react-three/*, Lenis, Tailwind CSS, Radix UI, TanStack, Zustand, Zod, sigma, graphology, visx, openapi-typescript, openapi-fetch and Vitest; Apache-2.0 for TypeScript and Playwright; ISC for D3 and lucide-react; Zlib for postprocessing; MIT or Apache-2.0 for Biome; SIL Open Font Licence for the fonts.
+**Direct dependencies and their licences.** One row for every package that `pyproject.toml` and `dashboard/package.json` name, at the version its lock file installs (the tables above give the newest release on 26 November; these are the versions installed). Checked on 7 December 2026 (GS3) against `uv.lock`, `dashboard/pnpm-lock.yaml` and each installed package. A Python licence is the SPDX expression in the package's own metadata; where the metadata gives none, it is read from the licence file the package ships and marked "(licence file)". The Linux wheels CI installs give the same licence metadata as the Windows ones. A dashboard licence is the `license` field of the package's `package.json`. `tests/test_licences.py` fails when a direct dependency has no row or a row names no dependency, when a row's version is not the locked one, or when a licence differs from the one the installed package states. Whoever adds or updates a dependency updates its row (8.3, rule 4). The dashboard's tools and their roles are in 7.3.4.
+
+| Python package | Group | Locked version | Licence |
+|---|---|---|---|
+| `duckdb` | main | 2.0.0 | MIT (licence file) |
+| `polars` | main | 2.1.0 | MIT (licence file) |
+| `pandas` | main | 3.1.1 | BSD-3-Clause |
+| `pyarrow` | main | 26.0.1 | Apache-2.0 |
+| `numpy` | main | 2.5.4 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| `pandera` | main | 0.36.0 | MIT (licence file) |
+| `dagster` | main | 1.13.29 | Apache-2.0 |
+| `dagster-webserver` | main | 1.13.29 | Apache-2.0 |
+| `dagster-duckdb` | main | 0.29.29 | Apache-2.0 |
+| `google-cloud-bigquery` | main | 3.47.0 | Apache-2.0 (licence file) |
+| `google-cloud-bigquery-storage` | main | 2.43.0 | Apache-2.0 (licence file) |
+| `db-dtypes` | main | 1.9.0 | Apache-2.0 (licence file) |
+| `httpx` | main | 0.28.1 | BSD-3-Clause (licence file) |
+| `tenacity` | main | 9.2.1 | Apache-2.0 |
+| `base58` | main | 2.1.1 | MIT (licence file) |
+| `scikit-learn` | main | 1.9.1 | BSD-3-Clause |
+| `lightgbm` | main | 4.7.0 | MIT |
+| `statsmodels` | main | 0.15.0 | BSD-3-Clause |
+| `networkx` | main | 3.7 | BSD-3-Clause |
+| `mlflow` | main | 3.18.0 | Apache-2.0 (licence file) |
+| `matplotlib` | main | 3.11.2 | Matplotlib licence, based on the PSF licence (licence file) |
+| `fastapi` | main | 0.162.5 | MIT |
+| `uvicorn` | main | 0.54.0 | BSD-3-Clause |
+| `sse-starlette` | main | 3.7.0 | BSD-3-Clause |
+| `pydantic` | main | 2.14.3 | MIT |
+| `opentimestamps-client` | main | 0.8.0 | LGPL-3.0-or-later |
+| `cryptography` | main | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
+| `torch` | nn | 2.15.0 | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib |
+| `torch-geometric` | nn | 2.8.1 | MIT |
+| `networkit` | graph | 11.3 | MIT (licence file) |
+| `umap-learn` | viz | 0.6.0 | BSD-3-Clause (licence file) |
+| `shap` | viz | 0.54.1 | MIT (licence file) |
+| `langgraph` | ai | 1.2.20 | MIT |
+| `langchain-ollama` | ai | 1.1.0 | MIT (licence file) |
+| `ollama` | ai | 0.6.3 | MIT |
+| `pytest` | dev | 9.2.0 | MIT |
+| `hypothesis` | dev | 6.170.15 | MPL-2.0 |
+| `ruff` | dev | 0.17.4 | MIT |
+| `pre-commit` | dev | 4.7.0 | MIT (licence file) |
+| `marimo` | dev | 0.25.2 | Apache-2.0 |
+| `hatchling` | build | not locked: uv resolves it when it builds the project | MIT |
+
+| Dashboard package | Group | Locked version | Licence |
+|---|---|---|---|
+| `@fontsource-variable/bricolage-grotesque` | dependencies | 5.3.0 | OFL-1.1 |
+| `@fontsource-variable/inter` | dependencies | 5.3.0 | OFL-1.1 |
+| `@fontsource-variable/jetbrains-mono` | dependencies | 5.3.0 | OFL-1.1 |
+| `@gsap/react` | dependencies | 2.1.2 | GSAP Standard "No Charge" License, https://gsap.com/standard-license (below) |
+| `@react-sigma/core` | dependencies | 6.0.0 | MIT |
+| `@react-three/drei` | dependencies | 10.7.9 | MIT |
+| `@react-three/fiber` | dependencies | 9.8.2 | MIT |
+| `@react-three/postprocessing` | dependencies | 3.2.2 | MIT |
+| `@tanstack/react-query` | dependencies | 5.107.1 | MIT |
+| `@tanstack/react-router` | dependencies | 1.170.46 | MIT |
+| `@visx/shape` | dependencies | 4.0.0 | MIT |
+| `d3` | dependencies | 7.9.2 | ISC |
+| `graphology` | dependencies | 0.26.0 | MIT |
+| `graphology-layout-forceatlas2` | dependencies | 0.10.1 | MIT |
+| `gsap` | dependencies | 3.15.1 | GSAP Standard "No Charge" License, https://gsap.com/standard-license (below) |
+| `lenis` | dependencies | 1.3.27 | MIT |
+| `lucide-react` | dependencies | 1.72.0 | ISC |
+| `motion` | dependencies | 14.13.0 | MIT |
+| `openapi-fetch` | dependencies | 0.17.0 | MIT |
+| `postprocessing` | dependencies | 6.39.6 | Zlib |
+| `radix-ui` | dependencies | 1.8.1 | MIT |
+| `react` | dependencies | 19.3.1 | MIT |
+| `react-dom` | dependencies | 19.3.1 | MIT |
+| `sigma` | dependencies | 4.0.6 | MIT |
+| `three` | dependencies | 0.187.0 | MIT |
+| `zod` | dependencies | 4.6.7 | MIT |
+| `zustand` | dependencies | 5.1.0 | MIT |
+| `@biomejs/biome` | devDependencies | 2.6.7 | MIT OR Apache-2.0 |
+| `@playwright/test` | devDependencies | 1.65.0 | Apache-2.0 |
+| `@tailwindcss/vite` | devDependencies | 4.3.5 | MIT |
+| `@types/d3` | devDependencies | 7.4.3 | MIT |
+| `@types/react` | devDependencies | 19.3.0 | MIT |
+| `@types/react-dom` | devDependencies | 19.3.0 | MIT |
+| `@types/three` | devDependencies | 0.187.0 | MIT |
+| `@vitejs/plugin-react` | devDependencies | 6.3.0 | MIT |
+| `openapi-typescript` | devDependencies | 7.13.0 | MIT |
+| `tailwindcss` | devDependencies | 4.3.5 | MIT |
+| `typescript` | devDependencies | 5.9.3 | Apache-2.0 |
+| `vite` | devDependencies | 8.3.8 | MIT |
+| `vitest` | devDependencies | 5.1.0 | MIT |
 
 **GSAP's licence.** GSAP 3.15.1 uses Webflow's ["Standard 'No Charge' License"](https://gsap.com/community/standard-license/), read on 26 November 2026. It is free, including the former members-only plugins, for commercial and non-commercial sites, as long as end users are not charged to use the product. It forbids use in no-code visual animation builders that compete with Webflow, and Webflow may end the licence if its terms are broken. It is not an open-source licence. Our free dashboard is allowed. If the group wants open-source licences only, Motion alone can drive the scroll scenes.
 
