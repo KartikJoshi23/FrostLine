@@ -71,7 +71,7 @@ Save each file with exactly the name shown, in the folder shown under `data/raw/
 | 2 | https://zenodo.org/records/24124768 | `README.md`, `freeze-window.csv` | `zenodo_24124768/` |
 | 3 | https://zenodo.org/records/24124771 | `README.md`, `freeze-gap-categories.csv`, `freeze-gap-unfrozen-addresses.csv` | `zenodo_24124771/` |
 | 4 | https://zenodo.org/records/24124777 | `README.md`, `unfreeze.csv` | `zenodo_24124777/` |
-| 5 | https://data.mendeley.com/datasets/62dmsngtfb/3 | "Download All" (one zip file) | `mendeley_62dmsngtfb_v3/dataset.zip` |
+| 5 | https://data.mendeley.com/datasets/62dmsngtfb/3 | "Download All" (one zip file), or the same zip directly from https://data.mendeley.com/public-api/zip/62dmsngtfb/download/3 (it answered "502" once on 7 December and worked a minute later) | `mendeley_62dmsngtfb_v3/dataset.zip` |
 | 6 | https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_TRX.txt | the file | `ofac_mirror/sanctioned_addresses_TRX.txt` |
 | 7 | https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_USDT.txt | the file | `ofac_mirror/sanctioned_addresses_USDT.txt` |
 | 8 | https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv | the file | `uk_sanctions/UK-Sanctions-List.csv` |
@@ -91,7 +91,7 @@ uv run python -m frostline.nbctf "$HOME\Downloads\entities.ftm.json"
 
 The second command writes `data/raw/opensanctions_il_mod_crypto/nbctf_tron_addresses.csv` (address, order date, active flag; no names). The master copy has 688 addresses; a later download may have a few more. Then delete `entities.ftm.json` from Downloads.
 
-### 5.4 Pull and build the rest (needs the TronGrid key)
+### 5.4 Pull and build the rest (uses the TronGrid key if `.env` has one)
 
 ```powershell
 uv run python -m frostline.registry.pull
@@ -102,7 +102,7 @@ uv run python -m frostline.seeds
 uv run python -m frostline.kg
 ```
 
-`registry.pull` reads the USDT contract events from TronGrid into `data/raw/trongrid/`; it took about 300 calls on 26 November. `ofac_history` reads the OFAC mirror's history from GitHub into `data/raw/ofac_mirror/history.jsonl`. The other four build `data/interim/` and `data/final/`. `registry.build` still checks the audited numbers at the 24 November cut-off. If any step stops, report it and do not change the check. To run all six in order, with their checks, use Dagster instead: `uv run dagster dev -m pipelines.definitions`.
+`registry.pull` reads the USDT contract events from TronGrid into `data/raw/trongrid/`; it took about 300 calls on 26 November, and 319 calls in 6 minutes without a key on 7 December. `ofac_history` reads the OFAC mirror's history from GitHub into `data/raw/ofac_mirror/history.jsonl`. The other four build `data/interim/` and `data/final/`. `registry.build` still checks the audited numbers at the 24 November cut-off. If any step stops, report it and do not change the check. To run all six in order, with their checks, use Dagster instead: `uv run dagster dev -m pipelines.definitions`.
 
 ### 5.5 Check
 
@@ -113,7 +113,9 @@ uv run python -m frostline.manifest verify
 This compares your files with the master copy listed in `data/MANIFEST.csv`. The Zenodo files and the unzipped Mendeley files must not appear in its output, because they never change. These may appear, and that is expected on this laptop:
 - `dataset.zip`, because Mendeley may build the zip afresh;
 - the sanctions lists, the TronGrid pulls and every file built from them, because those sources update every day;
-- the UAE paper, if you skipped it.
+- the UAE paper, if you skipped it;
+- `raw/SOURCES.md`, a committed file that changed after the manifest was built (list F, 4 December);
+- "missing:" lines for the main BigQuery pull and every file built from it, which only the master laptop holds: `raw/bigquery/`, `interim/bigquery/`, `interim/transfers/`, `interim/features/`, `interim/kg/transfer_edges.parquet` and `transfer_summary.json`, `final/models/` and `mlflow/` (77 files on 7 December).
 
 Never run `manifest build` on this laptop, and never commit `data/MANIFEST.csv` from here.
 
