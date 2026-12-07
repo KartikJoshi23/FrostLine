@@ -274,12 +274,16 @@ class NoNewEvents:
 
 
 @pytest.fixture
-def p1(tmp_path, monkeypatch) -> Path:
+def p1(tmp_path_factory, monkeypatch) -> Path:
     """Every P1 step on made-up raw files: wallet A frozen after an earlier vote never executed,
     then released and its USDT destroyed; B frozen; C only voted on; D a comparison wallet of
     the Early Detection study; A and E on OFAC, E on the UK list, F on the EU list, G on an
     NBCTF order, H with a court label. Returns the folder that stands for data/."""
     a, b, c, d, e, f, g, h = (wallet(i) for i in range(8))
+    # A short root, not tmp_path: the court file's own path under data/raw is long, and with
+    # tmp_path's folder (named after the test) it came to 267 characters on the master laptop,
+    # past the 260 that Windows can open.
+    tmp_path = tmp_path_factory.mktemp("p1")
     data = tmp_path / "data"
     raw, interim = data / "raw", data / "interim"
     tron = raw / "trongrid"
