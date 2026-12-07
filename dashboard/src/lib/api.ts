@@ -9,16 +9,28 @@ export type Schemas = components["schemas"];
 
 export const api = createClient<paths>({ baseUrl: "" });
 
-/** A result's data when the API says it is ready; null while it is not, or if the API is off. */
-export async function ready<T>(
-  call: () => Promise<{ data?: { ready: boolean; data?: T | null } }>,
-): Promise<T | null> {
+type Call<T> = () => Promise<{ data?: { ready: boolean; data?: T | null } }>;
+
+/** Where a result stands: ready, not ready yet by the API's own answer, or no answer at all (the
+ * API is off, or it answered with an error). A scene can tell the three apart (GS6). */
+export type Standing = "ready" | "not ready" | "no answer";
+
+/** A result's data with where it stands. */
+export async function answer<T>(call: Call<T>): Promise<{ data: T | null; standing: Standing }> {
   try {
     const { data } = await call();
-    return data?.ready && data.data != null ? data.data : null;
+    if (!data) return { data: null, standing: "no answer" };
+    return data.ready && data.data != null
+      ? { data: data.data, standing: "ready" }
+      : { data: null, standing: "not ready" };
   } catch {
-    return null;
+    return { data: null, standing: "no answer" };
   }
+}
+
+/** A result's data when the API says it is ready; null while it is not, or if the API is off. */
+export async function ready<T>(call: Call<T>): Promise<T | null> {
+  return (await answer(call)).data;
 }
 
 export const results = {
@@ -51,5 +63,5 @@ export async function health(): Promise<Schemas["Health"] | null> {
 }
 
 /** The as-of graph around one wallet Tether froze, which the API picks, so the page never sends
- * an address; null until the API has one. */
-export const evidence = () => ready(() => api.GET("/api/evidence"));
+ * an address; null until the API has one, with where it stands. */
+export const evidence = () => answer(() => api.GET("/api/evidence"));

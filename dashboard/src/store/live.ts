@@ -10,6 +10,10 @@ export type RevealEvent = Extract<Message, { kind: "trial_reveal" }>;
 
 export interface LiveState {
   connected: boolean;
+  /** Set when an open link to the live service drops, with the time of the latest message before
+   * the drop (0 if none came): the scenes say the feed stopped, or that it has a gap (GS6). */
+  gap: { after: number } | null;
+  lastAt: number; // the time of the latest message, whatever its kind
   health: Health | null;
   badge: string | null; // "Recorded on …": set by any recorded message, shown at all times
   lastBlock: number;
@@ -25,6 +29,8 @@ export interface LiveState {
 
 export const initial: LiveState = {
   connected: false,
+  gap: null,
+  lastAt: 0,
   health: null,
   badge: null,
   lastBlock: 0,
@@ -56,7 +62,8 @@ function badgeAfter(state: LiveState, m: Message): string | null {
 
 export function reduce(state: LiveState, m: Message): LiveState {
   const badge = badgeAfter(state, m);
-  const s = badge === state.badge ? state : { ...state, badge };
+  const lastAt = Math.max(state.lastAt, m.at);
+  const s = badge === state.badge && lastAt === state.lastAt ? state : { ...state, badge, lastAt };
   switch (m.kind) {
     case "health":
       return { ...s, health: m };
@@ -92,6 +99,12 @@ export function reduce(state: LiveState, m: Message): LiveState {
   }
 }
 
+/** The link to the live service opening or dropping. A drop of an open link is a gap. */
+export function linkChange(state: LiveState, on: boolean): Pick<LiveState, "connected" | "gap"> {
+  if (on) return { connected: true, gap: state.gap };
+  return { connected: false, gap: state.connected ? { after: state.lastAt } : state.gap };
+}
+
 /** USDT transfers in the last minute of block time. */
 export function perMinute(perSecond: LiveState["perSecond"]): number {
   return perSecond.reduce((sum, x) => sum + x.count, 0);
@@ -118,7 +131,7 @@ interface Store extends LiveState {
 export const useLive = create<Store>((set, get) => ({
   ...initial,
   receive: (m) => set((s) => reduce(s, m)),
-  setConnected: (on) => set({ connected: on }),
+  setConnected: (on) => set((s) => linkChange(s, on)),
   takePending: () => {
     const p = get().pending;
     if (p.length) set({ pending: [] });

@@ -194,6 +194,9 @@ export function S3VoteWindow({ def, variant }: SceneProps) {
     >
       <div className="flex h-full flex-col gap-5">
         <Glass className="flex min-h-0 flex-1 flex-col p-5" lift={false}>
+          <p className="text-sm text-mist">
+            Median gap from the public vote to the executed freeze, per freeze batch
+          </p>
           <VoteTimeline moving={variant === "story" && !still} />
           <p className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-mist">
             <span className="flex items-center gap-2">
@@ -238,9 +241,9 @@ export function S3VoteWindow({ def, variant }: SceneProps) {
               />{" "}
               overall,{" "}
               <Num value={early.minutes} source={VOTE_WINDOW.source} className="text-snow" /> in{" "}
-              {early.years} and{" "}
+              <span className="whitespace-nowrap">{early.years}</span> and{" "}
               <Num value={late.minutes} source={VOTE_WINDOW.source} className="text-snow" /> in{" "}
-              {late.years}. Per freeze it is{" "}
+              <span className="whitespace-nowrap">{late.years}</span>. Per freeze it is{" "}
               <Num
                 value={VOTE_WINDOW.overallPerFreeze}
                 text={`${VOTE_WINDOW.overallPerFreeze} minutes`}

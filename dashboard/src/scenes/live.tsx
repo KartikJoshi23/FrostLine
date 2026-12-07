@@ -1,18 +1,20 @@
 // Scenes 1 and 2 (plan 7.3.2): what the live service sends, as it happens. Transfers appear only
 // as counts and amount bands; a vote shows its target in short form; a full address appears only
-// for a wallet whose freeze has executed (10.1, rule 12).
+// for a wallet whose freeze has executed (10.1, rule 12). Each scene says when the feed is not
+// running normally (lib/feed), so no figure is shown as current when it is not.
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ArrowRightLeft, Ban, Box, Snowflake, Sun, Vote } from "lucide-react";
+import { ArrowRightLeft, Ban, Box, CircleAlert, Clock, Snowflake, Sun, Vote } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
 import { useMemo, useRef, useState } from "react";
 import { Glass, Num, Scene, Stat } from "../components/ui";
 import { rng } from "../data/sample";
+import { type FeedNote, feedNote, secondsCovered } from "../lib/feed";
 import { fmtInt, shortHash, utcTime } from "../lib/format";
 import { BANDS, type Bands, type FreezeEvent } from "../lib/messages";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
-import { bandsPerMinute, perMinute, useLive, type VoteEvent } from "../store/live";
+import { bandsPerMinute, KEEP_EVENTS, perMinute, useLive, type VoteEvent } from "../store/live";
 import { useView } from "../store/view";
 import { BAND_SIZE } from "../webgl/river";
 import type { SceneProps } from "./types";
@@ -26,6 +28,20 @@ const BAND_LABEL: Record<(typeof BANDS)[number], string> = {
 
 const LIVE_SOURCE =
   "Live service: USDT Transfer events from TronGrid, last 60 seconds of block time";
+
+/** A line on the state of the feed: waiting (a clock), or a problem with the figures (a sign). */
+function FeedLine({ note }: { note: FeedNote }) {
+  const Icon = note.problem ? CircleAlert : Clock;
+  return (
+    <p
+      role="status"
+      className={`flex items-start gap-2 text-sm ${note.problem ? "text-snow" : "text-mist"}`}
+    >
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-mist" />
+      {note.text}
+    </p>
+  );
+}
 
 // --- Scene 1 -----------------------------------------------------------------------------------
 
@@ -134,7 +150,7 @@ function StillRiver({ bands }: { bands: Bands }) {
       viewBox="0 0 1000 240"
       className="h-full w-full"
       role="img"
-      aria-label="USDT transfers in the last minute, as points sized by amount band"
+      aria-label="USDT transfers in the last minute, as points sized by amount band, at most 400 points a band"
     >
       <title>USDT transfers in the last minute</title>
       <path
@@ -163,13 +179,20 @@ export function S1Now({ def, variant }: SceneProps) {
   const perSecond = useLive((s) => s.perSecond);
   const lastBlock = useLive((s) => s.lastBlock);
   const connected = useLive((s) => s.connected);
+  const gap = useLive((s) => s.gap);
+  const health = useLive((s) => s.health);
   const quality = useView((s) => s.quality);
   const still = useReducedMotion();
   const perMin = useMemo(() => perMinute(perSecond), [perSecond]);
   const bands = useMemo(() => bandsPerMinute(perSecond), [perSecond]);
+  const covered = useMemo(() => secondsCovered(perSecond), [perSecond]);
   const story = variant === "story";
   const drawnStill = still || quality === "off" || !webglAvailable();
-  const waiting = perSecond.length === 0;
+  const note =
+    feedNote({ connected, gap, health }) ??
+    (perSecond.length === 0
+      ? { problem: false, text: "Connected. No USDT transfers have arrived yet." }
+      : null);
 
   return (
     <Scene
@@ -185,7 +208,7 @@ export function S1Now({ def, variant }: SceneProps) {
       <div className={`flex h-full flex-col ${story ? "justify-between" : "gap-4"}`}>
         <div className="flex flex-wrap gap-x-14 gap-y-4">
           <Stat
-            label="USDT transfers a minute"
+            label="USDT transfers in the last minute"
             value={perMin}
             text={fmtInt(perMin)}
             source={LIVE_SOURCE}
@@ -211,12 +234,18 @@ export function S1Now({ def, variant }: SceneProps) {
         <div className={story ? "max-w-2xl" : ""}>
           <p className="mb-2 text-sm text-mist">Transfers in the last minute, by amount band</p>
           <BandBars bands={bands} compact={!story} />
-          {waiting && (
-            <p className="mt-3 text-sm text-mist" role="status">
-              {connected
-                ? "Connected. Waiting for transfers while the dashboard is open."
-                : "Waiting for the live service on this laptop."}
-            </p>
+          {(note || covered !== null) && (
+            <div className="mt-3 grid gap-1">
+              {covered !== null && (
+                <FeedLine
+                  note={{
+                    problem: false,
+                    text: `So far the feed covers ${covered} of the last 60 seconds.`,
+                  }}
+                />
+              )}
+              {note && <FeedLine note={note} />}
+            </div>
           )}
         </div>
       </div>
@@ -314,17 +343,33 @@ const KIND_LABEL: Record<(typeof KINDS)[number], string> = {
   destroy: "Destructions",
 };
 
+/** Under a list: why it is empty (nothing received, or all hidden by the choice of kinds), and
+ * that only the latest events are kept. */
+function ListFoot({ received, shown, none }: { received: number; shown: number; none: string }) {
+  const text =
+    shown === 0
+      ? received === 0
+        ? none
+        : `${fmtInt(received)} hidden by the choice of events above.`
+      : received >= KEEP_EVENTS
+        ? `The latest ${KEEP_EVENTS} are kept.`
+        : null;
+  return text && <p className={`text-mist ${shown ? "mt-2 text-xs" : "text-sm"}`}>{text}</p>;
+}
+
 export function S2FreezeWatch({ def, variant }: SceneProps) {
   const votes = useLive((s) => s.votes);
   const freezes = useLive((s) => s.freezes);
   const connected = useLive((s) => s.connected);
+  const gap = useLive((s) => s.gap);
+  const health = useLive((s) => s.health);
   const [kinds, setKinds] = useState<string[]>([...KINDS]);
   const story = variant === "story";
   const shownVotes = kinds.includes("vote") ? votes : [];
   const shownFreezes = freezes.filter((f) => kinds.includes(f.kind));
-  const empty = connected
-    ? "None since the dashboard opened."
-    : "Waiting for the live service on this laptop.";
+  const note = feedNote({ connected, gap, health }, true);
+  // Before the feed has ever opened, the line above says it is awaited.
+  const none = connected || gap ? "None received since the dashboard opened." : "Nothing yet.";
 
   return (
     <Scene
@@ -337,6 +382,7 @@ export function S2FreezeWatch({ def, variant }: SceneProps) {
       }
     >
       <div className="flex h-full flex-col gap-3">
+        {note && <FeedLine note={note} />}
         {!story && (
           <ToggleGroup.Root
             type="multiple"
@@ -363,7 +409,7 @@ export function S2FreezeWatch({ def, variant }: SceneProps) {
                 <VoteRow key={`${v.proposal}-${v.stage}-${v.at}`} v={v} />
               ))}
             </ol>
-            {shownVotes.length === 0 && <p className="text-sm text-mist">{empty}</p>}
+            <ListFoot received={votes.length} shown={shownVotes.length} none={none} />
           </Glass>
           <Glass className="flex min-h-0 flex-col p-4" lift={false} delay={0.08}>
             <h3 className="mb-3 flex items-center gap-2 text-sm text-mist">
@@ -375,7 +421,7 @@ export function S2FreezeWatch({ def, variant }: SceneProps) {
                 <FreezeCard key={`${f.kind}-${f.tx}-${f.wallet}`} f={f} />
               ))}
             </ol>
-            {shownFreezes.length === 0 && <p className="text-sm text-mist">{empty}</p>}
+            <ListFoot received={freezes.length} shown={shownFreezes.length} none={none} />
           </Glass>
         </div>
       </div>

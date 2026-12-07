@@ -105,10 +105,30 @@ export function useHealth(): api.Schemas["Health"] | null {
   return data;
 }
 
-/** Scene 9: the as-of graph around the frozen wallet the API picks, or the sample. */
-export const useEvidence = () =>
-  useResult<sample.EvidenceGraph & { wallet?: string; note?: sample.EvidenceNote | null }>(
-    "evidence",
-    api.evidence,
-    sample.evidence,
-  );
+export type EvidenceData = sample.EvidenceGraph & {
+  wallet?: string;
+  note?: sample.EvidenceNote | null;
+};
+
+/** Scene 9's answer, with where the API stands: "asking" until its first answer arrives. */
+export type EvidenceAnswer = Answer<EvidenceData> & { standing: api.Standing | "asking" };
+
+/** Scene 9: the as-of graph around the frozen wallet the API picks, or the sample, and whether
+ * the API is still being asked, has no graph yet or does not answer (GS6). */
+export function useEvidence(): EvidenceAnswer {
+  const { data } = useQuery({
+    queryKey: ["results", "evidence"],
+    queryFn: async (): Promise<EvidenceAnswer> => {
+      const { data: real, standing } = await api.evidence();
+      return { ...answerOrSample<EvidenceData>(real, sample.evidence), standing };
+    },
+    initialData: (): EvidenceAnswer => ({
+      sample: true,
+      data: sample.evidence(),
+      standing: "asking",
+    }),
+    initialDataUpdatedAt: 0, // ask the API at once; the sample shows until it answers
+    ...LATER,
+  });
+  return data;
+}

@@ -1,25 +1,32 @@
 // Scene 9 (plan 7.3.2): the as-of graph around one frozen wallet, with a date slider. The read-only
 // API (P9) picks the wallet: the latest revealed trial entry, else the latest freeze it knows.
-// Only that frozen wallet is named; neighbours appear by role, never by address. Until the API has
-// a graph, this is sample data. Drawn with sigma (WebGL) when it can be, as SVG otherwise.
+// Only that frozen wallet is named; neighbours appear by role, never by address. On each day only
+// what was public by then is drawn and counted (lib/evidence). Until the API has a graph, this is
+// sample data, and the scene says whether the API is still being asked, has no graph yet or does
+// not answer. Drawn with sigma (WebGL) when it can be, as SVG otherwise.
 
 import { SigmaContainer, useSigma } from "@react-sigma/core";
 import "@react-sigma/core/lib/style.css";
 import Graph from "graphology";
-import { Pause, Play } from "lucide-react";
+import { CircleAlert, Clock, Pause, Play } from "lucide-react";
 import { Slider } from "radix-ui";
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Glass, Scene, useSize } from "../components/ui";
-import { useEvidence } from "../data/results";
+import { type EvidenceAnswer, useEvidence } from "../data/results";
 import type { EvidenceEdge, EvidenceNode } from "../data/sample";
+import {
+  asOf,
+  countText,
+  dayText,
+  edgeShown,
+  frozenBy,
+  labelOf,
+  shownWallet,
+} from "../lib/evidence";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
 import { PALETTE } from "../lib/palette";
 import { useView } from "../store/view";
 import type { SceneProps } from "./types";
-
-function frozenBy(n: EvidenceNode, day: number): boolean {
-  return n.frozenDay !== null && n.frozenDay <= day;
-}
 
 function colourOf(n: EvidenceNode, day: number): string {
   if (frozenBy(n, day)) return PALETTE.ice;
@@ -30,25 +37,31 @@ function sizeOf(n: EvidenceNode): number {
   return n.role === "centre" ? 14 : n.role === "exchange" ? 9 : 6;
 }
 
-function Refresh({ day, dayRef }: { day: number; dayRef: RefObject<number> }) {
+/** The slider's day and the wallets in view on it. */
+interface AsOf {
+  day: number;
+  view: Set<string>;
+}
+
+function Refresh({ at, atRef }: { at: AsOf; atRef: RefObject<AsOf> }) {
   const sigma = useSigma();
   useEffect(() => {
-    dayRef.current = day;
+    atRef.current = at;
     sigma.refresh();
-  }, [sigma, day, dayRef]);
+  }, [sigma, at, atRef]);
   return null;
 }
 
 function SigmaGraph({
   nodes,
   edges,
-  day,
+  at,
 }: {
   nodes: EvidenceNode[];
   edges: EvidenceEdge[];
-  day: number;
+  at: AsOf;
 }) {
-  const dayRef = useRef(day);
+  const atRef = useRef(at);
   // One graph and one set of options for the component's life: the graph is refilled in place
   // when the data change (the sample giving way to the API's graph). A new graph or new options
   // make the container kill its sigma and build another, and <Refresh>, run in the same commit,
@@ -61,7 +74,7 @@ function SigmaGraph({
         x: n.x,
         y: n.y,
         size: sizeOf(n),
-        label: n.label,
+        label: labelOf(n),
         color: PALETTE.slate,
       });
     }
@@ -91,17 +104,26 @@ function SigmaGraph({
       },
       nodeReducer: (key: string) => {
         const n = mapsRef.current.byId.get(key);
-        return n ? { color: colourOf(n, dayRef.current), labelColor: PALETTE.mist } : {};
+        if (!n) return {};
+        const { day, view } = atRef.current;
+        return {
+          color: colourOf(n, day),
+          labelColor: PALETTE.mist,
+          // Above the wallet, clear of the payments drawn out from it to either side.
+          labelPosition: "above" as const,
+          visibility: view.has(key) ? ("visible" as const) : ("hidden" as const),
+        };
       },
       edgeReducer: (key: string) => {
         const { byId, byEdge } = mapsRef.current;
         const e = byEdge.get(key);
         if (!e) return {};
+        const { day, view } = atRef.current;
         const a = byId.get(e.source);
         const b = byId.get(e.target);
-        const frost = a && b && frozenBy(a, dayRef.current) && frozenBy(b, dayRef.current);
+        const frost = a && b && frozenBy(a, day) && frozenBy(b, day);
         return {
-          visibility: e.firstDay <= dayRef.current ? ("visible" as const) : ("hidden" as const),
+          visibility: edgeShown(e, day, view) ? ("visible" as const) : ("hidden" as const),
           color: frost ? PALETTE.ice : PALETTE.slate,
         };
       },
@@ -115,7 +137,7 @@ function SigmaGraph({
       className="sigma-frost"
       style={{ height: "100%", width: "100%", background: "transparent" }}
     >
-      <Refresh day={day} dayRef={dayRef} />
+      <Refresh at={at} atRef={atRef} />
     </SigmaContainer>
   );
 }
@@ -123,15 +145,16 @@ function SigmaGraph({
 function SvgGraph({
   nodes,
   edges,
-  day,
+  at,
 }: {
   nodes: EvidenceNode[];
   edges: EvidenceEdge[];
-  day: number;
+  at: AsOf;
 }) {
   const [box, { w, h }] = useSize<HTMLDivElement>();
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const at = (n: EvidenceNode) => [w / 2 + n.x * (w / 2 - 90), h / 2 - n.y * (h / 2 - 36)] as const;
+  const xy = (n: EvidenceNode) => [w / 2 + n.x * (w / 2 - 90), h / 2 - n.y * (h / 2 - 36)] as const;
+  const { day, view } = at;
   return (
     <div ref={box} className="h-full min-h-80">
       {w > 0 && h > 0 && (
@@ -140,9 +163,9 @@ function SvgGraph({
           {edges.map((e) => {
             const a = byId.get(e.source);
             const b = byId.get(e.target);
-            if (!a || !b || e.firstDay > day) return null;
-            const [x1, y1] = at(a);
-            const [x2, y2] = at(b);
+            if (!a || !b || !edgeShown(e, day, view)) return null;
+            const [x1, y1] = xy(a);
+            const [x2, y2] = xy(b);
             const frost = frozenBy(a, day) && frozenBy(b, day);
             return (
               <line
@@ -157,7 +180,8 @@ function SvgGraph({
             );
           })}
           {nodes.map((n) => {
-            const [cx, cy] = at(n);
+            if (!view.has(n.id)) return null;
+            const [cx, cy] = xy(n);
             return (
               <g key={n.id}>
                 <circle
@@ -174,7 +198,7 @@ function SvgGraph({
                     textAnchor="middle"
                     className="fill-mist text-[11px]"
                   >
-                    {n.label}
+                    {labelOf(n)}
                   </text>
                 )}
               </g>
@@ -186,8 +210,42 @@ function SvgGraph({
   );
 }
 
+/** Why the scene shows the sample: the API is being asked, has no graph yet, or does not answer. */
+const STANDING: Record<Exclude<EvidenceAnswer["standing"], "ready">, [boolean, string]> = {
+  asking: [false, "Asking the read-only API for a frozen wallet's graph."],
+  "not ready": [
+    false,
+    "The read-only API has no evidence graph on this laptop yet, so this is the sample.",
+  ],
+  "no answer": [true, "The read-only API on this laptop is not answering, so this is the sample."],
+};
+
+function StandingLine({ standing }: { standing: EvidenceAnswer["standing"] }) {
+  if (standing === "ready") return null;
+  const [problem, text] = STANDING[standing];
+  const Icon = problem ? CircleAlert : Clock;
+  return (
+    <p
+      role="status"
+      className={`flex items-start gap-2 text-xs ${problem ? "text-snow" : "text-mist"}`}
+    >
+      <Icon aria-hidden="true" className="mt-px size-3.5 shrink-0 text-mist" />
+      {text}
+    </p>
+  );
+}
+
+function Key({ colour, children }: { colour: string; children: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <span className="size-3 rounded-full" style={{ background: colour }} aria-hidden="true" />
+      {children}
+    </li>
+  );
+}
+
 export function S9Evidence({ def, variant }: SceneProps) {
-  const { data, sample } = useEvidence();
+  const { data, sample, standing } = useEvidence();
   const still = useReducedMotion();
   const quality = useView((s) => s.quality);
   const story = variant === "story";
@@ -201,12 +259,15 @@ export function S9Evidence({ def, variant }: SceneProps) {
   useEffect(() => {
     if (day >= 0) setPlaying(false);
   }, [day]);
-  // Every wallet drawn is in view on every date, so the count runs over all of them, not only
-  // over those frozen at some point.
-  const frozen = data.nodes.filter((n) => frozenBy(n, day)).length;
-  const total = data.nodes.length;
-  // The read-only API marks no exchanges; the legend names a role only when the graph has it.
+  const { view, total, frozen } = useMemo(
+    () => asOf(data.nodes, data.edges, day),
+    [data.nodes, data.edges, day],
+  );
+  const at = useMemo(() => ({ day, view }), [day, view]);
+  const wallet = sample ? null : shownWallet(data.wallet, data.nodes);
+  // The read-only API marks no exchanges; the key names a role only when the graph has it.
   const exchanges = data.nodes.some((n) => n.role === "exchange");
+  const alone = !sample && data.nodes.length <= 1;
   const webgl = quality !== "off" && webglAvailable();
   return (
     <Scene
@@ -221,15 +282,21 @@ export function S9Evidence({ def, variant }: SceneProps) {
     >
       {/* The row keeps to the scene's height, so a long note scrolls in its panel instead of
           pushing both panels past the scene. */}
-      <div className="grid h-full min-h-0 gap-5 @3xl:grid-cols-[1fr_18rem] @3xl:grid-rows-[minmax(0,1fr)]">
-        <Glass className="min-h-[22rem] p-2" lift={false}>
-          {webgl ? (
-            <SigmaGraph nodes={data.nodes} edges={data.edges} day={day} />
-          ) : (
-            <SvgGraph nodes={data.nodes} edges={data.edges} day={day} />
-          )}
+      <div className="grid h-full min-h-0 gap-5 @3xl:grid-cols-[1fr_20rem] @3xl:grid-rows-[minmax(0,1fr)]">
+        <Glass className="flex min-h-[22rem] flex-col p-2" lift={false}>
+          <div className="min-h-0 flex-1">
+            {webgl ? (
+              <SigmaGraph nodes={data.nodes} edges={data.edges} at={at} />
+            ) : (
+              <SvgGraph nodes={data.nodes} edges={data.edges} at={at} />
+            )}
+          </div>
+          <p className="px-3 pb-2 text-xs text-mist">
+            Frozen wallets only: neighbours are shown by role, never by address. A neighbour appears
+            with its first public payment; a fact counts on a date only if it was public by then.
+          </p>
         </Glass>
-        <Glass className="flex min-h-0 flex-col gap-4 p-5" lift={false} delay={0.08}>
+        <Glass className="flex min-h-0 flex-col gap-4 p-5 short:gap-3" lift={false} delay={0.08}>
           <div className="flex items-center gap-3" data-own-keys="">
             <button
               type="button"
@@ -258,52 +325,38 @@ export function S9Evidence({ def, variant }: SceneProps) {
               <Slider.Track className="slider-track">
                 <Slider.Range className="slider-range" />
               </Slider.Track>
-              <Slider.Thumb className="slider-thumb" aria-label="Days before the vote" />
+              <Slider.Thumb
+                className="slider-thumb"
+                aria-label="Days before the vote"
+                aria-valuetext={`${dayText(day)}: ${countText(total, frozen)}`}
+              />
             </Slider.Root>
           </div>
           <p className="text-sm text-mist">
-            <span className="font-mono text-snow">{-day}</span> days before the vote:{" "}
-            <span className="text-freeze">{frozen}</span> of {total} wallets in view frozen by then.
+            <span className="text-snow">{dayText(day)}</span>:{" "}
+            <span className="font-mono text-snow">{total}</span>{" "}
+            {total === 1 ? "wallet" : "wallets"} in view,{" "}
+            <span className="font-mono text-freeze">{frozen}</span> frozen by then.
           </p>
-          {!sample && data.wallet && (
+          {sample && <StandingLine standing={standing} />}
+          {wallet && (
             <p className="text-xs text-mist">
-              Around <span className="break-all font-mono text-snow">{data.wallet}</span>, which
-              Tether froze.
+              Around <span className="break-all font-mono text-snow">{wallet}</span>, which Tether
+              froze.
+            </p>
+          )}
+          {alone && (
+            <p className="text-xs text-mist">
+              Our data hold no payment to or from this wallet in the {Math.round(-data.start)} days
+              before its vote, so it stands alone.
             </p>
           )}
           {/* The key takes its colours from the palette the graph is drawn with. */}
-          <ul className="grid gap-2 text-sm">
-            <li className="flex items-center gap-2">
-              <span
-                className="size-3 rounded-full"
-                style={{ background: PALETTE.ice }}
-                aria-hidden="true"
-              />
-              Frozen by this date
-            </li>
-            {exchanges && (
-              <li className="flex items-center gap-2">
-                <span
-                  className="size-3 rounded-full"
-                  style={{ background: PALETTE.mist }}
-                  aria-hidden="true"
-                />
-                Exchange-labelled service
-              </li>
-            )}
-            <li className="flex items-center gap-2">
-              <span
-                className="size-3 rounded-full"
-                style={{ background: PALETTE.slate }}
-                aria-hidden="true"
-              />
-              Not frozen by this date
-            </li>
+          <ul className="grid gap-1.5 text-sm">
+            <Key colour={PALETTE.ice}>Frozen by this date</Key>
+            {exchanges && <Key colour={PALETTE.mist}>Exchange-labelled service</Key>}
+            <Key colour={PALETTE.slate}>Not frozen by this date</Key>
           </ul>
-          <p className="text-xs text-mist">
-            Frozen wallets only: neighbours are shown by role, never by address. A fact counts on a
-            date only if it was public by then.
-          </p>
           {!sample && data.note && (
             <section
               aria-label="Note on this wallet"

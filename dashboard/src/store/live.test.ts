@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Message } from "../lib/messages";
-import { bandsPerMinute, initial, KEEP_EVENTS, perMinute, reduce } from "./live";
+import { bandsPerMinute, initial, KEEP_EVENTS, linkChange, perMinute, reduce } from "./live";
 
 const A = "TFrostLineTestWa11etAAAAAAAAAAAAAA";
 const B = "TFrostLineTestWa11etBBBBBBBBBBBBBB";
@@ -87,5 +87,20 @@ describe("the live store (plan 7.3.4)", () => {
     expect(run([{ kind: "block", at: 1, number: 1, recorded: true }]).badge).toBe(
       "Recorded (date not given)",
     );
+  });
+
+  it("keeps the latest message's time, and marks a gap when an open link drops (GS6)", () => {
+    const s = run([
+      { kind: "block", at: 5_000, number: 1 },
+      { kind: "health", at: 3_000, mode: "live" },
+    ]);
+    expect(s.lastAt).toBe(5_000);
+    expect(linkChange(initial, false)).toEqual({ connected: false, gap: null }); // never open
+    const open = { ...s, ...linkChange(s, true) };
+    const dropped = { ...open, ...linkChange(open, false) };
+    expect(dropped).toMatchObject({ connected: false, gap: { after: 5_000 } });
+    // Failed retries keep the time of the drop; reopening keeps the gap on record.
+    expect(linkChange(dropped, false).gap).toEqual({ after: 5_000 });
+    expect(linkChange(dropped, true)).toEqual({ connected: true, gap: { after: 5_000 } });
   });
 });
