@@ -102,6 +102,7 @@ async function open(page: Page, path: string, { live, evidence }: Options = {}) 
                 kind: "verdict pending",
                 label: "so far",
                 lists: [],
+                daysWithoutList: [],
                 funnel: null,
                 heldOut: null,
                 reveals: [],

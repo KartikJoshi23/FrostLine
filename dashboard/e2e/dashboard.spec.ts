@@ -67,6 +67,7 @@ const NO_TRIAL = {
   kind: "verdict pending",
   label: "so far",
   lists: [],
+  daysWithoutList: [],
   funnel: null,
   heldOut: null,
   reveals: [],
@@ -185,6 +186,7 @@ const MADE_UP: Results = {
         earlyHitsSoFar: null,
       },
     ],
+    daysWithoutList: ["2026-12-06"],
     funnel: { active: 9_000_000, screened: 3000, scored: 1200, aboveLine: null },
     heldOut: null,
     reveals: [
