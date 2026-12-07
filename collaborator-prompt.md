@@ -11,7 +11,7 @@ The working rules are in `CLAUDE.md` at the root of the repository; Claude Code 
 ## Begin
 1. **First, ask who is at the laptop, before you read or run anything.** Ask one question with options (Claude Code's AskUserQuestion tool): "Who are you?", with exactly two options, "Prem Kukreja" and "Gagandeep Singh". If you cannot show options, ask the same question in one line. Wait for the answer. This is the only question you ask; after it, decide the details yourself (`CLAUDE.md`).
 2. **Get the repository.** If this folder is not a clone of https://github.com/KartikJoshi23/FrostLine, clone it, work inside it, and set the laptop up with `collaborator-setup.md`. Otherwise pull `main`.
-3. **Fetch the tasks.** Read `CLAUDE.md`, then `progress.md`: section 4, "Who does what from 7 December 2026", the list of the person who answered (list P for Prem Kukreja, list G for Gagandeep Singh), and the newest entries of section 10. Take items only from that list.
+3. **Fetch the tasks.** Read `CLAUDE.md`, then `progress.md`: section 4, "Who does what from 7 December 2026", the list of the person who answered (list PK for Prem Kukreja, list GS for Gagandeep Singh), and the newest entries of section 10. Take items only from that list.
 4. Say in five lines where things stand and which item you start: the first one in the list that is not **Done** (on a new laptop, the set-up), unless the person at the laptop names another.
 5. Work down the list under `CLAUDE.md`. For each item: write **In progress** and the date in its Status cell, then commit and push; build it, with tests; run the checks; write **Done**, the date and the commit; log it at the top of section 10; commit, pull `main` and push to `main`. Then take the next item.
 
