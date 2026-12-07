@@ -230,14 +230,16 @@ def waterfall(report: dict | None) -> Figure | None:
 
 def type_grid(p6: dict | None) -> Figure | None:
     """Table 10: AUROC learning on one origin and testing on another (Test months)."""
-    grid = (((p6 or {}).get("grid_test") or {}).get("origin") or {}).get("grid")
+    section = ((p6 or {}).get("grid_test") or {}).get("origin") or {}
+    grid = section.get("grid")
     if not grid:
         return None
     types = sorted(k for k in grid if k != "all") + (["all"] if "all" in grid else [])
+    moment = section.get("moment")  # as P6's report names it
+    at = f"at {LABEL[moment]} " if isinstance(moment, str) and moment in LABEL else ""
     fig, ax = _frame(
         "Learn on one freeze origin, test on another",
-        "AUROC at 7 days against Set A, weighted to the network's mix; Test months; "
-        "darker is higher",
+        f"AUROC {at}against Set A, weighted to the network's mix; Test months; darker is higher",
     )
     ax.grid(False)
     for side in ("left", "bottom"):

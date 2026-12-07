@@ -168,7 +168,7 @@ def made_up_reports(root) -> pack.Sources:
                                "outcome": {"released": 20, "still frozen": 30}},
                 },
             }},
-            "grid_test": {"origin": {"grid": {
+            "grid_test": {"origin": {"moment": "7d", "grid": {
                 "OFAC": {"learn_wallets": 300, "test": {"OFAC": 0.8, "other list": 0.6,
                                                         "all": 0.65}},
                 "other list": {"learn_wallets": 200, "test": {"OFAC": None, "other list": 0.7,
@@ -179,7 +179,7 @@ def made_up_reports(root) -> pack.Sources:
                 "OFAC": {"learn_wallets_without": 2700, "auroc_on_type_without_it": 0.71,
                          "auroc_on_type_with_all": 0.75, "auroc_on_all_without_it": 0.7,
                          "auroc_on_all_with_all": 0.72},
-            }}, "outcome": {"grid": {
+            }}, "outcome": {"moment": "7d", "grid": {
                 "destroyed": {"learn_wallets": 900, "test": {"destroyed": 0.8, "released": 0.62,
                                                              "all": 0.7}},
                 "released": {"learn_wallets": 120, "test": {"destroyed": 0.66, "released": 0.6,
@@ -506,8 +506,11 @@ def test_the_range_table_gives_the_freezes_by_type_and_by_quarter(tmp_path):
     assert "counts as destroyed (2 wallets). 400 wallets were released" in table
     assert table.index("| within two days | 250 |") < table.index("| frozen more than a week")
     assert "| 2023Q4 | 100 | 10 | 0 | 90 | 0 | 0 | 100 | OFAC auto-freezing begins |" in table
-    # The wave runs from March into April: it is named in both quarters it touches.
+    # The wave runs from March into April: it is named in both quarters it touches, and its
+    # first quarter is shown although no wallet was first frozen in it.
+    assert "| 2026Q1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | the March–April 2026 wave" in table
     assert "| 2026Q2 | 50 | 0 | 5 | 45 | 0 | 20 | 30 | the March–April 2026 wave" in table
+    assert table.index("| 2023Q4 |") < table.index("| 2026Q1 |") < table.index("| 2026Q2 |")
     assert (
         "- Of 9,000 wallets ever frozen, 300 are on the OFAC list, 600 on another list and 8,100 "
         "on none of the four lists; 7,100 are still frozen. (Table 9)"
@@ -523,8 +526,15 @@ def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_pa
     assert "| Learn on an outcome, then test on | destroyed | released | all |" in table
     assert "| released (120 wallets) | 0.660 | 0.600 | 0.640 |" in table
     assert "| origin: OFAC | 2,700 | 0.710 | 0.750 | 0.700 | 0.720 |" in table
-    # P6's grid scores the later-frozen wallets against Set A at its weights, not Set B.
+    # P6's grid scores the later-frozen wallets against Set A at its weights, not Set B, at the
+    # moment its report names; the headlines say so too.
+    assert "Each AUROC is at 7 days before the vote: the later-frozen wallets" in table
     assert "against Set A, the population sample" in table and "Set B is not used" in table
+    assert (
+        "- Learned on every origin and tested on each, AUROC against Set A (the population sample)"
+        " at 7 days before the vote ranges from 0.700 to 0.750 across the 2 origins in the Test "
+        "months. (Table 10)"
+    ) in slides
     # 3 survivors are fewer than plan 5.2 asks: a description, with no AUROC.
     assert "| Wallets named in the Taiwanese court labels | 640 |" in table
     assert "| With a real transfer in the main pull | 317 |" in table
@@ -532,7 +542,7 @@ def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_pa
     assert "| AUROC | not reported: no claim |" in table
     assert "3 surviving wallets are fewer than the 150 the plan asks" in table
     assert "0.560" not in table
-    assert "across the 2 outcomes. (Table 10)" in slides
+    assert "from 0.680 to 0.780 across the 2 outcomes in the Test months. (Table 10)" in slides
     assert "- The court-label test makes no claim: 3 court-named wallets" in slides
 
     p6 = sources.reports / "p6_freeze_types.json"
@@ -550,6 +560,16 @@ def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_pa
     pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
     table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
     assert "The court-label test (plan 5.2, step 4) has not run on the Test months yet." in table
+
+    # A report that names no moment, or one per grid that differ: no moment is claimed.
+    del body["grid_test"]["outcome"]["moment"]
+    p6.write_text(json.dumps(body), encoding="utf-8")
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
+    slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
+    assert "Each AUROC: the later-frozen wallets" in table and "7 days" not in table
+    assert "(the population sample) ranges from 0.680 to 0.780 across the 2 outcomes" in slides
+    assert "(the population sample) at 7 days before the vote ranges from 0.700" in slides
 
 
 def test_the_red_flags_table_adds_the_service_flags_and_says_which_cannot_be_tested(tmp_path):

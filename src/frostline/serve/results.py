@@ -30,6 +30,7 @@ from frostline.qa import pack
 from frostline.qa.never_frozen import ADDRESS
 from frostline.qa.wording import banned_words
 from frostline.trial import lists
+from frostline.trial.judge import kind_of_lists
 
 MOMENTS = ("90d", "60d", "30d", "14d", "7d", "3d", "1d", "1h")
 LABEL = {
@@ -394,7 +395,9 @@ def trial(paths: Paths, now: datetime | None = None) -> dict:
             }
         )
     return {
-        "kind": summary.get("kind", "verdict pending"),
+        # From the Test verdict itself, as the report pack's Table 14 reads it, so a summary judged
+        # before the verdict, or none yet, never shows the lists as still waiting for it.
+        "kind": kind_of_lists(paths.reports / "p5_test.json"),
         "label": summary.get("label", "so far"),
         "lists": out_lists,
         "daysWithoutList": without,

@@ -666,12 +666,14 @@ def _composition(c: dict) -> tuple[list[Part], list[str]]:
     regimes = _regimes(c.get("regime_changes") or [])
     by_quarter = c.get("by_quarter") or {}
     quarters = []
-    for q in sorted(by_quarter):
-        o, u = by_quarter[q].get("origin") or {}, by_quarter[q].get("outcome") or {}
+    # A quarter with a regime change and no freeze is shown too, with no freezes.
+    for q in sorted(set(by_quarter) | set(regimes)):
+        row = by_quarter.get(q, {"freezes": 0})
+        o, u = row.get("origin") or {}, row.get("outcome") or {}
         quarters.append(
             [
                 q,
-                count(by_quarter[q].get("freezes")),
+                count(row.get("freezes")),
                 *[count(o.get(k, 0)) for k in ORIGINS],
                 *[count(u.get(k, 0)) for k in OUTCOMES],
                 "; ".join(regimes.get(q, [])),
@@ -770,14 +772,26 @@ def _type_rows(g: dict) -> list[list[str]]:
     ]
 
 
-def _range_on_all(g: dict, kind: str) -> str | None:
+def _before_vote(moment: Any) -> str:
+    """' at 7 days before the vote' for the moment P6's report names; nothing if it names none."""
+    return (
+        f" at {LABEL[moment]} before the vote"
+        if isinstance(moment, str) and moment in LABEL
+        else ""
+    )
+
+
+def _range_on_all(section: dict, kind: str) -> str | None:
+    """The AUROC on each type when learned on every type, as P6 scores it: against Set A."""
+    g = section.get("grid") or {}
     every = (g.get("all") or {}).get("test") or {}
     values = [every[b] for b in _types(g) if b != "all" and _is_number(every.get(b))]
     if not values:
         return None
     return (
-        f"Learned on every {kind}, AUROC on the Test months ranges from {num(min(values))} to "
-        f"{num(max(values))} across the {len(values)} {kind}s."
+        f"Learned on every {kind} and tested on each, AUROC against Set A (the population "
+        f"sample){_before_vote(section.get('moment'))} ranges from {num(min(values))} to "
+        f"{num(max(values))} across the {len(values)} {kind}s in the Test months."
     )
 
 
@@ -871,9 +885,13 @@ def type_grid(s: Sources) -> Table:
                 loo,
             )
         )
+    # The moment as P6's report names it, when both grids name the same one.
+    moments = {(grids.get(c) or {}).get("moment") for c in ("origin", "outcome") if grids.get(c)}
+    at = _before_vote(moments.pop()) if len(moments) == 1 else ""
     t.notes.append(
-        "Each AUROC is at 7 days before the vote: the later-frozen wallets of a type against Set "
-        "A, the population sample, weighted to the network's real mix. Set B is not used here."
+        (f"Each AUROC is{at}: " if at else "Each AUROC: ")
+        + "the later-frozen wallets of a type against Set A, the population sample, weighted to "
+        "the network's real mix. Set B is not used here."
     )
     court = report.get("court_test") or {}
     if court:
@@ -882,7 +900,10 @@ def type_grid(s: Sources) -> Table:
         (t.parts[-1].notes if t.parts else t.notes).append(
             "The court-label test (plan 5.2, step 4) has not run on the Test months yet."
         )
-    for line in (_range_on_all(g, "origin"), _range_on_all(outcome or {}, "outcome")):
+    for line in (
+        _range_on_all(grids.get("origin") or {}, "origin"),
+        _range_on_all(grids.get("outcome") or {}, "outcome"),
+    ):
         if line:
             t.headline.append(line)
     if court and not court.get("claim"):

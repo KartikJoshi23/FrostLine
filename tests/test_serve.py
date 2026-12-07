@@ -433,6 +433,17 @@ def test_the_trial_answer_holds_public_facts_and_counts_only(store):
     ]
     assert OTHER not in json.dumps(got)  # the list itself is never shown
 
+    # Whether the lists are the trial comes from the Test verdict, as the report pack's Table 14
+    # reads it, whatever a summary judged before the verdict says.
+    assert got["kind"] == "verdict pending"  # no Test report yet
+    for verdict, kind in ((VERDICTS[2], "demonstration"), (VERDICTS[-1], "trial")):
+        (store.reports / "p5_test.json").write_text(
+            json.dumps({"verdict": {"verdict": verdict}}), "utf-8"
+        )
+        assert TestClient(create_api(store)).get("/api/trial").json()["kind"] == kind
+    (store.trial_public / "summary.json").unlink()  # not judged at all yet
+    assert trial(store)["kind"] == "trial"
+
 
 def test_a_day_without_a_list_shows_once_it_is_over_and_is_never_filled_in(store):
     """PK4: every day from the lock to 14 December that is over and has no root, as the report

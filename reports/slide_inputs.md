@@ -66,8 +66,8 @@ Terms to use (plan 10.2):
 - Between 7.5% and 10.6% of ever-frozen wallets were matched to dated public lists. (Table 9)
 - Of 9,372 wallets ever frozen, 352 are on the OFAC list, 641 on another list and 8,379 on none of the four lists; 7,104 are still frozen. (Table 9)
 - Figure for this slide: `reports/figures/rq4_range.png` (Table 9)
-- Learned on every origin, AUROC on the Test months ranges from 0.904 to 0.980 across the 3 origins. (Table 10)
-- Learned on every outcome, AUROC on the Test months ranges from 0.963 to 0.979 across the 3 outcomes. (Table 10)
+- Learned on every origin and tested on each, AUROC against Set A (the population sample) at 7 days before the vote ranges from 0.904 to 0.980 across the 3 origins in the Test months. (Table 10)
+- Learned on every outcome and tested on each, AUROC against Set A (the population sample) at 7 days before the vote ranges from 0.963 to 0.979 across the 3 outcomes in the Test months. (Table 10)
 - The court-label test makes no claim: 3 court-named wallets survive cleaning in the Test months, fewer than the plan asks. (Table 10)
 - Figure for this slide: `reports/figures/type_grid.png` (Table 10)
 
