@@ -148,6 +148,25 @@ def made_up_reports(root) -> pack.Sources:
                                 "upper_share": 0.2},
                 "still_frozen": {"wallets": 8000, "lower": 700, "upper": 1500,
                                  "lower_share": 0.0875, "upper_share": 0.1875},
+            }, "composition": {
+                "frozen_wallets": 9000,
+                "origin": {"OFAC": 300, "other list": 600, "none of the four lists": 8100},
+                "ofac_timing": {"frozen more than a week before listing": 50,
+                                "within two days": 250},
+                "outcome": {"destroyed": 1000, "released": 900, "still frozen": 7100},
+                "released_and_destroyed": 2, "mass_release_of_14_may_2026": 400,
+                "regime_changes": [
+                    {"from": "2023-12-01", "what": "OFAC auto-freezing begins", "source": "x"},
+                    {"from": "2026-03-25", "to": "2026-04-02", "source": "y",
+                     "what": "the March–April 2026 wave and its release"},
+                ],
+                "by_quarter": {
+                    "2023Q4": {"freezes": 100, "origin": {"OFAC": 10, "none of the four lists": 90},
+                               "outcome": {"still frozen": 100}},
+                    "2026Q2": {"freezes": 50, "origin": {"other list": 5,
+                                                         "none of the four lists": 45},
+                               "outcome": {"released": 20, "still frozen": 30}},
+                },
             }},
             "grid_test": {"origin": {"grid": {
                 "OFAC": {"learn_wallets": 300, "test": {"OFAC": 0.8, "other list": 0.6,
@@ -475,6 +494,26 @@ def test_the_held_out_table_reads_its_report(tmp_path):
     assert "no warning had its 30 days end inside them" in t.headline[0]
 
 
+def test_the_range_table_gives_the_freezes_by_type_and_by_quarter(tmp_path):
+    sources = made_up_reports(tmp_path)
+    pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
+    table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 9)
+    slides = (tmp_path / "slides.md").read_text(encoding="utf-8")
+    # The range's note stays under the range, before the grids that follow it.
+    assert table.index("Lower: on a list") < table.index("Every wallet ever frozen (9,000)")
+    assert "| origin: none of the four lists | 8,100 | 90.0% |" in table
+    assert "| outcome: still frozen | 7,100 | 78.9% |" in table
+    assert "counts as destroyed (2 wallets). 400 wallets were released" in table
+    assert table.index("| within two days | 250 |") < table.index("| frozen more than a week")
+    assert "| 2023Q4 | 100 | 10 | 0 | 90 | 0 | 0 | 100 | OFAC auto-freezing begins |" in table
+    # The wave runs from March into April: it is named in both quarters it touches.
+    assert "| 2026Q2 | 50 | 0 | 5 | 45 | 0 | 20 | 30 | the March–April 2026 wave" in table
+    assert (
+        "- Of 9,000 wallets ever frozen, 300 are on the OFAC list, 600 on another list and 8,100 "
+        "on none of the four lists; 7,100 are still frozen. (Table 9)"
+    ) in slides
+
+
 def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_path):
     sources = made_up_reports(tmp_path)
     pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
@@ -487,9 +526,11 @@ def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_pa
     # P6's grid scores the later-frozen wallets against Set A at its weights, not Set B.
     assert "against Set A, the population sample" in table and "Set B is not used" in table
     # 3 survivors are fewer than plan 5.2 asks: a description, with no AUROC.
-    assert "of the 640 wallets named in the Taiwanese court labels, 317 have" in table
-    assert "3 of them survive cleaning and matching in the Test months" in table
-    assert "description with no claim, and its AUROC is not reported." in table
+    assert "| Wallets named in the Taiwanese court labels | 640 |" in table
+    assert "| With a real transfer in the main pull | 317 |" in table
+    assert "| Surviving cleaning and matching in the Test months | 3 |" in table
+    assert "| AUROC | not reported: no claim |" in table
+    assert "3 surviving wallets are fewer than the 150 the plan asks" in table
     assert "0.560" not in table
     assert "across the 2 outcomes. (Table 10)" in slides
     assert "- The court-label test makes no claim: 3 court-named wallets" in slides
@@ -500,7 +541,8 @@ def test_the_type_table_gives_both_grids_leave_one_out_and_the_court_test(tmp_pa
     p6.write_text(json.dumps(body), encoding="utf-8")
     pack.write(sources, tmp_path / "tables.md", tmp_path / "slides.md", tmp_path / "figures")
     table = section((tmp_path / "tables.md").read_text(encoding="utf-8"), 10)
-    assert "AUROC 0.600 (0.500 to 0.700), with a 95% band from resampling court wallets." in table
+    assert "| AUROC | 0.600 (0.500 to 0.700) |" in table
+    assert "The 95% band comes from resampling court wallets." in table
     assert "makes no claim" not in (tmp_path / "slides.md").read_text(encoding="utf-8")
 
     del body["court_test"]

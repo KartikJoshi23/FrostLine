@@ -64,6 +64,7 @@ Terms to use (plan 10.2):
 ## Slide 7. How much is sanctions
 
 - Between 7.5% and 10.6% of ever-frozen wallets were matched to dated public lists. (Table 9)
+- Of 9,372 wallets ever frozen, 352 are on the OFAC list, 641 on another list and 8,379 on none of the four lists; 7,104 are still frozen. (Table 9)
 - Figure for this slide: `reports/figures/rq4_range.png` (Table 9)
 - Learned on every origin, AUROC on the Test months ranges from 0.904 to 0.980 across the 3 origins. (Table 10)
 - Learned on every outcome, AUROC on the Test months ranges from 0.963 to 0.979 across the 3 outcomes. (Table 10)

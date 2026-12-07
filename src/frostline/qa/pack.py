@@ -252,11 +252,12 @@ def _grid(header: list[str], rows: list[list[str]]) -> list[str]:
 
 @dataclass
 class Part:
-    """A further grid of the same table, under its own caption."""
+    """A further grid of the same table, under its own caption, with its own notes."""
 
     caption: str
     header: list[str]
     rows: list[list[str]]
+    notes: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -283,10 +284,12 @@ class Table:
         if self.missing:
             return "\n".join([*out, self.missing, ""])
         out += _grid(self.header, self.rows)
+        for note in self.notes:  # the notes of the first grid come right under it
+            out += [note, ""]
         for part in self.parts:
             out += [part.caption, "", *_grid(part.header, part.rows)]
-        for note in self.notes:
-            out += [note, ""]
+            for note in part.notes:
+                out += [note, ""]
         if self.figure:
             out += [f"Figure: `{self.figure}`.", ""]
         return "\n".join(out)
@@ -628,14 +631,101 @@ def rq1(s: Sources) -> Table:
     return t
 
 
+ORIGINS = ("OFAC", "other list", "none of the four lists")
+OUTCOMES = ("destroyed", "released", "still frozen")
+
+
+def _quarter(d: date) -> str:
+    return f"{d.year}Q{(d.month - 1) // 3 + 1}"
+
+
+def _regimes(changes: list[dict]) -> dict[str, list[str]]:
+    """Quarter -> the regime changes of 5.2, step 1, that fall in it; one that spans two quarters
+    is named in both."""
+    out: dict[str, list[str]] = {}
+    for c in changes:
+        start = date.fromisoformat(c["from"])
+        end = date.fromisoformat(c["to"]) if c.get("to") else start
+        for q in dict.fromkeys((_quarter(start), _quarter(end))):
+            out.setdefault(q, []).append(str(c.get("what")))
+    return out
+
+
+def _composition(c: dict) -> tuple[list[Part], list[str]]:
+    """5.2, step 1: every wallet ever frozen by origin and by outcome, the OFAC wallets' timing,
+    and the freezes by quarter beside the regime changes. The grids and a headline."""
+    total = c.get("frozen_wallets")
+    origin, outcome = c.get("origin") or {}, c.get("outcome") or {}
+
+    def share(x: Any) -> str:
+        return pct(x / total) if _is_number(x) and _is_number(total) and total else "–"
+
+    types = [[f"origin: {k}", count(origin.get(k)), share(origin.get(k))] for k in ORIGINS]
+    types += [[f"outcome: {k}", count(outcome.get(k)), share(outcome.get(k))] for k in OUTCOMES]
+    timing = sorted((c.get("ofac_timing") or {}).items(), key=lambda kv: -kv[1])
+    regimes = _regimes(c.get("regime_changes") or [])
+    by_quarter = c.get("by_quarter") or {}
+    quarters = []
+    for q in sorted(by_quarter):
+        o, u = by_quarter[q].get("origin") or {}, by_quarter[q].get("outcome") or {}
+        quarters.append(
+            [
+                q,
+                count(by_quarter[q].get("freezes")),
+                *[count(o.get(k, 0)) for k in ORIGINS],
+                *[count(u.get(k, 0)) for k in OUTCOMES],
+                "; ".join(regimes.get(q, [])),
+            ]
+        )
+    parts = [
+        Part(
+            f"Every wallet ever frozen ({count(total)}), by origin and by outcome:",
+            ["Type", "Wallets", "Share"],
+            types,
+            [
+                f"A wallet both released and destroyed counts as destroyed "
+                f"({count(c.get('released_and_destroyed'))} wallets). "
+                f"{count(c.get('mass_release_of_14_may_2026'))} wallets were released in the "
+                "mass release of 14 May 2026."
+            ],
+        )
+    ]
+    if timing:
+        parts.append(
+            Part(
+                "The OFAC wallets: the freeze against the listing date:",
+                ["Freeze against the OFAC listing date", "Wallets"],
+                [[k, count(v)] for k, v in timing],
+            )
+        )
+    if quarters:
+        parts.append(
+            Part(
+                "Freezes by quarter, each wallet in the quarter of its earliest freeze, beside the "
+                "regime changes (5.2, step 1):",
+                ["Quarter", "Freezes", *ORIGINS, *OUTCOMES, "Regime change"],
+                quarters,
+                ["The regime changes and their sources are in plan 5.2, step 1."],
+            )
+        )
+    headline = (
+        f"Of {count(total)} wallets ever frozen, {count(origin.get('OFAC'))} are on the OFAC list, "
+        f"{count(origin.get('other list'))} on another list and "
+        f"{count(origin.get('none of the four lists'))} on none of the four lists; "
+        f"{count(outcome.get('still frozen'))} are still frozen."
+    )
+    return parts, [headline]
+
+
 def rq4_range(s: Sources) -> Table:
     t = Table(
-        "RQ4: freezes matched to dated public lists, as a range",
-        "RQ4, 5.2 (P6)",
-        "reports/p6_freeze_types.json, types.list_range",
+        "RQ4: freezes by type, and matched to dated public lists, as a range",
+        "RQ4, 5.2, step 1 (P6)",
+        "reports/p6_freeze_types.json, types.list_range and types.composition",
         ["Wallets", "Count", "Lower bound", "Upper bound"],
     )
-    r = ((s.read("reports/p6_freeze_types.json") or {}).get("types") or {}).get("list_range")
+    found = (s.read("reports/p6_freeze_types.json") or {}).get("types") or {}
+    r = found.get("list_range")
     if not r:
         t.missing = "Not run yet: `uv run python -m frostline.evaluate.freeze_types types` (P6)."
         return t
@@ -658,6 +748,10 @@ def rq4_range(s: Sources) -> Table:
         f"Between {pct(ever.get('lower_share'))} and {pct(ever.get('upper_share'))} of ever-frozen "
         "wallets were matched to dated public lists."
     )
+    if found.get("composition"):
+        parts, headline = _composition(found["composition"])
+        t.parts += parts
+        t.headline += headline
     return t
 
 
@@ -697,32 +791,39 @@ LEAVE_ONE_OUT = [
 ]
 
 
-def _court(c: dict) -> str:
+def _court(c: dict) -> Part:
     """The court-label test (5.2, step 4): the recount, then its AUROC only when the plan allows
     a claim; with fewer survivors it is a description with no claim."""
     from frostline.evaluate.freeze_types import MIN_COURT
 
-    if not c:
-        return "The court-label test (plan 5.2, step 4) has not run on the Test months yet."
-    recount = (
-        f"Court-label test (plan 5.2, step 4): of the {count(c.get('court_wallets'))} wallets "
-        f"named in the Taiwanese court labels, {count(c.get('with_real_transfers'))} have a real "
-        f"transfer in the main pull; {count(c.get('active_on_or_after_1_july_2024'))} were active "
-        f"on or after 1 July 2024, and {count(c.get('first_seen_on_or_after_1_july_2024'))} were "
-        "first seen on or after it."
+    band = c.get("auroc_95") or [None, None]
+    claim = bool(c.get("claim"))
+    rows = [
+        ["Wallets named in the Taiwanese court labels", count(c.get("court_wallets"))],
+        ["With a real transfer in the main pull", count(c.get("with_real_transfers"))],
+        ["Active on or after 1 July 2024", count(c.get("active_on_or_after_1_july_2024"))],
+        ["First seen on or after 1 July 2024", count(c.get("first_seen_on_or_after_1_july_2024"))],
+        ["Surviving cleaning and matching in the Test months", count(c.get("survivors"))],
+        ["Wallet-months scored", count(c.get("months_scored"))],
+        ["Matched comparison rows", count(c.get("comparison_rows"))],
+        [
+            "AUROC",
+            iv({"value": c.get("auroc"), "low": band[0], "high": band[1]})
+            if claim
+            else "not reported: no claim",
+        ],
+    ]
+    note = (
+        "The 95% band comes from resampling court wallets."
+        if claim
+        else f"{count(c.get('survivors'))} surviving wallets are fewer than the {MIN_COURT} the "
+        "plan asks, so the test is a description with no claim, and its AUROC is not reported."
     )
-    scored = (
-        f"{count(c.get('survivors'))} of them survive cleaning and matching in the Test months, "
-        f"scored on {count(c.get('months_scored'))} wallet-months against "
-        f"{count(c.get('comparison_rows'))} matched comparison rows"
-    )
-    if c.get("claim"):
-        band = c.get("auroc_95") or [None, None]
-        auroc = iv({"value": c.get("auroc"), "low": band[0], "high": band[1]})
-        return f"{recount} {scored}: AUROC {auroc}, with a 95% band from resampling court wallets."
-    return (
-        f"{recount} {scored}: fewer than the {MIN_COURT} the plan asks, so the test is a "
-        "description with no claim, and its AUROC is not reported."
+    return Part(
+        "The court-label test (plan 5.2, step 4), Test months:",
+        ["Court-label test", "Value"],
+        rows,
+        [note],
     )
 
 
@@ -775,7 +876,12 @@ def type_grid(s: Sources) -> Table:
         "A, the population sample, weighted to the network's real mix. Set B is not used here."
     )
     court = report.get("court_test") or {}
-    t.notes.append(_court(court))
+    if court:
+        t.parts.append(_court(court))
+    else:
+        (t.parts[-1].notes if t.parts else t.notes).append(
+            "The court-label test (plan 5.2, step 4) has not run on the Test months yet."
+        )
     for line in (_range_on_all(g, "origin"), _range_on_all(outcome or {}, "outcome")):
         if line:
             t.headline.append(line)

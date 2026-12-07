@@ -150,9 +150,9 @@ Plan RQ1 (P5). Source: reports/p5_test.json, rq1_against_set_b.
 | dwell_median_hours_180d | 0.280 (0.193 to 0.360) | 0.0014 | yes |
 | counterparties_180d | 0.280 (0.199 to 0.366) | 0.0014 | yes |
 
-## Table 9. RQ4: freezes matched to dated public lists, as a range
+## Table 9. RQ4: freezes by type, and matched to dated public lists, as a range
 
-Plan RQ4, 5.2 (P6). Source: reports/p6_freeze_types.json, types.list_range.
+Plan RQ4, 5.2, step 1 (P6). Source: reports/p6_freeze_types.json, types.list_range and types.composition.
 
 | Wallets | Count | Lower bound | Upper bound |
 |---|---|---|---|
@@ -160,6 +160,62 @@ Plan RQ4, 5.2 (P6). Source: reports/p6_freeze_types.json, types.list_range.
 | Still frozen | 7,104 | 706 (9.9%) | 991 (13.9%) |
 
 Lower: on a list with a usable date no later than two days after the freeze. Upper: on any of the four lists (OFAC, UK, EU, NBCTF).
+
+Every wallet ever frozen (9,372), by origin and by outcome:
+
+| Type | Wallets | Share |
+|---|---|---|
+| origin: OFAC | 352 | 3.8% |
+| origin: other list | 641 | 6.8% |
+| origin: none of the four lists | 8,379 | 89.4% |
+| outcome: destroyed | 1,264 | 13.5% |
+| outcome: released | 1,004 | 10.7% |
+| outcome: still frozen | 7,104 | 75.8% |
+
+A wallet both released and destroyed counts as destroyed (2 wallets). 447 wallets were released in the mass release of 14 May 2026.
+
+The OFAC wallets: the freeze against the listing date:
+
+| Freeze against the OFAC listing date | Wallets |
+|---|---|
+| within two days | 300 |
+| frozen more than a week before listing | 46 |
+| no date | 4 |
+| 2023 date, unreliable | 2 |
+
+Freezes by quarter, each wallet in the quarter of its earliest freeze, beside the regime changes (5.2, step 1):
+
+| Quarter | Freezes | OFAC | other list | none of the four lists | destroyed | released | still frozen | Regime change |
+|---|---|---|---|---|---|---|---|---|
+| 2020Q2 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |  |
+| 2020Q3 | 6 | 0 | 0 | 6 | 6 | 0 | 0 |  |
+| 2020Q4 | 6 | 0 | 0 | 6 | 4 | 0 | 2 |  |
+| 2021Q1 | 8 | 0 | 0 | 8 | 6 | 0 | 2 |  |
+| 2021Q2 | 7 | 0 | 0 | 7 | 3 | 4 | 0 |  |
+| 2021Q3 | 1 | 0 | 0 | 1 | 1 | 0 | 0 |  |
+| 2021Q4 | 5 | 0 | 0 | 5 | 4 | 0 | 1 |  |
+| 2022Q1 | 17 | 0 | 0 | 17 | 12 | 2 | 3 |  |
+| 2022Q2 | 12 | 0 | 0 | 12 | 8 | 1 | 3 |  |
+| 2022Q3 | 25 | 0 | 0 | 25 | 5 | 0 | 20 |  |
+| 2022Q4 | 257 | 0 | 0 | 257 | 205 | 10 | 42 |  |
+| 2023Q1 | 46 | 0 | 0 | 46 | 11 | 9 | 26 |  |
+| 2023Q2 | 34 | 1 | 4 | 29 | 2 | 1 | 31 |  |
+| 2023Q3 | 51 | 0 | 12 | 39 | 10 | 1 | 40 |  |
+| 2023Q4 | 140 | 7 | 6 | 127 | 17 | 60 | 63 | OFAC auto-freezing begins |
+| 2024Q1 | 169 | 5 | 76 | 88 | 35 | 14 | 120 |  |
+| 2024Q2 | 286 | 2 | 0 | 284 | 87 | 17 | 182 |  |
+| 2024Q3 | 276 | 2 | 0 | 274 | 26 | 16 | 234 |  |
+| 2024Q4 | 492 | 9 | 11 | 472 | 90 | 36 | 366 |  |
+| 2025Q1 | 572 | 1 | 61 | 510 | 158 | 46 | 368 |  |
+| 2025Q2 | 768 | 36 | 95 | 637 | 116 | 42 | 610 |  |
+| 2025Q3 | 1,593 | 21 | 193 | 1,379 | 127 | 56 | 1,410 | the 12 July 2025 batch |
+| 2025Q4 | 573 | 33 | 61 | 479 | 167 | 46 | 360 |  |
+| 2026Q1 | 1,100 | 12 | 28 | 1,060 | 92 | 445 | 563 | the March–April 2026 wave and its release |
+| 2026Q2 | 1,002 | 4 | 40 | 958 | 70 | 161 | 771 | the March–April 2026 wave and its release |
+| 2026Q3 | 1,207 | 209 | 9 | 989 | 1 | 27 | 1,179 | the reported end of T3 |
+| 2026Q4 | 718 | 10 | 45 | 663 | 0 | 10 | 708 |  |
+
+The regime changes and their sources are in plan 5.2, step 1.
 
 Figure: `reports/figures/rq4_range.png`.
 
@@ -173,6 +229,8 @@ Plan 5.2, steps 2 to 4 (P6). Source: reports/p6_freeze_types.json, grid_test and
 | none of the four lists (1,827 wallets) | 0.902 | 0.971 | 0.977 | 0.969 |
 | other list (137 wallets) | 0.854 | 0.922 | 0.955 | 0.920 |
 | all (2,008 wallets) | 0.904 | 0.971 | 0.980 | 0.970 |
+
+Each AUROC is at 7 days before the vote: the later-frozen wallets of a type against Set A, the population sample, weighted to the network's real mix. Set B is not used here.
 
 Learn on one outcome, then test on another:
 
@@ -194,9 +252,20 @@ Leave one out: each type is left out of learning, and the model is tested on it 
 | outcome: released | 1,841 | 0.964 | 0.963 | 0.969 | 0.970 |
 | outcome: still frozen | 576 | 0.967 | 0.970 | 0.966 | 0.970 |
 
-Each AUROC is at 7 days before the vote: the later-frozen wallets of a type against Set A, the population sample, weighted to the network's real mix. Set B is not used here.
+The court-label test (plan 5.2, step 4), Test months:
 
-Court-label test (plan 5.2, step 4): of the 640 wallets named in the Taiwanese court labels, 317 have a real transfer in the main pull; 201 were active on or after 1 July 2024, and 129 were first seen on or after it. 3 of them survive cleaning and matching in the Test months, scored on 3 wallet-months against 3 matched comparison rows: fewer than the 150 the plan asks, so the test is a description with no claim, and its AUROC is not reported.
+| Court-label test | Value |
+|---|---|
+| Wallets named in the Taiwanese court labels | 640 |
+| With a real transfer in the main pull | 317 |
+| Active on or after 1 July 2024 | 201 |
+| First seen on or after 1 July 2024 | 129 |
+| Surviving cleaning and matching in the Test months | 3 |
+| Wallet-months scored | 3 |
+| Matched comparison rows | 3 |
+| AUROC | not reported: no claim |
+
+3 surviving wallets are fewer than the 150 the plan asks, so the test is a description with no claim, and its AUROC is not reported.
 
 Figure: `reports/figures/type_grid.png`.
 
