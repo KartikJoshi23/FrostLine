@@ -4,6 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, History, Radio, WifiOff } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
+import { useEffect } from "react";
 import { useLive } from "../store/live";
 import { QUALITIES, type Quality, useView } from "../store/view";
 
@@ -30,6 +31,10 @@ export function StatusBar() {
   const setQuality = useView((s) => s.setQuality);
   const feed = FEED[feedOf(connected, badge, mode)];
   const Icon = feed.icon;
+  // The page's styles read the quality too: only "high" blurs the glass (styles.css, PK2).
+  useEffect(() => {
+    document.documentElement.dataset.quality = quality;
+  }, [quality]);
   return (
     <header className="statusbar">
       <Link to="/" search={{ scene: 1 }} className="font-display text-lg tracking-tight text-snow">

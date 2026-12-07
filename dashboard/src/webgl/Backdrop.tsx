@@ -2,16 +2,108 @@
 // live transfers, a pulse ring for each new block, bloom and grain, and a camera that moves
 // between scenes. Quality presets: high (bloom, up to 20,000 particles, pixel ratio 1.5), low,
 // and off. With reduced motion, quality off, or no WebGL, a still gradient is drawn instead.
+// The river's points and the ring fade wherever text sits (reading.ts), so the motion stays
+// behind and beside the text and never crosses it (PK2).
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, type RootState, useFrame } from "@react-three/fiber";
 import { Bloom, EffectComposer, Noise } from "@react-three/postprocessing";
-import { useMemo, useRef } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { usePageVisible, useReducedMotion, webglAvailable } from "../lib/motion";
 import { PALETTE } from "../lib/palette";
 import { useLive } from "../store/live";
 import { DPR, PARTICLES, useView } from "../store/view";
+import { type Box, FEATHER, MAX_BOXES, mergeBoxes, readingBoxes } from "./reading";
 import { bed, River } from "./river";
+
+/** How often the page's text is measured again, in milliseconds: often enough to follow a scene
+ * change or new live data, rarely enough to cost nothing. */
+const MEASURE_MS = 400;
+
+/** The boxes to keep clear, measured from the page a few times a second. */
+function useReadingBoxes(): RefObject<Box[]> {
+  const boxes = useRef<Box[]>([]);
+  useEffect(() => {
+    const measure = () => {
+      boxes.current = mergeBoxes(readingBoxes(document.body));
+    };
+    measure();
+    const id = window.setInterval(measure, MEASURE_MS);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return boxes;
+}
+
+/**
+ * A shader material whose uniforms are this very object, so a value set on it in useFrame is the
+ * value drawn. Handed to R3F as the uniforms prop of a shaderMaterial element, each uniform is
+ * copied into a new object on the material (R3F 9.8): numbers set later on the original never
+ * reached the GPU, only vectors and arrays changed in place did. The aurora stood still, the block
+ * ring never showed and nothing was kept clear behind the text (PK2; shader.test.ts).
+ */
+function useShader<U extends Record<string, THREE.IUniform>>(
+  make: () => U,
+  options: Omit<THREE.ShaderMaterialParameters, "uniforms">,
+): { material: THREE.ShaderMaterial; uniforms: U } {
+  const [made] = useState(() => {
+    const uniforms = make();
+    return { uniforms, material: new THREE.ShaderMaterial({ ...options, uniforms }) };
+  });
+  useEffect(() => () => made.material.dispose(), [made]);
+  return made;
+}
+
+// The loop stops at the count, so a scene with few lines of text costs few tests per fragment.
+const READING_GLSL = /* glsl */ `
+#define MAX_BOXES ${MAX_BOXES}
+uniform vec4 uBoxes[MAX_BOXES]; // left, top, right, bottom in CSS pixels
+uniform int uBoxCount;
+uniform float uBufferHeight; // the drawing buffer's height in device pixels
+uniform float uPixelRatio; // device pixels per CSS pixel
+// How much of a point or the ring is drawn here: none inside a box to keep clear, all of it from
+// ${FEATHER} CSS pixels outside one.
+float reading() {
+  vec2 p = vec2(gl_FragCoord.x, uBufferHeight - gl_FragCoord.y) / uPixelRatio;
+  float m = 0.0;
+  for (int i = 0; i < MAX_BOXES; i++) {
+    if (i >= uBoxCount) break;
+    vec4 b = uBoxes[i];
+    vec2 d = max(b.xy - p, p - b.zw);
+    m = max(m, 1.0 - smoothstep(0.0, ${FEATHER.toFixed(1)}, length(max(d, 0.0))));
+  }
+  return 1.0 - m;
+}`;
+
+function readingUniforms() {
+  return {
+    uBoxes: { value: Array.from({ length: MAX_BOXES }, () => new THREE.Vector4()) },
+    uBoxCount: { value: 0 },
+    uBufferHeight: { value: 1 },
+    uPixelRatio: { value: 1 },
+  };
+}
+
+/** Copies the latest boxes and the canvas's size into a shader's uniforms. */
+function setReading(
+  u: ReturnType<typeof readingUniforms>,
+  boxes: Box[],
+  state: RootState,
+  buffer: THREE.Vector2,
+): void {
+  state.gl.getDrawingBufferSize(buffer);
+  u.uBufferHeight.value = buffer.y;
+  u.uPixelRatio.value = state.size.height > 0 ? buffer.y / state.size.height : 1;
+  const count = Math.min(boxes.length, MAX_BOXES);
+  for (let i = 0; i < count; i++) {
+    const b = boxes[i] as Box;
+    u.uBoxes.value[i]?.set(b.x, b.y, b.x + b.w, b.y + b.h);
+  }
+  u.uBoxCount.value = count;
+}
 
 const FULL_SCREEN_VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -57,7 +149,7 @@ void main() {
 }`;
 
 function Aurora() {
-  const uniforms = useMemo(
+  const { material, uniforms } = useShader(
     () => ({
       uTime: { value: 0 },
       uShift: { value: new THREE.Vector2() },
@@ -66,22 +158,20 @@ function Aurora() {
       uB: { value: new THREE.Color(PALETTE.violet) },
       uC: { value: new THREE.Color(PALETTE.ice) },
     }),
-    [],
+    {
+      vertexShader: FULL_SCREEN_VERTEX,
+      fragmentShader: AURORA_FRAGMENT,
+      depthWrite: false,
+      depthTest: false,
+    },
   );
   useFrame((state) => {
     uniforms.uTime.value = state.clock.elapsedTime;
     uniforms.uShift.value.set(state.camera.position.x * 0.02, state.camera.position.y * 0.02);
   });
   return (
-    <mesh frustumCulled={false} renderOrder={-1}>
+    <mesh frustumCulled={false} renderOrder={-1} material={material}>
       <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={FULL_SCREEN_VERTEX}
-        fragmentShader={AURORA_FRAGMENT}
-        depthWrite={false}
-        depthTest={false}
-      />
     </mesh>
   );
 }
@@ -106,9 +196,10 @@ uniform vec3 uFlow;
 uniform vec3 uIce;
 varying float vIce;
 varying float vAlpha;
+${READING_GLSL}
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.05, d) * vAlpha;
+  float a = smoothstep(0.5, 0.05, d) * vAlpha * reading();
   if (a < 0.01) discard;
   gl_FragColor = vec4(mix(uFlow, uIce, vIce), a);
   #include <colorspace_fragment>
@@ -116,7 +207,7 @@ void main() {
 
 const HALF_WIDTH = 8.5;
 
-function RiverPoints({ capacity }: { capacity: number }) {
+function RiverPoints({ capacity, boxes }: { capacity: number; boxes: RefObject<Box[]> }) {
   const river = useMemo(() => new River(capacity), [capacity]);
   const buffers = useMemo(() => {
     const position = new Float32Array(capacity * 3);
@@ -134,18 +225,27 @@ function RiverPoints({ capacity }: { capacity: number }) {
       geometry.setAttribute(name, attribute);
     return { geometry, position, alpha, attributes };
   }, [capacity, river]);
-  const uniforms = useMemo(
+  const { material, uniforms } = useShader(
     () => ({
       uScale: { value: 30 },
       uFlow: { value: new THREE.Color(PALETTE.aurora) },
       uIce: { value: new THREE.Color(PALETTE.ice) },
+      ...readingUniforms(),
     }),
-    [],
+    {
+      vertexShader: POINT_VERTEX,
+      fragmentShader: POINT_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    },
   );
+  const buffer = useMemo(() => new THREE.Vector2(), []);
   const chillSeen = useRef(useLive.getState().chill);
   const slowUntil = useRef(0);
 
   useFrame((state, delta) => {
+    setReading(uniforms, boxes.current, state, buffer);
     const dt = Math.min(delta, 0.1);
     const t = state.clock.elapsedTime;
     const live = useLive.getState();
@@ -177,24 +277,42 @@ function RiverPoints({ capacity }: { capacity: number }) {
     attributes.aAlpha.needsUpdate = true;
   });
 
-  return (
-    <points geometry={buffers.geometry} frustumCulled={false}>
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={POINT_VERTEX}
-        fragmentShader={POINT_FRAGMENT}
-        transparent
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
-  );
+  return <points geometry={buffers.geometry} material={material} frustumCulled={false} />;
 }
 
+const RING_VERTEX = /* glsl */ `
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const RING_FRAGMENT = /* glsl */ `
+uniform vec3 uColour;
+uniform float uOpacity;
+${READING_GLSL}
+void main() {
+  float a = uOpacity * reading();
+  if (a < 0.005) discard;
+  gl_FragColor = vec4(uColour, a);
+  #include <colorspace_fragment>
+}`;
+
 /** A coral ring for each new block, at most one every 2.8 seconds (TRON makes one every 3). */
-function PulseRing() {
+function PulseRing({ boxes }: { boxes: RefObject<Box[]> }) {
   const mesh = useRef<THREE.Mesh>(null);
-  const material = useRef<THREE.MeshBasicMaterial>(null);
+  const { material, uniforms } = useShader(
+    () => ({
+      uColour: { value: new THREE.Color(PALETTE.coral) },
+      uOpacity: { value: 0 },
+      ...readingUniforms(),
+    }),
+    {
+      vertexShader: RING_VERTEX,
+      fragmentShader: RING_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+    },
+  );
+  const buffer = useMemo(() => new THREE.Vector2(), []);
   const seen = useRef(useLive.getState().blockPulses);
   const started = useRef(-10);
   useFrame((state) => {
@@ -207,22 +325,16 @@ function PulseRing() {
     }
     const k = (t - started.current) / 1.8;
     const on = k >= 0 && k <= 1;
-    if (mesh.current && material.current) {
+    uniforms.uOpacity.value = on ? (1 - k) ** 2 * 0.75 : 0;
+    if (on) setReading(uniforms, boxes.current, state, buffer);
+    if (mesh.current) {
       mesh.current.visible = on;
       mesh.current.scale.setScalar(0.3 + k * 4.2);
-      material.current.opacity = on ? (1 - k) ** 2 * 0.75 : 0;
     }
   });
   return (
-    <mesh ref={mesh} position={[0, -0.7, -0.5]} visible={false}>
+    <mesh ref={mesh} position={[0, -0.7, -0.5]} visible={false} material={material}>
       <ringGeometry args={[0.97, 1, 128]} />
-      <meshBasicMaterial
-        ref={material}
-        color={PALETTE.coral}
-        transparent
-        depthWrite={false}
-        toneMapped={false}
-      />
     </mesh>
   );
 }
@@ -257,6 +369,21 @@ export function Backdrop({ scene, river }: { scene: number; river: boolean }) {
   if (quality === "off" || still || !webglAvailable()) {
     return <div className="backdrop backdrop-still" aria-hidden="true" />;
   }
+  return <Moving scene={scene} river={river} quality={quality} visible={visible} />;
+}
+
+function Moving({
+  scene,
+  river,
+  quality,
+  visible,
+}: {
+  scene: number;
+  river: boolean;
+  quality: "high" | "low";
+  visible: boolean;
+}) {
+  const boxes = useReadingBoxes();
   return (
     <div className="backdrop" aria-hidden="true">
       <Canvas
@@ -267,8 +394,8 @@ export function Backdrop({ scene, river }: { scene: number; river: boolean }) {
         gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       >
         <Aurora />
-        {river && <RiverPoints capacity={PARTICLES[quality]} />}
-        {river && <PulseRing />}
+        {river && <RiverPoints capacity={PARTICLES[quality]} boxes={boxes} />}
+        {river && <PulseRing boxes={boxes} />}
         <CameraRig scene={scene} />
         {quality === "high" && (
           <EffectComposer multisampling={0}>

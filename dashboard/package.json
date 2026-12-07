@@ -12,6 +12,7 @@
     "lint": "biome check .",
     "e2e": "playwright test",
     "fps": "pnpm build && playwright test -c playwright.fps.config.ts",
+    "contrast": "pnpm build && playwright test -c playwright.contrast.config.ts",
     "api-types": "openapi-typescript ../src/frostline/serve/openapi.json -o src/lib/api-schema.d.ts"
   },
   "dependencies": {

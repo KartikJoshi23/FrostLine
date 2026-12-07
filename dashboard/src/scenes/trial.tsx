@@ -20,8 +20,8 @@ const TRIAL_SOURCE = "Trial store: trial/YYYY-MM-DD/root.json and seal.json (pla
 function Capsule({ sealed }: { sealed: boolean }) {
   return (
     <svg
-      viewBox="0 0 220 300"
-      className="h-full max-h-80 w-full"
+      viewBox="0 -36 220 336"
+      className="max-h-80 min-h-0 w-full flex-1"
       role="img"
       aria-label={sealed ? "A sealed list" : "An open capsule: no list sealed yet"}
     >
@@ -279,18 +279,25 @@ export function S10Verdict({ def, variant }: SceneProps) {
   const slow = variant === "story" && !still;
   const verdict = useVerdict();
   const passed = (n: number) => verdict?.checks.find((c) => c.n === n)?.passed ?? null;
+  const story = variant === "story";
+  // On a short screen (1366x768) the checks stand two by two beside the six sentences, and each
+  // check's rule is left to screen readers, so the scene fits above the scene buttons.
   return (
     <Scene
       def={def}
       variant={variant}
       lead={
-        variant === "story"
+        story
           ? "The four checks run once, on the Test months, after the analysis lock. The verdict is one of six sentences fixed in advance."
           : undefined
       }
     >
-      <div className="flex h-full flex-col gap-5">
-        <ol className="grid gap-4 @3xl:grid-cols-4">
+      <div
+        className={`flex h-full flex-col gap-5 ${story ? "short:grid short:grid-cols-[1fr_1.25fr] short:items-start" : ""}`}
+      >
+        <ol
+          className={`grid gap-4 ${story ? "tall:@3xl:grid-cols-4 short:grid-cols-2" : "@3xl:grid-cols-4"}`}
+        >
           {CHECKS.map((c, i) => (
             <motion.li
               key={c.n}
@@ -302,7 +309,7 @@ export function S10Verdict({ def, variant }: SceneProps) {
               <span className="font-mono text-xs text-mist">Check {c.n}</span>
               <span className="font-display text-2xl">{c.name}</span>
               <span className="text-sm text-snow">{c.question}</span>
-              <span className="text-xs text-mist">{c.rule}</span>
+              <span className={`text-xs text-mist ${story ? "short:sr-only" : ""}`}>{c.rule}</span>
               <CheckState passed={passed(c.n)} run={verdict !== null} />
             </motion.li>
           ))}

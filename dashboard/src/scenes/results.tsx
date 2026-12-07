@@ -302,7 +302,7 @@ function LeadTimeChart({ rows }: { rows: LeadTimeRow[] }) {
   const seven = rows.find((r) => r.moment === "7d");
   return (
     <figure className="flex h-full min-h-0 flex-col">
-      <div ref={box} className="min-h-44 flex-1">
+      <div ref={box} className="min-h-32 flex-1">
         {w > 0 && h > 0 && (
           <svg
             width={w}
@@ -446,7 +446,7 @@ function Replay({ data, autoplay }: { data: ReplayData; autoplay: boolean }) {
   const othersAbove = others.filter(above).length;
   return (
     <div className="flex h-full flex-col gap-3">
-      <div ref={box} className="min-h-40 flex-1">
+      <div ref={box} className="min-h-24 flex-1">
         {w > 0 && h > 0 && (
           <svg
             width={w}
@@ -993,7 +993,8 @@ export function S6FairClear({ def, variant }: SceneProps) {
                     <th className="text-left font-normal text-snow">{row}</th>
                     {grid.data.types.map((col, j) => {
                       const v = grid.data.grid[i]?.[j] ?? null;
-                      const tint = v === null ? 0 : Math.min(70, Math.max(0, (v - 0.5) * 140));
+                      // At most 35% ice, so white figures keep 4.5 to 1 on the brightest cell.
+                      const tint = v === null ? 0 : Math.min(35, Math.max(0, (v - 0.5) * 70));
                       return (
                         <td
                           key={col}
@@ -1163,7 +1164,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
         </ToggleGroup.Root>
         <div className="grid min-h-0 flex-1 gap-5 @4xl:grid-cols-[1.3fr_0.55fr_1fr]">
           <Glass className="flex min-h-0 flex-col p-4" lift={false}>
-            <div className="min-h-48 flex-1">
+            <div className="min-h-32 flex-1">
               <Sparks shield={version !== "Full"} />
             </div>
             <p className="text-sm text-mist">
@@ -1179,7 +1180,7 @@ export function S7Tricked({ def, variant }: SceneProps) {
               Median resemblance after {payments} planted payments of 10 USDT
             </p>
             <div
-              className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5"
+              className="relative h-56 w-10 overflow-hidden rounded-full bg-white/5 short:h-40"
               role="img"
               aria-label={
                 final === null ? verdict : `Median resemblance ${fmt2(final)}, ${verdict}`

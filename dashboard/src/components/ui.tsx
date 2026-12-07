@@ -176,14 +176,16 @@ export function Scene({
         <p className="kicker">
           Scene {def.id} of 10 · {def.source}
         </p>
-        <h1 id={heading} className="mt-2 font-display text-5xl tracking-tight xl:text-6xl">
+        <h1 id={heading} className="mt-2 font-display text-5xl tracking-tight tall:xl:text-6xl">
           {def.title}
         </h1>
-        {lead && <p className="mt-3 max-w-3xl text-lg text-mist">{lead}</p>}
+        {lead && (
+          <p className="mt-3 max-w-3xl text-lg text-mist short:mt-2 short:text-base">{lead}</p>
+        )}
       </header>
-      <div className="mt-6 min-h-0 flex-1">{children}</div>
+      <div className="mt-6 min-h-0 flex-1 short:mt-4">{children}</div>
       {(def.results || sample) && (
-        <footer className="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <footer className="mt-4 flex flex-wrap items-end justify-between gap-4 short:mt-3">
           {def.results ? <StandardSentence /> : <span />}
           {sample && <SampleBadge some={sample === "some"} />}
         </footer>
