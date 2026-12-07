@@ -25,7 +25,7 @@ This is the handover file. Read it first. Update it at the end of every session,
 | Schedule | Behind plan 9.2 by about five days (2 December): P0 finished on 2 December (due 27 November) and P2 on 2 December (due 27–29 November); P3's pull (due by 30 November) and P4 (due 1–2 December) ran on 2 December; P5's Tune step ran on 2 December (due 3–4 December); the first rehearsal (2 December) has not run. Kartik set the analysis lock for 5 December on 3 December (latest 6 December), so the live lists run from 5 to 14 December: 10 lists (plan 9.2) |
 | Owners | From 7 December (Kartik): Kartik writes the interim report; Prem Kukreja and Gagandeep Singh take the development work that is left, in their lists in section 4; steps that need the master laptop's data run there (list K). Team roles from Submission 1 are in section 4 |
 | Blockers | None (checked 7 December). CI was red on `main` on 7 December from `7a72843` (06:45 UTC) and is green again since `5d47e34` (08:12 UTC): networkit's Linux wheel ships no licence file, which the licence test asked for (section 10). CI was red on `main` from 14:44 to 15:14 UTC on 5 December (a test expected the lock row's draft dash) and is green again since `2c76ede`. CI passes on `main` since pull request #19 was merged on 3 December, 07:35 UTC: it installs every optional group, PyTorch included; the last red run was at 07:12 UTC that day. The master laptop has its BigQuery sandbox project, Google sign-in and TronGrid key since 2 December |
-| Last updated | 7 December 2026, afternoon (12:25 UTC): Gagandeep's laptop, Claude Code session (GS6 done: dashboard scenes 1 to 3 and 9). Before it, the same day: the master laptop (K7: the interim report audited and corrected, 32 pages; phase board: P6 and P7 done), Prem's laptop (PK2, PK3 and PK4 done; CI green again), Gagandeep's laptop (GS1 to GS5, GS6 in progress), the master laptop (K7, the interim report drafted and compiled), Prem's laptop (PK1), and the master laptop's morning session (who does what from 7 December) |
+| Last updated | 7 December 2026, afternoon (12:35 UTC): Gagandeep's laptop, Claude Code session (GS7's checks run early, all pass; they run again once list K's steps are in `main`). Before it, the same day: Gagandeep's laptop (GS6 done: dashboard scenes 1 to 3 and 9), the master laptop (K7: the interim report audited and corrected, 32 pages; phase board: P6 and P7 done), Prem's laptop (PK2, PK3 and PK4 done; CI green again), Gagandeep's laptop (GS1 to GS5, GS6 in progress), the master laptop (K7, the interim report drafted and compiled), Prem's laptop (PK1), and the master laptop's morning session (who does what from 7 December) |
 
 ## 2. Gates and approvals
 
@@ -158,7 +158,7 @@ Kartik writes the interim report (Submission 2). Prem Kukreja and Gagandeep Sing
 | GS4 | **The registry's daily refresh, checked on your copy** (your role's "daily data refresh for the live lists"). Each daily list refreshes the registry from TronGrid (5 December: 7 calls, 627 events since the pull of 26 November). On your laptop run `uv run python -m frostline.registry.pull` and `frostline.registry.build`, then plan 2.2's checks; compare its events since 26 November with the master laptop's refreshes in section 10, and report any event missed or counted twice | Logged with the counts | Done (7 Dec; section 10: no event missed or counted twice) |
 | GS5 | **The report pack's last tables** (`uv run python -m frostline.qa.pack`, writing `reports/tables.md`; it fills 11 of 14 tables since 7 December). Table 11's sentences read "cuts the share pushed over at 100 USDT by –" and "gives up -0.1% of Full's recall" when there is nothing to cut or recall is gained, and so does slide 8's line in `reports/slide_inputs.md`: write them plainly. The "Not run yet" notes of Tables 12 and 13 still say they wait for the lock, which is recorded: say they wait for P8's Test step (K2). Table 14 from the published lists, with their "No list" days. A new table for the held-out check from `reports/p5_heldout.json` (K3), "Not run yet" until it exists | The pack fills every table whose report is in `main`, in plain sentences; tests on made-up reports | Done (7 Dec, `c71063b`) |
 | GS6 | **Scenes 1 to 3 and 9 of the dashboard** (`dashboard/src/scenes/live.tsx`, `scenes/evidence.tsx`): readable labels and legends, numbers checked against their source (the live feed, the evidence graph), clear loading, empty and error states, the evidence view showing frozen wallets only. Use the shared look Prem sets (PK5); leave `styles.css`, `components/` and the backdrop to him | Both files look right at 1920×1080 and 1366×768; `pnpm lint`, `pnpm test` and `pnpm build` pass | Done (7 Dec, `2fb8092`; the screen tests after PK4, `cd516a0`) |
-| GS7 | **The last checks before the presentation** (13 and 14 December, after list K's last steps): `uv run python -m frostline.qa.wording` and `uv run python -m frostline.qa.never_frozen` over every API answer and the report pack, and `uv run python -m frostline.manifest verify` on your copy | All pass; logged | In progress (7 Dec) |
+| GS7 | **The last checks before the presentation** (13 and 14 December, after list K's last steps): `uv run python -m frostline.qa.wording` and `uv run python -m frostline.qa.never_frozen` over every API answer and the report pack, and `uv run python -m frostline.manifest verify` on your copy | All pass; logged | In progress: all pass on 7 Dec (`9def984`); run again once list K's steps are in `main` |
 
 **List K: the master laptop (Kartik's laptop)**
 
@@ -308,6 +308,30 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 | Interim report date, if there is one | Course date |
 
 ## 10. Session log (newest first)
+
+### 7 December 2026, afternoon (12:35 UTC) · Gagandeep's laptop · Claude Code session · GS7: the last checks, run early
+
+- **Asked:** Gagandeep: do the work on list GS now, without waiting for its dates; and the steps for getting a TronGrid key (`collaborator-setup.md`, section 3).
+- **Done:** GS7's three checks, run on this laptop's copy against `main` at `9def984`.
+  - `uv run python -m frostline.qa.wording`: no banned words in `reports/` or `trial/`. This laptop has no AI notes (`data/notes/`). The answers of every API route were also saved and read by the same check, and none holds a banned word.
+  - `uv run python -m frostline.qa.never_frozen`: no problems.
+    - It used this laptop's registry, which has 9,570 frozen wallets.
+    - It asked the 11 GET routes of the read-only API, and the evidence route for 5 frozen wallets (all 200) and for a made-up wallet that was never frozen (404).
+    - Two results are not ready on this laptop: scene 4's replay and scene 6's star map, whose files only the master laptop has (as PK3 found).
+    - The check now also reads the report pack and the public trial files: 17 files, with no full address in any.
+  - `uv run python -m frostline.manifest verify`: 104 lines, each of a kind that `collaborator-setup.md` section 5.5 expects:
+    - 77 files missing: the main pull and the files built from it, which only the master laptop holds;
+    - 23 files changed: the sources that update daily (the EU, UK and NBCTF lists, the TronGrid pulls), the files built from them, and `raw/SOURCES.md`;
+    - 4 files not in the manifest: the live service's own files (`live/`), from GS6's work on this laptop.
+
+    The Zenodo and Mendeley files match.
+- **Checks:** `uv run pytest` (457 passed), `ruff check` and `ruff format --check` pass.
+- **Decisions:**
+  - `frostline.qa.never_frozen` asked only the API, while GS7 names the report pack too. It now reads `reports/` and `trial/` as the wording check does, and names any file that holds the address of a wallet that was not frozen; the test is in `tests/test_serve.py` (`9def984`). The pack already refuses any full address in its tables, slide inputs and figures, so the new reading adds the JSON reports, the write-up and the trial files.
+  - `collaborator-setup.md` section 5.5 now also expects "not in manifest" lines for `live/` once the live service has run on a laptop.
+  - GS7 stays In progress. List K's steps (K2, K3, K5, K6) add reports these checks must read, so the three commands run again once those steps are in `main`. This waits for the master laptop's work, not for a date.
+- **For Gagandeep:** this laptop's `.env` still has no TronGrid key (GS1). Section 3 of `collaborator-setup.md` gives the four steps.
+- **Next:** GS7 again once list K's steps are in `main`. List GS has no other open item, and the rest of the open work is on lists PK and K.
 
 ### 7 December 2026, afternoon (12:25 UTC) · Gagandeep's laptop · Claude Code session · GS6: dashboard scenes 1 to 3 and 9
 
