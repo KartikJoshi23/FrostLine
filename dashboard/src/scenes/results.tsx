@@ -835,12 +835,21 @@ const NO_TYPE: Shape = {
   fill: "var(--color-steel)",
 };
 
-/** What the sample's made-up type names stand for; a result's own type names speak for themselves. */
+/** What the sample's made-up type names stand for. */
 const TYPE_WORD: Record<string, string> = {
   Lists: "On a sanctions list",
   Scams: "Scam reports",
   Undone: "Released by the issuer",
 };
+
+/** The freeze origins in P6's report, written as plan 5.2 words them: "on none of the four lists"
+ * is not "no public reason" (audit log, item 3). Other type names are shown as they come. */
+const ORIGIN_NAME: Record<string, string> = {
+  OFAC: "OFAC list",
+  "other list": "UK, EU or NBCTF list",
+  "none of the four lists": "On none of the four lists",
+};
+const typeName = (t: string) => ORIGIN_NAME[t] ?? t;
 
 function typesOf(points: StarPoint[]): string[] {
   return [...new Set(points.flatMap((p) => (p.type === null ? [] : [p.type])))].sort();
@@ -982,7 +991,7 @@ export function S6FairClear({ def, variant }: SceneProps) {
                   <th className="text-left text-xs font-normal text-mist">Learn on ↓ test on →</th>
                   {grid.data.types.map((t) => (
                     <th key={t} className="text-xs font-normal text-mist">
-                      {t}
+                      {typeName(t)}
                     </th>
                   ))}
                 </tr>
@@ -990,7 +999,7 @@ export function S6FairClear({ def, variant }: SceneProps) {
               <tbody>
                 {grid.data.types.map((row, i) => (
                   <tr key={row}>
-                    <th className="text-left font-normal text-snow">{row}</th>
+                    <th className="text-left font-normal text-snow">{typeName(row)}</th>
                     {grid.data.types.map((col, j) => {
                       const v = grid.data.grid[i]?.[j] ?? null;
                       // At most 35% ice, so white figures keep 4.5 to 1 on the brightest cell.
@@ -1015,6 +1024,11 @@ export function S6FairClear({ def, variant }: SceneProps) {
                 ))}
               </tbody>
             </table>
+            <p className="mt-3 text-xs text-mist">
+              AUROC at 7 days before the vote.
+              {grid.data.types.some((t) => t in ORIGIN_NAME) &&
+                " The four lists: OFAC, the UK's, the EU's and Israel's NBCTF."}
+            </p>
           </Glass>
         </div>
         <Glass className="flex min-h-0 flex-col p-5" lift={false} delay={0.12}>
@@ -1034,7 +1048,7 @@ export function S6FairClear({ def, variant }: SceneProps) {
               >
                 {["All", ...types].map((t) => (
                   <ToggleGroup.Item key={t} value={t} className="chip">
-                    {t}
+                    {typeName(t)}
                   </ToggleGroup.Item>
                 ))}
               </ToggleGroup.Root>
@@ -1048,7 +1062,7 @@ export function S6FairClear({ def, variant }: SceneProps) {
               <Legend
                 key={t}
                 shape={shapeOf(t, types)}
-                label={TYPE_WORD[t] ? `${t}: ${TYPE_WORD[t]}` : t}
+                label={TYPE_WORD[t] ? `${t}: ${TYPE_WORD[t]}` : typeName(t)}
               />
             ))}
             {map.data.some((p) => p.type === null) && (

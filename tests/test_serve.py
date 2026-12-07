@@ -3,6 +3,7 @@ stores. Every wallet is made up and valid in form only."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 from datetime import UTC, date, datetime, timedelta
@@ -13,13 +14,15 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from frostline import kg
+from frostline.config import ROOT
+from frostline.evaluate.checks import VERDICTS
 from frostline.live import messages as msg
 from frostline.live.hub import Hub
 from frostline.live.service import live_router
 from frostline.live.trial_link import RevealFeed, lists_lookup
 from frostline.qa import never_frozen, rerun, wording
 from frostline.serve.api import OPENAPI_FILE, create_api, openapi_text
-from frostline.serve.results import Paths
+from frostline.serve.results import MOMENTS, RESULTS, VERSIONS, Paths
 from frostline.trial import lists
 from frostline.trial.reveal import reveal
 from frostline.tron import hex_to_base58
@@ -229,6 +232,42 @@ def test_honest_counts_read_the_test_steps_honest_count(store):
             "wrong": {"mid": 958.8, "lo": 946.5, "hi": 970.0},
         },
     }
+
+
+def test_every_report_in_main_reaches_its_scene(store):
+    """PK3: the Test months' reports committed in reports/ are served as results, so no scene that
+    has a report shows its sample. Scene 4's strip is kept with the data, out of git, and P8's
+    Test map follows from list K: until they exist their answers are not ready, and their scenes
+    keep the label "Sample data — not results"."""
+    paths = dataclasses.replace(store, reports=ROOT / "reports")
+    app = create_api(paths)
+    client = TestClient(app)
+    got = {name: client.get(f"/api/results/{name}").json() for name in RESULTS}
+    p8 = json.loads((paths.reports / "p8_clusters.json").read_text(encoding="utf-8"))
+    star_map = {"star-map"} if (p8.get("test") or {}).get("map") else set()
+    assert {name for name, a in got.items() if a["ready"]} == {
+        "lead-times",
+        "honest-counts",
+        "sets",
+        "type-grid",
+        "framing",
+        "verdict",
+    } | star_map
+    for name, a in got.items():
+        if a["ready"]:  # each answer names the report it comes from, which is in main
+            assert (ROOT / a["source"].split(",")[0]).is_file(), name
+
+    leads = got["lead-times"]["data"]
+    assert [r["moment"] for r in leads] == list(MOMENTS) and all(r["model"] for r in leads)
+    assert set(got["honest-counts"]["data"]) <= {"100", "500", "1000"}
+    assert [s["key"] for s in got["sets"]["data"]] == ["A", "B"]
+    grid = got["type-grid"]["data"]
+    assert len(grid["grid"]) == len(grid["types"]) == len(grid["grid"][0])
+    framing = got["framing"]["data"]
+    assert set(framing["framed"]) == set(framing["lines"]) == set(VERSIONS)
+    verdict = got["verdict"]["data"]
+    assert verdict["sentence"] in VERDICTS and [c["n"] for c in verdict["checks"]] == [1, 2, 3, 4]
+    assert never_frozen.check(app, {FROZEN, NEIGHBOUR}) == []
 
 
 def test_the_time_machine_is_served_from_the_data_folder_and_names_no_wallet(store):
