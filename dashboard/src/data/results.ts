@@ -60,10 +60,25 @@ export const EMPTY_TRIAL: api.Schemas["Trial"] = {
   kind: "verdict pending",
   label: "so far",
   lists: [],
+  daysWithoutList: [],
   funnel: null,
   heldOut: null,
   reveals: [],
 };
+
+export interface TrialDay {
+  date: string;
+  list: api.Schemas["TrialList"] | null;
+}
+
+/** Scene 8's rows: every day from the lock that is over, in date order, with its list or none.
+ * A day without a root is a day without a list, and is never filled in later (plan 6.9, PK4). */
+export function trialDays(trial: api.Schemas["Trial"]): TrialDay[] {
+  return [
+    ...trial.lists.map((list) => ({ date: list.listDate, list })),
+    ...trial.daysWithoutList.map((date) => ({ date, list: null })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+}
 
 export function useTrial(): api.Schemas["Trial"] {
   const { data } = useQuery({

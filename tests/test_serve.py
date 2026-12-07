@@ -22,7 +22,7 @@ from frostline.live.service import live_router
 from frostline.live.trial_link import RevealFeed, lists_lookup
 from frostline.qa import never_frozen, rerun, wording
 from frostline.serve.api import OPENAPI_FILE, create_api, openapi_text
-from frostline.serve.results import MOMENTS, RESULTS, VERSIONS, Paths
+from frostline.serve.results import MOMENTS, RESULTS, VERSIONS, Paths, trial
 from frostline.trial import lists
 from frostline.trial.reveal import reveal
 from frostline.tron import hex_to_base58
@@ -328,6 +328,35 @@ def test_the_trial_answer_holds_public_facts_and_counts_only(store):
         (FROZEN, "2026-12-10T12:23:00Z")
     ]
     assert OTHER not in json.dumps(got)  # the list itself is never shown
+
+
+def test_a_day_without_a_list_shows_once_it_is_over_and_is_never_filled_in(store):
+    """PK4: every day from the lock to 14 December that is over and has no root, as the report
+    pack's Table 14 counts it (plan 6.9: a root is pushed within an hour of sealing)."""
+    store.lock.write_text(
+        "the rules\n\nAgreed by: the four members · Date: 5 December 2026\n", encoding="utf-8"
+    )
+    lists.seal([(FROZEN, "all")], date(2026, 12, 7), now=utc(2026, 12, 7, 6),
+               public=store.trial_public, store=store.trial_store)  # fmt: skip
+
+    def without(now: datetime) -> list[str]:
+        return trial(store, now=now)["daysWithoutList"]
+
+    assert without(utc(2026, 12, 5, 23)) == []  # the lock's own day is not over yet
+    assert without(utc(2026, 12, 8, 0, 30)) == ["2026-12-05", "2026-12-06"]  # 7th: its list
+    assert without(utc(2026, 12, 9, 0, 59)) == ["2026-12-05", "2026-12-06"]  # 8th: push hour
+    assert without(utc(2026, 12, 9, 1)) == ["2026-12-05", "2026-12-06", "2026-12-08"]
+    assert without(utc(2026, 12, 20)) == [
+        f"2026-12-{d:02d}" for d in range(5, 15) if d != 7
+    ]  # to 14 December, the last list day, and no further
+    with pytest.raises(lists.SealRefused):  # a day without a list is never filled in later
+        lists.seal([(FROZEN, "all")], date(2026, 12, 8), now=utc(2026, 12, 9, 6),
+                   public=store.trial_public, store=store.trial_store)  # fmt: skip
+    assert "2026-12-08" in without(utc(2026, 12, 20))
+
+    got = TestClient(create_api(store)).get("/api/trial").json()  # counted to now
+    assert [x["listDate"] for x in got["lists"]] == ["2026-12-07"]
+    assert set(got["daysWithoutList"]) <= {f"2026-12-{d:02d}" for d in range(5, 15) if d != 7}
 
 
 def test_health_reads_the_lock_the_model_the_checks_the_queries_and_the_quota(store):

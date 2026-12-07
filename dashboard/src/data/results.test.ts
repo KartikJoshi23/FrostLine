@@ -1,7 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { ready } from "../lib/api";
-import { answerOrSample } from "./results";
+import { ready, type Schemas } from "../lib/api";
+import { answerOrSample, EMPTY_TRIAL, trialDays } from "./results";
 import { type HonestCounts, honestCounts } from "./sample";
+
+describe("scene 8's days (PK4)", () => {
+  const list = (listDate: string): Schemas["TrialList"] => ({
+    listDate,
+    cutoff: `${listDate}T00:00:00Z`,
+    sealUtc: null,
+    root: "ab".repeat(32),
+    bitcoinBlock: null,
+    size: 1,
+    daysElapsed: null,
+    hitsSoFar: null,
+    earlyHitsSoFar: null,
+  });
+
+  it("shows every day in date order, each with its list or none", () => {
+    const trial = {
+      ...EMPTY_TRIAL,
+      lists: [list("2026-12-09"), list("2026-12-07")],
+      daysWithoutList: ["2026-12-08", "2026-12-05", "2026-12-06"],
+    };
+    expect(trialDays(trial).map((d) => [d.date, d.list?.listDate ?? "No list"])).toEqual([
+      ["2026-12-05", "No list"],
+      ["2026-12-06", "No list"],
+      ["2026-12-07", "2026-12-07"],
+      ["2026-12-08", "No list"],
+      ["2026-12-09", "2026-12-09"],
+    ]);
+  });
+
+  it("has no rows before the first day is over", () => {
+    expect(trialDays(EMPTY_TRIAL)).toEqual([]);
+  });
+});
 
 describe("results from the read-only API, or sample data (P9)", () => {
   it("shows the sample, marked as sample, until the API has a result", () => {

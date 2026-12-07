@@ -1,5 +1,6 @@
 // Scenes 8 and 10 (plan 7.3.2), from the read-only API (P9). Scene 8 shows the sealed daily lists
-// as public facts only: dates, roots, Bitcoin blocks, sizes and counts. A list is never shown; a
+// as public facts only: dates, roots, Bitcoin blocks, sizes and counts, and each day that has no
+// list (a day without a root is never filled in later, PK4). A list is never shown; a
 // wallet appears only when its entry is revealed after Tether froze it (6.9, 10.1), from the trial
 // store or as the live feed sends it. Scene 10 shows the four checks and the six verdicts fixed in
 // advance; until the Test has run, nothing is lit.
@@ -8,7 +9,7 @@ import { CircleCheck, CircleDashed, CircleX, KeyRound, Lock, Snowflake } from "l
 import { motion } from "motion/react";
 import { Glass, Num, Scene } from "../components/ui";
 import { CHECKS, VERDICTS } from "../data/facts";
-import { useTrial, useVerdict } from "../data/results";
+import { trialDays, useTrial, useVerdict } from "../data/results";
 import type { Schemas } from "../lib/api";
 import { fmtInt, utcDate } from "../lib/format";
 import { useReducedMotion } from "../lib/motion";
@@ -119,6 +120,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
   const story = variant === "story";
   const latest = trial.lists.at(-1);
   const cols = columns(trial.label === "final");
+  const days = trialDays(trial);
   return (
     <Scene
       def={def}
@@ -141,7 +143,9 @@ export function S8Sealed({ def, variant }: SceneProps) {
           {latest && <p className="text-xs text-mist">Trial status: {trial.kind}</p>}
         </Glass>
         <div className="flex min-h-0 min-w-0 flex-col gap-5">
-          <Glass className="overflow-x-auto p-4" lift={false} delay={0.06}>
+          {/* One row a day from the lock, so the table may outgrow a short screen: it shrinks
+              and scrolls inside its panel, and the panels below keep their size. */}
+          <Glass className="min-h-0 overflow-auto p-4" lift={false} delay={0.06}>
             {/* Rows of roots and dates need the width (they scroll); the empty table does not. */}
             <table
               className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[46rem]" : ""}`}
@@ -156,23 +160,32 @@ export function S8Sealed({ def, variant }: SceneProps) {
                 </tr>
               </thead>
               <tbody>
-                {trial.lists.map((l) => (
-                  <tr key={l.listDate} className="border-t border-white/5 font-mono">
-                    <td className="py-1.5">{l.listDate}</td>
-                    <td>{l.cutoff}</td>
-                    <td>{l.sealUtc ?? "waiting for Bitcoin"}</td>
-                    <td>{l.root.slice(0, 12)}…</td>
-                    <td>{l.bitcoinBlock === null ? "–" : fmtInt(l.bitcoinBlock)}</td>
-                    <td>{l.daysElapsed ?? "–"}</td>
-                    <td>
-                      <Count n={l.hitsSoFar} />
-                    </td>
-                    <td>
-                      <Count n={l.earlyHitsSoFar} />
-                    </td>
-                  </tr>
-                ))}
-                {trial.lists.length === 0 && (
+                {days.map(({ date, list: l }) =>
+                  l ? (
+                    <tr key={date} className="border-t border-white/5 font-mono">
+                      <td className="py-1.5">{l.listDate}</td>
+                      <td>{l.cutoff}</td>
+                      <td>{l.sealUtc ?? "waiting for Bitcoin"}</td>
+                      <td>{l.root.slice(0, 12)}…</td>
+                      <td>{l.bitcoinBlock === null ? "–" : fmtInt(l.bitcoinBlock)}</td>
+                      <td>{l.daysElapsed ?? "–"}</td>
+                      <td>
+                        <Count n={l.hitsSoFar} />
+                      </td>
+                      <td>
+                        <Count n={l.earlyHitsSoFar} />
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr key={date} className="border-t border-white/5">
+                      <td className="py-1.5 font-mono">{date}</td>
+                      <td colSpan={cols.length - 1} className="text-mist">
+                        No list
+                      </td>
+                    </tr>
+                  ),
+                )}
+                {days.length === 0 && (
                   <tr className="border-t border-white/5">
                     <td colSpan={cols.length} className="py-3 text-mist">
                       No lists yet. Lists begin at the analysis lock, one a day to 14 December.
@@ -182,8 +195,13 @@ export function S8Sealed({ def, variant }: SceneProps) {
                 )}
               </tbody>
             </table>
+            {trial.daysWithoutList.length > 0 && (
+              <p className="mt-3 text-xs text-mist">
+                No list: no root was sealed that day. A day without a list is never filled in later.
+              </p>
+            )}
           </Glass>
-          <div className="grid gap-5 @2xl:grid-cols-2">
+          <div className="grid shrink-0 gap-5 @2xl:grid-cols-2">
             <Glass className="p-4" lift={false} delay={0.1}>
               <h3 className="flex items-center gap-2 font-display text-lg">
                 <KeyRound aria-hidden="true" className="size-4 text-mist" /> The held-out check
@@ -228,7 +246,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
             </Glass>
           </div>
           {reveals.length > 0 && (
-            <Glass className="p-4" lift={false}>
+            <Glass className="shrink-0 p-4" lift={false}>
               <h3 className="flex items-center gap-2 font-display text-lg">
                 <Snowflake aria-hidden="true" className="size-4 text-freeze" /> Revealed after a
                 freeze

@@ -520,6 +520,8 @@ export interface components {
         };
         /** Trial */
         Trial: {
+            /** Dayswithoutlist */
+            daysWithoutList: string[];
             funnel: components["schemas"]["Funnel"] | null;
             /** Heldout */
             heldOut: string | null;

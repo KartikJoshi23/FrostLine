@@ -25,6 +25,7 @@ import polars as pl
 from frostline import kg
 from frostline.config import DATA, FINAL, INTERIM, RAW, ROOT
 from frostline.features import build
+from frostline.qa import pack
 from frostline.qa.never_frozen import ADDRESS
 from frostline.qa.wording import banned_words
 from frostline.trial import lists
@@ -279,9 +280,14 @@ RESULTS = {
 # --- the trial (P12) ----------------------------------------------------------------------------
 
 
-def trial(paths: Paths) -> dict:
-    """The public facts of every live list, the latest run's funnel (counts only), and the
-    reveals."""
+def trial(paths: Paths, now: datetime | None = None) -> dict:
+    """The public facts of every live list, the days without one, the latest run's funnel (counts
+    only), and the reveals.
+
+    A day without a list is a day from the lock to 14 December that is over, an hour after its
+    end included (plan 6.9: a root is pushed within an hour of sealing), and has no root. It is
+    never filled in later. The report pack's Table 14 counts the days the same way (qa.pack);
+    `now` is the time they are counted to, None: now."""
     summary = _read(paths.trial_public / "summary.json") or {}
     judged = {x["list_date"]: x for x in summary.get("lists", [])}
     out_lists, dates = [], []
@@ -305,6 +311,9 @@ def trial(paths: Paths) -> dict:
                 "earlyHitsSoFar": j.get("early_hits_so_far"),
             }
         )
+    days = pack.Sources(trial=paths.trial_public, lock=paths.lock, now=now)
+    published = days.published()
+    without = [d.isoformat() for d in days.list_days() if d not in published]
     funnel = None
     if dates:
         f = _read(paths.trial_store / dates[-1] / "funnel.json")
@@ -330,6 +339,7 @@ def trial(paths: Paths) -> dict:
         "kind": summary.get("kind", "verdict pending"),
         "label": summary.get("label", "so far"),
         "lists": out_lists,
+        "daysWithoutList": without,
         "funnel": funnel,
         "heldOut": None,
         "reveals": reveals,

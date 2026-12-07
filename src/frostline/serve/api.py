@@ -174,6 +174,7 @@ class Trial(BaseModel):
     kind: Literal["trial", "demonstration", "verdict pending"]
     label: Literal["so far", "final"]
     lists: list[TrialList]
+    daysWithoutList: list[str]  # YYYY-MM-DD: over, and no root sealed (plan 6.9)
     funnel: Funnel | None
     heldOut: str | None
     reveals: list[Reveal]

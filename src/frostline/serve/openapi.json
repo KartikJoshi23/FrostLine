@@ -1149,6 +1149,13 @@
    },
    "Trial": {
     "properties": {
+     "daysWithoutList": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Dayswithoutlist",
+      "type": "array"
+     },
      "funnel": {
       "anyOf": [
        {
@@ -1206,6 +1213,7 @@
      "kind",
      "label",
      "lists",
+     "daysWithoutList",
      "funnel",
      "heldOut",
      "reveals"
