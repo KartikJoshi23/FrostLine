@@ -134,9 +134,15 @@ def test_each_python_licence_is_the_one_the_installed_package_states():
         else:  # no expression in the metadata: read from the licence file the package ships
             assert licence.endswith(FROM_FILE) and licence != FROM_FILE.strip(), name
             files = [str(f).upper() for f in metadata.files(name) or []]
-            assert any("LICEN" in f or "COPYING" in f for f in files), (
-                f"{name} ships no licence file"
-            )
+            if not any("LICEN" in f or "COPYING" in f for f in files):
+                # networkit 11.3's Linux wheel (CI) ships no licence file, only the licence's
+                # text in its metadata; its Windows wheel ships License.txt as well. That text
+                # must then name the licence plan 8.1 gives.
+                text = metadata.metadata(name).get("License") or ""
+                wanted = licence.removesuffix(FROM_FILE)
+                assert re.search(rf"\b{re.escape(wanted)}\b", text), (
+                    f"{name} ships no licence file, and its metadata does not name {wanted!r}"
+                )
 
 
 def test_each_dashboard_licence_is_the_one_its_package_states():
