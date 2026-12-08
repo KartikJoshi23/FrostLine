@@ -1,0 +1,51 @@
+{
+ "exploratory": "added after the analysis lock on 8 December 2026; not in the locked plan",
+ "moment": "7d",
+ "model_file": "lightgbm-with_balance.joblib",
+ "model_file_matches_lock": true,
+ "set_b": {
+  "rows": 6372,
+  "frozen": 1293,
+  "comparison": 5079,
+  "learn_rows_published_method": 7831,
+  "published_method": {
+   "value": 0.822647,
+   "low": 0.806316,
+   "high": 0.838123
+  },
+  "frostline": {
+   "value": 0.851552,
+   "low": 0.832882,
+   "high": 0.870486
+  },
+  "difference": {
+   "value": 0.028905,
+   "low": 0.014502,
+   "high": 0.042862
+  },
+  "resamples": 1000
+ },
+ "set_a": {
+  "rows": 26060,
+  "frozen": 1887,
+  "comparison": 24173,
+  "learn_rows_published_method": 71858,
+  "published_method": {
+   "value": 0.95627,
+   "low": 0.949558,
+   "high": 0.962719
+  },
+  "frostline": {
+   "value": 0.969264,
+   "low": 0.963581,
+   "high": 0.974251
+  },
+  "difference": {
+   "value": 0.012994,
+   "low": 0.010128,
+   "high": 0.015877
+  },
+  "resamples": 1000
+ },
+ "seconds": 36
+}
