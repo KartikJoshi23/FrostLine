@@ -21,6 +21,13 @@ archive/
 
 # Course submissions and course documents (kept local, never pushed)
 submission-*/
+# Submission 2's report is shared so another laptop can update it (Kartik, 9 December)
+!submission-2/
+submission-2/*
+!submission-2/FrostLine_Submission2_Interim_Report.tex
+!submission-2/FrostLine_Submission2_Interim_Report.pdf
+!submission-2/figures/
+!submission-2/figures/*.pdf
 AIF_Project_Description_and_Rubric.md
 
 # Secrets and local settings
