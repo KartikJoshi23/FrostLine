@@ -193,7 +193,7 @@ Changes made after the report, as named in section 10 (pointers only; check each
 - Every tool explained in plain words, with Dagster named in the architecture; DuckDB keeps the live feed only (section 10, 8 December, 17:00 UTC).
 - P10's 24-hour check passed (PK7) and PK8 (section 10, Prem's laptop, 8 and 9 December); the daily lists of list K1 as far as they are in `main`.
 
-Kartik's standing rules for the reports: a title page with names only; the abstract and the contents each on their own page; only the sections the Submission 2 rubric asks for (`AIF_Project_Description_and_Rubric.md` is local only: ask Kartik for it if this laptop lacks it); no gaps or empty pages; plain, direct language; compile and inspect the PDF locally before pushing. Nothing from the held-out days or the live trial may be presented as a finding before it exists; a simulated or exploratory number is labelled so.
+Kartik's standing rules for the reports: a title page with names only; the abstract and the contents each on their own page; only the sections the Submission 2 rubric asks for (`AIF_Project_Description_and_Rubric.md`, at the root, in git from 9 December); no gaps or empty pages; plain, direct language; compile and inspect the PDF locally before pushing. Nothing from the held-out days or the live trial may be presented as a finding before it exists; a simulated or exploratory number is labelled so.
 
 **List K: the master laptop (Kartik's laptop)**
 
@@ -347,7 +347,7 @@ Only Kartik's three kinds of decision come here: real spending, recording the an
 ### 9 December 2026 · master laptop · Claude Code session · GS9 handed to Gagandeep's laptop: update the interim report
 
 - **Asked:** Kartik: Gagandeep's laptop updates the interim report with the changes made since it was written; write it in this file so that laptop picks it up, and push what it needs.
-- **Done:** GS9 written in list GS, with "GS9 in detail" and a pointer at the top of the list; K7's status notes the hand-over. The report (`submission-2/FrostLine_Submission2_Interim_Report.tex`, its PDF and `figures/registry_overview.pdf`) is now in git: `.gitignore` lets these three files through and still keeps the rest of `submission-*/` local. The interim page and the plan were already in `main` (`b84514b`).
+- **Done:** GS9 written in list GS, with "GS9 in detail" and a pointer at the top of the list; K7's status notes the hand-over. The report (`submission-2/FrostLine_Submission2_Interim_Report.tex`, its PDF and `figures/registry_overview.pdf`) is now in git: `.gitignore` lets these three files through and still keeps the rest of `submission-*/` local. The interim page and the plan were already in `main` (`b84514b`). Then, at Kartik's word, the course rubric `AIF_Project_Description_and_Rubric.md` too (taken out of `.gitignore`); the repository is public, which Kartik confirmed.
 - **Checks:** the report has no wallet address and no key; its only long code is the public USDT contract address. No research and none of the update done here, as agreed for hand-overs.
 - **Next:** GS9 on Gagandeep's laptop.
 
