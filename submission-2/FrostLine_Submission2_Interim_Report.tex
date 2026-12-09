@@ -361,9 +361,9 @@ None of the six parts is new on its own: freeze labels, time-based splits, graph
 \subsection{Team and division of responsibility}
 \label{sec:team}
 
-As the course requires, each member oversees one section or phase of the project and is accountable for it, and all four members review the complete report before each submission. The roles are those set for the proposal (Table~\ref{tab:team}); the phases P0 to P13 are listed in Table~\ref{tab:phases}. From 9 December 2026 the remaining work is split by laptop: Kartik Joshi keeps the daily lists, whose salts only his laptop holds, the Bitcoin proofs, the final report and the presentation; Gagandeep Singh runs the remaining analyses, the rerun from raw data and the last checks, on a copy of the data; and Prem Kukreja looks after the dashboard, the standby for the live demonstration, the backup and continuous integration. Table~\ref{tab:completion} lists the items still open when this report was finished. Claude Code, an AI coding assistant, wrote most of the code and drafted documents, including a first draft of this report; team members set the direction, reviewed the work, ran it and checked the results.
+As the course requires, each member oversees one section or phase of the project and is accountable for it, and all four members review the complete report before each submission. The roles are those set for the proposal (Table~\ref{tab:team}); the phases P0 to P13 are listed in Table~\ref{tab:phases}, and the work still open in Table~\ref{tab:completion}. Claude Code, an AI coding assistant, wrote most of the code and drafted documents, including a first draft of this report; team members set the direction, reviewed the work, ran it and checked the results.
 
-\begin{table}[H]
+\begin{table}[t]
 \centering
 \footnotesize\renewcommand{\arraystretch}{1.12}
 \caption[Team roles and what each member oversees]{Team roles and what each member oversees, as set for the proposal.}
@@ -381,7 +381,7 @@ Gagandeep Singh & Data Engineering & Data (Sections~\ref{sec:sources} to~\ref{se
 
 \subsection{Structure of this report}
 
-Section~\ref{sec:lit} reviews the literature, from bank monitoring and blockchain forensics to stablecoin freezes, the pitfalls of evaluation that the design answers, and the methods it builds on. Section~\ref{sec:dataform} describes the data as built, the formal problem, the system and the analysis plan. Section~\ref{sec:results} reports the progress to 9 December 2026, the results of the Learn, Tune and Test months, the changes since the proposal and the plan for completion by 15 December 2026.
+Section~\ref{sec:lit} reviews the literature, from bank monitoring to stablecoin freezes, and the pitfalls of evaluation. Section~\ref{sec:dataform} describes the data, the formal problem, the system and the analysis plan. Section~\ref{sec:results} reports the progress to 9 December 2026, the results so far, the changes since the proposal and the plan for completion.
 
 % =====================================================================
 \clearpage
@@ -1452,15 +1452,21 @@ Bridge and swap use (service list) & 0\% & 0\% & --\\ \hline
 
 Table~\ref{tab:changes} lists what changed between the proposal and the system as built, and why.
 
-\begin{table}[t]
-\centering
-\footnotesize
-\caption[Changes since the proposal]{Changes since the proposal, and why.}
-\label{tab:changes}
-\begin{tabularx}{\linewidth}{|L{2.6cm}|L{4.1cm}|Y|}
+\begingroup\footnotesize
+\begin{xltabular}{\linewidth}{|L{2.6cm}|L{4.1cm}|Y|}
+\caption[Changes since the proposal]{Changes since the proposal, and why.}\label{tab:changes}\\
 \Xhline{1pt}
 \head{Item} & \head{Proposal} & \head{As built, and why}\\
 \Xhline{1pt}
+\endfirsthead
+\Xhline{1pt}
+\head{Item} & \head{Proposal} & \head{As built, and why}\\
+\Xhline{1pt}
+\endhead
+\multicolumn{3}{r}{\itshape continued on the next page}\\
+\endfoot
+\hline
+\endlastfoot
 Schedule and lock date & Lock before any Test score & Recorded on 5 December 2026, the date set on 3 December and one day after the plan's first target (4 December); a live list is due each day to 14 December\\ \hline
 GraphSAGE & Kept only if it beats LightGBM on Tune & It did not ($-0.009$; $-0.037$ to 0.018), so it was dropped under its rule\\ \hline
 Service list & 50 to 200 named exchange and service wallets & 15 swap and bridge contracts from protocols' own documents; exchanges publish their addresses only in files whose terms are unclear, so no exchange is named: RQ5's lower bound is near zero by construction, and the exchange flag cannot be tested\\ \hline
@@ -1469,41 +1475,38 @@ Lists of 5 to 8 December & One list a day from the lock & None: the run of 5 Dec
 Hash sample & Each sampled wallet stands for 200 & Cut into three parts, one per split, so each stands for 600 within its split and no comparison wallet appears in two splits\\ \hline
 Checklist & Red flags from FATF (2026) that transfers can measure & Seven rules kept as planned; one can never fire, so the checklist works on six, and every report says so\\ \hline
 Registry for the Test & Not specified & The Test months are scored on the registry the lock fingerprints, not on the one the daily lists refresh\\ \hline
-Comparison with the published model & The benchmark re-tested one change at a time & Also, after the lock, the benchmark's model and ours on the same wallets (Table~\ref{tab:sidebyside}), so that the two can be compared directly; labelled exploratory, outside the checks and the verdict\\ \hline
-\end{tabularx}
-\end{table}
+Comparison with the published model & The benchmark re-tested one change at a time & Also, after the lock, the benchmark's model and ours on the same wallets (Table~\ref{tab:sidebyside}), so that the two can be compared directly; labelled exploratory, outside the checks and the verdict\\
+\end{xltabular}
+\endgroup
 
 \subsection{Plan for completion}
 \label{sec:completion}
 
-The work that remains before the final presentation on 15 December 2026 is listed in Table~\ref{tab:completion}, with the member who oversees each item as split on 9 December; finished items, such as the live service's 24-hour check and the lock's Bitcoin block, are left out. From 9 December the master laptop, which alone holds the lists' salts, keeps the daily lists, the final report and the presentation, and the remaining data runs move to a second laptop, on a copy of the data checked against the manifest. The team aims to finish this work by 11 December; the daily lists run to 14 December. The analysis lock also fixes work that has not yet run and is not yet assigned. Its repeats: the cleaning line at 1 and 100 USDT; a batch gap of 60 minutes; the very-busy limits halved and doubled; without the 779-wallet batch, the releases of 14~May 2026 or the wave of 25~March to 2~April 2026; three later starts of the Learn months; half as many comparison wallets; and 0.1\% or 1\% of comparison wallets treated as hidden cases. Its measures not yet computed on the Test months: recall at the yield of one right warning in 25; precision in the top 100, 500 and 1,000; the value reached; calibration and the Brier score; and intervals that resample network communities. If time runs short, the order protects the core first: the daily lists and their seals; the held-out check; the network and off-ramp results on the Test months; then the rest. The final report (Submission~3) will add the Test months' network and off-ramp results, the held-out check, the live lists so far, the rerun from raw data, the locked repeats and measures, and the conclusions.
+Table~\ref{tab:completion} lists the work that remains before the final presentation on 15 December 2026. If time runs short, steps 1 to 3 come first. The final report (Submission~3) will add the results of steps 1 to 5 and the conclusions.
 
-\begingroup\footnotesize
-\begin{xltabular}{\linewidth}{|L{5.9cm}|Y|L{2.3cm}|}
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\linewidth}{|>{\centering\arraybackslash}p{1cm}|Y|L{3.3cm}|}
 \caption[Plan for completion]{Plan for completion, 9 to 15 December 2026.}\label{tab:completion}\\
 \Xhline{1pt}
-\head{Remaining work} & \head{Done when} & \head{Overseen by}\\
+\head{Step} & \head{Remaining work} & \head{Target date}\\
 \Xhline{1pt}
 \endfirsthead
 \Xhline{1pt}
-\head{Remaining work} & \head{Done when} & \head{Overseen by}\\
+\head{Step} & \head{Remaining work} & \head{Target date}\\
 \Xhline{1pt}
 \endhead
 \multicolumn{3}{r}{\itshape continued on the next page}\\
 \endfoot
 \hline
 \endlastfoot
-One sealed list a day, to 14 December & One published root a day & Kartik Joshi\\ \hline
-Seal time of rehearsal 2 (block 978,888) & Its seal time written & Kartik Joshi\\ \hline
-Checked copy of the data on a second laptop & Manifest and lock fingerprints match & Gagandeep Singh\\ \hline
-P8 on the Test months: networks, red flags, clusters and off-ramps & Their Test results in the reports & Gagandeep Singh\\ \hline
-Held-out check, 1 November to 4 December: dry run, pull within the free tier, scored once & Its report written & Gagandeep Singh\\ \hline
-Losses of the live screen on the Test months & Reported with the tables & Gagandeep Singh\\ \hline
-Rerun from raw data, then the report tables & The fingerprints of the rerun match & Gagandeep Singh\\ \hline
-The lock's repeats and the measures not yet computed (listed above) & In the reports and the report tables & Not yet assigned\\ \hline
-Live-demonstration standby; encrypted backup of the trial store; frame-rate check; continuous integration green & Each logged & Prem Kukreja\\ \hline
-Last checks on 13 and 14 December: wording, never-frozen and manifest & All pass & Gagandeep Singh\\ \hline
-Final report (Submission 3), slide deck and presentation on 15 December & Submitted and presented & Kartik Joshi\\
+1 & Seal one warning list a day and publish its root, stamped on Bitcoin & Each day to 14 December\\ \hline
+2 & Held-out check: score the freezes of 1 November to 4 December 2026 once & 11 December\\ \hline
+3 & RQ3 and RQ5 on the Test months: networks, red flags, clusters and off-ramps & 11 December\\ \hline
+4 & The remaining measures and robustness repeats fixed in the analysis lock & 11 December\\ \hline
+5 & Rerun every step from the raw data and check that the results match & 11 December\\ \hline
+6 & Dashboard and live demonstration: frame-rate check, backup and a standby laptop & 14 December\\ \hline
+7 & Last checks: wording, never-frozen wallets and data files & 13 and 14 December\\ \hline
+8 & Final report (Submission~3) and presentation & 15 December\\
 \end{xltabular}
 \endgroup
 
