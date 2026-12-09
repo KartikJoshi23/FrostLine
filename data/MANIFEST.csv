@@ -20,6 +20,7 @@ final/models/random-without_balance_near.joblib,69,a3b0361473d2cd45686cdb051862f
 final/models/single_number-with_balance.joblib,112,e423112ddcb236da7bdc3a7c207323754a2de83e925cd5961f2b125c02a736cf,,pipeline,2026-12-02T18:22:25Z
 final/models/single_number-without_balance_early.joblib,112,94c557120c1f705af57f1c3381b48af717bfc1158792acc2ef1885b3a74ed378,,pipeline,2026-12-02T18:22:25Z
 final/models/single_number-without_balance_near.joblib,112,a4a60ee1e7e2daf922c5added121fbe533cee497a3d10b91bd4be18e8ceaa530,,pipeline,2026-12-02T18:22:25Z
+final/p5_time_machine.json,341505,309e69c3f66c31c54a5524aeff5772f777473f8ad99018b33e8e8fa03c59ad32,,pipeline,2026-12-05T15:23:50Z
 final/seed_summary.json,2043,cef9f94dc59d111f7db89aa9c5261d405763bdb630833875d3849722f8da4cee,,pipeline,2026-11-26T18:53:30Z
 final/seed_wallets.csv,677187,546809ec7d1a54b994a4901b33bac4ceb32d15a688e1c0b2e8c00220ddb57f7c,19348,pipeline,2026-11-26T18:53:30Z
 final/seed_wallets.parquet,493233,b410fbb1c7e8233a6565fd59e2d874e8f8819072525bb01e4ffa9ed14ea26c79,19348,pipeline,2026-11-26T18:53:30Z
@@ -35,25 +36,59 @@ interim/features/observations.parquet,29490454,eee7429d82b7717b32afae4ee342bccd8
 interim/features/p4_leakage.json,2710,06a248f85e1a1a7f6a9f6937e1098796a434044491470bc78dfa6b450c54f82a,,pipeline,2026-12-02T17:42:58Z
 interim/features/p4_summary.json,1365,69d6c81ea8ad22129514a26bf3400edd5e778b0dfd0dd57b2df1a496c1e36631,,pipeline,2026-12-02T17:39:12Z
 interim/features/set_b.parquet,472867,2794d21bca7ef072a2f8132db58b7f5d6fe4c04a83ef512a1a717bc0e41a6e53,67741,pipeline,2026-12-02T17:39:10Z
-interim/kg/edges.parquet,1527013,5f65063d6d9e97ee476356c87c41b8f7d126ff8a6be7875bbfb2209cc67192c8,32285,pipeline,2026-11-26T18:53:32Z
-interim/kg/nodes.parquet,268641,9deccd4c90c8046e7991f312eaf9d9bf32508938a70112b84eae276305372598,21427,pipeline,2026-11-26T18:53:32Z
-interim/kg/summary.json,293,a30e5fa7bab6447428d12b92ea56de9154226777b90940f9f282953f54d64f96,,pipeline,2026-11-26T18:53:32Z
+interim/kg/edges.parquet,1558043,daf8d5c4d38ae160a8b9db9972f5d15ee1aaf11f008f2e68360ead9a92152cbe,32973,pipeline,2026-12-09T12:33:00Z
+interim/kg/nodes.parquet,274849,657cf7c318205db404164373a175af53defbbd683d4f432f7178458db1ed61d4,21905,pipeline,2026-12-09T12:33:00Z
+interim/kg/summary.json,293,54c23e496e52147df03fcd9369a4d4d2ec6e0d675d6822db4bb0d48789adb718,,pipeline,2026-12-09T12:33:00Z
 interim/kg/transfer_edges.parquet,68878229,9a4af832a18cc64db43a1f87811fae42596d19ea31d371d1b191957637d2f204,3036486,pipeline,2026-12-02T17:08:43Z
 interim/kg/transfer_summary.json,168,d932868ad5c6ae21405b900b786967342b37f892588a30b7ad51fbf88f9a8df0,,pipeline,2026-12-02T17:08:43Z
+interim/kg-lock/edges.parquet,1527013,f31f6dc632f62b61227ead6489a53c81088bbc31a2b883f77cce5de029244b6a,32285,pipeline,2026-12-05T14:52:43Z
+interim/kg-lock/nodes.parquet,268641,9deccd4c90c8046e7991f312eaf9d9bf32508938a70112b84eae276305372598,21427,pipeline,2026-12-05T14:52:43Z
+interim/kg-lock/summary.json,293,446e31ee5c8b25bd52a7f7ab3dc06d4e5cea6af131efcc7987679250be1e65c8,,pipeline,2026-12-05T14:52:43Z
 interim/lists/court_labels.parquet,17233,7ec0c25a007aa49a752b090bb77155d3cccc80cc6bdd048a5adc1c0ffe23de21,640,pipeline,2026-11-26T18:53:16Z
 interim/lists/list_entries.parquet,28846,d0120ec4ed6ca51c4ac31b54b429fdedd1b4827471e06f70608ac1a328094c09,1092,pipeline,2026-11-26T18:53:16Z
 interim/lists/summary.json,313,09f360dc4904ef039ea2d5d447228f83ceff652779a798efbe3d652f0d0a1b8a,,pipeline,2026-11-26T18:53:16Z
-interim/registry/batches.parquet,28931,94d18e3994d3fdb3ac380f54fc1580a1d731d91236c1ed002ebca43521bd4d7e,1842,pipeline,2026-11-26T18:49:31Z
-interim/registry/events.parquet,722925,ab94971aa0b34509d938f47d1472e32670f2218afac9c5e7bc872fd41a11f1f4,11728,pipeline,2026-11-26T18:49:30Z
-interim/registry/proposals.parquet,1195327,edca60b5184b105762b5e593035ac7bf57823dfe8fa3322309aea792a80715c2,12052,pipeline,2026-11-26T18:49:30Z
-interim/registry/summary.json,2217,2d9d459eea6e9d4d80025099c509b37fb351caa985998c63247ac33fe0b75cda,,pipeline,2026-11-26T18:49:32Z
-interim/registry/wallets.parquet,515210,73c18cc83be25da5563b64cca437c4ffe5b0801ca040107d85ef0b441722120a,9416,pipeline,2026-11-26T18:49:31Z
+interim/registry/batches.parquet,29407,6a2041c7a19c5a905056f1bd7685c505d30c9581f2b9253ca82b8e06ed516357,1876,pipeline,2026-12-09T12:32:59Z
+interim/registry/events.parquet,738081,425ac4aeade3ea19b869e51cca4b37ca61d5d77fa4e1ca436a75d3dc3ed402e7,11972,pipeline,2026-12-09T12:32:59Z
+interim/registry/proposals.parquet,1219596,48c348b3dc784b1af2c5ac476c1c9fc27fcf420417de6bc8374e4ac56816e529,12296,pipeline,2026-12-09T12:32:59Z
+interim/registry/summary.json,2217,51d70b68fd487cc04787578d50e6c1dcbcc449a2844ec17cadf45489732519d8,,pipeline,2026-12-09T12:33:00Z
+interim/registry/wallets.parquet,526403,42f7a1b31f39df64c535e403aeaa8cf25aa9ad3d63b95937d943a0892e2ebe42,9638,pipeline,2026-12-09T12:32:59Z
+interim/registry-lock/batches.parquet,28931,94d18e3994d3fdb3ac380f54fc1580a1d731d91236c1ed002ebca43521bd4d7e,1842,pipeline,2026-12-05T14:50:37Z
+interim/registry-lock/events.parquet,722925,ab94971aa0b34509d938f47d1472e32670f2218afac9c5e7bc872fd41a11f1f4,11728,pipeline,2026-12-05T14:50:37Z
+interim/registry-lock/proposals.parquet,1195327,edca60b5184b105762b5e593035ac7bf57823dfe8fa3322309aea792a80715c2,12052,pipeline,2026-12-05T14:50:37Z
+interim/registry-lock/summary.json,2217,dcabe86dc7b0e7ab9108235232094f2f0ceab01a7dbff59a028584c4fccb6afe,,pipeline,2026-12-05T14:50:37Z
+interim/registry-lock/wallets.parquet,515210,73c18cc83be25da5563b64cca437c4ffe5b0801ca040107d85ef0b441722120a,9416,pipeline,2026-12-05T14:50:37Z
 interim/transfers/addresses.parquet,196514967,b8983eb63405f901f06fc5689fff0b56e85a8508240b270885707d33c935542d,4334378,pipeline,2026-12-02T17:07:32Z
 interim/transfers/guarded.parquet,3523,62de543beb604f72d1b3e8f209b926c09abdcc059873abb190efff257fffc024,316,pipeline,2026-12-02T17:07:30Z
 interim/transfers/summary.json,3094,c7a29391c1955ada360d360ce9c8e5510db6fee3abdbf9d0f875b2bca599848f,,pipeline,2026-12-02T17:07:32Z
 interim/transfers/transfers.parquet,1397603861,6c87aa5eab723e9aeaba814451cbc1034a07d4098d374f1f24b8a5adf6ae5e0b,21925096,pipeline,2026-12-02T17:07:30Z
 interim/transfers/zero_value.parquet,15264285,0cc98ea52d9a38907a73aafd9ea489673bbe76a760974a556f753f2ba28467ad,261388,pipeline,2026-12-02T17:07:30Z
 mlflow/mlflow.db,1114112,da09754bd02f5a1839110757adaedff0df9e7da5b4b9f95a061a5eb83dbaa0a8,,pipeline,2026-12-02T18:16:50Z
+notes/0acc2c1ab1e1df1e.json,966,07a68e4921410958f46f168eb408522fecbf901ab5f81968b9dd8d6a58b9e5f2,,pipeline,2026-12-04T19:57:34Z
+notes/0c6827fa0522b26b.json,559,19457cd566e7dad8bc0784f23ea545695341cb48c858f9153b4b6e9b1ceeb91e,,pipeline,2026-12-04T17:23:09Z
+notes/1c97a074e5e9795f.json,559,b430687d09189a6bfc6ea6ce8b6902dd6968f1141f19c01a8bb55545209a4af1,,pipeline,2026-12-05T13:26:47Z
+notes/2faa6488c21beafc.json,559,412800c970c67208b61841c26903d1d4e5d594090fe5b5730c2cd7db73bd2115,,pipeline,2026-12-04T14:51:37Z
+notes/39dcb23c9474cd0a.json,966,12e4fb16b36c9262ed983cc6fb436e5de9f4dab8c85272551186d16cbe273673,,pipeline,2026-12-05T13:14:06Z
+notes/4a542d215ff2c1b0.json,966,e27f8a9a6922cb4b91a03e44248ee570477996d65d8f3ba453845731df482022,,pipeline,2026-12-07T05:28:06Z
+notes/5ac741c948013278.json,966,eb557a08a7c8b50424763c0400f36fbce17e2464c548389034108d94cc609ae7,,pipeline,2026-12-04T17:23:09Z
+notes/64e5cae5ca1e2335.json,559,d911cebf2f569b4371122a31904b038ae4f164c88050e5322117153d859bc874,,pipeline,2026-12-05T15:27:22Z
+notes/6d907360a8d2f6d8.json,966,d7723e9dfb7f996f3e681a76f2e3bba8bc07f4aaa24f22021d02f656e2a5beff,,pipeline,2026-12-04T14:44:37Z
+notes/7c9e8ffbac13180c.json,966,c6b5f79822622cfe63728bc327e2acc1b1aaf2d4d8bfcaba4e28a26998942248,,pipeline,2026-12-05T13:30:37Z
+notes/8aa50633564ee04f.json,559,c7bbb88e7aaf2ae726b10d4a8d05d0e2517468252b8e1e105effb05e744eae61,,pipeline,2026-12-04T19:57:34Z
+notes/8fce4f746c8efe82.json,559,026668e9338dc328693d7c71ea20ce79b6aa004eaf00955c0ffd2fad7a0c80da,,pipeline,2026-12-05T13:14:06Z
+notes/9138165ead2799ea.json,966,2cfbd6c54a24386ebbfce0a2f214385cd329313bf26622a876fd9cc5bc89e9be,,pipeline,2026-12-05T13:26:47Z
+notes/923804faf9625a66.json,966,652e11cacf115946142203208016f877e5305ca5f91836fb5b4cafc8da0fa5b0,,pipeline,2026-12-04T17:09:14Z
+notes/9855e9da14e41ff2.json,559,8b533580392a9b17cefbd26627ade4df8ea713d0bf7ec40f4bf5f080826d7cf3,,pipeline,2026-12-04T14:44:37Z
+notes/993abef6a68be35e.json,559,ba07675ce937e5704eb3e9d8d4634c572a3e08f604978f82e557846e7f3be1ec,,pipeline,2026-12-04T19:51:36Z
+notes/b3a5cf4a77dc1b72.json,559,955dff11ffa59d597ef74031f808a95aa7433cd8d71997d6ba51b6dfc38225a9,,pipeline,2026-12-04T17:09:14Z
+notes/b4dcbfce526e111d.json,559,e0280753e4475aeb31d1e4d0231b670bbda2a12e8b4e5c513284b50a0e85d122,,pipeline,2026-12-05T13:19:10Z
+notes/b5c3b81d75c8983e.json,559,16d5b9e18c02bd321c1d5f91054ee78f29717509e552c9eb918736acf4650a01,,pipeline,2026-12-07T05:28:06Z
+notes/b71d63197419dd8f.json,966,c5f402ce44b52713c8f6dec3f3036c2e2fab6c4fa1c371517339b248d1b7706c,,pipeline,2026-12-04T19:51:36Z
+notes/c8572e270523c74e.json,966,8984f4ee7ac8b7002d25a6da21d2ef55d0a01d755cfc7601edd3fb405266e643,,pipeline,2026-12-04T20:02:20Z
+notes/ce21c02f70009e78.json,966,dabe1b98ca64e23982dda51fc5a674df0153bd24bbd6b70058e4c79267fa4ff6,,pipeline,2026-12-05T13:19:10Z
+notes/d315652add8f0c23.json,966,fc19428bcc30b522f9ba5472baf5f9a308760bd53cddfb27b431cc4a483a9d7d,,pipeline,2026-12-04T14:51:37Z
+notes/d584ab2fc65f7c25.json,559,053515ef667603c07cb99c8b41101636f69bfc30d905dba24ced434452d8e23b,,pipeline,2026-12-05T13:30:37Z
+notes/dc00f0eced236408.json,559,cea1f65d030d9543f275d029f6832f20b1342f36f69551df2b674927462b0de8,,pipeline,2026-12-04T20:02:20Z
+notes/eb9014c07d28320c.json,966,4caed3afc573e881a2c9e1d905ef3b34fa07efb46ce99e18d09de8391aa40931,,pipeline,2026-12-05T15:27:22Z
 raw/bigquery/pull/2024-01.parquet,73221822,9e8e8a912d9155b6b4111a930e79c2b87c7d628a1e1f608d55dcb114a3085923,568076,"download, see data/raw/SOURCES.md",2026-12-02T15:34:00Z
 raw/bigquery/pull/2024-02.parquet,69182692,c2e73dce5cc47942f88f77ce7af09d5d49c344d96732bd9a5f827f19c58f8d98,543085,"download, see data/raw/SOURCES.md",2026-12-02T15:47:13Z
 raw/bigquery/pull/2024-03.parquet,87261558,174cfcb01b9fb3d3f82923ef1b33499dacb285bc601637d33fc7ee8f8b3be5d4,677242,"download, see data/raw/SOURCES.md",2026-12-02T15:48:30Z
@@ -89,9 +124,10 @@ raw/bigquery/pull/2026-08.parquet,85587270,bb57e995889851dfd8b97fb986ad362a475a6
 raw/bigquery/pull/2026-09.parquet,83060590,3e3d9dc677677fd881ba2e190f0ea6ed5df1181c00bc85352302c70ab96e2f40,626003,"download, see data/raw/SOURCES.md",2026-12-02T16:26:57Z
 raw/bigquery/pull/2026-10.parquet,76606885,7220e378a5152f58c9ea04b84fbfe0cc2041970bf284093df2e2aa9f2a00bf15,576050,"download, see data/raw/SOURCES.md",2026-12-02T16:28:09Z
 raw/bigquery/pull/pulls.jsonl,12867,a9a00df7ce63f14d5b7676217d7f937392b5e87471328182be27e7c4376b500f,,"download, see data/raw/SOURCES.md",2026-12-02T16:28:09Z
-raw/bigquery/queries.jsonl,29754,4e7c896d048a5f6b6c1b640c6457b4b67f04b74137fd38720785a72252185382,,"download, see data/raw/SOURCES.md",2026-12-02T16:28:02Z
+raw/bigquery/queries.jsonl,33074,b52072ea00b4f4f4131a24d539807d4d625c61674b4b835e0272aab7af950649,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:52Z
 raw/checksums.md5,3131,4071178863b9074affa397115a3d931b9223d705d78740719ac1b7522b23a575,,"download, see data/raw/SOURCES.md",2026-11-24T17:17:53Z
 raw/eu_sanctions/csvFullSanctionsList_1_1.csv,25458787,87dc9e74a6730e718f19e1779c9eb417548e21f6a02cbb4efab9298c336f68c0,44286,"download, see data/raw/SOURCES.md",2026-11-24T16:33:43Z
+raw/list_f.csv,2038,0169d211489ff9eda8eddcb0d556e0d432e3aa215fb147c4c5f5ccfe0cf965ff,15,"download, see data/raw/SOURCES.md",2026-12-05T12:59:07Z
 raw/mendeley_62dmsngtfb_v3/dataset.zip,133392,45aeffdb55fc9e77eff595a5fdf5991bc630eeedd4927058a66a043215908494,,"download, see data/raw/SOURCES.md",2026-11-24T16:32:43Z
 raw/mendeley_62dmsngtfb_v3/unzipped/Judicially Grounded Virtual Asset Address Labels a/public_release_second_revision2/code/generate_spec_stats.py,11909,2559623328aac340946390cd0aa88ca59ae951d64d49948df25f5f41c6cb4238,,"download, see data/raw/SOURCES.md",2026-11-24T16:33:46Z
 raw/mendeley_62dmsngtfb_v3/unzipped/Judicially Grounded Virtual Asset Address Labels a/public_release_second_revision2/code/supervised_role_classification_grouped_nested.py,32633,11c8e78f36b1dbcddc8b948663b3861e793ecc20431f9b8b555d64faf6d6827b,,"download, see data/raw/SOURCES.md",2026-11-24T16:33:46Z
@@ -107,14 +143,14 @@ raw/ofac_mirror/sanctioned_addresses_USDT.txt,3354,cfbff1789c42fcef339840ef63503
 raw/opensanctions_il_mod_crypto/nbctf_tron_addresses.csv,35219,fef8be65a5efb391f02faf3a7ce597ae93c5a6286dd699c2228043fe64bf1e0e,688,"download, see data/raw/SOURCES.md",2026-11-24T17:15:38Z
 raw/opensanctions_il_mod_crypto/targets.simple.csv,389144,ca61cfa70eef0139c31628fb12a1edcdd3052765ccd83f67b0819667f9dfff64,1437,"download, see data/raw/SOURCES.md",2026-11-24T16:31:54Z
 raw/references/UAE-supervisory-paper-stablecoins.pdf,1133003,4aeba8d3a59d7a7f8b443c2b36bc95c9f131cd0f2ab2d280b0d9883d32fd0f3c,,"download, see data/raw/SOURCES.md",2026-11-24T16:46:29Z
-raw/SOURCES.md,1830,a313b55b96bcfc232143bcc640242074dbed6b659bf511e14fa6ac0e4df0e862,,"download, see data/raw/SOURCES.md",2026-11-24T17:17:53Z
-raw/trongrid/AddedBlackList.jsonl,4724824,1aa7d933c95636293eb62e36d93fd1a9298d2b230431aa46cbe52f6f25deb3aa,,"download, see data/raw/SOURCES.md",2026-11-26T18:44:04Z
-raw/trongrid/DestroyedBlackFunds.jsonl,821381,bb3461db93f3a6700a254585f72b19baba45964771d657096fb89240b6a55d03,,"download, see data/raw/SOURCES.md",2026-11-26T18:44:17Z
-raw/trongrid/Execution.jsonl,5245868,0c4c15cde1625bb56d8beeab1c396d4a1907f9d2bb611510ed1dc8912d4a817f,,"download, see data/raw/SOURCES.md",2026-11-26T18:46:26Z
+raw/SOURCES.md,8193,40002e1ec2ba88181d06d2a64cc43acb87afbb7e75af64963e141ac31c19ce44,,"download, see data/raw/SOURCES.md",2026-12-07T11:43:46Z
+raw/trongrid/AddedBlackList.jsonl,4836268,a252314d563b72dc237271ba6cb90500325f6d54eea3c7822d39446b7c79b3d6,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:55Z
+raw/trongrid/DestroyedBlackFunds.jsonl,830181,5289f7cab8c1e569fa660e067c7fad7c3027c108d4ba1272d3971231982e60c4,,"download, see data/raw/SOURCES.md",2026-12-07T19:39:43Z
+raw/trongrid/Execution.jsonl,5353716,24ccbcb818a3b899bd8f9743cf6459bdddc3803a4a6f425905ce2a141b098f33,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:58Z
 raw/trongrid/proposal-transactions.jsonl,236390,2770ed0c0a67dc0bcd2b3bf80c9fb1eabd3494412152acbc8c985215515d58a1,,"download, see data/raw/SOURCES.md",2026-11-26T18:48:47Z
-raw/trongrid/pulls.jsonl,264,a2c63fa6450942c33c275a1d04503b6f4c5b379b737c65dd8d23475ad0a7dabc,,"download, see data/raw/SOURCES.md",2026-11-26T18:48:47Z
-raw/trongrid/RemovedBlackList.jsonl,509542,8b70b72fb591d65987210cb04d5d354d429a62c03a8a834fdaeeecfb523ce117,,"download, see data/raw/SOURCES.md",2026-11-26T18:44:10Z
-raw/trongrid/Submission.jsonl,5328868,882dce270ff75b32d6d1a24b7047e6318008c0724ed3345bd2e2d9b69540f7cd,,"download, see data/raw/SOURCES.md",2026-11-26T18:45:22Z
+raw/trongrid/pulls.jsonl,1001,bf60052882f550efbdacb1de941868abc8080f151bc40545b365987986e92b6a,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:59Z
+raw/trongrid/RemovedBlackList.jsonl,513590,563a4554e7ee25962ce039247347d0edac51c043a5242e5a02c8a435a0f283f5,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:55Z
+raw/trongrid/Submission.jsonl,5437204,e4470fcd0e10d829c26615add226fe6d3a633b68881ba498d2605dbf4ac060ac,,"download, see data/raw/SOURCES.md",2026-12-09T12:32:57Z
 raw/uk_sanctions/UK-Sanctions-List.csv,50482321,403e0b5411b79b7622125f564c463f1ee986b4961886dc3be5167244c6e6a58c,58919,"download, see data/raw/SOURCES.md",2026-11-24T16:32:02Z
 raw/zenodo_24031003/Blockchain_Early_Detector.ipynb,158258,918a039ef31768c104c05b3aae32f2633513414f5436c184c8a7f6ae45c3a509,,"download, see data/raw/SOURCES.md",2026-11-24T16:31:23Z
 raw/zenodo_24031003/model_data.parquet,2422212,7a41f4bd0b610faee7dfc7f21667fb5c5f693923be4059fab40e12d0b9bcbbb1,16461,"download, see data/raw/SOURCES.md",2026-11-24T16:31:15Z

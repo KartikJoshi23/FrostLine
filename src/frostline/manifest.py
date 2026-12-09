@@ -1,7 +1,8 @@
 """Build and check data/MANIFEST.csv (plan 9.5).
 
 Data never go into git. The manifest lists every data file with its size and
-SHA-256, so each laptop can check that its copy matches the master laptop's.
+SHA-256, so each laptop can check that its copy matches the master laptop's. Files in
+data/live/ belong to one laptop and are left out.
 
     uv run python -m frostline.manifest build    # write data/MANIFEST.csv
     uv run python -m frostline.manifest verify   # compare files with the manifest
@@ -21,6 +22,9 @@ DATA = ROOT / "data"
 MANIFEST = DATA / "MANIFEST.csv"
 FIELDS = ["path", "bytes", "sha256", "rows", "made_by", "modified_utc"]
 SKIP = {"MANIFEST.csv"}
+# Each laptop's own files, never copied between laptops: its TronGrid quota, the live store
+# and run logs (plan 7.2).
+LOCAL = {"live"}
 
 
 def sha256(path: Path) -> str:
@@ -55,7 +59,7 @@ def scan(data_dir: Path = DATA) -> list[dict[str, str]]:
     rows = []
     for path in sorted(p for p in data_dir.rglob("*") if p.is_file()):
         rel = path.relative_to(data_dir).as_posix()
-        if path.name in SKIP:
+        if path.name in SKIP or rel.split("/", 1)[0] in LOCAL:
             continue
         stamp = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
         rows.append(

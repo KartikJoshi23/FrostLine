@@ -30,3 +30,10 @@ def test_missing_file_is_reported(tmp_path: Path):
     manifest.write(manifest.scan(tmp_path), m)
     (tmp_path / "a.txt").unlink()
     assert manifest.verify(tmp_path, m) == ["missing: a.txt"]
+
+
+def test_live_folder_is_left_out(tmp_path: Path):
+    (tmp_path / "live").mkdir()
+    (tmp_path / "live" / "quota.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    assert [r["path"] for r in manifest.scan(tmp_path)] == ["a.txt"]
