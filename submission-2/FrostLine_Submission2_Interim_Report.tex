@@ -175,7 +175,7 @@
   \vspace{5pt}
   {\large Dr. Guha\par}
   \vspace{1.1cm}
-  {7 December 2026\par}
+  {9 December 2026\par}
   \vspace*{0.2cm}
 \end{titlepage}
 
@@ -185,7 +185,7 @@
 \setcounter{page}{2}
 \section*{Abstract}
 
-Tether, the issuer of the USDT stablecoin, can freeze the USDT in any wallet on the TRON blockchain, and by the end of 23~November 2026 it had frozen 9,317 TRON wallets, often after most of their funds had left. \emph{FrostLine} asks whether wallets that Tether later freezes can be told apart from comparable wallets before the public vote on their freeze, from public data alone, and how honestly such a warning can be evaluated. This interim report presents the problem, the proposed solution and its system, the data used, and the results to 7~December 2026. We built a freeze registry from public contract events that reproduces three independent counts, pulled 22.2 million USDT transfers within free quotas, removed transfers that third parties can plant, drew comparison wallets at the same moments, and computed 87 point-in-time features under fourteen automated leakage checks. Re-tested one change at a time, a published benchmark's AUROC of 0.965 falls to 0.871 at seven days before the vote, mostly because of matched comparison wallets. The rules were locked and time-stamped on 5~December 2026, before any test score. On the ten Test months, the kept LightGBM model separates later-frozen wallets from matched comparison wallets at every lead time (AUROC 0.851 at seven days, against 0.753 for the strongest single feature), but at the same workload it caught 17 wallets early against 14 for that feature, a difference that could be chance, and at the network's real base rate only 4.4 in 1,000 of its warnings were right. The verdict fixed in advance is therefore ``real, but no better than a checklist'', and the daily sealed warning lists are shown as a demonstration, not a trial. Only 7.5\% to 10.6\% of frozen wallets match a dated public list, and no comparison wallet could be pushed over the warning line with up to 10,000 USDT of planted payments. The remaining work is planned for completion by 15~December 2026.
+Tether, the issuer of the USDT stablecoin, can freeze the USDT in any wallet on the TRON blockchain, and by the end of 23~November 2026 it had frozen 9,317 TRON wallets, often after most of their funds had left. \emph{FrostLine} asks whether wallets that Tether later freezes can be told apart from comparable wallets before the public vote on their freeze, from public data alone, and how honestly such a warning can be evaluated. This interim report presents the problem, the proposed solution and its system, the data used, and the results to 9~December 2026. We built a freeze registry from public contract events that reproduces three independent counts, pulled 22.2 million USDT transfers within free quotas, removed transfers that third parties can plant, drew comparison wallets at the same moments, and computed 87 point-in-time features under fourteen automated leakage checks. Re-tested one change at a time, a published benchmark's AUROC of 0.965 falls to 0.871 at seven days before the vote, mostly because of matched comparison wallets. The rules were locked and time-stamped on 5~December 2026, before any test score. On the ten Test months, scored once, the kept LightGBM model ranks a later-frozen wallet above a matched comparison wallet 85 times in 100 seven days before the vote (AUROC 0.851), against 75 for the strongest single feature and 51 for a red-flag checklist, and the gap is already there 90 days before the vote. In an exploratory comparison added after the lock, it also ranks the same wallets better than the published model (0.852 against 0.823). As a warning list, however, it caught 17 wallets early against 14 for the single feature, a difference within chance, and at the network's real base rate 4.4 in 1,000 of its warnings were right, against about 40 in 1,000 for bank alerts. The verdict fixed in advance is therefore ``real, but no better than a checklist'', and the daily sealed warning lists are a demonstration of the method, not a trial. Only 7.5\% to 10.6\% of frozen wallets match a dated public list, and no comparison wallet could be pushed over the warning line with up to 10,000 USDT of planted payments. The system runs end to end: a live service ran for 24 hours without an error, and three AI agents draft notes on frozen wallets for a person to approve. The remaining work is planned for completion by 15~December 2026.
 
 \vspace{0.5cm}
 \noindent\textbf{Keywords:} stablecoins; USDT; TRON; issuer freezes; early warning; temporal leakage; risk-set sampling; pre-registration; adversarial robustness.
@@ -260,14 +260,14 @@ Finally, none of these tools has been tested on new data under rules fixed in ad
   \item[RQ4] How much of the ``frozen'' signal reflects sanctions-driven freezes rather than fraud or laundering, and how does that affect any conclusion?
   \item[RQ5] What share of value reaches an apparent off-ramp before a freeze, and what can and cannot on-chain data reveal about the cross-border leg?
 \end{description}
-The questions are unchanged from the proposal. On 7 December 2026, RQ1, RQ2 and RQ4 are answered on the Test months under the locked rules (Sections~\ref{sec:leadtime} and~\ref{sec:types}). RQ3 and RQ5 have results on the Learn and Tune months only, so they remain preliminary until the same analyses run on the Test months (Section~\ref{sec:networks}).
+The questions are unchanged from the proposal. On 9 December 2026, RQ1, RQ2 and RQ4 are answered on the Test months under the locked rules (Sections~\ref{sec:leadtime} and~\ref{sec:types}). RQ3 and RQ5 have results on the Learn and Tune months only, so they remain preliminary until the same analyses run on the Test months (Section~\ref{sec:networks}). Table~\ref{tab:rqplan} gives the state of each.
 
 \subsection{Proposed solution}
 \label{sec:solution}
 
 FrostLine answers these questions with a pipeline in five stages (Figure~\ref{fig:solution}). \textbf{Stage A} builds the labels and the data: a freeze registry from public contract events, and the USDT transfers of a fixed seed list and of a 1-in-200 hash sample of all other wallets, cleaned of transfers that a third party can plant. \textbf{Stage B} makes the comparison fair: at the moment a later-frozen wallet is observed, comparison wallets are drawn from those active at that same moment, and 87 features are computed only from what was public then; fourteen automated leakage checks must pass before anything else runs. \textbf{Stage C} fits a ladder of models on the Learn months and uses the Tune months to choose the kept model, the warning line and the daily screen; these choices and the pass rules are then locked and time-stamped on Bitcoin. \textbf{Stage D} scores the Test months once under the locked rules, runs the freeze-type, manipulation and network studies, and reports one of six verdicts fixed in advance. \textbf{Stage E} seals one warning list a day on live data and serves every result, read-only, to a dashboard. The verdict decides how the lists are presented: as a live trial only if the warning proves useful, otherwise as a demonstration of the method.
 
-The solution is delivered as working software, not only as an analysis. A Python pipeline builds the data and the features under the automated checks; a read-only service serves the Test results, the sealed lists and the health of the system; a live service follows votes, freezes and transfers as they happen; and a dashboard presents all of it, in a story mode for the presentation and a console mode for daily use. Section~\ref{sec:arch} describes the system and Section~\ref{sec:progress} reports its progress. The solution is the one set out in the proposal, built with the eight changes recorded in Table~\ref{tab:changes}; the most visible are that GraphSAGE was dropped under its rule, that the service list names no exchange, and that the live lists run as a demonstration because of the verdict.
+The solution is delivered as working software, not only as an analysis. A Python pipeline builds the data and the features under the automated checks; a read-only service serves the Test results, the sealed lists and the health of the system; a live service follows votes, freezes and transfers as they happen; three AI agents explain a frozen wallet's case in a short note, which a person approves before it is shown; and a dashboard presents all of it, in a story mode for the presentation and a console mode for daily use. Section~\ref{sec:arch} describes the system and Section~\ref{sec:progress} reports its progress. The solution is the one set out in the proposal, built with the nine changes recorded in Table~\ref{tab:changes}; the most visible are that GraphSAGE was dropped under its rule, that the service list names no exchange, and that the live lists run as a demonstration because of the verdict.
 
 \begin{figure}[t]
 \centering
@@ -327,7 +327,7 @@ The solution is delivered as working software, not only as an analysis. A Python
   \draw[arr, draw=cViolet, line width=1.1pt] (dV.east) -- ++(0.5,0) |- ([yshift=-2.6mm]s11.west)
     node[pos=0.72, below, lab, text width=3.4cm, align=center, text=cViolet] {no: the lists are a demonstration (our verdict, 5 December 2026)};
 \end{tikzpicture}
-\caption[The proposed solution: stages, steps and decisions]{The proposed solution as built: five stages, eleven numbered steps and three decisions. Steps 1 to 8 and 10 are done; step 9 is done for freeze types and the cost to frame, with networks and off-ramps on the Test months next; step 11 was rehearsed twice and runs once a day from 7 December 2026. The thick violet branch is the path taken after the verdict of 5 December 2026.}
+\caption[The proposed solution: stages, steps and decisions]{The proposed solution as built: five stages, eleven numbered steps and three decisions. Steps 1 to 8 and 10 are done; step 9 is done for freeze types and the cost to frame, with networks and off-ramps on the Test months next; step 11 was rehearsed twice, and its daily runs on live data had sealed no list by 9 December 2026 (Section~\ref{sec:live}). The thick violet branch is the path taken after the verdict of 5 December 2026.}
 \label{fig:solution}
 \end{figure}
 
@@ -341,9 +341,9 @@ The solution answers the limits of Section~\ref{sec:difficult} with six features
   \item \textbf{Fair:} each later-frozen wallet is compared with wallets active at the same moment and drawn with only what was known then, about 20 for the weighted comparison (Set A) and about 5 matched on activity (Set B), and each freeze batch stays whole in one split.
   \item \textbf{Clear:} the freeze label is decomposed into what it measures, by its origin (a public list or none) and its outcome (released by the issuer, destroyed or still frozen).
   \item \textbf{Hard to manipulate:} features that a third party can write are separated, and the cost of pushing a wallet over the warning line is measured.
-  \item \textbf{Locked in advance:} the rules were locked and time-stamped before any test result, and from 7 December 2026 the locked model seals one warning list a day on new data, shown as a demonstration under the verdict.
+  \item \textbf{Locked in advance:} the rules were locked and time-stamped before any test result, and the locked model is run once a day on new data to seal a warning list, shown as a demonstration under the verdict.
 \end{enumerate}
-None of the six parts is new on its own: freeze labels, time-based splits, graph baselines, sealed forecasts (Gracia, 2026) and the proposal-to-execution window (FreezeCheck, 2026b; Wu et al., 2026) are all in earlier work. What we add is their combination, together with a test of whether it changes the answer, and Section~\ref{sec:results} shows that it does: the benchmark's AUROC falls from 0.965 to 0.871 once the comparison is fair and wallets are scored seven days before the vote, and the locked verdict is ``real, but no better than a checklist''.
+None of the six parts is new on its own: freeze labels, time-based splits, graph baselines, sealed forecasts (Gracia, 2026) and the proposal-to-execution window (FreezeCheck, 2026b; Wu et al., 2026) are all in earlier work. What we add is their combination, together with a test of whether it changes the answer, and Section~\ref{sec:results} shows that it does: the benchmark's AUROC falls from 0.965 to 0.871 once the comparison is fair and wallets are scored seven days before the vote; on the same wallets, in an exploratory comparison, our model ranks better than the benchmark's (0.852 against 0.823); and the locked verdict is ``real, but no better than a checklist''.
 
 \subsection{Scope and ethical safeguards}
 
@@ -352,7 +352,7 @@ None of the six parts is new on its own: freeze labels, time-based splits, graph
 \textbf{Safeguards, and how the code enforces them.} The proposal's safeguards apply to every output, together with the rule that no result is seen before the rules are fixed, and each is now enforced by the software rather than left to care:
 \begin{enumerate}[leftmargin=*]
   \item \emph{A freeze is the issuer's decision, not a finding of crime.} Every reported result carries the sentence \emph{``A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.''} The code that writes the report tables, the figures and the AI notes stops, and writes nothing, when the text contains a term from the project's list of words that imply wrongdoing; the results service refuses to serve such a note, and the dashboard tests the same list.
-  \item \emph{No wallet is linked to a named person.} The loader of the sanctions lists reads only the address, date and status columns, so names are never loaded, and the AI helpers draft notes from dated public facts only.
+  \item \emph{No wallet is linked to a named person.} The loader of the sanctions lists reads only the address, date and status columns, so names are never loaded, and the AI agents draft notes from dated public facts only and never see a wallet address.
   \item \emph{No score is shown for a wallet that has not been frozen.} Entries of the daily lists stay sealed unless Tether freezes the wallet, and a never-frozen check calls every route of the results interface to confirm that none returns anything about such a wallet.
   \item \emph{Manipulation is simulated offline only.} The cost-to-frame test runs on a copy of the data, nothing is sent on-chain, and no step-by-step method is published.
   \item \emph{No result is looked at before the rules are fixed.} The Test step refuses to run until the analysis lock is recorded, and a pre-commit check stops data files, keys and sealed lists from entering the shared repository.
@@ -361,7 +361,7 @@ None of the six parts is new on its own: freeze labels, time-based splits, graph
 \subsection{Team and division of responsibility}
 \label{sec:team}
 
-As the course requires, each member oversees one section or phase of the project and is accountable for it, and all four members review the complete report before each submission. The roles are those set for the proposal (Table~\ref{tab:team}); the phases P0 to P13 are listed in Table~\ref{tab:phases}. From 7 December 2026, while this report is written, the remaining development work is split by person: Kartik Joshi runs the steps that need the laptop holding the data and the models, Prem Kukreja most of the dashboard and the live service, and Gagandeep Singh the data records, the report tables, four dashboard scenes and the final checks. Table~\ref{tab:completion} lists the items still open when this report was finished. Claude Code, an AI coding assistant, wrote most of the code and drafted documents, including a first draft of this report; team members set the direction, reviewed the work, ran it and checked the results.
+As the course requires, each member oversees one section or phase of the project and is accountable for it, and all four members review the complete report before each submission. The roles are those set for the proposal (Table~\ref{tab:team}); the phases P0 to P13 are listed in Table~\ref{tab:phases}. From 7 December 2026 the remaining development work is split by person: Kartik Joshi runs the steps that need the laptop holding the data and the models, Prem Kukreja most of the dashboard and the live service, and Gagandeep Singh the data records, the report tables, four dashboard scenes and the final checks. Table~\ref{tab:completion} lists the items still open when this report was finished. Claude Code, an AI coding assistant, wrote most of the code and drafted documents, including a first draft of this report; team members set the direction, reviewed the work, ran it and checked the results.
 
 \begin{table}[H]
 \centering
@@ -381,7 +381,7 @@ Gagandeep Singh & Data Engineering & Data (Sections~\ref{sec:sources} to~\ref{se
 
 \subsection{Structure of this report}
 
-Section~\ref{sec:lit} reviews the literature, from bank monitoring and blockchain forensics to stablecoin freezes, the pitfalls of evaluation that the design answers, and the methods it builds on. Section~\ref{sec:dataform} describes the data as built, the formal problem, the system and the analysis plan. Section~\ref{sec:results} reports the progress to 7 December 2026, the results of the Learn, Tune and Test months, the changes since the proposal and the plan for completion by 15 December 2026.
+Section~\ref{sec:lit} reviews the literature, from bank monitoring and blockchain forensics to stablecoin freezes, the pitfalls of evaluation that the design answers, and the methods it builds on. Section~\ref{sec:dataform} describes the data as built, the formal problem, the system and the analysis plan. Section~\ref{sec:results} reports the progress to 9 December 2026, the results of the Learn, Tune and Test months, the changes since the proposal and the plan for completion by 15 December 2026.
 
 % =====================================================================
 \clearpage
@@ -405,34 +405,34 @@ The survey covers 37 core works in six strands. We read 29 of them in full or in
       14.355/cViolet/{This project\\FrostLine, as built}/e5}{
     \node[eraHead=\c] (\name h) at (\x,0) {\h};
   }
-  \node[eraBody=cSlate] at (1.475,0) {\parbox[t][5.75cm][t]{2.62cm}{\raggedright%
+  \node[eraBody=cSlate] at (1.475,0) {\parbox[t][6.15cm][t]{2.62cm}{\raggedright%
     {\color{cSlate}\textbf{2000}}\enspace Base-rate fallacy in intrusion detection (Axelsson)\\[3pt]
     {\color{cSlate}\textbf{2006}}\enspace Decision-curve analysis (Vickers \& Elkin)\\[3pt]
     {\color{cSlate}\textbf{2018}}\enspace About one report per 25 bank alerts (Bank Policy Institute)}};
-  \node[eraBody=cBlue] at (4.695,0) {\parbox[t][5.75cm][t]{2.62cm}{\raggedright%
+  \node[eraBody=cBlue] at (4.695,0) {\parbox[t][6.15cm][t]{2.62cm}{\raggedright%
     {\color{cBlue}\textbf{2013}}\enspace Bitcoin wallets grouped by shared spending (Meiklejohn et al.)\\[3pt]
     {\color{cBlue}\textbf{2019}}\enspace Elliptic: random forest beats a graph network (Weber et al.)\\[3pt]
     {\color{cBlue}\textbf{2023}}\enspace Elliptic++ (Elmougy \& Liu); early malice detection (Cheng et al.)\\[3pt]
     {\color{cBlue}\textbf{2024}}\enspace Elliptic2 (Bellei et al.); mapping study (Palaiokrassas et al.)\\[3pt]
     {\color{cBlue}\textbf{2025}}\enspace TRON data and USDT studies (Mao et al.; Lam et al.; Li et al.)}};
-  \node[eraBody=cOrange] at (7.915,0) {\parbox[t][5.75cm][t]{2.62cm}{\raggedright%
+  \node[eraBody=cOrange] at (7.915,0) {\parbox[t][6.15cm][t]{2.62cm}{\raggedright%
     {\color{cOrange}\textbf{2019}}\enspace Time-aware evaluation, TESSERACT (Pendlebury et al.)\\[3pt]
     {\color{cOrange}\textbf{2022}}\enspace Ten pitfalls of security ML (Arp et al.)\\[3pt]
     {\color{cOrange}\textbf{2023}}\enspace Leakage in 17 fields (Kapoor \& Narayanan); pre-registration (Hofman et al.)\\[3pt]
     {\color{cOrange}\textbf{2026}}\enspace Leakage in Bitcoin benchmarks (Liang et al.; Maganti)}};
-  \node[eraBody=cTeal] at (11.135,0) {\parbox[t][5.75cm][t]{2.62cm}{\raggedright%
+  \node[eraBody=cTeal] at (11.135,0) {\parbox[t][6.15cm][t]{2.62cm}{\raggedright%
     {\color{cTeal}\textbf{2025}}\enspace Funds leave before freezes (BlockSec); address poisoning at scale (Tsuchiya et al.)\\[3pt]
     {\color{cTeal}\textbf{2026}}\enspace Every freeze audited (Bitquery); proposal window (Wu et al.); freeze gap (FreezeCheck)\\[3pt]
     {\color{cTeal}\textbf{2026}}\enspace Issuer-freeze labels (Muhammad et al.); StableAML (Juvinski et al.); FATF report}};
-  \node[eraBody=cViolet] at (14.355,0) {\parbox[t][5.75cm][t]{2.62cm}{\raggedright%
+  \node[eraBody=cViolet] at (14.355,0) {\parbox[t][6.15cm][t]{2.62cm}{\raggedright%
     \textbullet\enspace Stops before the public vote\\[2pt]
     \textbullet\enspace Counts false warnings at each lead time\\[2pt]
     \textbullet\enspace Risk-set comparison wallets\\[2pt]
     \textbullet\enspace Freeze types and cost to frame\\[2pt]
     \textbullet\enspace Rules locked 5 Dec 2026; sealed daily lists}};
-  \draw[-{Stealth[length=2.2mm]}, line width=0.8pt, muted] (0.15,-6.3) -- (12.75,-6.3)
+  \draw[-{Stealth[length=2.2mm]}, line width=0.8pt, muted] (0.15,-6.7) -- (12.75,-6.7)
     node[pos=0.5, below=1pt, text=muted] {how the literature developed};
-  \draw[-{Stealth[length=2.2mm]}, line width=0.8pt, cViolet] (12.85,-6.3) -- (15.75,-6.3)
+  \draw[-{Stealth[length=2.2mm]}, line width=0.8pt, cViolet] (12.85,-6.7) -- (15.75,-6.7)
     node[pos=0.5, below=1pt, text=cViolet] {the gap we address};
 \end{tikzpicture}
 \caption[How the literature developed]{How the field developed, in four broad strands, and where this project sits. Works are placed at their year of publication and are reviewed in Sections~\ref{sec:lit1} to~\ref{sec:lit6}.}
@@ -489,7 +489,7 @@ P10 Inappropriate threat model & Third parties can write records into a wallet's
 
 Public ledgers let anyone write into a wallet's history, and attackers use this. Address poisoning plants transfers from look-alike addresses so that a user copies the wrong one; on Ethereum and BNB Smart Chain it was measured at 270 million attempts against 17 million wallets, with at least US\$83.8 million lost (Tsuchiya et al., 2025). Wallet apps rarely protect their users: of 53 Ethereum wallet apps, 36 displayed at least one kind of planted transfer and only 3 warned clearly (Guan \& Li, 2025). Planted records also reach compliance systems. Liu et al. (2026) show that yes-or-no sanction labels give little protection against tiny planted payments, and the risk is practical: in August 2026 a dust attack of nearly 12,000 tiny payments led the exchange Kraken to restrict customers (Unlock Blockchain, 2026). On TRON, at least 89 million USDT was sent to look-alike addresses, yet none of the 3,817 look-alike wallets was frozen (FreezeCheck, 2026f), and Bitquery (2026a) found 3,776 funded TRON accounts that no longer answer to their original key, so a transfer signed by a wallet need not be signed by its first owner. For a freeze warning the lesson is direct: any feature that an outsider can write is a lever to frame a wallet.
 
-Large language models now assist compliance staff, with a person keeping the final say. Co-Investigator AI drafts the narratives of reports that analysts then review (Naik et al., 2025); RiskTagger traces stolen funds when it is held to evidence (Lin et al., 2025); and ABF-Bench requires every claim of a forensic agent to cite a record, and finds that all the agents it tested still stop too early (Yu et al., 2026). Our AI helpers follow this line: they draft notes only about wallets Tether has frozen, code checks every number against the facts, and a person approves each note. Finally, a forecast convinces only if it was fixed before the outcome. Gracia (2026) seals forecasts with OpenTimestamps on Bitcoin, a protocol we adopt; such a seal proves that a list existed at a given time, not that it is right.
+Large language models now assist compliance staff, with a person keeping the final say. Co-Investigator AI drafts the narratives of reports that analysts then review (Naik et al., 2025); RiskTagger traces stolen funds when it is held to evidence (Lin et al., 2025); and ABF-Bench requires every claim of a forensic agent to cite a record, and finds that all the agents it tested still stop too early (Yu et al., 2026). Our three AI agents follow this line: they draft notes only about wallets Tether has frozen, code checks every number against the facts, and a person approves each note. Finally, a forecast convinces only if it was fixed before the outcome. Gracia (2026) seals forecasts with OpenTimestamps on Bitcoin, a protocol we adopt; such a seal proves that a list existed at a given time, not that it is right.
 
 \subsection{Methods the solution builds on}
 \label{sec:litmethods}
@@ -531,7 +531,7 @@ Several methods from outside the blockchain literature carry the design.
 \subsection{Synthesis and research gap}
 \label{sec:gap}
 
-Five lessons emerge from the literature, and the first results of this project bear on each. First, tree-based models are hard to beat on tabular features of blockchain activity (Grinsztajn et al., 2022; Juvinski et al., 2026; Weber et al., 2019); here too, GraphSAGE did not beat LightGBM on the Tune months and was dropped under its rule. Second, results collapse when future information leaks into training or testing (Liang et al., 2026; Maganti, 2026), which is exactly the risk when a freeze is predicted from data up to the freeze; in our re-test of the benchmark, however, cutting the data at the vote changed little, and most of its optimism came from the choice of comparison wallets. Third, the base rate decides whether a score is useful (Axelsson, 2000): at the network's real mix, only 4.4 in 1,000 of our warnings were right. Fourth, labels and planted records decide what a score means: most freezes follow no public list, and in our simulation no comparison wallet could be pushed over the warning line with planted payments of up to 10,000 USDT. Fifth, a warning is credible only when its rules were fixed before the outcomes were known (Gracia, 2026; Hofman et al., 2023): FrostLine's rules were locked on 5 December 2026, before any Test score was computed, and its daily lists are sealed from 7 December.
+Five lessons emerge from the literature, and the first results of this project bear on each. First, tree-based models are hard to beat on tabular features of blockchain activity (Grinsztajn et al., 2022; Juvinski et al., 2026; Weber et al., 2019); here too, GraphSAGE did not beat LightGBM on the Tune months and was dropped under its rule. Second, results collapse when future information leaks into training or testing (Liang et al., 2026; Maganti, 2026), which is exactly the risk when a freeze is predicted from data up to the freeze; in our re-test of the benchmark, however, cutting the data at the vote changed little, and most of its optimism came from the choice of comparison wallets. Third, the base rate decides whether a score is useful (Axelsson, 2000): at the network's real mix, only 4.4 in 1,000 of our warnings were right. Fourth, labels and planted records decide what a score means: most freezes follow no public list, and in our simulation no comparison wallet could be pushed over the warning line with planted payments of up to 10,000 USDT. Fifth, a warning is credible only when its rules were fixed before the outcomes were known (Gracia, 2026; Hofman et al., 2023): FrostLine's rules were locked on 5 December 2026, before any Test score was computed, and each daily list is sealed and time-stamped before its outcome can be known.
 
 Table~\ref{tab:gap} compares the closest existing work with FrostLine as built. No published work or tool that we found has all eight features together. We are fairly confident of this for rows 1, 3 and 4 and less so for rows 2, 5, 6 and 8: the search was broad but not exhaustive, and a vendor's private system could meet them without publishing how. The gap is therefore less a missing model than a missing evaluation: a test, under rules fixed in advance, of whether a warning before the public vote is useful at the network's real scale. The rest of this report describes how FrostLine runs that test and what it has found so far.
 
@@ -541,7 +541,7 @@ Table~\ref{tab:gap} compares the closest existing work with FrostLine as built. 
 \label{sec:dataform}\suppressfloats[t]
 % =====================================================================
 
-This section describes the data used and their state on 7 December 2026 (Sections~\ref{sec:sources} to~\ref{sec:comparison}), the formulation of the task and its time design (Sections~\ref{sec:problem} and~\ref{sec:time}), the system that implements it (Section~\ref{sec:arch}), and the models, checks and analyses (Sections~\ref{sec:models} and~\ref{sec:analysis}). Every count comes from our own runs between 26 November and 7 December 2026.
+This section describes the data used, as built by 7 December 2026 (Sections~\ref{sec:sources} to~\ref{sec:comparison}), the formulation of the task and its time design (Sections~\ref{sec:problem} and~\ref{sec:time}), the system that implements it (Section~\ref{sec:arch}), and the models, checks and analyses (Sections~\ref{sec:models} and~\ref{sec:analysis}). Every count comes from our own runs between 26 November and 7 December 2026.
 
 \subsection{Data used: sources, access and terms}
 \label{sec:sources}
@@ -630,7 +630,7 @@ Zero-value records set apart & 261,388 & Counted, never used as features\\ \hlin
 Non-zero transfers kept & 21,925,096 & Among 4,334,378 addresses\\ \hline
 Inflows of 10 USDT or less & 2,219,056 & 483,382 from look-alike senders\\ \hline
 Dated transfer facts in the evidence graph & 3,036,486 & Payments touching a registry wallet, small payments treated as planted, look-alike links\\ \hline
-Features & 87 & Eight groups; Full and Clean versions\\ \hline
+Features & 87 & 25 measurements in seven kinds; Full and Clean versions\\ \hline
 \end{tabularx}
 \end{table}
 
@@ -650,7 +650,7 @@ Every wallet at every moment, later-frozen or not, receives one status, and each
 \begin{equation}
   \mathbf{x}_w(t) = \phi\big(\mathcal{H}_w(t)\big) \in \mathbb{R}^{87},
 \end{equation}
-whose features fall into eight groups (Table~\ref{tab:features}). Each feature is also classified by \emph{who can write it}: outflows are signed by the wallet's own key; paid-in transfers can be sent by anyone, at the cost of the money sent; and zero-value records and small inflows from fresh senders cost an outsider almost nothing. The \textbf{Full} version uses every non-zero transfer, the \textbf{Clean} version drops the inflows treated as planted by $t$ (Section~\ref{sec:cleaning}), and the \textbf{Owner-only} version keeps the 12 features that only the wallet can write.
+whose 87 features come from 25 measurements of the wallet's transfers, most of them taken over the last 7, 30, 90 and 180 days, in seven kinds (Table~\ref{tab:features}). Each feature is also classified by \emph{who can write it}: outflows are signed by the wallet's own key; paid-in transfers can be sent by anyone, at the cost of the money sent; and zero-value records and small inflows from fresh senders cost an outsider almost nothing. The \textbf{Full} version uses every non-zero transfer, the \textbf{Clean} version drops the inflows treated as planted by $t$ (Section~\ref{sec:cleaning}), and the \textbf{Owner-only} version keeps the 12 features that only the wallet can write.
 
 \textbf{Moments.} A later-frozen wallet is observed at eight moments $t = S_w - \Delta$, where $\Delta$ is 1 hour or 1, 3, 7, 14, 30, 60 or 90 days, so $t \leq S_w - 1\,\text{h}$ always holds and nothing from the last hour before the vote is used (Figure~\ref{fig:timeline}).
 
@@ -672,22 +672,50 @@ and any other warning is a \emph{false warning}. A vote is \emph{caught} if its 
 
 \begin{table}[t]
 \centering
-\footnotesize\renewcommand{\arraystretch}{1.12}
-\caption[The 87 features by group and by who can write them]{The 87 features by group. Unless stated, each is computed over the 7, 30, 90 and 180 days before $t$ from non-zero transfers, in a Full and a Clean version. \emph{Wallet}: records the wallet signs; \emph{anyone}: records any third party can send to it; \emph{both}: a mix.}
+\footnotesize\renewcommand{\arraystretch}{1.08}
+\caption[The 87 features: 25 measurements in seven kinds]{The 87 features: 25 measurements in seven kinds, each taken from the non-zero transfers before $t$, in a Full and a Clean version. A tick is one feature: the measurement over the last 7, 30, 90 or 180 days before $t$; four measurements are taken once, over the 180 days. \emph{Written by}: \emph{wallet}, records only the wallet can write, by signing them; \emph{anyone}, records any third party can send to it; \emph{both}, a mix.}
 \label{tab:features}
-\begin{tabularx}{\linewidth}{|L{2.35cm}|c|Y|L{3.45cm}|}
+\newcommand{\tk}{$\checkmark$}
+\newcommand{\kind}[2]{\rowcolor{navy!6}\multicolumn{5}{|l|}{\textbf{#1}} & \textbf{#2} & \\ \hline}
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|R{1.3cm}|L{1.45cm}|}
 \Xhline{1pt}
-\head{Group} & \head{Count} & \head{Features} & \head{Who can write them}\\
+\head{What is measured} & \head{7 d} & \head{30 d} & \head{90 d} & \head{180 d} & \head{Features} & \head{Written by}\\
 \Xhline{1pt}
-Size & 16 & USDT received; USDT sent; median and largest transfer & Received: anyone; sent: wallet; others: both\\ \hline
-Tempo & 21 & Transfers received; transfers sent; transfers a day; days with a transfer; most transfers in one clock hour; longest silence in 180 days & Received: anyone; sent: wallet; others: both\\ \hline
-Counterparties & 19 & Distinct senders, receivers and counterparties; share of value with the largest counterparty; share of counterparties not seen earlier in the 180 days (7, 30 and 90 days only) & Senders: anyone; receivers: wallet; others: both\\ \hline
-Local network & 12 & Share of counterparties whose freeze was public by $t$; share paid in both directions; share of senders known by $t$ to have paid a wallet frozen by $t$ & Senders who paid a frozen wallet: anyone; others: both\\ \hline
-Pass-through & 8 & USDT sent over USDT received; net flow, USDT received minus USDT sent & Both\\ \hline
-Dwell & 4 & Median hours from the latest earlier inflow to each outflow & Both\\ \hline
-Round amounts & 4 & Share of transfers in whole hundreds of USDT & Both\\ \hline
-Life cycle & 3 & Days since the first and since the last transfer in the 180 days; transfers a day in the last 7 days over the rate in 180 days (activation) & Both\\ \hline
-\multicolumn{4}{|p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{By writer:} 12 features only the wallet can write (the Owner-only version), 16 anyone can write and 59 both. \textbf{Without balance features:} the 13 features that rebuild the balance (USDT received and sent, net flow, and pass-through over 180 days) are left out, and at moments less than seven days before the vote also the three shorter pass-through windows, which leaves 74 or 71 features.}\\ \hline
+\kind{How much money moves}{16}
+USDT received & \tk & \tk & \tk & \tk & 4 & anyone\\ \hline
+USDT sent & \tk & \tk & \tk & \tk & 4 & wallet\\ \hline
+Median transfer, in USDT & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Largest transfer, in USDT & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+\kind{How often it moves}{20}
+Transfers received & \tk & \tk & \tk & \tk & 4 & anyone\\ \hline
+Transfers sent & \tk & \tk & \tk & \tk & 4 & wallet\\ \hline
+Transfers a day & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Days with a transfer & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Most transfers in one clock hour (bursts) & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+\kind{Who it deals with}{19}
+Distinct senders & \tk & \tk & \tk & \tk & 4 & anyone\\ \hline
+Distinct receivers & \tk & \tk & \tk & \tk & 4 & wallet\\ \hline
+Distinct counterparties & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Share of the USDT moved with the largest counterparty & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Share of counterparties not seen earlier in the 180 days & \tk & \tk & \tk & -- & 3 & both\\ \hline
+\kind{Whether money stays or passes straight through}{12}
+Median hours from the latest earlier inflow to each outflow (dwell) & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+USDT sent over USDT received (pass-through) & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+USDT received minus USDT sent (net flow) & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+\kind{Round amounts}{4}
+Share of transfers in whole hundreds of USDT & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+\kind{Its neighbours}{12}
+Share of counterparties whose freeze was public by $t$ & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Share of counterparties paid in both directions & \tk & \tk & \tk & \tk & 4 & both\\ \hline
+Share of senders known by $t$ to have paid a wallet frozen by $t$ & \tk & \tk & \tk & \tk & 4 & anyone\\ \hline
+\kind{When it was active}{4}
+Days since the first transfer in the 180 days & \multicolumn{4}{c|}{once, over the 180 days} & 1 & both\\ \hline
+Days since the last transfer & \multicolumn{4}{c|}{once, over the 180 days} & 1 & both\\ \hline
+Longest silence between two transfers & \multicolumn{4}{c|}{once, over the 180 days} & 1 & both\\ \hline
+Activation: transfers a day in the last 7 days over the rate in the 180 days & \multicolumn{4}{c|}{once, over the 180 days} & 1 & both\\
+\Xhline{1pt}
+\textbf{All: 25 measurements} & \multicolumn{4}{c|}{} & \textbf{87} & \\ \hline
+\multicolumn{7}{|p{\dimexpr\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}{\textbf{By writer:} 12 features only the wallet can write (the Owner-only version), 16 anyone can write and 59 both. \textbf{Without balance features:} the 13 features that rebuild the balance (USDT received and sent, net flow, and pass-through over 180 days) are left out, and at moments less than seven days before the vote also the three shorter pass-through windows, which leaves 74 or 71 features.}\\ \hline
 \end{tabularx}
 \end{table}
 
@@ -776,7 +804,9 @@ L14 & Nothing from 1 November 2026 on; Test features cannot be read until the lo
 \subsection{System architecture}
 \label{sec:arch}
 
-The solution is implemented as a data pipeline and a set of services in seven layers (Figure~\ref{fig:arch}). Public sources (layer~1) enter through two guarded clients (layer~2): one counts TronGrid calls against a daily quota, the other dry-runs every BigQuery query and caps its bytes. Raw files are append-only (JSON lines from TronGrid, Parquet from BigQuery), read with DuckDB and Polars, and fingerprinted in the manifest. A Dagster pipeline (layer~3) builds the registry, the evidence graph, the cleaned transfers, the comparison sets and the features; every leakage check is a blocking check on its step. Models (layer~4) are fitted with scikit-learn, LightGBM and PyTorch, model runs are tracked in MLflow, and evaluation modules compute the checks, the benchmark re-test, the freeze types, the cost to frame and the networks. Layer~5 holds the analysis lock and the daily list job, which screens, reads, scores, seals and later reveals. A FastAPI application (layer~6) serves the results read-only under a frozen interface description, together with the live service, which watches votes, freezes and transfers within the TronGrid quota, records them, and streams them as Server-Sent Events; a recorded mode replays a session offline. The dashboard (layer~7), written in React and TypeScript, shows ten scenes in a story mode and a console mode. Three AI helpers, run as a LangGraph graph on a local model served by Ollama (\texttt{qwen2.5:7b}), draft short notes about wallets Tether has frozen from public facts only; code checks every number in a note against the facts, and a person approves a note before it can be shown.
+The solution is implemented as a data pipeline and a set of services in seven layers (Figure~\ref{fig:arch}); Table~\ref{tab:tools} says in plain words what each tool is and what it does for us. Public sources (layer~1) enter through two guarded clients (layer~2): one counts TronGrid calls against a daily quota, the other dry-runs every BigQuery query and caps its bytes. Raw files are append-only (JSON lines from TronGrid, Parquet from BigQuery), read with Polars, and fingerprinted in the manifest. Dagster runs the pipeline (layer~3): 20 steps, in order, that build the registry, the evidence graph, the cleaned transfers, the comparison sets and the features. Its 24 blocking checks (2 that the registry and the lists reproduce the audited counts, 8 on the transfer pull and the 14 leakage checks) each stop the steps that follow when they fail. Models (layer~4) are fitted with scikit-learn, LightGBM and PyTorch, model runs are tracked in MLflow, and evaluation modules compute the checks, the benchmark re-test, the freeze types, the cost to frame and the networks. Layer~5 holds the analysis lock and the daily list job, which screens, reads, scores, seals and later reveals. A FastAPI application (layer~6) serves the results read-only under a frozen interface description, together with the live service, which watches votes, freezes and transfers within the TronGrid quota, keeps what it sends in a small DuckDB database, and streams it as Server-Sent Events; a recorded mode replays a session offline. The dashboard (layer~7), written in React and TypeScript, shows ten scenes in a story mode and a console mode, among them the approved notes of three AI agents.
+
+\textbf{The three AI agents.} A score alone is hard to read, so for a wallet Tether has already frozen three AI agents write a short note that explains its case in plain words and gives both sides; they never give a score and never decide anything. They run in a fixed order as a LangGraph graph, on a Qwen model that Ollama runs on the laptop itself (\texttt{qwen2.5:7b} in the test of Section~\ref{sec:live}), so no data leaves it. Normal code first lists the wallet's public, dated facts as known at the time, numbered F1, F2 and so on, with internal labels in place of any address. The \emph{Fact finder} picks the facts a reader needs and may answer only with their numbers, so it cannot change or add a fact. The \emph{Doubter} gives at most three reasons for caution, from four common traps: planted payments, a short history, a very busy wallet and a batch frozen together for one reason; it may use no number outside the facts, and a doubt that breaks the wording rules is dropped. The \emph{Writer} turns the facts and the doubts into one paragraph of 80 to 150 words, copying every number and date exactly. Code, not AI, then checks the note: every number and date must be in the facts, and the note must have no banned word, no address or internal label, and 80 to 150 words. A failed note goes back to the Writer once with its problems; if the second draft fails too, a fixed note lists the facts in plain words. The agents do not argue back and forth: the Fact finder and the Doubter speak once and the Writer at most twice, so a note takes at most four calls to the model, and a person reads every note and says yes or no before it can be shown.
 
 \begin{figure}[t]
 \centering
@@ -801,7 +831,7 @@ The solution is implemented as a data pipeline and a set of services in seven la
     4/cBlue/{Baselines, logistic regression, LightGBM}/{Neural network and GraphSAGE (PyTorch)}/{MLflow runs; batch bootstrap}/{Checks, re-test, freeze types, framing, networks},
     5/navy/{Analysis lock: 26 fingerprints, OpenTimestamps}/{Daily job: screen, history, score}/{Seal: salted RFC 6962 tree, one root a day}/{Reveal only on freeze; judge after 30 days},
     6/cViolet/{FastAPI read-only API, frozen interface}/{Live service: watchers, recorder, DuckDB store}/{Server-Sent Events; recorded mode}/{Never-frozen check on every route},
-    7/cViolet/{React and TypeScript dashboard (Vite)}/{Ten scenes; story and console modes}/{three.js backdrop, sigma.js graph, D3 charts}/{AI helpers: LangGraph, local Ollama model; a person approves}}{
+    7/cViolet/{React and TypeScript dashboard (Vite)}/{Ten scenes; story and console modes}/{three.js backdrop, sigma.js graph, D3 charts}/{Three AI agents: LangGraph, local Qwen; a person approves}}{
     \pgfmathsetmacro{\y}{-(\k-1)*1.6}
     \node[comp=\c] at (4.15,\y)  {\a};
     \node[comp=\c] at (6.82,\y)  {\b};
@@ -823,10 +853,57 @@ The solution is implemented as a data pipeline and a set of services in seven la
 \label{fig:arch}
 \end{figure}
 
+\begin{table}[p]
+\centering
+\footnotesize\renewcommand{\arraystretch}{1.0}
+\caption[Every tool, in plain words]{Every tool the system uses, in plain words, by the layers of Figure~\ref{fig:arch}.}
+\label{tab:tools}
+\newcommand{\layer}[1]{\rowcolor{navy!6}\multicolumn{3}{|l|}{\textbf{#1}}\\ \hline}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{|L{2.45cm}|Y|Y|}
+\Xhline{1pt}
+\head{Tool} & \head{What it is} & \head{What it does for us}\\
+\Xhline{1pt}
+\layer{1 and 2: public sources, ingestion and storage}
+TronGrid & A public service that lets programs read the TRON blockchain & Reads every freeze and vote, the live events, and the history that the daily list scores\\ \hline
+Google BigQuery & Google's service for querying very large tables; it holds a public copy of TRON & Gave us the 22,186,484 USDT transfers; each query is sized first and capped at that size\\ \hline
+Python & A widely used programming language & The pipeline, the models and the services are written in it\\ \hline
+Polars & A library for working with large tables quickly & Reads the raw files, cleans the transfers and computes the 87 features\\ \hline
+Parquet & A compact file format for large tables & Stores the data tables\\ \hline
+Pandera & A library that checks a table's columns and values before it is used & Checks every month of the transfer pull\\ \hline
+SHA-256 fingerprint & A short code computed from a file; change one character and the code changes & Shows that data, model files and lists were not changed\\ \hline
+\layer{3: pipeline}
+Dagster & A tool that runs a chain of data steps in the right order & Runs the 20 steps; its 24 blocking checks stop the steps that follow when one fails\\ \hline
+\layer{4: models and evaluation}
+LightGBM & A model made of many small decision trees, each new tree correcting the errors of those before & Makes every score; the kept model sums 400 trees\\ \hline
+scikit-learn & A toolbox of standard machine-learning methods & Logistic regression, k-means, HDBSCAN, AUROC and AUPRC\\ \hline
+PyTorch and PyTorch Geometric & Libraries for neural networks, including networks that learn from linked wallets & The neural network and GraphSAGE, tried and not kept\\ \hline
+NetworkX & A library for building and measuring networks & The network studies and the Louvain communities\\ \hline
+UMAP & A method that draws many numbers as a flat map & The dashboard's map of the clusters, for display only\\ \hline
+MLflow & A record of every training run & Keeps each model run's settings and results\\ \hline
+\layer{5: lock and live lists}
+Merkle tree (RFC 6962) & A way to join many fingerprints into one, two at a time & Seals each day's list into one root; one entry can later be proven without showing the others\\ \hline
+OpenTimestamps and Bitcoin & A public service that writes a fingerprint into Bitcoin, whose record cannot be changed & Proves that the lock and each list existed on their day\\ \hline
+\layer{6: serving}
+FastAPI & A library for building an API, a fixed way for programs to ask for data & Serves the stored results to the dashboard, read-only; it answers nothing about a wallet never frozen\\ \hline
+DuckDB & A small database that runs inside a program & Keeps what the live service sends to the dashboard\\ \hline
+Server-Sent Events & A way for a server to push a stream of messages to a web page & Streams new votes, freezes and system health to the dashboard\\ \hline
+\layer{7: presentation}
+React, TypeScript, Vite and Tailwind CSS & Tools for building web pages that respond to clicks & The dashboard's ten scenes, in story and console modes\\ \hline
+D3, sigma.js and three.js & Libraries that draw charts, networks and 3D graphics in a web page & The charts, the network view and the moving backdrop\\ \hline
+Qwen and Ollama & A language model (AI that reads and writes text), and a tool that runs one on a laptop & The three AI agents' model, run on the laptop, so no data leaves it\\ \hline
+LangGraph & A tool that runs AI agents step by step & Keeps the agents in a fixed order and waits for a person's yes or no\\ \hline
+\layer{Checks at every layer}
+pytest and Ruff & Tools that test code and check it for mistakes & Run the 461 tests and the code checks\\ \hline
+pre-commit & A tool that runs checks before each commit & Stops data files, keys and sealed lists from entering the repository\\ \hline
+GitHub and GitHub Actions & A website that keeps code and its history, and its service that runs tests by itself & Keeps the code in one place and tests every push\\ \hline
+\end{tabularx}
+\end{table}
+
 \subsection{Models, checks and the analysis lock}
 \label{sec:models}
 
-\textbf{Models.} The models form a ladder of rising complexity, and each rung must beat the ones below it. At the bottom, a random ranking and a ranking by activity alone (transfers a day over 30 days) show what no skill looks like. The \emph{strongest single number} is the one feature with the highest weighted AUROC on Learn, the largest transfer in 180 days. A checklist built from the red flags in FATF (2026) that transfers can measure shows what a supervisor could apply today: seven rules, for many transfers a day, bursts, short dwell, pass-through near one, many counterparties, a high share of new counterparties and sudden activation, with a wallet's score being the number of rules that fire. Logistic regression is FreezeCheck's own method (FreezeCheck, 2026a). LightGBM (Ke et al., 2017) is the main candidate, since tree models have led in related work (Grinsztajn et al., 2022; Juvinski et al., 2026; Maganti, 2026; Weber et al., 2019). A small neural network (hidden layers of 64 and 32 units, five random seeds) competes on equal terms, and GraphSAGE on graphs that respect time (Hamilton et al., 2017) is kept only if it beats LightGBM in AUPRC at seven days on the Tune months, with the lower bound of a paired batch bootstrap above zero. Every model is fitted on Learn with the learning weights of Section~\ref{sec:problem}; its settings are chosen on Tune by AUPRC at seven days; and the kept model is the one with the most right warnings in a daily replay of the Tune months at the line of 1,000 warnings a month.
+\textbf{Models.} The models form a ladder of rising complexity, and each rung must beat the ones below it. At the bottom, a random ranking and a ranking by activity alone (transfers a day over 30 days) show what no skill looks like. The \emph{strongest single number} is the one feature with the highest weighted AUROC on Learn, the largest transfer in 180 days. A checklist built from the red flags in FATF (2026) that transfers can measure shows what a supervisor could apply today: seven rules, for many transfers a day, bursts, short dwell, pass-through near one, many counterparties, a high share of new counterparties and sudden activation, with a wallet's score being the number of rules that fire. Logistic regression is FreezeCheck's own method (FreezeCheck, 2026a). LightGBM (Ke et al., 2017), which adds up the answers of 400 small decision trees, is the main candidate, since tree models have led in related work (Grinsztajn et al., 2022; Juvinski et al., 2026; Maganti, 2026; Weber et al., 2019). A small neural network (hidden layers of 64 and 32 units, five random seeds) competes on equal terms, and GraphSAGE on graphs that respect time (Hamilton et al., 2017) is kept only if it beats LightGBM in AUPRC at seven days on the Tune months, with the lower bound of a paired batch bootstrap above zero. Every model is fitted on Learn with the learning weights of Section~\ref{sec:problem}; its settings are chosen on Tune by AUPRC at seven days; and the kept model is the one with the most right warnings in a daily replay of the Tune months at the line of 1,000 warnings a month. In all, eight ranking methods compete (Table~\ref{tab:tune}), and only the kept one scores wallets in the final system, with its warning line and the daily screen. The other methods behind the pattern are studies that describe it but score no wallet: the standardised differences of RQ1, and the networks, communities, clusters, red-flag odds and off-ramp bounds of RQ3 and RQ5 (Section~\ref{sec:analysis}).
 
 \textbf{Measures and uncertainty.} AUROC and AUPRC; recall at false-alarm rates of 0.01\%, 0.1\% and 1\%; right, early and wrong warnings per 1,000 at the network's real mix, using the sampling weights; and the votes caught and caught early in a daily calendar replay of the Test months, scored without knowing who will be frozen, at lines of 1,000, 500 and 100 warnings a month. Intervals come from a bootstrap over freeze batches (1,000 resamples, 95\%), with paired bootstraps for model comparisons; RQ1's standardised differences carry false-discovery control.
 
@@ -853,6 +930,23 @@ where TP and FP are the right and false warnings and $N$ the number of wallets, 
 \end{tabularx}
 \end{table}
 
+\begin{table}[t]
+\centering
+\footnotesize
+\caption[Analysis plan for each research question, and its state]{Analysis plan for each research question, and its state on 9 December 2026.}
+\label{tab:rqplan}
+\begin{tabularx}{\linewidth}{|l|L{3.35cm}|Y|L{2.55cm}|L{2.75cm}|}
+\Xhline{1pt}
+\head{RQ} & \head{Analysis} & \head{Main measure} & \head{A negative result would be} & \head{State on 9 December}\\
+\Xhline{1pt}
+RQ1 & Later-frozen wallets against Set B (and Set A for context) at each moment & Standardised differences with batch-level 95\% intervals and false-discovery control; AUROC and AUPRC & Most differences vanish against matched wallets & Answered on Test: AUROC 0.851 against Set B at seven days; 76 of the 87 differences pass (Table~\ref{tab:rq1})\\ \hline
+RQ2 & Lead-time curves; daily calendar replay of the Test months; held-out check & Right, early and wrong warnings per 1,000; votes caught early; median lead & No better than simple rules seven days or more ahead & Answered on Test: verdict~3, with 17 votes caught early; held-out check next\\ \hline
+RQ3 & One-hop graph cut before each vote; Louvain communities (Blondel et al., 2008); red flags; k-means and HDBSCAN clusters (Campello et al., 2013) & Agreement of batches and communities by the adjusted Rand index (Hubert \& Arabie, 1985) against shuffled batches; odds ratios with batch intervals; cluster stability & Communities do not match batches, and red flags are as common among matched wallets & Learn and Tune done (adjusted Rand index 0.309 and 0.154); Test months next\\ \hline
+RQ4 & Origin and outcome of each freeze; learn on one origin, test on each other; court-label test & Share matched to dated lists, given as a range; change in AUROC when an origin is left out & The model works only on sanctions-linked freezes & Answered on Test: 7.5\% to 10.6\% listed; not a sanctions signal; court test too small\\ \hline
+RQ5 & Destinations of outflows before the vote, at one hop and at two hops through deposit-like wallets & Lower and upper bounds of value reaching listed services; unlabelled share & The range is too wide to be useful; no cross-border claim is made & Learn: 0.01\% to 30.7\% of value (Tune: up to 53.6\%); Test months next\\ \hline
+\end{tabularx}
+\end{table}
+
 \textbf{The analysis lock and the held-out check.} Before any Test score, a lock file fixed the rules, the features, the models, the kept model and its warning line, the live screen, the measures, the four checks, the six verdicts and the rules of the held-out check and the live lists. Its SHA-256 fingerprint is written to the project log and time-stamped on Bitcoin with OpenTimestamps (OpenTimestamps, n.d.), and any change made afterwards is labelled exploratory (Hofman et al., 2023). The Test step refuses to run until the lock is recorded, and it checks each model file against its fingerprint before it scores. Once the lock is recorded, the Test months are scored once, and so are the held-out days, 1 November to 4 December 2026, which stayed untouched until then. Table~\ref{tab:pitfalls} shows how this design answers each of the ten pitfalls listed by Arp et al. (2022).
 
 \textbf{The live lists.} From the lock onwards, a daily job ranks the wallets active in the last seven days by the USDT they moved, keeps the top 3,000, reads 180 days of their history from TronGrid, scores them with the locked model, and keeps those above the line. Each entry gets its own 32-byte random salt, the salted entries form the leaves of an RFC~6962 Merkle tree (Laurie et al., 2013), and only the tree's root, with the list size and the data cut-off, is published within an hour and stamped on Bitcoin. When Tether later freezes a listed wallet, that one entry is revealed with its salt and its proof; entries of wallets that are never frozen stay sealed. Only votes that start after the seal time count, and each warning is judged 30 days after it was issued. The lists form a live trial only if the verdict is ``useful early warning''; otherwise they are a demonstration of the method.
@@ -861,23 +955,6 @@ where TP and FP are the right and false warnings and $N$ the number of wallets, 
 \label{sec:analysis}
 
 Table~\ref{tab:rqplan} gives, for each research question, the analysis, the main measure and what a negative result would look like. For the freeze types (RQ4), each freeze is given an \emph{origin} (on the US, UK, EU or Israeli list, with the listing date where known, or on none of them) and an \emph{outcome} (released by the issuer, destroyed or still frozen); an outcome is read only as an action of the issuer, so a release is not read as a finding about the wallet, and a destroyed balance is not read as evidence of wrongdoing. The cost-to-frame test takes 200 comparison wallets below the warning line and, in a copy of the data, adds records that a third party could write, with budgets of fees only, 10, 100, 1,000 and 10,000 USDT; it reports, for each version, the share pushed over the line and the median cost. The test runs offline on a copy of the data: nothing is sent on-chain, results are reported only in aggregate, and no step-by-step method is published. For off-ramps (RQ5), a \emph{deposit-like wallet} is one that sends at least 90\% of a month's inflow to a single wallet in that month.
-
-\begin{table}[t]
-\centering
-\footnotesize
-\caption[Analysis plan for each research question, and its state]{Analysis plan for each research question, and its state on 7 December 2026.}
-\label{tab:rqplan}
-\begin{tabularx}{\linewidth}{|l|L{3.35cm}|Y|L{2.55cm}|L{2.75cm}|}
-\Xhline{1pt}
-\head{RQ} & \head{Analysis} & \head{Main measure} & \head{A negative result would be} & \head{State on 7 December}\\
-\Xhline{1pt}
-RQ1 & Later-frozen wallets against Set B (and Set A for context) at each moment & Standardised differences with batch-level 95\% intervals and false-discovery control; AUROC and AUPRC & Most differences vanish against matched wallets & Answered on Test: AUROC 0.851 against Set B at seven days; the ten largest differences all pass (Table~\ref{tab:rq1})\\ \hline
-RQ2 & Lead-time curves; daily calendar replay of the Test months; held-out check & Right, early and wrong warnings per 1,000; votes caught early; median lead & No better than simple rules seven days or more ahead & Answered on Test: verdict~3, with 17 votes caught early; held-out check next\\ \hline
-RQ3 & One-hop graph cut before each vote; Louvain communities (Blondel et al., 2008); red flags; k-means and HDBSCAN clusters (Campello et al., 2013) & Agreement of batches and communities by the adjusted Rand index (Hubert \& Arabie, 1985) against shuffled batches; odds ratios with batch intervals; cluster stability & Communities do not match batches, and red flags are as common among matched wallets & Learn and Tune done (adjusted Rand index 0.309 and 0.154); Test months next\\ \hline
-RQ4 & Origin and outcome of each freeze; learn on one origin, test on each other; court-label test & Share matched to dated lists, given as a range; change in AUROC when an origin is left out & The model works only on sanctions-linked freezes & Answered on Test: 7.5\% to 10.6\% listed; not a sanctions signal; court test too small\\ \hline
-RQ5 & Destinations of outflows before the vote, at one hop and at two hops through deposit-like wallets & Lower and upper bounds of value reaching listed services; unlabelled share & The range is too wide to be useful; no cross-border claim is made & Learn: 0.01\% to 30.7\% of value (Tune: up to 53.6\%); Test months next\\ \hline
-\end{tabularx}
-\end{table}
 
 \textbf{Link to the course.} Table~\ref{tab:course} maps the analyses to the topics of the two course modules.
 
@@ -907,7 +984,7 @@ Predictive Analytics of Fraud & Network methods & The transfer graph cut before 
 \label{sec:results}\suppressfloats[t]
 % =====================================================================
 
-This section reports the progress made to 7 December 2026 (Section~\ref{sec:progress}), then the results in the order in which they were produced: the benchmark re-test (Section~\ref{sec:bench}), the choices made on the Tune months (Section~\ref{sec:tuneres}), the analysis lock (Section~\ref{sec:lock}) and the Test months (Sections~\ref{sec:verdict} to~\ref{sec:frame}). Results from the Learn and Tune months are labelled as such; the Test months were scored once, after the lock. Section~\ref{sec:completion} sets out the plan for completion.
+This section reports the progress made to 9 December 2026 (Section~\ref{sec:progress}), then the results: the benchmark re-test (Section~\ref{sec:bench}), the choices made on the Tune months (Section~\ref{sec:tuneres}), the analysis lock (Section~\ref{sec:lock}) and the Test months (Sections~\ref{sec:verdict} to~\ref{sec:frame}). Results from the Learn and Tune months are labelled as such; the Test months were scored once, after the lock. One comparison was added after the lock, the published model and ours on the same wallets (Section~\ref{sec:bench}); it is not part of the locked plan and is labelled exploratory wherever it appears. Section~\ref{sec:completion} sets out the plan for completion.
 
 \begin{statement}
 \textsf{\textbf{\color{navy}How to read every result.}} \emph{A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.}
@@ -916,7 +993,7 @@ This section reports the progress made to 7 December 2026 (Section~\ref{sec:prog
 \subsection{Progress to date}
 \label{sec:progress}
 
-Development began on 26 November 2026. By 7 December, phases P0 to P4, P6 and P7 are complete; P5 lacks only the Bitcoin block of its lock proof; and the remaining phases are running (Figure~\ref{fig:progress} and Table~\ref{tab:phases}). The critical path, from the registry through the transfer pull, the features and the models to the lock, is complete, so the Test results exist and the daily lists can run. Against our development plan, the set-up (P0) and the benchmark (P2) finished on 2 December instead of by 27 and 29 November, and the transfer pull (P3) ran on 2 December instead of by 30 November; the features (P4) were built the same night, on schedule, and the lock was recorded on 5 December, one day after the plan's first target and on the date fixed on 3 December. The code base has 461 automated tests, all passing, and continuous integration on every push.
+Development began on 26 November 2026. By 9 December, phases P0 to P4, P6, P7 and P10 are complete; P5 lacks only the Bitcoin block of its lock proof; and the remaining phases are running (Figure~\ref{fig:progress} and Table~\ref{tab:phases}). The critical path, from the registry through the transfer pull, the features and the models to the lock, is complete, so the Test results exist and the daily lists can run, and the live service passed its 24-hour check on 8 December (Section~\ref{sec:live}). Against our development plan, the set-up (P0) and the benchmark (P2) finished on 2 December instead of by 27 and 29 November, and the transfer pull (P3) ran on 2 December instead of by 30 November; the features (P4) were built the same night, on schedule, and the lock was recorded on 5 December, one day after the plan's first target and on the date fixed on 3 December. The code base has 461 automated tests, all passing, and continuous integration on every push.
 
 \begin{figure}[t]
 \centering
@@ -942,7 +1019,7 @@ Development began on 26 November 2026. By 7 December, phases P0 to P4, P6 and P7
   \node[done] (p6) at (9.35,1.65) {\textbf{P6}\\ Freeze types};
   \node[done] (p7) at (11.45,1.65) {\textbf{P7}\\ Cost to frame};
   % lower branch
-  \node[prog] (p10) at (5.15,-1.65) {\textbf{P10}\\ Live service};
+  \node[done] (p10) at (5.15,-1.65) {\textbf{P10}\\ Live service};
   \node[prog] (p9) at (9.35,-1.65) {\textbf{P9}\\ API and AI helpers};
   \node[prog] (p11) at (11.45,-1.65) {\textbf{P11}\\ Dashboard};
   % critical edges
@@ -969,19 +1046,19 @@ Development began on 26 November 2026. By 7 December, phases P0 to P4, P6 and P7
   \node[done, text width=0.5cm, minimum height=0.34cm] at (0.45,-2.95) {};
   \node[anchor=west] at (0.8,-2.95) {done};
   \node[prog, text width=0.5cm, minimum height=0.34cm] at (2.05,-2.95) {};
-  \node[anchor=west] at (2.4,-2.95) {in progress on 7 December 2026};
+  \node[anchor=west] at (2.4,-2.95) {in progress on 9 December 2026};
   \draw[crit] (7.1,-2.95) -- (7.9,-2.95);
   \node[anchor=west] at (7.95,-2.95) {critical path to the lock and the lists};
   \draw[arr] (12.75,-2.95) -- (13.55,-2.95);
   \node[anchor=west] at (13.6,-2.95) {other dependency};
 \end{tikzpicture}
-\caption[Progress by phase on 7 December 2026]{Progress by phase on 7 December 2026. The arrows above the upper row join the line that feeds P13.}
+\caption[Progress by phase on 9 December 2026]{Progress by phase on 9 December 2026. The arrows above the upper row join the line that feeds P13.}
 \label{fig:progress}
 \end{figure}
 
 \begingroup\footnotesize
 \begin{xltabular}{\linewidth}{|L{2.6cm}|L{4.0cm}|L{1.55cm}|Y|}
-\caption[Phases, completion criteria and status]{Phases, their completion criteria and their status on 7 December 2026.}\label{tab:phases}\\
+\caption[Phases, completion criteria and status]{Phases, their completion criteria and their status on 9 December 2026.}\label{tab:phases}\\
 \Xhline{1pt}
 \head{Phase} & \head{Complete when} & \head{Status} & \head{Where it stands}\\
 \Xhline{1pt}
@@ -1003,10 +1080,10 @@ P5 Models and lock & Lock time-stamped; RQ1 and RQ2 tables final; verdict known 
 P6 Freeze types & RQ4 range reported & Done & Range and type grid on Test (Section~\ref{sec:types})\\ \hline
 P7 Cost to frame & Results for all three versions & Done & All three on Test (Section~\ref{sec:frame})\\ \hline
 P8 Networks & RQ3 and RQ5 reported & In progress & Learn and Tune done (Section~\ref{sec:networks}); Test months next\\ \hline
-P9 Serving and AI & Interface fixed; helper test passed & In progress & Read-only API serving the dashboard; 20-note helper test run; the held-out check's route and screen ready since 7 December\\ \hline
-P10 Live service & 24 hours without errors or quota warnings & In progress & Built and tested; a new 24-hour run started on 7 December\\ \hline
+P9 Serving and AI & Interface fixed; helper test passed & In progress & Read-only API serving the dashboard; the three AI agents tested on 20 notes; the held-out check's route and screen ready since 7 December\\ \hline
+P10 Live service & 24 hours without errors or quota warnings & Done & 24 hours from 7 to 8 December: 1,318 messages and 8,460 TronGrid calls, no error and no quota pause; its checks found no problems\\ \hline
 P11 Dashboard & Every scene passes its screen test & In progress & Ten scenes built and tested; since 7 December the backdrop never covers text, every results scene shows the Test results and all scenes share one look; the frame-rate check on the presentation laptop is left\\ \hline
-P12 Live lists & One root a day, published within an hour & In progress & Two rehearsals sealed; no list on 5 or 6 December; daily lists from 7 December\\ \hline
+P12 Live lists & One root a day, published within an hour & In progress & Two rehearsals sealed; no live list sealed by 9 December (Section~\ref{sec:live})\\ \hline
 P13 Quality and report & A clean rerun matches & In progress & Wording, never-frozen and rerun checks built; 12 of 15 report tables filled, the other three waiting for P8's Test months and the held-out check\\
 \end{xltabular}
 \endgroup
@@ -1017,6 +1094,8 @@ P13 Quality and report & A clean rerun matches & In progress & Wording, never-fr
 Step 1 rebuilt every AUC that the Early Detection dataset reports (Muhammad et al., 2026) to three decimals: the full model's 0.969 as 0.9687, the behavioural model's 0.965 as 0.9653, the clean-label model's 0.968 as 0.9683 and the logistic model's 0.850 as 0.8503. Only the behavioural F1 score differs (0.8864 against 0.881). With 95\% batch intervals, the behavioural model gives AUROC 0.965 (0.957 to 0.973) and AUPRC 0.950 (0.939 to 0.960). Step 2 removes the three features that rebuild the balance at the freeze (\feat{in\_value}, \feat{out\_value} and \feat{passthrough}): AUROC falls to 0.948 (0.939 to 0.958), a change of $-0.017$ ($-0.022$ to $-0.013$).
 
 Steps 3 to 7 rebuild the benchmark's model on our own pull and change one design choice at a time (Table~\ref{tab:benchmark} and Figure~\ref{fig:waterfall}). On our pull the anchor gives 0.947. Cutting the data at the public vote and using our cleaning change little. Replacing the benchmark's normal wallets with Set A raises AUROC to 0.960: wallets drawn at random from the active network are easier to separate than the benchmark's normal wallets. Matched comparison wallets (Set B) lower it to 0.882, and they do so whether added in turn or alone (0.880). Capping batch weights changes little in turn, and scoring seven days before the vote gives 0.871. Most of the fall from 0.965 therefore comes from the comparison, not from time: a fair comparison matters more than any other single change.
+
+\textbf{Exploratory: both models on the same wallets.} The benchmark's 0.871 and our model's 0.851 on the Test months (Section~\ref{sec:verdict}) come from different rows, so they cannot be compared directly. On 8 December, after the lock, we scored both on the same rows: the later-frozen wallets of the benchmark's table whose seven-day moment falls in our Test months and is scored under our rules, each with the comparison wallets scored beside it. The benchmark's model learned as in step 7a, on its rows before 1 January 2026; ours is the locked LightGBM file, checked against its fingerprint, which learned on the Learn months only and had seen none of these rows. Against matched wallets (Set B), our model's AUROC is 0.852 against 0.823 for the benchmark's model, a paired difference of 0.029 (0.015 to 0.043); against Set A it is 0.969 against 0.956, a difference of 0.013 (0.010 to 0.016) (Table~\ref{tab:sidebyside}). Both intervals lie above zero. The benchmark's model scores 0.823 here rather than 0.871 because the rows differ: here only wallets that our rules score at seven days count. This comparison was not in the locked plan, so it is exploratory and does not enter the four checks or the verdict.
 
 \begin{table}[t]
 \centering
@@ -1076,10 +1155,24 @@ Steps 3 to 7 rebuild the benchmark's model on our own pull and change one design
 \label{fig:waterfall}
 \end{figure}
 
+\begin{table}[t]
+\centering
+\footnotesize
+\caption[Exploratory: the benchmark's model and ours on the same wallets]{Exploratory, added after the lock on 8 December 2026: the benchmark's model, learned as in step 7a, and FrostLine's locked model on the same rows, seven days before the vote, Test months. AUROC with paired 95\% intervals from 1,000 resamples of freeze batches and comparison wallets.}
+\label{tab:sidebyside}
+\begin{tabularx}{\linewidth}{|Y|R{2.55cm}|R{2.55cm}|R{2.55cm}|R{2.55cm}|}
+\Xhline{1pt}
+\head{Comparison wallets} & \head{Rows: later-frozen and comparison} & \head{Benchmark's model} & \head{FrostLine (locked)} & \head{Difference}\\
+\Xhline{1pt}
+Set B, matched & 1,293 and 5,079 & 0.823 (0.806--0.838) & 0.852 (0.833--0.870) & 0.029 (0.015--0.043)\\ \hline
+Set A, the active network & 1,887 and 24,173 & 0.956 (0.950--0.963) & 0.969 (0.964--0.974) & 0.013 (0.010--0.016)\\ \hline
+\end{tabularx}
+\end{table}
+
 \subsection{Choices made on the Tune months, before the lock}
 \label{sec:tuneres}
 
-Table~\ref{tab:tune} shows the candidate models on the Tune months. LightGBM led in AUPRC at seven days (0.743) and found the most right warnings in the Tune replay (12), so it is the kept model: LightGBM with the balance features, 15 leaves, the Full version, one model for all eight moments. Its warning line, a score of 0.9585, gave 816 warnings a month in the Tune replay; lines for 100 and 500 warnings a month were set the same way (0.9846 and 0.9619). At the main line, the replay found 12 right warnings and about 1,826 wrong ones, or 6.5 right per 1,000, and caught 11 of the 363 Tune votes, 6 of them early, with a median lead of 7.6 days. This was known before the lock, and it was already far below check 3's line of 40 per 1,000. GraphSAGE reached an AUPRC of 0.734 against LightGBM's 0.743; the paired difference, $-0.009$ ($-0.037$ to $0.018$), does not have its lower bound above zero, so under its rule GraphSAGE was tested and dropped.
+Table~\ref{tab:tune} shows the candidate models on the Tune months. LightGBM led in AUPRC at seven days (0.743) and found the most right warnings in the Tune replay (12), so it is the kept model: LightGBM with the balance features, 15 leaves, the Full version, one model for all eight moments. Its lead was narrow, since the neural network found 11 right warnings. No mix of the models was tried: a mix would have been one more candidate to fix before the Tune months, and building one after the Test results would let the test choose the model; LightGBM is itself a sum of 400 trees. Its warning line, a score of 0.9585, gave 816 warnings a month in the Tune replay; lines for 100 and 500 warnings a month were set the same way (0.9846 and 0.9619). At the main line, the replay found 12 right warnings and about 1,826 wrong ones, or 6.5 right per 1,000, and caught 11 of the 363 Tune votes, 6 of them early, with a median lead of 7.6 days. This was known before the lock, and it was already far below check 3's line of 40 per 1,000. GraphSAGE reached an AUPRC of 0.734 against LightGBM's 0.743; the paired difference, $-0.009$ ($-0.037$ to $0.018$), does not have its lower bound above zero, so under its rule GraphSAGE was tested and dropped.
 
 The daily screen keeps the 3,000 wallets that moved the most USDT in the last seven days. It is a hard cut: in the Tune replay it would have passed only 6 of the 52 warnings examined, and the other seven-day numbers did worse. A larger cap would pass more, but the rehearsals showed that reading a wallet's history takes about 4.7 TronGrid calls and that TronGrid refused our key after about 15,000 calls in one day, so 3,000 a day is the most one key can read; a run budgets 13,000 calls, about four hours, which by our estimate reaches about nine in ten of the 3,000.
 
@@ -1113,7 +1206,7 @@ The analysis lock was recorded on 5 December 2026 at 14:44 UTC, with the agreeme
 
 The Test step ran once, on 5 December 2026, on the registry as locked (Table~\ref{tab:checksres}). Check~1 passes at all eight moments. Check~2 fails: at the same workload the kept model caught 17 later-frozen wallets early, against 0 for the checklist and 14 for the strongest single number, and the lower bound of the second difference is below zero. Check~3 fails: the net benefit at the 4\% threshold is below zero, and it is below zero at every threshold from 1\% to 10\%. Check~4 fails: check~1 holds in every variant and in all four quarters, but check~2 holds in none.
 
-Under the rule fixed in advance, the first verdict that fits is reported: verdict~3, worded in the lock as \emph{``It is real, but no better than a checklist.''} The name stands for simple rules in general: here the model beat the red-flag checklist but not the strongest single number, and check~2 requires both. The live lists are therefore shown as a demonstration of the method, not as a trial.
+Under the rule fixed in advance, the first verdict that fits is reported: verdict~3, worded in the lock as \emph{``It is real, but no better than a checklist.''} The name stands for simple rules in general: here the model beat the red-flag checklist (17 early catches against 0) but not clearly the strongest single number (17 against 14, a difference whose interval runs from $-13$ to 19), and check~2 requires both. Under this verdict the live lists are shown as a demonstration of the method, not as a trial. As a ranking, the model stays well ahead of both simple rules: with an AUROC of 0.851 it puts a later-frozen wallet above a matched comparison wallet 85 times in 100, against 75 for the single number and 51 for the checklist.
 
 \begin{table}[t]
 \centering
@@ -1245,7 +1338,7 @@ Q4 (October) & 146 & 0.854 & 0.762 & 0.092 (0.058--0.132) & 481 & 5, 2 (3; $-3$ 
 \end{tabularx}
 \end{table}
 
-\textbf{What differs (RQ1).} Table~\ref{tab:rq1} lists the ten largest standardised differences between later-frozen wallets and their matched comparison wallets at seven days before the vote. All ten pass false-discovery control at 5\%. Later-frozen wallets deal more with counterparties they had not seen before, make larger and more often round-number transfers, receive from more senders, and, unlike the red-flag rule for short dwell, hold incoming funds somewhat longer before sending them on.
+\textbf{What differs (RQ1).} Table~\ref{tab:rq1} lists the ten largest standardised differences between later-frozen wallets and their matched comparison wallets at seven days before the vote. Of the 87 differences, 76 pass false-discovery control at 5\%, the ten largest among them. Later-frozen wallets deal more with counterparties they had not seen before, make larger and more often round-number transfers, receive from more senders, and, unlike the red-flag rule for short dwell, hold incoming funds somewhat longer before sending them on.
 
 \begin{table}[t]
 \centering
@@ -1348,9 +1441,11 @@ Bridge and swap use (service list) & 0\% & 0\% & --\\ \hline
 
 \textbf{Rehearsals.} Two rehearsal runs, each the whole daily job for one day in late December 2025, measured the job before the lock and are never judged. Rehearsal~1 (cut-off 30 December 2025) screened 3,000 wallets, read 1,132 of them with 6,000 calls, scored 765 and sealed a list of 7 entries; its seal time is that of Bitcoin block 978,773 (4 December 2026, 17:25:16 UTC), 33 minutes after its stamp. Rehearsal~2 was stopped by TronGrid's daily limit on 4 December, ran again on 5 December with 1,000 calls (137 wallets read, a list of 1 entry), and was sealed and published.
 
-\textbf{Live lists.} The first live list started on 5 December at 14:44 UTC, just after the lock, but it ran as a background task of a working session and stopped with that session before it sealed; nothing was published. No run was made on 6 December. A day without a root stays a day without a list and is never filled in later. From 7 December each run starts in its own window and stops reading at 23:30 UTC, so that every list seals on its own date. The lists of 7 to 14 December are judged 30 days after issue, which is after the final presentation, so live results will be labelled ``so far''.
+\textbf{Live lists.} No live list had been sealed by 9 December. The first live list started on 5 December at 14:44 UTC, just after the lock, but it ran as a background task of a working session and stopped with that session before it sealed; nothing was published. No run was made on 6 December. From 7 December each run starts in its own window and stops reading at 23:30 UTC, so that every list seals on its own date. The run of 7 December screened 3,000 wallets, but the laptop was powered off at 19:44 UTC, before the list sealed, so nothing was published, and no list is recorded for 8 December as this report is written. A day without a root stays a day without a list and is never filled in later. A list sealed before the presentation is judged 30 days after issue, which is after 15 December, so live results will be labelled ``so far''.
 
-\textbf{Serving, dashboard and AI helpers.} The read-only API serves the Test results, the lists, system health and the evidence view of frozen wallets, and the never-frozen check finds no answer about a wallet that has not been frozen. The dashboard has ten scenes: \emph{TRON, right now}; \emph{Freeze watch}; \emph{The vote window}; \emph{How early: the frost line}; \emph{The honest count}; \emph{Fair and clear}; \emph{Can it be tricked?}; \emph{Sealed and live}; \emph{Evidence view}; and \emph{The verdict}. In a test of 20 notes on wallets Tether froze, 16 passed the number check at the first attempt, 2 at the second, and 2 fell back to the fixed template, at 59.5 seconds a note on average; no note is shown until a person has approved it.
+\textbf{Live service.} The live service passed its 24-hour check. From 7 December, 16:36 UTC, to 8 December, 16:37 UTC, it recorded 1,318 messages (among them 42 votes, 7 freezes and 5 destroyed balances), made 8,460 TronGrid calls, well under the daily cap of about 15,000, and logged no error and no pause for the quota; its checks found no problems. The laptop went into standby for 37 minutes during the run, and the service carried on through it with no wait between rounds of over 2.7 minutes. For the presentation, a second laptop with its own TronGrid key is being set up to run the live scenes, so that the master laptop's key stays with the daily list.
+
+\textbf{Serving, dashboard and AI agents.} The read-only API serves the Test results, the lists, system health and the evidence view of frozen wallets, and the never-frozen check finds no answer about a wallet that has not been frozen. The dashboard has ten scenes: \emph{TRON, right now}; \emph{Freeze watch}; \emph{The vote window}; \emph{How early: the frost line}; \emph{The honest count}; \emph{Fair and clear}; \emph{Can it be tricked?}; \emph{Sealed and live}; \emph{Evidence view}; and \emph{The verdict}. In a test of 20 notes on wallets Tether froze, written by the three AI agents (Section~\ref{sec:arch}) with \texttt{qwen2.5:7b}, 16 passed the number check at the first attempt, 2 at the second, and 2 fell back to the fixed note, at 59.5 seconds a note on average; no note is shown until a person has approved it.
 
 \subsection{Changes since the proposal}
 \label{sec:changes}
@@ -1366,25 +1461,26 @@ Table~\ref{tab:changes} lists what changed between the proposal and the system a
 \Xhline{1pt}
 \head{Item} & \head{Proposal} & \head{As built, and why}\\
 \Xhline{1pt}
-Schedule and lock date & Lock before any Test score & Recorded on 5 December 2026, the date set on 3 December and one day after the plan's first target (4 December); the live lists run from 7 to 14 December\\ \hline
+Schedule and lock date & Lock before any Test score & Recorded on 5 December 2026, the date set on 3 December and one day after the plan's first target (4 December); a live list is due each day to 14 December\\ \hline
 GraphSAGE & Kept only if it beats LightGBM on Tune & It did not ($-0.009$; $-0.037$ to 0.018), so it was dropped under its rule\\ \hline
 Service list & 50 to 200 named exchange and service wallets & 15 swap and bridge contracts from protocols' own documents; exchanges publish their addresses only in files whose terms are unclear, so no exchange is named: RQ5's lower bound is near zero by construction, and the exchange flag cannot be tested\\ \hline
 Live lists & A trial if the four checks pass & A demonstration of the method, as the verdict requires\\ \hline
-Lists of 5 and 6 December & One list a day from the lock & None: the run of 5 December stopped before sealing, and none ran on 6 December. Runs now start in their own window\\ \hline
+Lists of 5 to 7 December & One list a day from the lock & None: the run of 5 December stopped with its working session before sealing, none ran on 6 December, and on 7 December the laptop was powered off before the list sealed. Runs now start in their own window, and the laptop stays on until the list is published\\ \hline
 Hash sample & Each sampled wallet stands for 200 & Cut into three parts, one per split, so each stands for 600 within its split and no comparison wallet appears in two splits\\ \hline
 Checklist & Red flags from FATF (2026) that transfers can measure & Seven rules kept as planned; one can never fire, so the checklist works on six, and every report says so\\ \hline
 Registry for the Test & Not specified & The Test months are scored on the registry the lock fingerprints, not on the one the daily lists refresh\\ \hline
+Comparison with the published model & The benchmark re-tested one change at a time & Also, after the lock, the benchmark's model and ours on the same wallets (Table~\ref{tab:sidebyside}), so that the two can be compared directly; labelled exploratory, outside the checks and the verdict\\ \hline
 \end{tabularx}
 \end{table}
 
 \subsection{Plan for completion}
 \label{sec:completion}
 
-The work that remains before the final presentation on 15 December 2026 is listed in Table~\ref{tab:completion}, with the member who oversees each item as split on 7 December; items finished that day, while this report was written, are left out. The analysis lock also fixes work that has not yet run and is not yet assigned. Its repeats: the cleaning line at 1 and 100 USDT; a batch gap of 60 minutes; the very-busy limits halved and doubled; without the 779-wallet batch, the releases of 14~May 2026 or the wave of 25~March to 2~April 2026; three later starts of the Learn months; half as many comparison wallets; and 0.1\% or 1\% of comparison wallets treated as hidden cases. Its measures not yet computed on the Test months: recall at the yield of one right warning in 25; precision in the top 100, 500 and 1,000; the value reached; calibration and the Brier score; and intervals that resample network communities. If time runs short, the order protects the core first: the daily lists and their seals; the held-out check; the network and off-ramp results on the Test months; then the rest. The final report (Submission~3) will add the Test months' network and off-ramp results, the held-out check, the live lists so far, the rerun from raw data, the locked repeats and measures, and the conclusions.
+The work that remains before the final presentation on 15 December 2026 is listed in Table~\ref{tab:completion}, with the member who oversees each item as split on 7 December; items finished since then, such as the live service's 24-hour check, are left out. The analysis lock also fixes work that has not yet run and is not yet assigned. Its repeats: the cleaning line at 1 and 100 USDT; a batch gap of 60 minutes; the very-busy limits halved and doubled; without the 779-wallet batch, the releases of 14~May 2026 or the wave of 25~March to 2~April 2026; three later starts of the Learn months; half as many comparison wallets; and 0.1\% or 1\% of comparison wallets treated as hidden cases. Its measures not yet computed on the Test months: recall at the yield of one right warning in 25; precision in the top 100, 500 and 1,000; the value reached; calibration and the Brier score; and intervals that resample network communities. If time runs short, the order protects the core first: the daily lists and their seals; the held-out check; the network and off-ramp results on the Test months; then the rest. The final report (Submission~3) will add the Test months' network and off-ramp results, the held-out check, the live lists so far, the rerun from raw data, the locked repeats and measures, and the conclusions.
 
 \begingroup\footnotesize
 \begin{xltabular}{\linewidth}{|L{5.9cm}|Y|L{2.3cm}|}
-\caption[Plan for completion]{Plan for completion, 7 to 15 December 2026.}\label{tab:completion}\\
+\caption[Plan for completion]{Plan for completion, 9 to 15 December 2026.}\label{tab:completion}\\
 \Xhline{1pt}
 \head{Remaining work} & \head{Done when} & \head{Overseen by}\\
 \Xhline{1pt}
@@ -1397,14 +1493,14 @@ The work that remains before the final presentation on 15 December 2026 is liste
 \endfoot
 \hline
 \endlastfoot
-One sealed list a day, 7 to 14 December, on the laptop that holds the data & One published root a day & Kartik Joshi\\ \hline
+One sealed list a day to 14 December, on the laptop that holds the data & One published root a day & Kartik Joshi\\ \hline
 P8 on the Test months: networks, red flags, clusters and off-ramps & Their Test results in the reports & Kartik Joshi\\ \hline
 Held-out check, 1 November to 4 December: dry run, pull within the free tier, scored once & Its report written & Kartik Joshi\\ \hline
 Bitcoin blocks for the lock proof and for rehearsal 2 & Both seal times written & Kartik Joshi\\ \hline
 Losses of the live screen on the Test months & Reported with the tables & Kartik Joshi\\ \hline
 Rerun of every step from the raw data & The fingerprints of the rerun match & Kartik Joshi\\ \hline
 The lock's repeats and the measures not yet computed (listed above) & In the reports and the report tables & Not yet assigned\\ \hline
-Live service's 24-hour run; standby laptop and key for the live demonstration; encrypted backup of the trial store; frame-rate check on the presentation laptop & Each logged & Prem Kukreja\\ \hline
+Standby laptop and key for the live demonstration; encrypted backup of the trial store; frame-rate check on the presentation laptop & Each logged & Prem Kukreja\\ \hline
 Last checks on 13 and 14 December: wording, never-frozen and manifest & All pass & Gagandeep Singh\\ \hline
 Final report (Submission 3) and presentation on 15 December & Submitted and presented & All four members\\
 \end{xltabular}
