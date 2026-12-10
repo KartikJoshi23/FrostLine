@@ -102,6 +102,7 @@ Terms to use (plan 10.2):
 
 ## Slide 11. The days nobody had looked at
 
-- Table 15, The held-out check: the days nobody had looked at: Not run yet: `uv run python -m frostline.evaluate.heldout check` scores the held-out days once, on the master laptop (K3).
+- The held-out days, 2026-11-01 to 2026-12-04, scored once after the lock: 0.6 (0.0 to 5.0) right per 1,000 judged warnings; 2 of 61 public votes caught early. (Table 15)
+- Warnings still open at the census date, network-wide: 4 right so far and 1,200 pending; none is counted wrong. (Table 15)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

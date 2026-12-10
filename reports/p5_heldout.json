@@ -1,0 +1,206 @@
+{
+ "days": {
+  "first": "2026-11-01",
+  "last": "2026-12-04",
+  "count": 34
+ },
+ "lock_day": "2026-12-05",
+ "census": {
+  "built_utc": "2026-12-09T12:33:00+00:00",
+  "last_event_utc": "2026-12-09T07:56:48+00:00",
+  "wallets": 9638,
+  "wallets_sha256": "42f7a1b31f39df64c535e403aeaa8cf25aa9ad3d63b95937d943a0892e2ebe42",
+  "wallets_outside_the_fixed_seed_list": 222
+ },
+ "pull": {
+  "A-2026-11": {
+   "start": "2026-11-01",
+   "end": "2026-12-01",
+   "bytes_billed": 19771949056,
+   "rows_by_part": {
+    "month_total": 1,
+    "recipient_summary": 2651,
+    "guard_summary": 4,
+    "transfer": 550992
+   }
+  },
+  "A-2026-12": {
+   "start": "2026-12-01",
+   "end": "2026-12-05",
+   "bytes_billed": 3442475008,
+   "rows_by_part": {
+    "month_total": 1,
+    "recipient_summary": 516,
+    "transfer": 87084
+   }
+  },
+  "B-2026-05": {
+   "start": "2026-05-01",
+   "end": "2026-06-01",
+   "bytes_billed": 20875051008,
+   "rows_by_part": {
+    "month_total": 1,
+    "guard_summary": 7,
+    "transfer": 520939
+   }
+  },
+  "B-2026-06": {
+   "start": "2026-06-01",
+   "end": "2026-07-01",
+   "bytes_billed": 20671627264,
+   "rows_by_part": {
+    "month_total": 1,
+    "guard_summary": 4,
+    "transfer": 521109
+   }
+  },
+  "B-2026-07": {
+   "start": "2026-07-01",
+   "end": "2026-08-01",
+   "bytes_billed": 20797456384,
+   "rows_by_part": {
+    "month_total": 1,
+    "guard_summary": 4,
+    "transfer": 514772
+   }
+  },
+  "B-2026-08": {
+   "start": "2026-08-01",
+   "end": "2026-09-01",
+   "bytes_billed": 20516438016,
+   "rows_by_part": {
+    "guard_summary": 6,
+    "month_total": 1,
+    "transfer": 526242
+   }
+  },
+  "B-2026-09": {
+   "start": "2026-09-01",
+   "end": "2026-10-01",
+   "bytes_billed": 20056113152,
+   "rows_by_part": {
+    "guard_summary": 4,
+    "month_total": 1,
+    "transfer": 516445
+   }
+  },
+  "B-2026-10": {
+   "start": "2026-10-01",
+   "end": "2026-11-01",
+   "bytes_billed": 20180893696,
+   "rows_by_part": {
+    "month_total": 1,
+    "guard_summary": 3,
+    "transfer": 516499
+   }
+  }
+ },
+ "load": {
+  "held_out_rows": 657663,
+  "zero_value": 15,
+  "already_in_the_main_pull": 378,
+  "added": 657270,
+  "transfers": 22582366,
+  "guarded_wallet_months": 320
+ },
+ "kept_model": {
+  "name": "lightgbm",
+  "feature_set": "with_balance",
+  "line": 0.9584987427279826
+ },
+ "statuses": {
+  "not_enough_history": {
+   "rows": 211588,
+   "network_wallet_days": 126715596.0
+  },
+  "output_guard": {
+   "rows": 100,
+   "network_wallet_days": 60000.0
+  },
+  "scored": {
+   "rows": 398082,
+   "network_wallet_days": 235971604.0
+  },
+  "very_busy": {
+   "rows": 52,
+   "network_wallet_days": 29403.0
+  }
+ },
+ "replay": {
+  "per_30_days": 2651.470588235294,
+  "warnings_judged": 4,
+  "right": 1.0,
+  "wrong": 1800.0,
+  "right_per_1000": 0.555247084952804,
+  "votes": 61,
+  "caught": 2,
+  "caught_early": 2,
+  "missed_scored": 46,
+  "missed_set_aside": 2,
+  "missed_not_active": 11,
+  "median_lead_days": 16.639895833333334,
+  "scored_wallet_days": 235971604.0
+ },
+ "honest_count": {
+  "warnings_judged": 4,
+  "resamples": 1000,
+  "units": 4,
+  "right": {
+   "value": 0.555247,
+   "low": 0.0,
+   "high": 4.975124
+  },
+  "early": {
+   "value": 0.555247,
+   "low": 0.0,
+   "high": 4.975124
+  },
+  "wrong": {
+   "value": 999.444753,
+   "low": 995.024876,
+   "high": 1000.0
+  }
+ },
+ "open_warnings": {
+  "warnings": 6,
+  "weight": 1204.0,
+  "right_so_far": 4.0,
+  "right_so_far_warnings": 4,
+  "pending": 1200.0
+ },
+ "at_or_above_line_7d_before_vote": {
+  "votes": 403,
+  "scored": 198,
+  "at_or_above_line": 2,
+  "set_aside": 17,
+  "not_active": 188
+ },
+ "screen": {
+  "transfers_7d": {
+   "warnings_kept": 0,
+   "right_kept": 0,
+   "warnings": 10,
+   "right": 5
+  },
+  "usdt_7d": {
+   "warnings_kept": 1,
+   "right_kept": 1,
+   "warnings": 10,
+   "right": 5
+  },
+  "counterparties_7d": {
+   "warnings_kept": 0,
+   "right_kept": 0,
+   "warnings": 10,
+   "right": 5
+  },
+  "largest_7d": {
+   "warnings_kept": 1,
+   "right_kept": 1,
+   "warnings": 10,
+   "right": 5
+  }
+ },
+ "statement": "The held-out check scores the days from 1 November 2026 to the day before the analysis lock once, after the lock, with the locked model and line, in the daily rhythm of the Test replay. A freeze is the issuer's decision, not a finding of crime. The counts are small and their intervals wide; warnings whose 30 days had not ended by the census date are shown as right so far or pending, never as wrong.",
+ "scored_utc": "2026-12-10T16:13:57+00:00"
+}

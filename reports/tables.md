@@ -15,7 +15,7 @@ Reports read:
 - `reports/p7_cost_to_frame.json`: SHA-256 `acca0c9c7057861d`
 - `reports/p8_networks.json`: SHA-256 `d573b5b7741ce175`
 - `reports/p8_offramp.json`: SHA-256 `047657795c884926`
-- `reports/p5_heldout.json`: not written yet
+- `reports/p5_heldout.json`: SHA-256 `539573dc8231dec0`
 - `trial/summary.json`: not written yet
 - `docs/analysis-lock.md`: SHA-256 `e945710fecdce3ab`
 
@@ -353,4 +353,33 @@ With the Test verdict "It is real, but no better than a checklist.", the lists a
 
 Plan 6.9; lock, section 11 (P5). Source: reports/p5_heldout.json, days, census, kept_model, replay, honest_count, open_warnings, at_or_above_line_7d_before_vote and screen.
 
-Not run yet: `uv run python -m frostline.evaluate.heldout check` scores the held-out days once, on the master laptop (K3).
+| What | Value |
+|---|---|
+| Held-out days | 2026-11-01 to 2026-12-04 (34 days) |
+| Kept model and line | lightgbm on with_balance, line 0.9585 |
+| Census date (the registry copy the check judges with) | 2026-12-09 12:33 UTC |
+| Registry wallets at the census (voted on or frozen) | 9,638 |
+| Of them outside the seed list fixed before the main pull | 222 |
+| Warnings per 30 days at the line, network-wide | 2,651 |
+| Warnings judged: their 30 days ended inside the held-out days | 4 |
+| Right per 1,000 judged warnings | 0.6 (0.0 to 5.0) |
+| Early per 1,000 judged warnings | 0.6 (0.0 to 5.0) |
+| Wrong per 1,000 judged warnings | 999.4 (995.0 to 1,000.0) |
+| Public votes judged | 61 |
+| Caught: warned in the 30 days before the vote | 2 |
+| Caught early: warned at least 7 days before | 2 |
+| Missed, though scored | 46 |
+| Missed, set aside (not enough history to score) | 2 |
+| Missed, not active | 11 |
+| Median lead time, days | 16.6 |
+| Warnings still open at the census date, network-wide | 1,204 |
+| Of them right so far | 4 |
+| Of them pending | 1,200 |
+| Votes whose daily run 7 days before fell on a held-out day | 403 |
+| Of them scored on that run | 198 |
+| Of them at or above the line on that run | 2 |
+| Warnings the live screen (usdt_7d) would keep | 1 of 10; right: 1 of 5 |
+
+Right: a public vote within 30 days after the warning; early: right, with the vote at least 7 days after. Per 1,000 judged warnings by weight, with 95% intervals from resampling freeze batches. Network-wide counts weigh each wallet of the hash sample by the wallets it stands for. Warnings whose 30 days had not ended by the census date are right so far or pending, never wrong (6.9).
+
+The held-out check scores the days from 1 November 2026 to the day before the analysis lock once, after the lock, with the locked model and line, in the daily rhythm of the Test replay. A freeze is the issuer's decision, not a finding of crime. The counts are small and their intervals wide; warnings whose 30 days had not ended by the census date are shown as right so far or pending, never as wrong.

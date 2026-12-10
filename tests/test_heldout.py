@@ -389,6 +389,7 @@ def test_the_check_on_the_made_up_world_scores_once_and_keeps_counts_only(p4, tm
     assert set(r["screen"]) == set(replay.SCREEN)
     text = where["report"].read_text(encoding="utf-8")
     assert not ADDRESS.search(text)
+    assert b"\r\n" not in where["report"].read_bytes()  # LF on every laptop, as git keeps it
     # The read-only API serves the report as the check writes it (PK6).
     served = results.held_out(results.Paths(reports=tmp_path))
     assert served["ready"] and HeldOut.model_validate(served).data.days == 34

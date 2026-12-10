@@ -561,7 +561,7 @@ def check(
         "scored_utc": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    report.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     return result
 
 
