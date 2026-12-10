@@ -616,10 +616,16 @@ def test_the_rerun_never_fetches_and_waits_for_the_lock():
         "main_pull",
         "features",
         "p5_tune",
+        "p5_graphsage",
         "p5_test",
         "waterfall_steps",
     ]
-    assert rerun.plan(names, lock_recorded=False) == ["freeze_registry", "features", "p5_tune"]
+    assert rerun.plan(names, lock_recorded=False) == [
+        "freeze_registry",
+        "features",
+        "p5_tune",
+        "p5_graphsage",
+    ]
     assert rerun.plan(names, lock_recorded=True) == [
         "freeze_registry",
         "features",

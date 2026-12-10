@@ -6,7 +6,9 @@ step is run again from the raw files, and the outputs are compared with what was
 
 - Steps that fetch anything are never run: trongrid_events (TronGrid) and main_pull (its quality
   checks ask TronGrid). The raw files they wrote are the inputs of the rerun.
-- Steps that read Test months run only once the analysis lock is recorded (plan 6.6).
+- Steps that read Test months run only once the analysis lock is recorded (plan 6.6). GraphSAGE
+  is tried before the lock only (plan 3.3, 6.6): once it is recorded the step refuses, so the
+  rerun leaves it out, and its report stays as the lock fixed it.
 - Once the lock is recorded, the rerun runs on the registry as locked (section 5, item 13). Each
   daily list refreshes P1's registry and evidence graph in place, so for the run they are the
   locked ones (frostline.registry.locked), and P1's build reads the raw event files as they stood
@@ -42,6 +44,7 @@ from frostline.registry import build as registry_build
 from frostline.registry import locked
 
 FETCHING = frozenset({"trongrid_events", "main_pull"})
+BEFORE_LOCK = frozenset({"p5_graphsage"})  # refused once the lock is recorded
 VOLATILE = ("queries.jsonl", "summary.json", "mlflow", "p5_tune.json", ".parquet.lock")
 RUN_TIME = ("run_id", "run_at")  # a column, or a key at the top of a JSON file
 WITHOUT_RUN_TIME = "without run time "  # begins a fingerprint taken without that time
@@ -54,7 +57,12 @@ def after_lock(name: str) -> bool:
 
 
 def plan(names: list[str], lock_recorded: bool) -> list[str]:
-    return [n for n in names if n not in FETCHING and (lock_recorded or not after_lock(n))]
+    def runs(name: str) -> bool:
+        if name in FETCHING:
+            return False
+        return name not in BEFORE_LOCK if lock_recorded else not after_lock(name)
+
+    return [n for n in names if runs(n)]
 
 
 def digest(path: Path) -> str:
