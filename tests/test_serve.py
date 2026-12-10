@@ -631,6 +631,112 @@ def test_the_rerun_never_fetches_and_waits_for_the_lock():
     assert diff == {"changed": ["b"], "missing": ["c"], "new": ["d"]}
 
 
+def test_a_file_holding_the_time_of_its_run_is_compared_on_everything_else(tmp_path):
+    def parquet(name, **columns):
+        path = tmp_path / f"{name}.parquet"
+        pl.DataFrame(columns).write_parquet(path)
+        return rerun.digest(path)
+
+    first = parquet("a", src=["x", "y"], run_id=["2026-12-05T14:50:37+00:00"] * 2)
+    again = parquet("b", src=["x", "y"], run_id=["2026-12-10T17:00:00+00:00"] * 2)
+    other = parquet("c", src=["x", "z"], run_id=["2026-12-05T14:50:37+00:00"] * 2)
+    assert first == again != other
+    assert first.startswith(rerun.WITHOUT_RUN_TIME)
+    plain = tmp_path / "plain.parquet"
+    pl.DataFrame({"src": ["x"]}).write_parquet(plain)
+    assert rerun.digest(plain) == hashlib.sha256(plain.read_bytes()).hexdigest()
+
+    def report(name, **content):
+        path = tmp_path / f"{name}.json"
+        path.write_text(json.dumps(content), encoding="utf-8")
+        return rerun.digest(path)
+
+    two_days = (
+        report("d", run_at="2026-12-02", failed=[]),
+        report("e", run_at="2026-12-10", failed=[]),
+    )
+    assert two_days[0] == two_days[1]
+    assert report("f", run_at="2026-12-02", failed=[1]) != two_days[0]
+    assert report("h", failed=[]) == hashlib.sha256(b'{"failed": []}').hexdigest()
+
+
+def test_the_rerun_runs_on_the_registry_as_locked_and_puts_the_refreshed_one_back(
+    tmp_path, monkeypatch
+):
+    p1_registry, p1_kg = tmp_path / "registry", tmp_path / "kg"
+    lock_registry, lock_kg = tmp_path / "registry-lock", tmp_path / "kg-lock"
+    for folder, files in {
+        p1_registry: {"summary.json": "refreshed", "wallets.parquet": "refreshed wallets"},
+        p1_kg: {"edges.parquet": "refreshed edges", "transfer_edges.parquet": "P4's facts"},
+        lock_registry: {"summary.json": "locked", "wallets.parquet": "locked wallets"},
+        lock_kg: {"edges.parquet": "locked edges", "nodes.parquet": "locked nodes"},
+    }.items():
+        folder.mkdir()
+        for name, text in files.items():
+            (folder / name).write_text(text, encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(rerun.locked, "ensure", lambda: seen.append("checked"))
+
+    def cut(into):
+        into.mkdir(parents=True)
+        return into
+
+    monkeypatch.setattr(rerun.locked, "raw_as_locked", cut)
+
+    def read(folder):
+        return {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.iterdir())}
+
+    work = tmp_path / "work"
+    folders = ((p1_registry, lock_registry), (p1_kg, lock_kg))
+    with (
+        pytest.raises(RuntimeError, match="a step failed"),
+        rerun.on_the_registry_as_locked(work, folders) as config,
+    ):
+        assert seen == ["checked"]
+        assert config == {"ops": {"freeze_registry": {"config": {"raw_dir": str(work / "raw")}}}}
+        assert read(p1_registry) == read(lock_registry)
+        assert read(p1_kg) == {
+            "edges.parquet": "locked edges",
+            "nodes.parquet": "locked nodes",
+            "transfer_edges.parquet": "P4's facts",
+        }
+        (p1_registry / "wallets.parquet").write_text("rebuilt", encoding="utf-8")
+        raise RuntimeError("a step failed")
+    assert read(p1_registry) == {
+        "summary.json": "refreshed",
+        "wallets.parquet": "refreshed wallets",
+    }
+    assert read(p1_kg) == {
+        "edges.parquet": "refreshed edges",
+        "transfer_edges.parquet": "P4's facts",
+    }
+
+
+def test_the_rerun_runs_each_step_with_its_checks_and_a_failed_blocking_check_stops_it():
+    import dagster as dg
+
+    ran = []
+
+    @dg.asset
+    def first():
+        ran.append("first")
+        return dg.MaterializeResult()
+
+    @dg.asset(deps=[first])
+    def second():
+        ran.append("second")
+        return dg.MaterializeResult()
+
+    @dg.asset_check(asset=first, blocking=True)
+    def first_is_right():
+        return dg.AssetCheckResult(passed=False)
+
+    made_up = dg.Definitions(assets=[first, second], asset_checks=[first_is_right])
+    result = rerun.run(["first", "second"], {}, made_up)
+    assert not result.success
+    assert ran == ["first"]
+
+
 # --- the live service and the trial store -------------------------------------------------------
 
 

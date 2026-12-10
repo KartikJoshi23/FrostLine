@@ -153,3 +153,21 @@ def test_the_daily_list_has_a_job_and_a_schedule_that_starts_turned_off():
     schedule = defs.resolve_schedule_def("daily_list_schedule")
     assert schedule.cron_schedule == "30 0 * * *" and schedule.execution_timezone == "UTC"
     assert schedule.default_status == dg.DefaultScheduleStatus.STOPPED  # turned on by hand
+
+
+def test_the_registry_step_reads_the_raw_folder_it_is_given(monkeypatch, tmp_path):
+    import dagster as dg
+    from pipelines import definitions
+
+    seen = []
+
+    def built(*args):
+        seen.append(args)
+        return {"wallets": 1, "events": 2}
+
+    monkeypatch.setattr(definitions.registry_build, "build", built)
+    assets, only = list(definitions.defs.assets), dg.AssetSelection.assets("freeze_registry")
+    assert dg.materialize(assets, selection=only).success  # TronGrid's raw files, by default
+    config = {"ops": {"freeze_registry": {"config": {"raw_dir": str(tmp_path)}}}}
+    assert dg.materialize(assets, selection=only, run_config=config).success
+    assert seen == [(), (tmp_path,)]

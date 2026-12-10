@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 import dagster as dg
 
@@ -47,10 +48,24 @@ def trongrid_events() -> dg.MaterializeResult:
 
 
 @dg.asset(
-    deps=[trongrid_events], group_name="registry", description="One row per wallet (plan 2.2)."
+    deps=[trongrid_events],
+    group_name="registry",
+    description="One row per wallet (plan 2.2).",
+    config_schema={
+        "raw_dir": dg.Field(
+            str,
+            default_value="",
+            description=(
+                "The raw event files to read: TronGrid's, appended to by each pull, when empty. "
+                "P13's rerun from raw gives them as they stood at the pull the analysis lock "
+                "fixed (section 5, item 13)."
+            ),
+        )
+    },
 )
-def freeze_registry() -> dg.MaterializeResult:
-    s = registry_build.build()
+def freeze_registry(context) -> dg.MaterializeResult:
+    raw_dir = context.op_execution_context.op_config["raw_dir"]
+    s = registry_build.build(Path(raw_dir)) if raw_dir else registry_build.build()
     return dg.MaterializeResult(metadata={"wallets": s["wallets"], "events": s["events"]})
 
 

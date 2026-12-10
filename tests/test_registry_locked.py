@@ -128,6 +128,19 @@ def test_a_raw_file_shorter_than_its_pulls_is_refused(tmp_path, calls):
         locked.ensure(kg_out=tmp_path / "kg", **where)
 
 
+def test_the_rerun_reads_the_raw_files_as_they_stood_at_the_locked_pull(tmp_path, calls):
+    raw = raw_files(tmp_path, [FIRST, SECOND])
+    want = sha_after(tmp_path, raw, locked.cuts(raw)[1])
+    into = locked.raw_as_locked(tmp_path / "rerun" / "raw", raw=raw, **lock_files(tmp_path, want))
+    for k, f in locked.FILES.items():
+        assert len((into / f).read_text(encoding="utf-8").splitlines()) == FIRST.get(k, 0)
+    assert calls == {"registry": 2, "graph": 0}  # the newest pull first, then the locked one
+    assert not list((tmp_path / "rerun").glob(".raw-lock-*"))  # the work folder is gone
+    unrecorded = lock_files(tmp_path, want, recorded=False)
+    with pytest.raises(locked.Refused, match="not recorded"):
+        locked.raw_as_locked(tmp_path / "again", raw=raw, **unrecorded)
+
+
 def test_the_test_step_stops_when_the_registry_as_locked_is_refused(monkeypatch, capsys):
     from frostline.models import p5
 

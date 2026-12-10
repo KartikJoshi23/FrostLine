@@ -6,7 +6,8 @@ that reads the Test months must see them as they were locked instead, or its res
 the day it ran. The raw event files are append-only and pulls.jsonl logs how many lines each pull
 added, so the registry of any earlier pull can be built again. This module builds the registry
 after each logged pull, newest first, keeps the one whose wallets file has the SHA-256 the lock
-lists (section 2), and refuses if none has. The evidence graph is then built from it.
+lists (section 2), and refuses if none has. The evidence graph is then built from it. P13's rerun
+from raw reads the raw files as they stood at that pull (raw_as_locked).
 
     uv run python -m frostline.registry.locked   # build or check data/interim/registry-lock
 """
@@ -77,25 +78,49 @@ def _cut(raw: Path, into: Path, lines: dict[str, int]) -> None:
         (into / FILES[name]).write_bytes(b"".join(rows[:n]))
 
 
-def _rebuild(raw: Path, out: Path, kg_out: Path, want: str) -> None:
-    out.parent.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(prefix=".registry-lock-", dir=out.parent))
-    try:
-        for i, lines in enumerate(cuts(raw)):
-            built = work / f"registry-{i}"
-            _cut(raw, work / f"raw-{i}", lines)
-            registry_build.build(work / f"raw-{i}", built)
-            if sha256(built / "wallets.parquet") == want:
-                shutil.rmtree(out, ignore_errors=True)
-                shutil.move(built, out)
-                kg.build(out, kg_out)
-                return
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+def _find(raw: Path, work: Path, want: str) -> tuple[Path, Path]:
+    """Under `work`: the raw files cut after the newest logged pull whose registry's wallets file
+    has the SHA-256 `want`, and that registry."""
+    for i, lines in enumerate(cuts(raw)):
+        cut, built = work / f"raw-{i}", work / f"registry-{i}"
+        _cut(raw, cut, lines)
+        registry_build.build(cut, built)
+        if sha256(built / "wallets.parquet") == want:
+            return cut, built
     raise Refused(
         "no logged pull rebuilds the registry the lock lists (data/raw/trongrid/pulls.jsonl); "
         "the raw event files may have been changed"
     )
+
+
+def _rebuild(raw: Path, out: Path, kg_out: Path, want: str) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=".registry-lock-", dir=out.parent))
+    try:
+        _, built = _find(raw, work, want)
+        shutil.rmtree(out, ignore_errors=True)
+        shutil.move(built, out)
+        kg.build(out, kg_out)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def raw_as_locked(
+    into: Path, raw: Path = TRONGRID_RAW, lock: Path = build.LOCK, progress: Path = build.PROGRESS
+) -> Path:
+    """The raw event files as they stood after the pull whose registry the lock lists, written to
+    `into` (a new folder): what P1's build reads when P13's rerun from raw runs on the registry as
+    locked (section 5, item 13). Refused as ensure() is."""
+    if not build.lock_recorded(lock, progress):
+        raise Refused("the analysis lock is not recorded: until then steps read P1's own registry")
+    into.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=".raw-lock-", dir=into.parent))
+    try:
+        cut, _ = _find(raw, work, locked_sha(lock))
+        shutil.move(cut, into)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return into
 
 
 def ensure(
