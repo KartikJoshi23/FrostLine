@@ -259,6 +259,18 @@ def made_up_reports(root) -> pack.Sources:
             "statement": "A made-up statement: the counts are small and their intervals wide.",
             "scored_utc": "2026-12-08T12:00:00+00:00",
         },
+        "p5_screen_test.json": {
+            "kept_model": {"name": "lightgbm", "feature_set": "with_balance", "line": 0.9585},
+            "days": {"first": "2026-01-01", "last": "2026-10-31", "count": 304},
+            "screen_cap_per_day": 3000,
+            "screen_number": "usdt_7d",
+            "screen": {"usdt_7d": {"warnings_kept": 40, "right_kept": 2, "warnings": 900,
+                                   "right": 48},
+                       "transfers_7d": {"warnings_kept": 25, "right_kept": 1, "warnings": 900,
+                                        "right": 48}},
+            "test_replay": {"votes": 3000, "per_month": 950.0},
+            "statement": "A made-up statement: counts only.",
+        },
     }  # fmt: skip
     for name, body in files.items():
         (reports / name).write_text(json.dumps(body), encoding="utf-8")
@@ -492,6 +504,23 @@ def test_the_held_out_table_reads_its_report(tmp_path):
     t = pack.heldout(sources)
     assert ["Right per 1,000 judged warnings", "–"] in t.rows
     assert "no warning had its 30 days end inside them" in t.headline[0]
+
+
+def test_the_test_replay_table_shows_what_the_live_screen_would_keep(tmp_path):
+    """GS13 (lock, section 6): the Test replay's warnings that the locked screen would keep, at
+    the screen number the Tune step chose, and nothing once the count is not written."""
+    sources = made_up_reports(tmp_path)
+    t = pack.replay_counts(sources)
+    assert ["Warnings the live screen (usdt_7d) would keep", "40 of 900; right: 2 of 48"] in t.rows
+    assert any("the 3,000 wallets that moved the most USDT" in note for note in t.notes)
+    assert t.headline[-1] == (
+        "Of the 48 later-frozen wallets the replay warned in the 30 days before their vote, the "
+        "live screen (usdt_7d, 3,000 wallets a day) would have kept 2."
+    )
+    (sources.reports / "p5_screen_test.json").unlink()
+    t = pack.replay_counts(sources)
+    assert not any(row[0].startswith("Warnings the live screen") for row in t.rows)
+    assert t.notes == [] and len(t.headline) == 1
 
 
 def test_the_range_table_gives_the_freezes_by_type_and_by_quarter(tmp_path):

@@ -92,5 +92,52 @@
    "swap": 10
   },
   "cannot_say": "country, owner, payout, or whether a deposit was paid out"
+ },
+ "test": {
+  "all": {
+   "wallets": 3065,
+   "usdt": 39371602760.92229,
+   "by_value": {
+    "lower": 0.0018287498483033399,
+    "upper": 0.2504363415706297,
+    "unlabelled": 0.7495636584293701
+   },
+   "by_wallet": {
+    "lower": 0.04045676998368679,
+    "upper": 0.8225122349102774
+   }
+  },
+  "ten_largest": {
+   "wallets": 10,
+   "usdt": 9617023561.934658,
+   "by_value": {
+    "lower": 0.0,
+    "upper": 0.4338292191630916,
+    "unlabelled": 0.5661707808369084
+   },
+   "by_wallet": {
+    "lower": 0.0,
+    "upper": 0.9
+   }
+  },
+  "the_rest": {
+   "wallets": 3055,
+   "usdt": 29754579198.987625,
+   "by_value": {
+    "lower": 0.002419822915154713,
+    "upper": 0.19116164596486176,
+    "unlabelled": 0.8088383540351382
+   },
+   "by_wallet": {
+    "lower": 0.040589198036006545,
+    "upper": 0.8222585924713585
+   }
+  },
+  "named_entries": 15,
+  "named_by_kind": {
+   "bridge": 5,
+   "swap": 10
+  },
+  "cannot_say": "country, owner, payout, or whether a deposit was paid out"
  }
 }

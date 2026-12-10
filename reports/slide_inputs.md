@@ -44,6 +44,7 @@ Terms to use (plan 10.2):
 - At 7 days before the vote, AUROC against Set B is 0.851 (0.832 to 0.869) for our model and 0.753 (0.726 to 0.778) for the strongest single number. (Table 5)
 - Figure for this slide: `reports/figures/lead_times.png` (Table 5)
 - 17 of 3,680 public votes in the Test months were caught early: warned at least 7 days before. (Table 7)
+- Of the 51 later-frozen wallets the replay warned in the 30 days before their vote, the live screen (usdt_7d, 3,000 wallets a day) would have kept 5. (Table 7)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
@@ -57,7 +58,8 @@ Terms to use (plan 10.2):
 ## Slide 6. How the wallets differ
 
 - 76 of 87 features differ from Set B at 7 days after false-discovery control at 5%. (Table 8)
-- Table 12, RQ3: red flags in later-frozen wallets and in Set B (Test months): Not run yet: it waits for P8's Test step on the master laptop (K2).
+- 3 of 11 red flags are more common in later-frozen wallets than in Set B, with the whole 95% interval of the odds ratio above 1. (Table 12)
+- Figure for this slide: `reports/figures/red_flags.png` (Table 12)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
@@ -85,14 +87,15 @@ Terms to use (plan 10.2):
 
 ## Slide 9. Where the money appears to go
 
-- Table 13, RQ5: where USDT sent out before the vote appears to go (Test months): Not run yet: it waits for P8's Test step on the master laptop (K2).
+- By value, between 0.2% and 25.0% of the USDT sent out before the vote appears to reach a service labelled as an exchange. (Table 13)
+- Figure for this slide: `reports/figures/offramp.png` (Table 13)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.
 
 ## Slide 10. Sealed and live
 
 - No live list published yet. (Table 14)
-- No list on 5 and 6 December: a day without a published root is a day without a list, never filled in later. (Table 14)
+- No list on 5, 6, 7, 8 and 9 December: a day without a published root is a day without a list, never filled in later. (Table 14)
 - With the Test verdict "It is real, but no better than a checklist.", the lists are shown as a demonstration of the method, not a trial (6.9). (Table 14)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

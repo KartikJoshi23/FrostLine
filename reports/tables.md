@@ -9,11 +9,12 @@ Reports read:
 - `reports/p2_benchmark.json`: SHA-256 `1c731e051d7e50c7`
 - `reports/p5_tune.json`: SHA-256 `0de93e0db12fdab3`
 - `reports/p5_test.json`: SHA-256 `a95cd06952fc4605`
+- `reports/p5_screen_test.json`: SHA-256 `d3b0a5df9c946760`
 - `reports/p5_waterfall.json`: SHA-256 `800dff5113f3e275`
 - `reports/p6_freeze_types.json`: SHA-256 `090a88cd32a7f247`
 - `reports/p7_cost_to_frame.json`: SHA-256 `acca0c9c7057861d`
-- `reports/p8_networks.json`: SHA-256 `17c0836b3ec44062`
-- `reports/p8_offramp.json`: SHA-256 `5cf10603c25e9058`
+- `reports/p8_networks.json`: SHA-256 `d573b5b7741ce175`
+- `reports/p8_offramp.json`: SHA-256 `047657795c884926`
 - `reports/p5_heldout.json`: not written yet
 - `trial/summary.json`: not written yet
 - `docs/analysis-lock.md`: SHA-256 `e945710fecdce3ab`
@@ -120,7 +121,7 @@ Figure: `reports/figures/honest_count.png`.
 
 ## Table 7. The calendar replay of the Test months
 
-Plan RQ2 (P5). Source: reports/p5_test.json, test_replay.
+Plan RQ2 (P5). Source: reports/p5_test.json, test_replay; reports/p5_screen_test.json, screen.
 
 | What | Count |
 |---|---|
@@ -132,6 +133,9 @@ Plan RQ2 (P5). Source: reports/p5_test.json, test_replay.
 | Missed, not active | 826 |
 | Median lead time, days | 3.7 |
 | Warnings a month at the line, network-wide | 1,271 |
+| Warnings the live screen (usdt_7d) would keep | 12 of 135; right: 5 of 51 |
+
+The live screen keeps, each day, the 3,000 wallets that moved the most USDT in the last 7 days, network-wide (lock, section 6); only those are read and scored. Its row counts the replay's warnings, and the right ones, that it would have kept. A wallet is warned again only after 30 days, so each right warning is a different later-frozen wallet. A warning counts as right when the wallet's public vote came within the 30 days after it, even after the last Test day, as in the lock's Tune figure; so the right ones can outnumber the votes caught above.
 
 ## Table 8. RQ1: the 10 largest differences from Set B at 7 days
 
@@ -293,13 +297,41 @@ Figure: `reports/figures/cost_to_frame.png`.
 
 Plan RQ3, 3.4 (P8). Source: reports/p8_networks.json, test.red_flags and test.network.campaign_test.
 
-Not run yet: it waits for P8's Test step on the master laptop (K2).
+| Red flag | FATF Annex A | Later-frozen | Set B | Odds ratio |
+|---|---|---|---|---|
+| per_day_7d (high) | T2, T15 | 47.5% | 22.4% | 3.13 (2.51 to 3.93) |
+| max_per_hour_7d (high) | T2, T15 | 37.3% | 15.4% | 3.27 (2.57 to 4.15) |
+| dwell_median_hours_7d (low) | T4 | 1.3% | 4.5% | 0.28 (0.15 to 0.57) |
+| pass_through_7d (near_one) | T4 | 21.5% | 35.5% | 0.50 (0.39 to 0.65) |
+| counterparties_30d (high) | T2, T3 | 57.5% | 24.2% | 4.24 (3.43 to 5.17) |
+| new_share_30d (high) | T2, T3 | 0.0% | 0.0% | – |
+| activation_ratio (high) | T16 | 13.3% | 10.2% | 1.34 (0.96 to 1.97) |
+| Two or more transfers with a bridge in the 7 days before t, after 30 days without any transfer, in a wallet active before (list F) | A2 | 0.0% | 0.0% | – |
+| A transfer with a bridge in the 30 days before t (list F) | A8 | 0.0% | 0.0% | – |
+| Two or more transfers with a bridge in the 7 days before t (list F) | A9 | 0.0% | 0.0% | – |
+| Transfers with both a bridge and a swap contract in the 30 days before t (list F) | A10 | 0.0% | 0.0% | – |
+
+A3 (Transfers both to and from a labelled exchange in the 30 days before t): not testable, list F names no exchange.
+
+Service labels from list F (5 bridge, 10 swap): a flag counts a wallet's transfers with labelled contracts, either way, so a service reached through others is missed.
+
+Freeze batches against network communities: adjusted Rand index 0.121, p 0.001 against shuffled batches (611 communities, 751 batches).
+
+Figure: `reports/figures/red_flags.png`.
 
 ## Table 13. RQ5: where USDT sent out before the vote appears to go (Test months)
 
 Plan RQ5, 2.1 (P8). Source: reports/p8_offramp.json, test.
 
-Not run yet: it waits for P8's Test step on the master laptop (K2).
+| Wallets | Counted | USDT | Lower, by value | Upper, by value | Unlabelled, by value | Lower, by wallet | Upper, by wallet |
+|---|---|---|---|---|---|---|---|
+| All | 3,065 | 39,371,602,761 | 0.2% | 25.0% | 75.0% | 4.0% | 82.3% |
+| The ten largest | 10 | 9,617,023,562 | 0.0% | 43.4% | 56.6% | 0.0% | 90.0% |
+| The rest | 3,055 | 29,754,579,199 | 0.2% | 19.1% | 80.9% | 4.1% | 82.2% |
+
+Lower: appears to reach a service labelled as an exchange in list F, directly or through a deposit-like wallet. Upper: adds deposit-like wallets whose onward destination is not named. It cannot say: country, owner, payout, or whether a deposit was paid out.
+
+Figure: `reports/figures/offramp.png`.
 
 ## Table 14. The live lists so far
 
@@ -309,6 +341,9 @@ Plan 6.9 (P12). Source: trial/YYYY-MM-DD/root.json and seal.json, and trial/summ
 |---|---|---|---|---|---|---|---|
 | 2026-12-05 | No list | – | – | – | – | – | – |
 | 2026-12-06 | No list | – | – | – | – | – | – |
+| 2026-12-07 | No list | – | – | – | – | – | – |
+| 2026-12-08 | No list | – | – | – | – | – | – |
+| 2026-12-09 | No list | – | – | – | – | – | – |
 
 A day without a published root is a day without a list, never filled in later (6.9). A day is shown once it is over and the hour in which its root would be pushed has passed.
 

@@ -1,0 +1,56 @@
+{
+ "kept_model": {
+  "name": "lightgbm",
+  "feature_set": "with_balance",
+  "line": 0.9584987427279826
+ },
+ "days": {
+  "first": "2026-01-01",
+  "last": "2026-10-31",
+  "count": 304
+ },
+ "screen_cap_per_day": 3000,
+ "screen_number": "usdt_7d",
+ "screen": {
+  "transfers_7d": {
+   "warnings_kept": 0,
+   "right_kept": 0,
+   "warnings": 135,
+   "right": 51
+  },
+  "usdt_7d": {
+   "warnings_kept": 12,
+   "right_kept": 5,
+   "warnings": 135,
+   "right": 51
+  },
+  "counterparties_7d": {
+   "warnings_kept": 1,
+   "right_kept": 0,
+   "warnings": 135,
+   "right": 51
+  },
+  "largest_7d": {
+   "warnings_kept": 8,
+   "right_kept": 3,
+   "warnings": 135,
+   "right": 51
+  }
+ },
+ "test_replay": {
+  "per_month": 1271.4,
+  "warnings_judged": 128,
+  "right": 48.0,
+  "wrong": 10862.0,
+  "right_per_1000": 4.399633363886343,
+  "votes": 3680,
+  "caught": 50,
+  "caught_early": 17,
+  "missed_scored": 2462,
+  "missed_set_aside": 342,
+  "missed_not_active": 826,
+  "median_lead_days": 3.7443229166666665,
+  "scored_wallet_days": 2088524040.0
+ },
+ "statement": "A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing."
+}

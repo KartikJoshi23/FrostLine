@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from frostline.config import ROOT, settings
-from frostline.evaluate import checks, replay
+from frostline.evaluate import checks, replay, screen_losses
 from frostline.models import data, p5, zoo
 
 ADDRESS = re.compile(r"T[1-9A-HJ-NP-Za-km-z]{33}|0x[0-9a-fA-F]{40}")
@@ -264,4 +264,67 @@ def test_the_test_step_after_the_lock(p4, tuned, tmp_path):
     assert all(
         len(p["path"]) == 91 and set(p) == {"id", "later", "x", "path"} for p in strip["points"]
     )
+    assert not ADDRESS.search(json.dumps(r, default=str))
+
+
+def test_the_screen_count_waits_for_the_lock(p4, tuned, tmp_path):
+    with pytest.raises(PermissionError):
+        screen_losses.losses(
+            **common(p4),
+            models_dir=tuned.root / "models",
+            tune_report=tuned.path,
+            test_report=tmp_path / "p5_test.json",
+            lock=tmp_path / "analysis-lock.md",
+            progress=p4.progress,
+        )
+
+
+def test_the_screen_count_stops_when_its_replay_differs_from_the_test_steps():
+    theirs = {"per_month": 950.0, "votes": 3000, "caught": 120, "median_lead_days": 11.5}
+    screen_losses.same_as_test_step(dict(theirs), theirs)  # the same counts: no error
+    for key, value in (("caught", 121), ("per_month", 950.5), ("median_lead_days", None)):
+        with pytest.raises(ValueError, match=f"{key}.*nothing written"):
+            screen_losses.same_as_test_step(theirs | {key: value}, theirs)
+    with pytest.raises(ValueError, match="right"):  # a count the Test step did not report
+        screen_losses.same_as_test_step(theirs | {"right": 48.0}, theirs)
+
+
+def test_the_screen_count_replays_the_test_step_and_counts_what_the_screen_keeps(
+    p4, tuned, tmp_path
+):
+    """GS13 (lock, section 6): the Test replay, rebuilt with the kept model alone, is judged
+    exactly as the Test step's was, and the locked screen's counts follow from it."""
+    lock, progress = recorded_lock(tmp_path, tuned)
+    tested = p5.test(
+        **common(p4),
+        models_dir=tuned.root / "models",
+        tune_report=tuned.path,
+        lists_path=tmp_path / "no_lists.parquet",
+        lock=lock,
+        progress=progress,
+        n=50,
+        permutations=50,
+    )
+    tested.pop("time_machine")
+    test_report = tmp_path / "p5_test.json"
+    p5.write_report(tested, test_report)
+    r = screen_losses.losses(
+        **common(p4),
+        models_dir=tuned.root / "models",
+        tune_report=tuned.path,
+        test_report=test_report,
+        lock=lock,
+        progress=progress,
+    )
+    written = json.loads(test_report.read_text(encoding="utf-8"))["test_replay"]
+    assert r["test_replay"] == written
+    assert r["kept_model"]["line"] == tuned.report["kept_model"]["line"]
+    assert r["screen_number"] == tuned.report["screen"]["choice"]
+    assert r["screen_cap_per_day"] == replay.rules()["screen_max_per_day"]
+    assert set(r["screen"]) == set(replay.SCREEN)
+    assert r["screen"][r["screen_number"]]["warnings"] > 0  # the made-up world gives warnings
+    for v in r["screen"].values():
+        assert 0 <= v["warnings_kept"] <= v["warnings"]
+        assert 0 <= v["right_kept"] <= v["right"] <= v["warnings"]
+    assert r["statement"].startswith("A freeze is an issuer decision.")
     assert not ADDRESS.search(json.dumps(r, default=str))

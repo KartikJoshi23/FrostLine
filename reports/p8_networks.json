@@ -342,5 +342,177 @@
     }
    }
   }
+ },
+ "test": {
+  "network": {
+   "later_frozen_wallets": 3794,
+   "nodes": 520545,
+   "edges": 583845,
+   "measures": {
+    "in_degree": {
+     "n": 3794,
+     "median": 6.0,
+     "p25": 1.0,
+     "p75": 27.0
+    },
+    "out_degree": {
+     "n": 3794,
+     "median": 6.0,
+     "p25": 1.0,
+     "p75": 30.0
+    },
+    "reciprocity": {
+     "n": 3664,
+     "median": 0.0,
+     "p25": 0.0,
+     "p75": 0.05555555555555555
+    },
+    "concentration": {
+     "n": 3664,
+     "median": 0.3548474041447086,
+     "p25": 0.19618660778169383,
+     "p75": 0.56097385010979
+    },
+    "shared_funders": {
+     "n": 3794,
+     "median": 2.0,
+     "p25": 1.0,
+     "p75": 10.0
+    }
+   },
+   "within_two_hops_of_another": 0.8885081707959936,
+   "campaign_test": {
+    "communities": 611,
+    "frozen_in_graph": 3664,
+    "batches": 751,
+    "ari": 0.12092663166294854,
+    "p": 0.000999000999000999
+   }
+  },
+  "red_flags": {
+   "later_frozen_rows": 2033,
+   "set_b_rows": 625,
+   "flags": {
+    "per_day_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 0.8571428571428571,
+     "later_frozen_share": 0.4751598622725037,
+     "set_b_share": 0.224,
+     "odds_ratio": 3.128577262536775,
+     "odds_ratio_95": [
+      2.5114004329049133,
+      3.9271284018687616
+     ]
+    },
+    "max_per_hour_7d (high)": {
+     "annex_a": "T2, T15",
+     "cut_off": 2.0,
+     "later_frozen_share": 0.3733398917855386,
+     "set_b_share": 0.1536,
+     "odds_ratio": 3.2698406568053713,
+     "odds_ratio_95": [
+      2.5706631118459526,
+      4.145019647690828
+     ]
+    },
+    "dwell_median_hours_7d (low)": {
+     "annex_a": "T4",
+     "cut_off": 0.047499999999999994,
+     "later_frozen_share": 0.01278898180029513,
+     "set_b_share": 0.0448,
+     "odds_ratio": 0.2767472853990518,
+     "odds_ratio_95": [
+      0.1533614557303421,
+      0.5670956373728081
+     ]
+    },
+    "pass_through_7d (near_one)": {
+     "annex_a": "T4",
+     "cut_off": null,
+     "later_frozen_share": 0.21495327102803738,
+     "set_b_share": 0.3552,
+     "odds_ratio": 0.4969614008170964,
+     "odds_ratio_95": [
+      0.3898028176646669,
+      0.6485747290611569
+     ]
+    },
+    "counterparties_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 8.0,
+     "later_frozen_share": 0.5750122970978849,
+     "set_b_share": 0.2416,
+     "odds_ratio": 4.237003399588079,
+     "odds_ratio_95": [
+      3.4308034621331753,
+      5.17253317870356
+     ]
+    },
+    "new_share_30d (high)": {
+     "annex_a": "T2, T3",
+     "cut_off": 1.0,
+     "later_frozen_share": 0.0,
+     "set_b_share": 0.0,
+     "odds_ratio": null,
+     "odds_ratio_95": null
+    },
+    "activation_ratio (high)": {
+     "annex_a": "T16",
+     "cut_off": 10.714285714285715,
+     "later_frozen_share": 0.13280865715691098,
+     "set_b_share": 0.1024,
+     "odds_ratio": 1.3353092313339179,
+     "odds_ratio_95": [
+      0.9564740928444985,
+      1.9693279096559284
+     ]
+    }
+   },
+   "service_flags": {
+    "list_f": {
+     "bridge": 5,
+     "swap": 10
+    },
+    "flags": {
+     "A2": {
+      "annex_a": "A2",
+      "rule": "Two or more transfers with a bridge in the 7 days before t, after 30 days without any transfer, in a wallet active before",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A3": {
+      "annex_a": "A3",
+      "rule": "Transfers both to and from a labelled exchange in the 30 days before t",
+      "not_testable": "list F names no exchange"
+     },
+     "A8": {
+      "annex_a": "A8",
+      "rule": "A transfer with a bridge in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A9": {
+      "annex_a": "A9",
+      "rule": "Two or more transfers with a bridge in the 7 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     },
+     "A10": {
+      "annex_a": "A10",
+      "rule": "Transfers with both a bridge and a swap contract in the 30 days before t",
+      "later_frozen_share": 0.0,
+      "set_b_share": 0.0,
+      "odds_ratio": null,
+      "odds_ratio_95": null
+     }
+    }
+   }
+  }
  }
 }

@@ -6,9 +6,10 @@ Every number is read from a report an earlier step wrote (reports/*.json, trial/
 each table names its file and keys; nothing here is computed beyond rounding, shares and sorting.
 A table whose report does not exist yet says so and what it waits for, so the pack can be rebuilt
 at any time and fills in as the steps run. Results of the Test months come only from
-p5_test.json, p5_waterfall.json and the "test" parts of the P6 to P8 reports, which exist only
-after the analysis lock (6.6); what the Tune months fixed before the lock is shown apart, as what
-it is. The held-out days come only from p5_heldout.json, which the held-out check writes once.
+p5_test.json, p5_screen_test.json, p5_waterfall.json and the "test" parts of the P6 to P8
+reports, which exist only after the analysis lock (6.6); what the Tune months fixed before the
+lock is shown apart, as what it is. The held-out days come only from p5_heldout.json, which the
+held-out check writes once.
 
 The live lists (Table 14) are the roots published in trial/YYYY-MM-DD/, one row a day from the day
 the lock was agreed (docs/analysis-lock.md, section 14) to 14 December. A day with no root once it
@@ -82,6 +83,7 @@ READ = (
     "reports/p2_benchmark.json",
     "reports/p5_tune.json",
     "reports/p5_test.json",
+    "reports/p5_screen_test.json",
     "reports/p5_waterfall.json",
     "reports/p6_freeze_types.json",
     "reports/p7_cost_to_frame.json",
@@ -578,11 +580,27 @@ def honest_count(s: Sources) -> Table:
     return t
 
 
+def screen_kept(s: Sources, report: Any) -> tuple[str, dict] | None:
+    """The screen number the Tune step chose, and a report's counts of the warnings that screen
+    would keep (lock, section 6; 6.9); None without them."""
+    choice = ((s.read("reports/p5_tune.json") or {}).get("screen") or {}).get("choice")
+    kept_by = ((report or {}).get("screen") or {}).get(choice) if choice else None
+    return (choice, kept_by) if isinstance(kept_by, dict) else None
+
+
+def screen_row(choice: str, kept_by: dict) -> list[str]:
+    return [
+        f"Warnings the live screen ({choice}) would keep",
+        f"{count(kept_by.get('warnings_kept'))} of {count(kept_by.get('warnings'))}; "
+        f"right: {count(kept_by.get('right_kept'))} of {count(kept_by.get('right'))}",
+    ]
+
+
 def replay_counts(s: Sources) -> Table:
     t = Table(
         "The calendar replay of the Test months",
         "RQ2 (P5)",
-        "reports/p5_test.json, test_replay",
+        "reports/p5_test.json, test_replay; reports/p5_screen_test.json, screen",
         ["What", "Count"],
     )
     r = s.read("reports/p5_test.json")
@@ -604,6 +622,26 @@ def replay_counts(s: Sources) -> Table:
         f"{count(rep.get('caught_early'))} of {count(rep.get('votes'))} public votes in the Test "
         "months were caught early: warned at least 7 days before."
     )
+    shown = s.read("reports/p5_screen_test.json")
+    found = screen_kept(s, shown)
+    if found is not None:
+        choice, kept_by = found
+        cap = count(shown.get("screen_cap_per_day"))
+        t.rows.append(screen_row(choice, kept_by))
+        t.notes.append(
+            f"The live screen keeps, each day, the {cap} wallets that moved the most USDT in the "
+            "last 7 days, network-wide (lock, section 6); only those are read and scored. Its row "
+            "counts the replay's warnings, and the right ones, that it would have kept. A wallet "
+            "is warned again only after 30 days, so each right warning is a different "
+            "later-frozen wallet. A warning counts as right when the wallet's public vote came "
+            "within the 30 days after it, even after the last Test day, as in the lock's Tune "
+            "figure; so the right ones can outnumber the votes caught above."
+        )
+        t.headline.append(
+            f"Of the {count(kept_by.get('right'))} later-frozen wallets the replay warned in the "
+            f"30 days before their vote, the live screen ({choice}, {cap} wallets a day) would "
+            f"have kept {count(kept_by.get('right_kept'))}."
+        )
     return t
 
 
@@ -1344,16 +1382,9 @@ def heldout(s: Sources) -> Table:
         ["Of them scored on that run", count(before.get("scored"))],
         ["Of them at or above the line on that run", count(before.get("at_or_above_line"))],
     ]
-    choice = ((s.read("reports/p5_tune.json") or {}).get("screen") or {}).get("choice")
-    kept_by = (r.get("screen") or {}).get(choice) if choice else None
-    if isinstance(kept_by, dict):
-        t.rows.append(
-            [
-                f"Warnings the live screen ({choice}) would keep",
-                f"{count(kept_by.get('warnings_kept'))} of {count(kept_by.get('warnings'))}; "
-                f"right: {count(kept_by.get('right_kept'))} of {count(kept_by.get('right'))}",
-            ]
-        )
+    found = screen_kept(s, r)
+    if found is not None:
+        t.rows.append(screen_row(*found))
     t.notes.append(
         "Right: a public vote within 30 days after the warning; early: right, with the vote at "
         "least 7 days after. Per 1,000 judged warnings by weight, with 95% intervals from "
