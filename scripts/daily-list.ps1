@@ -16,9 +16,11 @@ a list's window only when all of these hold:
 So a list stopped by sleep, a shutdown or a closed window starts again within half an hour, and
 `frostline.trial.daily run` repeats only the steps not done yet that day.
 
-The window is opened through Windows' process service, so it does not depend on the task or on a
-Claude Code session. While the list runs, the window keeps the laptop and its screen awake; that ends
-when the list job ends. Closing the lid or choosing Sleep still stops the list.
+The window is a classic console window of its own (conhost.exe), not a Windows Terminal tab, and it
+is opened through Windows' process service, so it does not depend on the task, on a Claude Code
+session or on any Terminal window. While the list runs, the window keeps the laptop and its screen
+awake; that ends when the list job ends. Closing the lid, choosing Sleep or closing the window still
+stops the list, and the task cannot wake the laptop.
 
 Notes go to data/live/daily-list-launcher.log and each list's printout to
 data/live/daily-list-YYYY-MM-DD.log (never committed).
@@ -116,7 +118,9 @@ if ($failed.Count -gt 0) {
     Write-Note ('launcher: nothing started: ' + ($failed -join '; '))
     return
 }
-$command = 'powershell.exe -NoProfile -NoExit -File "{0}" -Run' -f (Join-Path $PSScriptRoot 'daily-list.ps1')
+# conhost.exe gives the list a classic console window of its own: a Windows Terminal window can hold
+# other tabs, and closing it would stop the list with them (10 December).
+$command = 'conhost.exe powershell.exe -NoProfile -NoExit -File "{0}" -Run' -f (Join-Path $PSScriptRoot 'daily-list.ps1')
 $made = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $command; CurrentDirectory = $repo }
 if ($made.ReturnValue -eq 0) {
     Write-Note "launcher: $opened (process $($made.ProcessId))"
