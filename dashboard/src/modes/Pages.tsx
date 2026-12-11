@@ -8,9 +8,9 @@
 // a page, it scrolls under the header.
 
 import { useGSAP } from "@gsap/react";
-import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import gsap from "gsap";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { InSection, SceneBoundary, StandardSentence } from "../components/ui";
 import { useReducedMotion } from "../lib/motion";
 import { PAGES, pageAt } from "../scenes";
@@ -54,10 +54,19 @@ export function PagesLayout() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, n]);
 
+  // The new page is drawn in the background, a few milliseconds at a time, while the old one stays
+  // on screen and the backdrop keeps moving; the nav bar and the camera answer the key at once.
+  // Drawn in the key's own event, a page held the screen still for up to 130 ms (11 December).
+  // The same element until the shown page changes, so the key's own render skips the old page.
+  const shown = useDeferredValue(n);
+  const view = useMemo(() => {
+    const page = PAGES[shown - 1] ?? (PAGES[0] as PageDef);
+    return <Page key={page.n} page={page} />;
+  }, [shown]);
   return (
     <>
-      <Backdrop page={n} river={n === 1} />
-      <Outlet />
+      <Backdrop page={n} river={shown === 1} />
+      {view}
     </>
   );
 }
@@ -67,6 +76,10 @@ export function PagesLayout() {
 export function Page({ page }: { page: PageDef }) {
   const still = useReducedMotion();
   const layer = useRef<HTMLElement>(null);
+  // The browser's tab and history name the page on screen.
+  useEffect(() => {
+    document.title = `${page.name} · FrostLine`;
+  }, [page.name]);
   useGSAP(
     () => {
       const parts = layer.current?.querySelectorAll(

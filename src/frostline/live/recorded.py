@@ -23,7 +23,8 @@ def badge(path: Path, messages: list[dict]) -> str:
     when = datetime.fromtimestamp(first / 1000, UTC) if first else None
     if when is None:
         when = datetime.strptime(path.stem, "%Y-%m-%dT%H%M%SZ").replace(tzinfo=UTC)
-    return f"Recorded on {when:%d %B %Y, %H:%M} UTC"
+    # The day without a leading zero, as every other date on the dashboard ("8 December 2026").
+    return f"Recorded on {when.day} {when:%B %Y, %H:%M} UTC"
 
 
 def replay(

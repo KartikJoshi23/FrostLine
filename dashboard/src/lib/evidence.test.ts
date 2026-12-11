@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { EvidenceEdge, EvidenceNode } from "../data/sample";
-import { asOf, countText, dayText, edgeShown, inView, labelOf, shownWallet } from "./evidence";
+import {
+  asOf,
+  countText,
+  dayText,
+  edgeShown,
+  inView,
+  labelBox,
+  labelOf,
+  labelsThatFit,
+  shownWallet,
+} from "./evidence";
 
 const FROZEN = "TFrostLineTestWa11etAAAAAAAAAAAAAA";
 const OTHER = "TFrostLineTestWa11etBBBBBBBBBBBBBB";
@@ -69,5 +79,46 @@ describe("the as-of evidence graph of scene 9 (GS6)", () => {
     expect(shownWallet(FROZEN, [node("n0", "centre", null)])).toBeNull();
     expect(shownWallet("not an address", NODES)).toBeNull();
     expect(shownWallet(undefined, NODES)).toBeNull();
+  });
+});
+
+describe("the labels on the still drawing", () => {
+  const at = (id: string, x: number, y: number, text = "Exchange-labelled service") => ({
+    id,
+    x,
+    y,
+    text,
+  });
+
+  it("keeps a label given earlier and drops a later one that would write over it", () => {
+    const kept = labelsThatFit(
+      [at("centre", 300, 200, "Frozen wallet (sample)"), at("a", 320, 210), at("b", 300, 120)],
+      11,
+    );
+    expect(kept.map((l) => l.id)).toEqual(["centre", "b"]);
+  });
+
+  it("gives a label a box as wide as its text, with a little room around it", () => {
+    const box = labelBox({ id: "a", x: 100, y: 50, text: "abcd" }, 10);
+    expect(box.l).toBeCloseTo(84.4);
+    expect(box.r).toBeCloseTo(115.6);
+    expect([box.t, box.b]).toEqual([38, 54]);
+  });
+
+  it("keeps labels side by side when their boxes do not touch", () => {
+    // "Exchange-labelled service" is 25 characters: about 160 pixels wide at 11 pixels.
+    const kept = labelsThatFit([at("a", 100, 100), at("b", 270, 100), at("c", 100, 118)], 11);
+    expect(kept.map((l) => l.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("drops a label whose box only grazes one kept before it", () => {
+    const kept = labelsThatFit([at("a", 100, 100), at("b", 255, 100)], 11);
+    expect(kept.map((l) => l.id)).toEqual(["a"]);
+  });
+
+  it("drops a label that would cover a wallet carrying a label", () => {
+    const wallet = { l: 287, t: 213, r: 313, b: 239 }; // the frozen wallet, 13 pixels round
+    const kept = labelsThatFit([at("a", 320, 225), at("b", 300, 120)], 11, [wallet]);
+    expect(kept.map((l) => l.id)).toEqual(["b"]);
   });
 });

@@ -5,11 +5,12 @@
 // soft, dim discs, so the panels read as glass over moving light without the browser blurring a
 // moving canvas.
 //
-// One way of drawing since 10 December (Prem: no graphics switch). It holds the frame rate on a
-// laptop's own graphics chip (7.3.6) because the costly parts are drawn small: the aurora at a
-// quarter of the screen's size (it is soft, so it loses nothing), and its blur is a few reads of
-// that small picture. Bloom is drawn into each point instead of over the whole screen. With
-// reduced motion or no WebGL, a still gradient is drawn instead, and the panels blur it (CSS).
+// One way of drawing since 10 December (Prem: no graphics switch, the high look only). It holds
+// the frame rate on a laptop's own graphics chip (7.3.6) because the costly parts are drawn small:
+// the aurora at half the screen's size in CSS pixels (it is soft, so it loses nothing), and the
+// frost is a dozen reads of that picture a step down its mipmaps. Bloom is drawn into each point
+// and into the ring instead of over the whole screen. With reduced motion or no WebGL, a still
+// gradient is drawn instead, and the panels blur it (CSS).
 // The river's points and the ring fade wherever text sits (reading.ts), and the aurora dims
 // there, so the motion stays behind and beside the text and never crosses it (PK2).
 
@@ -19,6 +20,7 @@ import * as THREE from "three";
 import { usePageVisible, useReducedMotion, webglAvailable } from "../lib/motion";
 import { PALETTE } from "../lib/palette";
 import { useLive } from "../store/live";
+import "./console";
 import { MAX_PANES, readPanes } from "./panes";
 import { type Box, FEATHER, MAX_BOXES, mergeBoxes, readingBoxes } from "./reading";
 import { bed, River } from "./river";
@@ -26,8 +28,9 @@ import { bed, River } from "./river";
 /** Particles at most (plan 7.3.6: at most 20,000) and the device pixel ratio cap (at most 1.5). */
 const PARTICLES = 20_000;
 const DPR = 1.5;
-/** The aurora is drawn at this fraction of the screen's size in each direction. */
-const SKY_SCALE = 4;
+/** The aurora is drawn at this fraction of the screen's size (CSS pixels) in each direction: a
+ * half since 11 December, where a quarter blurred its rays and let its finest folds flicker. */
+const SKY_SCALE = 2;
 
 /** How often the page's text is measured again, in milliseconds: often enough to follow a page
  * change or new live data, rarely enough to cost nothing. */
@@ -199,7 +202,8 @@ void main() {
 }`;
 
 // The aurora, drawn small. Its curtains drift; a wash of light falls from the top; it dims behind
-// text. It is stored with a gamma of 2.2, so its dark blues keep their steps in 8 bits.
+// text. It is stored with a gamma of 2.2 and half a step of noise, so its dark blues show no steps
+// in 8 bits.
 const AURORA_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform vec2 uShift;
@@ -219,10 +223,11 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+// Five octaves: a sixth would fold finer than the small picture's pixels, so it would only flicker.
 float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 6; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+  for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
   return v;
 }
 void main() {
@@ -239,15 +244,15 @@ void main() {
   vec2 css = vec2(gl_FragCoord.x, uSkySize.y - gl_FragCoord.y) * uSkyScale;
   float veil = mix(0.4, 1.0, readingAt(css));
   float alpha = clamp((curtain * fade * 0.34 + wash) * veil, 0.0, 1.0);
-  vec3 c = mix(uBg, colour, alpha);
-  gl_FragColor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
+  vec3 c = pow(mix(uBg, colour, alpha), vec3(1.0 / 2.2));
+  c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 113.0) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 // The sky on screen: the small aurora drawn large, stars, the cursor's light and, under each pane,
 // the frost: the aurora blurred over about 20 CSS pixels and lifted a little, cool. Grain last.
 const SKY_FRAGMENT = /* glsl */ `
 uniform sampler2D uAurora;
-uniform vec2 uTexel; // one pixel of the small aurora, in its UV
 uniform float uTime;
 uniform vec2 uPointer; // the cursor in CSS pixels
 uniform vec3 uLight;
@@ -256,6 +261,12 @@ ${SCREEN_GLSL}
 
 vec3 sky(vec2 uv) {
   return pow(texture2D(uAurora, uv).rgb, vec3(2.2));
+}
+
+// The aurora one step down its mipmaps, a quarter of the screen's size: soft enough that a dozen
+// reads of it make the frost.
+vec3 frosted(vec2 uv) {
+  return pow(textureLod(uAurora, uv, 1.0).rgb, vec3(2.2));
 }
 
 void main() {
@@ -273,11 +284,12 @@ void main() {
   c += uLight * exp(-dot(d, d) / 96800.0) * 0.016;
   float glass = underGlass(p);
   if (glass > 0.0) {
-    vec3 blur = sky(vUv) * 0.2;
+    vec3 blur = frosted(vUv) * 0.2;
+    vec2 px = 1.0 / uView; // one CSS pixel, in UV
     for (int i = 0; i < 6; i++) {
       float a = float(i) * 1.0472;
-      vec2 o = vec2(cos(a), sin(a)) * uTexel;
-      blur += sky(vUv + o * 2.5) * 0.0667 + sky(vUv + o * 5.0) * 0.0667;
+      vec2 o = vec2(cos(a), sin(a)) * px;
+      blur += frosted(vUv + o * 10.0) * 0.0667 + frosted(vUv + o * 20.0) * 0.0667;
     }
     vec3 frost = blur * 0.85 + vec3(0.0030, 0.0042, 0.0080);
     c = mix(c, frost, glass);
@@ -296,11 +308,12 @@ function Sky({
 }) {
   const target = useMemo(
     () =>
+      // Mipmapped, for the frost; three makes the mipmaps after each render into it.
       new THREE.WebGLRenderTarget(1, 1, {
         depthBuffer: false,
-        minFilter: THREE.LinearFilter,
+        minFilter: THREE.LinearMipmapLinearFilter,
         magFilter: THREE.LinearFilter,
-        generateMipmaps: false,
+        generateMipmaps: true,
       }),
     [],
   );
@@ -327,7 +340,6 @@ function Sky({
   const screen = useShader(
     () => ({
       uAurora: { value: target.texture },
-      uTexel: { value: new THREE.Vector2(1, 1) },
       uTime: { value: 0 },
       uPointer: { value: new THREE.Vector2(-1e4, -1e4) },
       uLight: { value: new THREE.Color(PALETTE.ice) },
@@ -365,7 +377,6 @@ function Sky({
     state.gl.setRenderTarget(target);
     state.gl.render(small.scene, small.camera);
     state.gl.setRenderTarget(null);
-    screen.uniforms.uTexel.value.set(1 / w, 1 / h);
     screen.uniforms.uTime.value = t;
     screen.uniforms.uPointer.value.set(pointer.current.x, pointer.current.y);
   });
@@ -399,7 +410,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   vec2 ndc = gl_Position.xy / gl_Position.w;
   float glass = underGlass(vec2(0.5 + 0.5 * ndc.x, 0.5 - 0.5 * ndc.y) * uView);
-  gl_PointSize = aSize * uScale / -mv.z * (1.0 + 1.4 * glass);
+  gl_PointSize = aSize * uScale / -mv.z * (1.0 + 2.2 * glass);
   vIce = aIce;
   vAlpha = aAlpha * (1.0 - 0.75 * glass);
   vSoft = glass;
@@ -413,10 +424,13 @@ varying float vAlpha;
 varying float vSoft;
 ${SCREEN_GLSL}
 void main() {
+  // Light falls to nothing before the point's square ends, so no disc shows the square's edges
+  // (the soft disc kept a tenth of its light there until 11 December).
   float d = length(gl_PointCoord - 0.5);
+  float edge = 1.0 - smoothstep(0.38, 0.5, d);
   float sharp = smoothstep(0.26, 0.0, d) + 0.45 * exp(-d * d * 14.0);
-  float soft = exp(-d * d * 9.0);
-  float a = mix(sharp, soft, vSoft) * vAlpha;
+  float soft = exp(-d * d * 16.0);
+  float a = mix(sharp, soft, vSoft) * edge * vAlpha;
   if (a < 0.01) discard;
   a *= readingAt(screenPoint());
   if (a < 0.01) discard;
@@ -499,22 +513,47 @@ function RiverPoints({ shared }: { shared: Shared }) {
   return <points geometry={buffers.geometry} material={material} frustumCulled={false} />;
 }
 
+// The ring is drawn, not built of triangles: a square around it, and in each pixel its distance
+// from the ring's line, so the line stays 2 CSS pixels wide and smooth at any size, with a glow
+// around it. A ring of triangles 3% of its radius wide broke into dashes while it was small and
+// had stepped edges without antialiasing (11 December). Under glass the line turns to a wide, dim
+// glow, as light seen through frost.
 const RING_VERTEX = /* glsl */ `
+uniform float uExtent; // half the square's side, in the ring's own units
+varying vec2 vLocal;
 void main() {
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vLocal = position.xy * uExtent;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(vLocal, 0.0, 1.0);
 }`;
 
 const RING_FRAGMENT = /* glsl */ `
 uniform vec3 uColour;
 uniform float uOpacity;
+uniform float uRadius;
+varying vec2 vLocal;
 ${SCREEN_GLSL}
 void main() {
+  float r = length(vLocal);
+  // The ring's units per screen pixel, the same in every direction: taken from the square's own
+  // coordinates, which change smoothly. fwidth(r) read 41% more on the diagonals than on the axes
+  // and broke at the centre, which drew a dark cross in the glow of a young ring (11 December).
+  vec2 dx = dFdx(vLocal);
+  vec2 dy = dFdy(vLocal);
+  float unit = sqrt(abs(dx.x * dy.y - dx.y * dy.x));
+  float d = abs(r - uRadius) / max(unit, 1e-6) / uPixelRatio; // CSS pixels from the line
   vec2 p = screenPoint();
-  float a = uOpacity * readingAt(p) * (1.0 - 0.8 * underGlass(p));
-  if (a < 0.005) discard;
-  gl_FragColor = vec4(uColour, a);
+  float line = 1.0 - smoothstep(0.5, 1.5, d);
+  float glow = exp(-d * d / 80.0);
+  float frost = exp(-d * d / 600.0);
+  float a = mix(0.9 * line + 0.4 * glow, 0.3 * frost, underGlass(p)) * uOpacity * readingAt(p);
+  if (a < 0.003) discard;
+  gl_FragColor = vec4(uColour, min(a, 1.0));
   #include <colorspace_fragment>
 }`;
+
+const RING_CENTRE = new THREE.Vector3(0, -0.7, -0.5);
+/** How far the ring's glow reaches past its line, in CSS pixels: the square must hold it. */
+const RING_REACH = 80;
 
 /** A coral ring for each new block, at most one every 2.8 seconds (TRON makes one every 3). */
 function PulseRing({ shared }: { shared: Shared }) {
@@ -523,6 +562,8 @@ function PulseRing({ shared }: { shared: Shared }) {
     () => ({
       uColour: { value: new THREE.Color(PALETTE.coral) },
       uOpacity: { value: 0 },
+      uRadius: { value: 1 },
+      uExtent: { value: 1 },
       ...shared,
     }),
     {
@@ -531,11 +572,22 @@ function PulseRing({ shared }: { shared: Shared }) {
       transparent: true,
       depthWrite: false,
       depthTest: false,
+      blending: THREE.AdditiveBlending,
     },
   );
+  // The ring is drawn once in its first frame, wholly transparent. Its program is finished only at
+  // its first draw, and when that waited for a block to arrive the screen stood still for about
+  // 130 ms a few seconds after the page opened (11 December); now it happens while the page loads.
+  const unseen = useRef(true);
   const seen = useRef(useLive.getState().blockPulses);
   const started = useRef(-10);
   useFrame((state) => {
+    if (unseen.current) {
+      unseen.current = false;
+      uniforms.uOpacity.value = 0;
+      if (mesh.current) mesh.current.visible = true;
+      return;
+    }
     const t = state.clock.elapsedTime;
     const pulses = useLive.getState().blockPulses;
     if (pulses - seen.current > 3) seen.current = pulses - 1;
@@ -545,15 +597,25 @@ function PulseRing({ shared }: { shared: Shared }) {
     }
     const k = (t - started.current) / 1.8;
     const on = k >= 0 && k <= 1;
-    uniforms.uOpacity.value = on ? (1 - k) ** 2 * 0.75 : 0;
-    if (mesh.current) {
-      mesh.current.visible = on;
-      mesh.current.scale.setScalar(0.3 + k * 4.2);
-    }
+    const radius = 0.3 + k * 4.2;
+    // World units per CSS pixel at the ring's distance, for the square to hold the glow.
+    const fov = (state.camera as THREE.PerspectiveCamera).fov ?? 45;
+    const away = state.camera.position.distanceTo(RING_CENTRE);
+    const perPixel = (2 * away * Math.tan((fov * Math.PI) / 360)) / Math.max(1, state.size.height);
+    uniforms.uOpacity.value = on ? (1 - k) ** 2 * 0.85 : 0;
+    uniforms.uRadius.value = radius;
+    uniforms.uExtent.value = radius + RING_REACH * perPixel;
+    if (mesh.current) mesh.current.visible = on;
   });
   return (
-    <mesh ref={mesh} position={[0, -0.7, -0.5]} visible={false} material={material}>
-      <ringGeometry args={[0.97, 1, 128]} />
+    <mesh
+      ref={mesh}
+      position={RING_CENTRE}
+      visible={false}
+      material={material}
+      frustumCulled={false}
+    >
+      <planeGeometry args={[2, 2]} />
     </mesh>
   );
 }

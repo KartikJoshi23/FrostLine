@@ -2,7 +2,7 @@
 // for daily use. No WebGL backdrop and no animation over 1.2 seconds.
 
 import { ToggleGroup } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Glass, SceneBoundary } from "../components/ui";
 import { SCENES } from "../scenes";
 import type { Group } from "../scenes/types";
@@ -32,6 +32,9 @@ const SPAN: Record<number, string> = {
 export function Console() {
   const [groups, setGroups] = useState<Group[]>(GROUPS.map((g) => g.value));
   const shown = SCENES.filter((d) => groups.includes(d.group));
+  useEffect(() => {
+    document.title = "Console · FrostLine";
+  }, []);
   return (
     <main className="console">
       <div className="backdrop backdrop-still" aria-hidden="true" />

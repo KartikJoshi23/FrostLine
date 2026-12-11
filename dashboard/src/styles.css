@@ -235,6 +235,20 @@ body {
       0 0 40px -12px rgb(165 236 254 / 0.32);
   }
 
+  /* A panel that may lift rises 4 px under the cursor. The translate property adds to the transform
+     its entrance animates, and keeps none of the entrance's delay (which held a card's lift back by
+     up to 2 seconds until 11 December). */
+  .glass-lift {
+    transition:
+      box-shadow 0.35s var(--ease),
+      --spot 0.35s var(--ease),
+      translate 0.3s var(--ease);
+  }
+
+  .glass-lift:hover {
+    translate: 0 -4px;
+  }
+
   /* A panel inside a panel (console mode puts each view in one) keeps its edge, with only a trace
      of fill and no second blur or deep shadow: two layers of glass lifted the grey lines of a
      freeze card to 3.4 to 1 under its frost (PK2). */
@@ -726,6 +740,10 @@ body {
     background: var(--color-night-900);
     border: 0;
     cursor: pointer;
+    /* A thousandth short of opaque, which no one can see: over a wholly opaque layer the browser
+       leaves the page beneath unpainted, then paints all of it at once as the fade begins, and
+       the screen stood still for 120 to 200 ms there (11 December). */
+    opacity: 0.999;
   }
 
   .open-ring {
@@ -982,6 +1000,17 @@ body {
     animation: line-pulse 3s ease-in-out infinite;
   }
 
+  /* In an SVG the line cannot have a layer of its own, so a filter on it was painted again in
+     every frame: there it pulses by its opacity and width alone (11 December). */
+  line.warning-line {
+    animation-name: line-pulse-svg;
+  }
+
+  /* The replay steps nine times a second; on a layer of its own it repaints only itself. */
+  .replay-layer {
+    will-change: transform;
+  }
+
   /* Planted payments as sparks; with the Clean version they slide off a glass shield (scene 7). */
   .spark {
     animation-duration: 3.2s;
@@ -1144,6 +1173,17 @@ body {
     filter: drop-shadow(0 0 10px var(--color-warning));
   }
 }
+@keyframes line-pulse-svg {
+  0%,
+  100% {
+    opacity: 0.75;
+    stroke-width: 2px;
+  }
+  12% {
+    opacity: 1;
+    stroke-width: 3px;
+  }
+}
 @keyframes spark-hit {
   0% {
     transform: translate(0, 0);
@@ -1187,6 +1227,11 @@ body {
 
   .frost::after {
     --frost: 0.6;
+  }
+
+  /* Nothing moves: a panel under the cursor glows but does not lift. */
+  .glass-lift:hover {
+    translate: none;
   }
 
   /* No fade: the loading line is simply there until the page draws. */

@@ -30,10 +30,13 @@ export function followCursor(e: PointerEvent<HTMLElement>): void {
 }
 
 /**
- * A frosted-glass panel (7.3.3). It crystallises in (blur to sharp, 500 ms); on hover a soft light
- * follows the cursor across the glass and along its edge, the edge glows, and a panel that may
- * lift rises 4 px. The frost itself is drawn by the WebGL backdrop under the panel's box
- * (Backdrop.tsx), which reads data-glass-delay to let the frost in with the panel.
+ * A frosted-glass panel (7.3.3). It rises into place as its frost comes in (500 ms); on hover a
+ * soft light follows the cursor across the glass and along its edge, the edge glows, and a panel
+ * that may lift rises 4 px. The frost itself is drawn by the WebGL backdrop under the panel's box
+ * (Backdrop.tsx), which reads data-glass-delay to let the frost in with the panel. The panel
+ * comes in by opacity and movement only, which the compositor draws without painting: a blur
+ * that sharpened as it came in cost the graphics chip up to 80 ms a frame for a second each time a
+ * page opened (11 December).
  */
 export function Glass({
   children,
@@ -49,13 +52,12 @@ export function Glass({
   const still = useReducedMotion();
   return (
     <motion.div
-      className={`glass ${className}`}
+      className={`glass ${lift ? "glass-lift" : ""} ${className}`}
       data-glass-delay={delay}
       onPointerMove={followCursor}
-      initial={still ? false : { opacity: 0, filter: "blur(14px)", scale: 0.985 }}
-      animate={{ opacity: 1, filter: "blur(0px)", scale: 1, transitionEnd: { filter: "none" } }}
+      initial={still ? false : { opacity: 0, y: 12, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
-      whileHover={still || !lift ? undefined : { y: -4 }}
     >
       {children}
     </motion.div>

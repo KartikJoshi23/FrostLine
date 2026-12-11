@@ -72,6 +72,47 @@ export function labelOf(n: EvidenceNode): string {
   return ADDRESS_IN.test(n.label) ? ROLE_WORD[n.role] : n.label;
 }
 
+/** A label on the still drawing of the graph: its centre and baseline in pixels. */
+export interface PlacedLabel {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+}
+
+/** A box on screen in pixels: left, top, right, bottom. */
+export interface ScreenBox {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
+/** The box a label takes, with a little room around it. A character is taken as 0.58 of the
+ * font's size wide, a little more than Inter's average. */
+export function labelBox(label: PlacedLabel, size: number): ScreenBox {
+  const half = (label.text.length * size * 0.58) / 2 + 4;
+  return { l: label.x - half, r: label.x + half, t: label.y - size - 2, b: label.y + 4 };
+}
+
+/** The labels that fit, taken in the order given: each is kept unless its box would touch a box
+ * to keep clear or the box of a label kept before it. The still drawing has no layout of its
+ * own, and two services beside the frozen wallet wrote over each other and over the frozen
+ * wallet there (11 December). */
+export function labelsThatFit(
+  labels: PlacedLabel[],
+  size: number,
+  clear: ScreenBox[] = [],
+): PlacedLabel[] {
+  const kept = [...clear];
+  return labels.filter((label) => {
+    const box = labelBox(label, size);
+    if (kept.some((k) => box.l < k.r && box.r > k.l && box.t < k.b && box.b > k.t)) return false;
+    kept.push(box);
+    return true;
+  });
+}
+
 /** The centre's address, shown only when it is a TRON address and the centre is frozen. */
 export function shownWallet(wallet: string | undefined, nodes: EvidenceNode[]): string | null {
   const centre = nodes.find((n) => n.role === "centre");

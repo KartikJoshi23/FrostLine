@@ -272,6 +272,13 @@ def test_recorded_mode_is_always_labelled_and_keeps_the_spacing(tmp_path):
     assert all(m["recorded"] and m["badge"] == out[0]["badge"] for m in out[1:])
 
 
+def test_the_badge_writes_the_date_as_the_dashboard_does(tmp_path):
+    path = tmp_path / "2026-12-08T171359Z.jsonl"
+    assert recorded.badge(path, []) == "Recorded on 8 December 2026, 17:13 UTC"
+    first = msg.make("block", 1796749920000, number=1)  # 8 Dec 2026, 17:12 UTC
+    assert recorded.badge(path, [first]) == "Recorded on 8 December 2026, 17:12 UTC"
+
+
 def test_the_stream_sends_the_last_health_then_every_message():
     hub = Hub()
     hub.publish(msg.make("health", NOW, mode="live"))

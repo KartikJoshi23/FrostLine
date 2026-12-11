@@ -449,7 +449,8 @@ function Replay({ data, autoplay }: { data: ReplayData; autoplay: boolean }) {
   const othersAbove = others.filter(above).length;
   return (
     <div className="flex h-full flex-col gap-3">
-      <div ref={box} className="min-h-24 flex-1">
+      {/* Its own layer (styles.css), so its nine steps a second repaint only the replay. */}
+      <div ref={box} className="replay-layer min-h-24 flex-1">
         {w > 0 && h > 0 && (
           <svg
             width={w}
@@ -458,14 +459,13 @@ function Replay({ data, autoplay }: { data: ReplayData; autoplay: boolean }) {
             aria-label="Later-frozen wallets and anonymous comparison wallets against the warning line"
           >
             <title>The replay</title>
+            {/* A soft halo drawn as a gradient: an SVG blur filter on each shard was painted again
+                at every step, and held the timing page under 80 frames a second (11 December). */}
             <defs>
-              <filter id="shard-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" result="b" />
-                <feMerge>
-                  <feMergeNode in="b" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
+              <radialGradient id="shard-halo">
+                <stop offset="0%" style={{ stopColor: "var(--color-freeze)", stopOpacity: 0.5 }} />
+                <stop offset="100%" style={{ stopColor: "var(--color-freeze)", stopOpacity: 0 }} />
+              </radialGradient>
             </defs>
             {others.map((p) => (
               <circle
@@ -490,14 +490,10 @@ function Replay({ data, autoplay }: { data: ReplayData; autoplay: boolean }) {
               warning line
             </text>
             {later.map((p) => (
-              <path
-                key={p.id}
-                d={SHARD}
-                transform={`translate(${px(p)} ${y(score(p) ?? 0)})`}
-                fill="var(--color-freeze)"
-                fillOpacity={above(p) ? 1 : 0.55}
-                filter={above(p) ? "url(#shard-glow)" : undefined}
-              />
+              <g key={p.id} transform={`translate(${px(p)} ${y(score(p) ?? 0)})`}>
+                {above(p) && <circle r={11} fill="url(#shard-halo)" />}
+                <path d={SHARD} fill="var(--color-freeze)" fillOpacity={above(p) ? 1 : 0.55} />
+              </g>
             ))}
           </svg>
         )}
@@ -1209,17 +1205,19 @@ function Sparks({ shield }: { shield: boolean }) {
         strokeOpacity={shield ? 0.55 : 0}
         style={{ transition: "stroke-opacity 0.6s" }}
       />
+      {/* The drawing is scaled to its panel, about two thirds of its own size on a 1920 x 1080
+          screen: the words are written large enough to read at 13 CSS pixels there. */}
       <circle
         cx={480}
         cy={150}
-        r={52}
+        r={66}
         fill="rgb(255 255 255 / 0.06)"
         stroke="rgb(255 255 255 / 0.3)"
       />
-      <text x={480} y={146} textAnchor="middle" className="fill-snow text-[13px]">
+      <text x={480} y={145} textAnchor="middle" className="fill-snow text-[20px]">
         Simulated
       </text>
-      <text x={480} y={164} textAnchor="middle" className="fill-snow text-[13px]">
+      <text x={480} y={170} textAnchor="middle" className="fill-snow text-[20px]">
         wallet
       </text>
     </svg>

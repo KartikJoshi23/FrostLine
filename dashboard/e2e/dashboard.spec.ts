@@ -345,6 +345,7 @@ test("the console shows every panel and the system health", async ({ page }) => 
     "page",
   );
   await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
+  await expect(page).toHaveTitle("Console · FrostLine");
   await checkRules(page);
   await expect(page).toHaveScreenshot("console.png", { animations: "disabled", timeout: 20_000 });
   expect(errors).toEqual([]);
@@ -476,10 +477,13 @@ test("the nav bar opens any page in one click and marks the one on screen", asyn
   const link = (name: string) => nav(page).getByRole("link", { name, exact: true });
   await expect(nav(page).getByRole("link")).toHaveCount(7); // the six pages and the console
   await expect(link("Live")).toHaveAttribute("aria-current", "page");
+  await expect(page).toHaveTitle("Live · FrostLine");
   await link("Accuracy").click();
   await expect(title(page, 3)).toBeVisible();
   await at(page, "/accuracy");
   await expect(link("Accuracy")).toHaveAttribute("aria-current", "page");
+  // The browser's tab names the page on screen.
+  await expect(page).toHaveTitle("Accuracy · FrostLine");
   await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
   await link("Robustness").click();
   await expect(title(page, 4)).toBeVisible();

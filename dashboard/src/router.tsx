@@ -1,7 +1,8 @@
 // Pages in the address bar (plan 7.3.4: TanStack Router). Each page of the nav bar has its own
 // address ("/" for the live page, "/timing" and so on, from scenes/index.ts), under one layout that
-// keeps the WebGL backdrop from page to page; "/console" is console mode. An old link from story
-// mode (?scene=N, until 10 December) is sent on to the page that shows that view.
+// keeps the WebGL backdrop from page to page and draws the page the address names (Pages.tsx);
+// "/console" is console mode. An old link from story mode (?scene=N, until 10 December) is sent on
+// to the page that shows that view.
 
 import {
   createRootRoute,
@@ -15,9 +16,8 @@ import { Tooltip } from "radix-ui";
 import { useLiveStream } from "./lib/live";
 import { Console } from "./modes/Console";
 import { Header } from "./modes/Header";
-import { Page, PagesLayout } from "./modes/Pages";
+import { PagesLayout } from "./modes/Pages";
 import { PAGES, pageOfScene } from "./scenes";
-import type { PageDef } from "./scenes/types";
 
 function Shell() {
   useLiveStream();
@@ -42,8 +42,6 @@ const pagesRoute = createRoute({
   component: PagesLayout,
 });
 
-const [first, ...rest] = PAGES as [PageDef, ...PageDef[]];
-
 const homeRoute = createRoute({
   getParentRoute: () => pagesRoute,
   path: "/",
@@ -53,14 +51,13 @@ const homeRoute = createRoute({
     if (search.scene !== undefined)
       throw redirect({ to: pageOfScene(search.scene).path, replace: true });
   },
-  component: () => <Page page={first} />,
 });
 
-const pageRoutes = rest.map((page) =>
+// The other pages' addresses; the layout draws each page (Pages.tsx), so they need no component.
+const pageRoutes = PAGES.slice(1).map((page) =>
   createRoute({
     getParentRoute: () => pagesRoute,
     path: page.path,
-    component: () => <Page page={page} />,
   }),
 );
 

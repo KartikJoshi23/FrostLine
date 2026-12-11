@@ -20,7 +20,9 @@ import {
   dayText,
   edgeShown,
   frozenBy,
+  labelBox,
   labelOf,
+  labelsThatFit,
   shownWallet,
 } from "../lib/evidence";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
@@ -154,6 +156,28 @@ function SvgGraph({
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const xy = (n: EvidenceNode) => [w / 2 + n.x * (w / 2 - 90), h / 2 - n.y * (h / 2 - 36)] as const;
   const { day, view } = at;
+  // The frozen wallet's label is always drawn; a service's only where it has room, clear of that
+  // label and of every wallet that carries one. Labels lie over the payments, with a dark edge so
+  // a line behind one does not cut it.
+  const labelAbove = (n: EvidenceNode) => {
+    const [x, y] = xy(n);
+    return { id: n.id, x, y: y - sizeOf(n) - 6, text: labelOf(n) };
+  };
+  const round = (n: EvidenceNode) => {
+    const [x, y] = xy(n);
+    const r = sizeOf(n);
+    return { l: x - r, t: y - r, r: x + r, b: y + r };
+  };
+  const centre = nodes.filter((n) => view.has(n.id) && n.role === "centre");
+  const services = nodes.filter((n) => view.has(n.id) && n.role === "exchange");
+  const always = centre.map(labelAbove);
+  const labels = [
+    ...always,
+    ...labelsThatFit(services.map(labelAbove), 11, [
+      ...always.map((l) => labelBox(l, 11)),
+      ...[...centre, ...services].map(round),
+    ]),
+  ];
   return (
     <div ref={box} className="h-full min-h-80">
       {w > 0 && h > 0 && (
@@ -182,27 +206,31 @@ function SvgGraph({
             if (!view.has(n.id)) return null;
             const [cx, cy] = xy(n);
             return (
-              <g key={n.id}>
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={sizeOf(n) * 0.9}
-                  fill={colourOf(n, day)}
-                  style={{ transition: "fill 0.6s" }}
-                />
-                {(n.role === "centre" || n.role === "exchange") && (
-                  <text
-                    x={cx}
-                    y={cy - sizeOf(n) - 6}
-                    textAnchor="middle"
-                    className="fill-mist text-[11px]"
-                  >
-                    {labelOf(n)}
-                  </text>
-                )}
-              </g>
+              <circle
+                key={n.id}
+                cx={cx}
+                cy={cy}
+                r={sizeOf(n) * 0.9}
+                fill={colourOf(n, day)}
+                style={{ transition: "fill 0.6s" }}
+              />
             );
           })}
+          {labels.map((l) => (
+            <text
+              key={`label-${l.id}`}
+              x={l.x}
+              y={l.y}
+              textAnchor="middle"
+              className="fill-mist text-[11px]"
+              stroke="var(--color-night-900)"
+              strokeWidth={3}
+              strokeLinejoin="round"
+              style={{ paintOrder: "stroke" }}
+            >
+              {l.text}
+            </text>
+          ))}
         </svg>
       )}
     </div>
