@@ -18,6 +18,8 @@ Reports read:
 - `reports/p5_heldout.json`: SHA-256 `539573dc8231dec0`
 - `trial/summary.json`: not written yet
 - `docs/analysis-lock.md`: SHA-256 `e945710fecdce3ab`
+- `trial/2026-12-11/root.json`: SHA-256 `cc3cc0361612ec81`
+- `trial/2026-12-11/seal.json`: not written yet
 
 ## Table 1. The Zenodo benchmark, rebuilt
 
@@ -344,8 +346,14 @@ Plan 6.9 (P12). Source: trial/YYYY-MM-DD/root.json and seal.json, and trial/summ
 | 2026-12-07 | No list | – | – | – | – | – | – |
 | 2026-12-08 | No list | – | – | – | – | – | – |
 | 2026-12-09 | No list | – | – | – | – | – | – |
+| 2026-12-10 | No list | – | – | – | – | – | – |
+| 2026-12-11 | Published | `00c6e4c24f06e0e9…` | pending | 18 | – | – | – |
 
 A day without a published root is a day without a list, never filled in later (6.9). A day is shown once it is over and the hour in which its root would be pushed has passed.
+
+Root: its leading 16 hexadecimal characters; the full root is in trial/YYYY-MM-DD/root.json, and the Bitcoin block that sets the list's seal time in seal.json, pending until it is fetched.
+
+Not judged yet: `uv run python -m frostline.trial judge --approved` writes the hits to trial/summary.json.
 
 With the Test verdict "It is real, but no better than a checklist.", the lists are shown as a demonstration of the method, not a trial (6.9).
 

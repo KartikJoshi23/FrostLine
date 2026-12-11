@@ -94,8 +94,8 @@ Terms to use (plan 10.2):
 
 ## Slide 10. Sealed and live
 
-- No live list published yet. (Table 14)
-- No list on 5, 6, 7, 8 and 9 December: a day without a published root is a day without a list, never filled in later. (Table 14)
+- 1 list published, on 11 December. (Table 14)
+- No list on 5, 6, 7, 8, 9 and 10 December: a day without a published root is a day without a list, never filled in later. (Table 14)
 - With the Test verdict "It is real, but no better than a checklist.", the lists are shown as a demonstration of the method, not a trial (6.9). (Table 14)
 
 > A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.

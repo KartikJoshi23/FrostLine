@@ -23,6 +23,8 @@ archive/
 # limit for added files and travel by Google Drive (Kartik, 11 December)
 !reports/deck/FrostLine-Presentation-Source.pdf
 *.pptx
+# the deck's build folder: slide pictures and the PDF's page, made again by build_deck.py
+reports/deck/out/
 
 # Course submissions and course documents (kept local, never pushed)
 submission-*/

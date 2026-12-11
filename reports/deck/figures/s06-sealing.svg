@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 373" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#2f8fbf"/></marker></defs>
+<rect x="0.0" y="2.0" width="377.3" height="167.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="34.0" cy="36.0" r="16" fill="#0d2a4a"/><text x="34.0" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<g transform="translate(325.3 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h36L28 26v14l-8 4V26z"/></g>
+<text x="18.0" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Screen</text>
+<text x="18.0" y="120.0" font-size="19" fill="#3c5470">3,000 wallets that moved the most USDT</text>
+<text x="18.0" y="145.0" font-size="19" fill="#3c5470">in 7 days</text>
+<line x1="381.3" y1="85.5" x2="407.3" y2="85.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="411.3" y="2.0" width="377.3" height="167.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="445.3" cy="36.0" r="16" fill="#0d2a4a"/><text x="445.3" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<g transform="translate(736.7 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/></g>
+<text x="429.3" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Score</text>
+<text x="429.3" y="120.0" font-size="19" fill="#3c5470">The locked model</text>
+<line x1="792.7" y1="85.5" x2="818.7" y2="85.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="822.7" y="2.0" width="377.3" height="167.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="856.7" cy="36.0" r="16" fill="#0d2a4a"/><text x="856.7" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<g transform="translate(1148.0 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="16" r="3"/><circle cx="30" cy="12" r="3"/><circle cx="22" cy="28" r="3"/><circle cx="36" cy="30" r="3"/><circle cx="12" cy="36" r="3"/></g>
+<text x="840.7" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Salt</text>
+<text x="840.7" y="120.0" font-size="19" fill="#3c5470">A random salt for each listed wallet</text>
+<path d="M1011.3 173.0 V199.0 H188.7 V225.0" fill="none" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="0.0" y="229.0" width="377.3" height="142.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="34.0" cy="263.0" r="16" fill="#0d2a4a"/><text x="34.0" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<g transform="translate(325.3 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="8" r="4"/><circle cx="12" cy="24" r="4"/><circle cx="36" cy="24" r="4"/><circle cx="6" cy="40" r="3"/><circle cx="18" cy="40" r="3"/><circle cx="30" cy="40" r="3"/><circle cx="42" cy="40" r="3"/><path d="M21 11l-6 10M27 11l6 10M10 28l-3 9M14 28l3 9M34 28l-3 9M38 28l3 9"/></g>
+<text x="18.0" y="314.0" font-size="23" font-weight="700" fill="#0d2a4a">Merkle root</text>
+<text x="18.0" y="347.0" font-size="19" fill="#3c5470">All entries hashed into one root</text>
+<line x1="381.3" y1="300.0" x2="407.3" y2="300.0" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="411.3" y="229.0" width="377.3" height="142.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="445.3" cy="263.0" r="16" fill="#0d2a4a"/><text x="445.3" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<g transform="translate(736.7 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="16" width="14" height="14" rx="3"/><rect x="31" y="16" width="14" height="14" rx="3"/><rect x="17" y="16" width="14" height="14" rx="3"/></g>
+<text x="429.3" y="314.0" font-size="23" font-weight="700" fill="#0d2a4a">Stamp</text>
+<text x="429.3" y="347.0" font-size="19" fill="#3c5470">Root published and stamped on Bitcoin</text>
+<line x1="792.7" y1="300.0" x2="818.7" y2="300.0" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="822.7" y="229.0" width="377.3" height="142.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="856.7" cy="263.0" r="16" fill="#0d2a4a"/><text x="856.7" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<g transform="translate(1148.0 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24s8-13 21-13 21 13 21 13-8 13-21 13S3 24 3 24z"/><circle cx="24" cy="24" r="6"/></g>
+<text x="840.7" y="314.0" font-size="23" font-weight="700" fill="#0d2a4a">Reveal</text>
+<text x="840.7" y="347.0" font-size="19" fill="#3c5470">An entry only if Tether freezes the wallet</text>
+</svg>

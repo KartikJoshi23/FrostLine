@@ -19,7 +19,8 @@ from pathlib import Path
 from frostline.config import DATA, ROOT
 
 TARGETS = (ROOT / "reports", ROOT / "trial", DATA / "notes")
-SUFFIXES = {".json", ".md", ".txt", ".csv"}
+# .html and .svg: the slide pages and figures of the final deck (reports/deck, GS16)
+SUFFIXES = {".json", ".md", ".txt", ".csv", ".html", ".svg"}
 
 # Plan 10.2, "Do not say"; the same list as dashboard/src/lib/checks.ts.
 BANNED: list[tuple[re.Pattern[str], str]] = [

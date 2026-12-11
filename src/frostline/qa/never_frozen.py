@@ -66,8 +66,8 @@ def check(app: FastAPI, frozen: Iterable[str]) -> list[str]:
 
 
 def check_files(targets: Iterable[Path], frozen: Iterable[str]) -> list[str]:
-    """Each file (.json, .md, .txt or .csv, as the wording check reads) that holds the full address
-    of a wallet that was not frozen."""
+    """Each file (.json, .md, .txt, .csv, .html or .svg, as the wording check reads) that holds the
+    full address of a wallet that was not frozen."""
     frozen = set(frozen)
     return [
         f"{path}: an address of a wallet that was not frozen"

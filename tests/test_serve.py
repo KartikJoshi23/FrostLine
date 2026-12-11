@@ -603,9 +603,13 @@ def test_the_wording_check_reads_outputs(tmp_path):
     (tmp_path / "bad.json").write_text(
         json.dumps({"note": "This wallet is suspicious and safe."}), "utf-8"
     )
+    # the deck's slide pages and figures are read too
+    (tmp_path / "slide.html").write_text("<h1>The verdict</h1>", "utf-8")
+    (tmp_path / "figure.svg").write_text("<svg><text>the best wallets</text></svg>", "utf-8")
     found = wording.scan([tmp_path])
-    assert list(found) == [str(tmp_path / "bad.json")]
+    assert list(found) == [str(tmp_path / "bad.json"), str(tmp_path / "figure.svg")]
     assert found[str(tmp_path / "bad.json")] == ["suspicious", "safe"]
+    assert found[str(tmp_path / "figure.svg")] == ["first, only, best"]
     assert wording.main([str(tmp_path / "ok.json")]) == 0
 
 

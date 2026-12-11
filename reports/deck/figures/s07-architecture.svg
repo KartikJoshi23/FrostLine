@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 498" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#2f8fbf"/></marker></defs>
+<rect x="0.0" y="2.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="34.0" cy="36.0" r="16" fill="#0d2a4a"/><text x="34.0" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<g transform="translate(325.3 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="11" rx="15" ry="5"/><path d="M9 11v26c0 3 7 5 15 5s15-2 15-5V11"/><path d="M9 24c0 3 7 5 15 5s15-2 15-5"/></g>
+<text x="18.0" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Public sources</text>
+<text x="18.0" y="120.0" font-size="19" fill="#3c5470">TronGrid</text>
+<text x="18.0" y="145.0" font-size="19" fill="#3c5470">BigQuery</text>
+<text x="18.0" y="170.0" font-size="19" fill="#3c5470">Sanctions lists, court labels</text>
+<text x="18.0" y="195.0" font-size="19" fill="#3c5470">The benchmark</text>
+<line x1="381.3" y1="110.5" x2="407.3" y2="110.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="411.3" y="2.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="445.3" cy="36.0" r="16" fill="#0d2a4a"/><text x="445.3" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<g transform="translate(736.7 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 9-10"/></g>
+<text x="429.3" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Ingest and store</text>
+<text x="429.3" y="120.0" font-size="19" fill="#3c5470">Daily quota guard</text>
+<text x="429.3" y="145.0" font-size="19" fill="#3c5470">Byte cap on every query</text>
+<text x="429.3" y="170.0" font-size="19" fill="#3c5470">Append-only raw files</text>
+<text x="429.3" y="195.0" font-size="19" fill="#3c5470">SHA-256 fingerprints</text>
+<line x1="792.7" y1="110.5" x2="818.7" y2="110.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="822.7" y="2.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="856.7" cy="36.0" r="16" fill="#0d2a4a"/><text x="856.7" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<g transform="translate(1148.0 18.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="18" width="11" height="11" rx="2"/><rect x="19" y="18" width="11" height="11" rx="2"/><rect x="34" y="18" width="11" height="11" rx="2"/><path d="M15 23h4M30 23h4"/></g>
+<text x="840.7" y="87.0" font-size="23" font-weight="700" fill="#0d2a4a">Pipeline</text>
+<text x="840.7" y="120.0" font-size="19" fill="#3c5470">Dagster: 20 steps</text>
+<text x="840.7" y="145.0" font-size="19" fill="#3c5470">24 blocking checks</text>
+<text x="840.7" y="170.0" font-size="19" fill="#3c5470">Polars</text>
+<text x="840.7" y="195.0" font-size="19" fill="#3c5470">87 features</text>
+<path d="M1011.3 223.0 V249.0 H188.7 V275.0" fill="none" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="0.0" y="279.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="34.0" cy="313.0" r="16" fill="#0d2a4a"/><text x="34.0" y="319.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<g transform="translate(325.3 295.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="12" r="4"/><circle cx="10" cy="36" r="4"/><circle cx="38" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><path d="M14 13l7 9M14 35l7-9M28 24h6"/></g>
+<text x="18.0" y="364.0" font-size="23" font-weight="700" fill="#0d2a4a">Models</text>
+<text x="18.0" y="397.0" font-size="19" fill="#3c5470">LightGBM</text>
+<text x="18.0" y="422.0" font-size="19" fill="#3c5470">scikit-learn</text>
+<text x="18.0" y="447.0" font-size="19" fill="#3c5470">PyTorch</text>
+<text x="18.0" y="472.0" font-size="19" fill="#3c5470">MLflow</text>
+<line x1="381.3" y1="387.5" x2="407.3" y2="387.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="411.3" y="279.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="445.3" cy="313.0" r="16" fill="#0d2a4a"/><text x="445.3" y="319.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<g transform="translate(736.7 295.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="2.5"/></g>
+<text x="429.3" y="364.0" font-size="23" font-weight="700" fill="#0d2a4a">Lock and lists</text>
+<text x="429.3" y="397.0" font-size="19" fill="#3c5470">Analysis lock</text>
+<text x="429.3" y="422.0" font-size="19" fill="#3c5470">Daily list job</text>
+<text x="429.3" y="447.0" font-size="19" fill="#3c5470">Merkle seal</text>
+<text x="429.3" y="472.0" font-size="19" fill="#3c5470">OpenTimestamps</text>
+<line x1="792.7" y1="387.5" x2="818.7" y2="387.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="822.7" y="279.0" width="377.3" height="217.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<circle cx="856.7" cy="313.0" r="16" fill="#0d2a4a"/><text x="856.7" y="319.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<g transform="translate(1148.0 295.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="40" height="27" rx="3"/><path d="M17 42h14M24 34v8"/><path d="M10 26l7-7 6 5 9-9"/></g>
+<text x="840.7" y="364.0" font-size="23" font-weight="700" fill="#0d2a4a">Serve and show</text>
+<text x="840.7" y="397.0" font-size="19" fill="#3c5470">Read-only FastAPI</text>
+<text x="840.7" y="422.0" font-size="19" fill="#3c5470">Live service</text>
+<text x="840.7" y="447.0" font-size="19" fill="#3c5470">Dashboard: six pages</text>
+<text x="840.7" y="472.0" font-size="19" fill="#3c5470">Three AI agents, a person approves</text>
+</svg>
