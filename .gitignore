@@ -19,6 +19,11 @@ trial_store/
 *.pdf
 archive/
 
+# The final deck: its PDF source for NotebookLM is shared; decks themselves are over the 1 MB
+# limit for added files and travel by Google Drive (Kartik, 11 December)
+!reports/deck/FrostLine-Presentation-Source.pdf
+*.pptx
+
 # Course submissions and course documents (kept local, never pushed)
 submission-*/
 # Submission 2's report is shared so another laptop can update it (Kartik, 9 December)
