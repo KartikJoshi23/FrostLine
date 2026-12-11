@@ -1,14 +1,16 @@
-// Shared parts: frosted glass, the scene frame, numbers that show their exact value and source on
-// hover (plan 7.3.3), the standard sentence (10.2) and the sample-data badge.
+// Shared parts: frosted glass, the frame of a view, numbers that show their exact value and source
+// on hover (plan 7.3.3), the standard sentence (10.2) and the sample-data badge.
 
-import { CircleAlert, CircleDashed, Info } from "lucide-react";
+import { CircleAlert, CircleDashed, Database, Info } from "lucide-react";
 import { animate, motion } from "motion/react";
 import { Tooltip } from "radix-ui";
 import {
   Component,
+  createContext,
   type PointerEvent,
   type ReactNode,
   type RefObject,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -19,13 +21,20 @@ import { SAMPLE_LABEL, SOME_SAMPLE_LABEL } from "../data/sample";
 import { useReducedMotion } from "../lib/motion";
 import type { SceneDef, Variant } from "../scenes/types";
 
-function followCursor(e: PointerEvent<HTMLElement>): void {
+/** Where the cursor is on a panel, for the light that follows it across the glass and its edge
+ * (7.3.3, Hover). */
+export function followCursor(e: PointerEvent<HTMLElement>): void {
   const r = e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
   e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
-/** A frosted-glass panel that crystallises in (blur to sharp, 500 ms) and lifts on hover. */
+/**
+ * A frosted-glass panel (7.3.3). It crystallises in (blur to sharp, 500 ms); on hover a soft light
+ * follows the cursor across the glass and along its edge, the edge glows, and a panel that may
+ * lift rises 4 px. The frost itself is drawn by the WebGL backdrop under the panel's box
+ * (Backdrop.tsx), which reads data-glass-delay to let the frost in with the panel.
+ */
 export function Glass({
   children,
   className = "",
@@ -41,16 +50,21 @@ export function Glass({
   return (
     <motion.div
       className={`glass ${className}`}
+      data-glass-delay={delay}
       onPointerMove={followCursor}
       initial={still ? false : { opacity: 0, filter: "blur(14px)", scale: 0.985 }}
       animate={{ opacity: 1, filter: "blur(0px)", scale: 1, transitionEnd: { filter: "none" } }}
       transition={{ duration: 0.5, delay, ease: [0.2, 0.7, 0.2, 1] }}
-      whileHover={still || !lift ? undefined : { y: -3 }}
+      whileHover={still || !lift ? undefined : { y: -4 }}
     >
       {children}
     </motion.div>
   );
 }
+
+/** True for a view that shares its page with another: it heads its half of the page with its own
+ * title, and the page carries the standard sentence once, at its foot. */
+export const InSection = createContext(false);
 
 export function StandardSentence({ small = false }: { small?: boolean }) {
   return (
@@ -159,7 +173,7 @@ export function useRolling(target: number, duration = 1.1): number {
   return shown;
 }
 
-/** The frame every scene sits in: its title, and the sentence and badge its data calls for. */
+/** The frame every view sits in: its title, and the sentence and badge its data calls for. */
 export function Scene({
   def,
   variant,
@@ -173,7 +187,36 @@ export function Scene({
   lead?: string;
   children: ReactNode;
 }) {
+  const shared = useContext(InSection);
   const heading = `scene-${def.id}-${variant}`;
+  if (variant === "story" && shared) {
+    // One of two views on a page: its icon, title, source and badge on one line, its lead under
+    // them, and the page's foot carries the standard sentence.
+    const Icon = def.icon;
+    return (
+      <section aria-labelledby={heading} className="@container view-section">
+        <header className="section-head">
+          <span className="section-icon" aria-hidden="true">
+            <Icon />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h2 id={heading} className="section-title">
+                {def.title}
+              </h2>
+              <span className="source-chip">
+                <Database aria-hidden="true" />
+                {def.source}
+              </span>
+              {sample && <SampleBadge small some={sample === "some"} />}
+            </div>
+            {lead && <p className="section-lead">{lead}</p>}
+          </div>
+        </header>
+        <div className="section-body">{children}</div>
+      </section>
+    );
+  }
   if (variant === "console") {
     return (
       <section aria-labelledby={heading} className="@container flex h-full flex-col gap-3">
@@ -188,22 +231,23 @@ export function Scene({
       </section>
     );
   }
+  // A page of one view: where its data come from, its title and one line on what it shows (PK8:
+  // the place in a story, "Scene 4 of 10", went with story mode on 10 December).
   return (
     <section aria-labelledby={heading} className="@container flex h-full flex-col">
-      <header className="max-w-5xl">
-        <p className="kicker">
-          Scene {def.id} of 10 · {def.source}
+      <header className="page-head">
+        <p className="source-chip">
+          <Database aria-hidden="true" />
+          {def.source}
         </p>
-        <h1 id={heading} className="mt-2 font-display text-5xl tracking-tight tall:xl:text-6xl">
+        <h1 id={heading} className="page-title mt-3">
           {def.title}
         </h1>
-        {lead && (
-          <p className="mt-3 max-w-3xl text-lg text-mist short:mt-2 short:text-base">{lead}</p>
-        )}
+        {lead && <p className="page-lead">{lead}</p>}
       </header>
-      <div className="mt-6 min-h-0 flex-1 short:mt-4">{children}</div>
+      <div className="mt-5 min-h-0 flex-1 short:mt-4">{children}</div>
       {(def.results || sample) && (
-        <footer className="mt-4 flex flex-wrap items-end justify-between gap-4 short:mt-3">
+        <footer className="page-foot mt-4 short:mt-3">
           {def.results ? <StandardSentence /> : <span />}
           {sample && <SampleBadge some={sample === "some"} />}
         </footer>
@@ -212,9 +256,9 @@ export function Scene({
   );
 }
 
-/** Holds one scene's failure inside its own frame: a scene that cannot draw (an answer in a shape
- * it does not expect, say) says so, and the other scenes, the scene buttons and the status bar
- * keep working, where an error would otherwise blank the whole page mid-presentation. */
+/** Holds one view's failure inside its own frame: a view that cannot draw (an answer in a shape it
+ * does not expect, say) says so, and the other views and the header with its nav bar keep
+ * working, where an error would otherwise blank the whole page mid-presentation. */
 export class SceneBoundary extends Component<
   { def: SceneDef; variant: Variant; children: ReactNode },
   { error: Error | null }
@@ -226,7 +270,7 @@ export class SceneBoundary extends Component<
   }
 
   componentDidCatch(error: Error) {
-    console.error(`Scene ${this.props.def.id} could not be drawn:`, error);
+    console.error(`"${this.props.def.title}" could not be drawn:`, error);
   }
 
   render() {
@@ -237,7 +281,7 @@ export class SceneBoundary extends Component<
         <p role="alert" className="flex max-w-3xl items-start gap-2 text-sm text-mist">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
           <span>
-            This scene could not be drawn ({error.message}). The other scenes are not affected.
+            This view could not be drawn ({error.message}). The other views are not affected.
           </span>
         </p>
       </Scene>

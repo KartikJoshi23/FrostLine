@@ -23,7 +23,7 @@ export const FEATHER = 36;
 
 /** Small parts read as a whole: controls, badges and rows of a list (a row's bar or dot is part
  * of what it says). Everything else counts line by line. */
-const WHOLE = ".chip, .badge-recorded, .sample-badge, .story-dot, li";
+const WHOLE = ".chip, .nav-tab, .source-chip, .feed-pill, .badge-recorded, .sample-badge, li";
 
 const area = (b: Box) => b.w * b.h;
 

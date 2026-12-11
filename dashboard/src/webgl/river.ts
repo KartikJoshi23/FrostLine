@@ -1,6 +1,6 @@
 // The particle river of scene 1 (plan 7.3.2), without WebGL so its rules can be tested: one
-// particle for each live USDT transfer, sized by its amount band, never more than the preset's
-// cap (at most 20,000, plan 7.3.6). When the river is full the oldest particles are reused.
+// particle for each live USDT transfer, sized by its amount band, never more than the cap (at
+// most 20,000, plan 7.3.6). When the river is full the oldest particles are reused.
 
 import { BANDS, type Bands } from "../lib/messages";
 

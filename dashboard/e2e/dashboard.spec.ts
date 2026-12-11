@@ -13,7 +13,52 @@ const RELEASED = "TFrostLineTestWa11etBBBBBBBBBBBBBB";
 const BADGE = "Recorded on 2 December 2026, 13:13 UTC";
 const STANDARD = "A freeze is an issuer decision.";
 const SAMPLE = "Sample data — not results";
-const SAMPLE_SCENES = [4, 5, 6, 7, 9];
+/** The pages with sample data until the Test has run: How early (on Timing), the honest count,
+ * Fair and clear and Can it be tricked? (on Robustness), and the evidence view (on Trial). */
+const SAMPLE_PAGES = [2, 3, 4, 5];
+
+interface PageSpec {
+  path: string;
+  name: string; // in the nav bar
+  title: string;
+  views: string[]; // on a page of two views, each one's heading
+}
+
+/** The pages in the nav bar's order (PK8, 10 December). */
+const PAGES: PageSpec[] = [
+  { path: "/", name: "Live", title: "Live on TRON", views: ["TRON, right now", "Freeze watch"] },
+  {
+    path: "/timing",
+    name: "Timing",
+    title: "Before the vote",
+    views: ["The vote window", "How early: the frost line"],
+  },
+  { path: "/accuracy", name: "Accuracy", title: "The honest count", views: [] },
+  {
+    path: "/robustness",
+    name: "Robustness",
+    title: "Does it hold up?",
+    views: ["Fair and clear", "Can it be tricked?"],
+  },
+  {
+    path: "/trial",
+    name: "Trial",
+    title: "The live trial",
+    views: ["Sealed and live", "Evidence view"],
+  },
+  { path: "/verdict", name: "Verdict", title: "The verdict", views: [] },
+];
+
+/** Page n (1 to 6) of the nav bar. */
+const pageOf = (n: number): PageSpec => PAGES[n - 1] ?? (PAGES[0] as PageSpec);
+
+const title = (page: Page, n: number) =>
+  page.getByRole("heading", { level: 1, name: pageOf(n).title, exact: true });
+
+const view = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 2, name, exact: true });
+
+const nav = (page: Page) => page.getByRole("navigation", { name: "Pages" });
 
 function stream(): string {
   const at = Date.UTC(2026, 11, 2, 13, 13);
@@ -239,18 +284,12 @@ function answer(url: string, results: Results | null): unknown {
     : { ready: true, source: "made up for the screen tests", data };
 }
 
-async function open(
-  page: Page,
-  path: string,
-  quality = "off",
-  results: Results | null = null,
-): Promise<string[]> {
+async function open(page: Page, path: string, results: Results | null = null): Promise<string[]> {
   const errors: string[] = [];
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.addInitScript((q) => window.localStorage.setItem("frostline.quality", q), quality);
   await page.route("**/live/stream", (route) =>
     route.fulfill({
       status: 200,
@@ -281,14 +320,17 @@ async function checkRules(page: Page) {
   return text;
 }
 
-for (let n = 1; n <= 10; n++) {
-  test(`scene ${n} keeps the rules and matches its screenshot`, async ({ page }) => {
-    const errors = await open(page, `/?scene=${n}`);
-    await expect(page.getByText(`Scene ${n} of 10`)).toBeVisible();
+for (const [i, { path, name, views }] of PAGES.entries()) {
+  const n = i + 1;
+  test(`page ${n}, ${name}, keeps the rules and matches its screenshot`, async ({ page }) => {
+    const errors = await open(page, path);
+    await expect(title(page, n)).toBeVisible();
+    for (const v of views) await expect(view(page, v)).toBeVisible();
     const text = await checkRules(page);
-    if (n > 1) expect(text).toContain(STANDARD);
-    expect(text.includes(SAMPLE)).toBe(SAMPLE_SCENES.includes(n));
-    await expect(page).toHaveScreenshot(`scene-${n}.png`, { animations: "disabled" });
+    expect(text).toContain(STANDARD);
+    expect(text.includes(SAMPLE)).toBe(SAMPLE_PAGES.includes(n));
+    const file = path === "/" ? "live" : path.slice(1);
+    await expect(page).toHaveScreenshot(`${file}.png`, { animations: "disabled" });
     expect(errors).toEqual([]);
   });
 }
@@ -297,42 +339,66 @@ test("the console shows every panel and the system health", async ({ page }) => 
   const errors = await open(page, "/console");
   await expect(page.getByRole("heading", { name: "System health" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Freeze watch" })).toBeVisible();
+  // The nav bar is on every page; here it marks the console.
+  await expect(nav(page).getByRole("link", { name: "Console" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
   await checkRules(page);
   await expect(page).toHaveScreenshot("console.png", { animations: "disabled", timeout: 20_000 });
   expect(errors).toEqual([]);
 });
 
 test.describe("with results ready", () => {
-  // What each scene shows once the API's answers have arrived.
-  const SHOWN: Record<number, string | RegExp> = {
-    4: /of 3 later-frozen wallets/, // 7 days before the vote, three are scored
-    5: "This result sets the line for 1,000 warnings a month only.",
-    6: "Type not known",
-    7: "above this version's warning line",
-    8: "Trial status: verdict pending",
-    9: /which\s+Tether froze/,
-    10: VERDICTS[2].sentence,
-  };
-  for (const [n, shown] of Object.entries(SHOWN)) {
-    test(`scene ${n} shows the results without the sample label`, async ({ page }) => {
-      const errors = await open(page, `/?scene=${n}`, "off", MADE_UP);
-      await expect(page.getByText(shown).first()).toBeVisible();
+  // What each page shows once the API's answers have arrived, view by view.
+  const SHOWN: [n: number, shown: (string | RegExp)[]][] = [
+    [2, [/of 3 later-frozen wallets/]], // 7 days before the vote, three are scored
+    [3, ["This result sets the line for 1,000 warnings a month only."]],
+    [4, ["Type not known", "above this version's warning line"]],
+    [5, ["Trial status: verdict pending", /which\s+Tether froze/]],
+    [6, [VERDICTS[2].sentence]],
+  ];
+  for (const [n, shown] of SHOWN) {
+    const { path, name } = pageOf(n);
+    test(`page ${n}, ${name}, shows the results without the sample label`, async ({ page }) => {
+      const errors = await open(page, path, MADE_UP);
+      for (const s of shown) await expect(page.getByText(s).first()).toBeVisible();
       const text = await checkRules(page);
       expect(text.includes(SAMPLE)).toBe(false);
       expect(errors).toEqual([]);
     });
   }
 
-  test("scene 8 writes its dates one way and shows a day without a list", async ({ page }) => {
-    const errors = await open(page, "/?scene=8", "off", MADE_UP);
+  test("the honest count draws a result as 1,000 dots on a tall screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const errors = await open(page, "/accuracy", MADE_UP);
+    // The made-up result has 37 right and no early count: 37 lit dots, none ringed, 963 quiet.
+    const dots = page.getByRole("img", { name: /^1,000 warnings as dots/ });
+    await expect(dots).toHaveAccessibleName(
+      "1,000 warnings as dots: 37 right, 0 of them early, and 963 wrong",
+    );
+    await expect(dots.locator(".thousand-lit")).toHaveCount(37);
+    await expect(dots.locator(".thousand-ring")).toHaveCount(0);
+    await expect(dots.locator(".thousand-dot")).toHaveCount(963);
+    await checkRules(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("the sealed lists write their dates one way and show a day without a list", async ({
+    page,
+  }) => {
+    const errors = await open(page, "/trial", MADE_UP);
     await expect(page.getByRole("row", { name: /^5 Dec 2026 00:00 UTC 08:00 UTC/ })).toBeVisible();
     await expect(page.getByRole("row", { name: "6 Dec 2026 No list" })).toBeVisible();
     await expect(page.getByText("On our sealed list since 5 Dec 2026")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test("scene 8 shows the held-out check beside the Test months at its line", async ({ page }) => {
-    const errors = await open(page, "/?scene=8", "off", MADE_UP);
+  test("the sealed lists show the held-out check beside the Test months at its line", async ({
+    page,
+  }) => {
+    const errors = await open(page, "/trial", MADE_UP);
     const span = "1 Nov to 4 Dec 2026 (34 days), scored once after the lock";
     await expect(page.getByText(span, { exact: true })).toBeVisible();
     const row = (name: string) => page.getByRole("row", { name, exact: true });
@@ -349,7 +415,7 @@ test.describe("with results ready", () => {
   test("the system health reads the lock, the model, the checks and the last run", async ({
     page,
   }) => {
-    const errors = await open(page, "/console", "off", MADE_UP);
+    const errors = await open(page, "/console", MADE_UP);
     await expect(page.getByText("made-up model")).toBeVisible();
     await expect(page.getByText("Leakage checks L1 to L14 (P4): passed")).toBeVisible();
     await expect(page.getByText(/made-up run · 12\.0 GB billed/)).toBeVisible();
@@ -361,7 +427,7 @@ test.describe("with results ready", () => {
 test("the held-out panel says the check has not run, or that the API does not answer", async ({
   page,
 }) => {
-  await open(page, "/?scene=8");
+  await open(page, "/trial");
   await expect(page.getByText(/^Not run yet\. The days from 1 November to the lock/)).toBeVisible();
   await page.route("**/api/results/held-out", (route) => route.fulfill({ status: 503 }));
   await page.reload();
@@ -369,52 +435,186 @@ test("the held-out panel says the check has not run, or that the API does not an
 });
 
 test("a freeze shows its wallet; a vote shows only the short form", async ({ page }) => {
-  await open(page, "/?scene=2");
+  await open(page, "/");
   await expect(page.getByText(FROZEN)).toBeVisible();
   await expect(page.getByText("A public vote to freeze T…AAAA started")).toBeVisible();
   await expect(page.getByText("No sealed lists yet")).toBeVisible();
 });
 
-test("the arrow keys and a clicker's page keys move between scenes", async ({ page }) => {
-  await open(page, "/?scene=1");
+/** That the browser's address is this path, with no search left over. */
+const at = (page: Page, path: string) =>
+  expect
+    .poll(() => {
+      const url = new URL(page.url());
+      return url.pathname + url.search;
+    })
+    .toBe(path);
+
+test("the arrow keys and a clicker's page keys move between pages", async ({ page }) => {
+  await open(page, "/");
+  await expect(title(page, 1)).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(/scene=2/);
+  await expect(title(page, 2)).toBeVisible();
+  await at(page, "/timing");
   await page.keyboard.press("PageDown");
-  await expect(page).toHaveURL(/scene=3/);
+  await expect(title(page, 3)).toBeVisible();
+  await at(page, "/accuracy");
   await page.keyboard.press("End");
-  await expect(page).toHaveURL(/scene=10/);
+  await expect(title(page, 6)).toBeVisible();
+  await at(page, "/verdict");
+  await page.keyboard.press("PageUp");
+  await expect(title(page, 5)).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(title(page, 4)).toBeVisible();
   await page.keyboard.press("Home");
-  await expect(page).toHaveURL(/scene=1/);
+  await expect(title(page, 1)).toBeVisible();
+  await at(page, "/");
 });
 
-test("a scene that cannot draw says so, and the others keep working", async ({ page }) => {
+test("the nav bar opens any page in one click and marks the one on screen", async ({ page }) => {
+  await open(page, "/");
+  const link = (name: string) => nav(page).getByRole("link", { name, exact: true });
+  await expect(nav(page).getByRole("link")).toHaveCount(7); // the six pages and the console
+  await expect(link("Live")).toHaveAttribute("aria-current", "page");
+  await link("Accuracy").click();
+  await expect(title(page, 3)).toBeVisible();
+  await at(page, "/accuracy");
+  await expect(link("Accuracy")).toHaveAttribute("aria-current", "page");
+  await expect(nav(page).locator("[aria-current]")).toHaveCount(1);
+  await link("Robustness").click();
+  await expect(title(page, 4)).toBeVisible();
+  await page.keyboard.press("6");
+  await expect(title(page, 6)).toBeVisible();
+  await expect(link("Verdict")).toHaveAttribute("aria-current", "page");
+  await page.goBack();
+  await expect(title(page, 4)).toBeVisible();
+  await expect(link("Robustness")).toHaveAttribute("aria-current", "page");
+  // The name in the header goes back to page 1.
+  await page.getByRole("link", { name: /^FrostLine/ }).click();
+  await expect(title(page, 1)).toBeVisible();
+  await checkRules(page);
+});
+
+test("an address from before the pages opens the page that holds its view", async ({ page }) => {
+  // Links and notes from before 10 December name a view with ?scene=N.
+  await open(page, "/?scene=5");
+  await expect(title(page, 3)).toBeVisible();
+  await at(page, "/accuracy");
+  await page.goto("/?scene=9");
+  await expect(title(page, 5)).toBeVisible();
+  await at(page, "/trial");
+  await page.goto("/?scene=1");
+  await expect(title(page, 1)).toBeVisible();
+  await at(page, "/");
+  await page.goto("/?scene=99");
+  await expect(title(page, 1)).toBeVisible();
+  await at(page, "/");
+  await page.goto("/no-such-page");
+  await expect(title(page, 1)).toBeVisible();
+  await at(page, "/");
+});
+
+/** Boxes whose content spills out of them: a panel, or a view in its place on the page, named by
+ * its first heading. A box that scrolls is left out: it is meant to scroll. */
+function spills(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>(".glass, .view-section, .page-one > section")]
+      .filter((el) => {
+        const s = getComputedStyle(el);
+        if (/auto|scroll/.test(s.overflowX + s.overflowY)) return false;
+        return el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
+      })
+      .map((el) => (el.querySelector("h1, h2, h3")?.textContent ?? el.textContent ?? "").trim())
+      .map((name) => name.slice(0, 60)),
+  );
+}
+
+for (const [width, height] of [
+  [1366, 768],
+  [1920, 1080],
+] as const) {
+  test(`the nav bar fits on one line, and every page under it holds its views, at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "/");
+    const bar = nav(page);
+    expect(await bar.locator("ul").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const box = await bar.boundingBox();
+    expect(box).not.toBeNull();
+    const bottom = (box?.y ?? 0) + (box?.height ?? 0);
+    for (const [i, { name }] of PAGES.entries()) {
+      const n = i + 1;
+      await bar.getByRole("link", { name, exact: true }).click();
+      await expect(title(page, n)).toBeVisible();
+      // The page's header: its title, under the nav bar.
+      const head = title(page, n).locator("..");
+      expect((await head.boundingBox())?.y ?? 0).toBeGreaterThan(bottom);
+      // On a screen too short for a page, the page scrolls; no panel overflows (PK8).
+      await expect.poll(() => spills(page), { message: `page ${n}, ${name}` }).toEqual([]);
+    }
+  });
+}
+
+test("a view that cannot draw says so, and the rest of its page and the others keep working", async ({
+  page,
+}) => {
   // A trial answer in an older shape, without the days that have no list (PK4).
   const { daysWithoutList: _, ...older } = NO_TRIAL;
-  const errors = await open(page, "/?scene=8", "off", { trial: older });
-  await expect(page.getByRole("alert")).toContainText("This scene could not be drawn");
-  await expect(page.getByText("Scene 8 of 10")).toBeVisible();
+  const errors = await open(page, "/trial", { trial: older });
+  await expect(page.getByRole("alert")).toContainText("This view could not be drawn");
+  await expect(title(page, 5)).toBeVisible();
+  await expect(view(page, "Evidence view")).toBeVisible();
+  await expect(nav(page).getByRole("link", { name: "Trial", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("Scene 9 of 10")).toBeVisible();
-  expect(errors.some((e) => e.includes("Scene 8 could not be drawn"))).toBe(true);
+  await expect(title(page, 6)).toBeVisible();
+  expect(errors.some((e) => e.includes('"Sealed and live" could not be drawn'))).toBe(true);
+});
+
+/** The browser's blur on the first panel of glass, if any. */
+const blurOf = (page: Page) =>
+  page
+    .locator(".glass")
+    .first()
+    .evaluate((el) => getComputedStyle(el).backdropFilter);
+
+test("with reduced motion the backdrop is a still picture, and the browser frosts the glass", async ({
+  page,
+}) => {
+  const errors = await open(page, "/timing");
+  await expect(title(page, 2)).toBeVisible();
+  await expect(page.locator(".backdrop-still")).toHaveCount(1);
+  await expect(page.locator("html")).not.toHaveAttribute("data-backdrop", /.*/);
+  expect(await blurOf(page)).toContain("blur(20px)");
+  expect(errors).toEqual([]);
 });
 
 test.describe("with WebGL and motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
-  for (const n of [1, 2, 9]) {
-    test(`scene ${n} draws with WebGL without errors`, async ({ page }) => {
-      const errors = await open(page, `/?scene=${n}`, "high");
+  for (const [i, { path, name }] of PAGES.entries()) {
+    const n = i + 1;
+    test(`page ${n}, ${name}, draws with WebGL, which frosts the glass itself`, async ({
+      page,
+    }) => {
+      const errors = await open(page, path);
       await expect(page.locator("canvas").first()).toBeVisible();
+      // The backdrop draws the frost under each panel, so the browser blurs nothing (PK2).
+      await expect(page.locator("html")).toHaveAttribute("data-backdrop", "webgl");
+      expect(await blurOf(page)).toBe("none");
       await page.waitForTimeout(1500);
       await checkRules(page);
       expect(errors).toEqual([]);
     });
   }
 
-  test("scene 9 draws a result's graph with WebGL without errors", async ({ page }) => {
+  test("the evidence view draws a result's graph with WebGL without errors", async ({ page }) => {
     // The graph changes from the sample to the API's once the answer arrives; software WebGL
-    // can make that slow while the river runs.
-    const errors = await open(page, "/?scene=9", "high", MADE_UP);
+    // can make that slow while the backdrop draws.
+    const errors = await open(page, "/trial", MADE_UP);
     await expect(page.getByText(/which\s+Tether froze/)).toBeVisible({ timeout: 20_000 });
     await expect(page.locator("canvas").first()).toBeVisible();
     // The approved note shows with the frozen wallet, marked as the AI helpers' (plan 3.8).

@@ -1,6 +1,6 @@
 // The contrast check (e2e/contrast.check.ts; PK2, plan 7.3.3 and 7.3.6): the built dashboard
 // with the WebGL backdrop on, motion on, and a busy stand-in feed. Headless, on the laptop's own
-// GPU (software WebGL only where there is none: it is too slow for bloom at 1920x1080).
+// GPU (software WebGL only where there is none).
 
 import { defineConfig, devices } from "@playwright/test";
 

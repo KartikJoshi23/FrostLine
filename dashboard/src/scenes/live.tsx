@@ -15,7 +15,6 @@ import { fmtInt, shortHash, utcTime } from "../lib/format";
 import { BANDS, type Bands, type FreezeEvent } from "../lib/messages";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
 import { bandsPerMinute, KEEP_EVENTS, perMinute, useLive, type VoteEvent } from "../store/live";
-import { useView } from "../store/view";
 import { BAND_SIZE } from "../webgl/river";
 import type { SceneProps } from "./types";
 
@@ -181,13 +180,12 @@ export function S1Now({ def, variant }: SceneProps) {
   const connected = useLive((s) => s.connected);
   const gap = useLive((s) => s.gap);
   const health = useLive((s) => s.health);
-  const quality = useView((s) => s.quality);
   const still = useReducedMotion();
   const perMin = useMemo(() => perMinute(perSecond), [perSecond]);
   const bands = useMemo(() => bandsPerMinute(perSecond), [perSecond]);
   const covered = useMemo(() => secondsCovered(perSecond), [perSecond]);
   const story = variant === "story";
-  const drawnStill = still || quality === "off" || !webglAvailable();
+  const drawnStill = still || !webglAvailable();
   const note =
     feedNote({ connected, gap, health }) ??
     (perSecond.length === 0
@@ -344,17 +342,32 @@ const KIND_LABEL: Record<(typeof KINDS)[number], string> = {
 };
 
 /** Under a list: why it is empty (nothing received, or all hidden by the choice of kinds), and
- * that only the latest events are kept. */
-function ListFoot({ received, shown, none }: { received: number; shown: number; none: string }) {
-  const text =
-    shown === 0
-      ? received === 0
-        ? none
-        : `${fmtInt(received)} hidden by the choice of events above.`
-      : received >= KEEP_EVENTS
-        ? `The latest ${KEEP_EVENTS} are kept.`
-        : null;
-  return text && <p className={`text-mist ${shown ? "mt-2 text-xs" : "text-sm"}`}>{text}</p>;
+ * that only the latest events are kept. An empty list says why in the middle of its panel, under
+ * the list's icon (PK8). */
+function ListFoot({
+  received,
+  shown,
+  none,
+  icon: Icon,
+}: {
+  received: number;
+  shown: number;
+  none: string;
+  icon: typeof Vote;
+}) {
+  if (shown === 0) {
+    return (
+      <div className="empty-state">
+        <Icon aria-hidden="true" />
+        <p>{received === 0 ? none : `${fmtInt(received)} hidden by the choice of events above.`}</p>
+      </div>
+    );
+  }
+  return (
+    received >= KEEP_EVENTS && (
+      <p className="mt-2 text-xs text-mist">The latest {KEEP_EVENTS} are kept.</p>
+    )
+  );
 }
 
 export function S2FreezeWatch({ def, variant }: SceneProps) {
@@ -409,7 +422,7 @@ export function S2FreezeWatch({ def, variant }: SceneProps) {
                 <VoteRow key={`${v.proposal}-${v.stage}-${v.at}`} v={v} />
               ))}
             </ol>
-            <ListFoot received={votes.length} shown={shownVotes.length} none={none} />
+            <ListFoot received={votes.length} shown={shownVotes.length} none={none} icon={Vote} />
           </Glass>
           <Glass className="flex min-h-0 flex-col p-4" lift={false} delay={0.08}>
             <h3 className="mb-3 flex items-center gap-2 text-sm text-mist">
@@ -421,7 +434,12 @@ export function S2FreezeWatch({ def, variant }: SceneProps) {
                 <FreezeCard key={`${f.kind}-${f.tx}-${f.wallet}`} f={f} />
               ))}
             </ol>
-            <ListFoot received={freezes.length} shown={shownFreezes.length} none={none} />
+            <ListFoot
+              received={freezes.length}
+              shown={shownFreezes.length}
+              none={none}
+              icon={Snowflake}
+            />
           </Glass>
         </div>
       </div>

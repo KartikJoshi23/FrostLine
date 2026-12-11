@@ -733,6 +733,47 @@ function CountCard({
   );
 }
 
+/** The 1,000 dots' numbers, 0 to 999: each dot's place in reading order, and its key. */
+const DOTS = Array.from({ length: 1000 }, (_, i) => i);
+
+/** Every one of 1,000 warnings at this line as one dot, row by row: the right ones lit, and the
+ * early ones among them ringed (PK8). The dots are the cards' middle values rounded to whole
+ * warnings, so they say what the cards say, without the intervals. The grid takes the shape that
+ * gives the largest dots in its panel. */
+function Thousand({ right, early }: { right: Interval; early: Interval | null }) {
+  const [box, { w, h }] = useSize<HTMLDivElement>();
+  const lit = Math.min(1000, Math.max(0, Math.round(right.mid)));
+  const ringed = early ? Math.min(lit, Math.max(0, Math.round(early.mid))) : 0;
+  const shapes = [25, 40, 50, 100].map((cols) => ({
+    cols,
+    cell: Math.floor(Math.min(w / cols, (h * cols) / 1000)),
+  }));
+  const { cols, cell } = shapes.reduce((a, b) => (b.cell > a.cell ? b : a));
+  const label = `1,000 warnings as dots: ${fmtInt(lit)} right, ${fmtInt(ringed)} of them early, and ${fmtInt(1000 - lit)} wrong`;
+  return (
+    <div ref={box} className="flex min-h-0 flex-1 items-center justify-center">
+      {cell >= 6 && (
+        <svg width={cols * cell} height={(1000 / cols) * cell} role="img" aria-label={label}>
+          <title>{label}</title>
+          {DOTS.map((i) => {
+            const cx = (i % cols) * cell + cell / 2;
+            const cy = Math.floor(i / cols) * cell + cell / 2;
+            if (i >= lit) {
+              return <circle key={i} cx={cx} cy={cy} r={cell * 0.26} className="thousand-dot" />;
+            }
+            return (
+              <g key={i} className="thousand-lit">
+                <circle cx={cx} cy={cy} r={cell * 0.34} />
+                {i < ringed && <circle cx={cx} cy={cy} r={cell * 0.48} className="thousand-ring" />}
+              </g>
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}
+
 const viewKey = (v: WarningsAMonth) => String(v) as `${WarningsAMonth}`;
 
 export function S5HonestCount({ def, variant }: SceneProps) {
@@ -811,6 +852,33 @@ export function S5HonestCount({ def, variant }: SceneProps) {
             note="No vote within 30 days."
           />
         </div>
+        {/* On a page with the height for it, the same count as 1,000 dots (PK8). */}
+        {variant === "story" && c?.right && (
+          <Glass
+            key={`t${view}`}
+            className="hidden min-h-40 flex-1 flex-col gap-3 p-5 tall:flex"
+            lift={false}
+            delay={0.24}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h3 className="font-display text-xl">1,000 warnings, one dot each</h3>
+              <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-mist">
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className="thousand-key thousand-key-lit" /> Right
+                </span>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className="thousand-key thousand-key-ring" /> Early,
+                  among the right
+                </span>
+                <span className="flex items-center gap-2">
+                  <span aria-hidden="true" className="thousand-key" /> Wrong
+                </span>
+                <span>Rounded to whole warnings</span>
+              </p>
+            </div>
+            <Thousand right={c.right} early={c.early ?? null} />
+          </Glass>
+        )}
         {views.length < VIEWS.length && (
           <p className="max-w-4xl text-sm text-mist">
             This result sets the line for {views.map((v) => fmtInt(v)).join(" and ")} warnings a

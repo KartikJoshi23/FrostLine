@@ -1,6 +1,6 @@
-// The backdrop never covers text (PK2; plan 7.3.3 and 7.3.6). Every story scene and the console,
-// at 1920x1080 and 1366x768, with the WebGL backdrop on "high" (FROSTLINE_QUALITY=low or off for
-// another preset), motion on, and a busy stand-in feed: 100 transfers and a new block every
+// The backdrop never covers text (PK2; plan 7.3.3 and 7.3.6). Every page and the console,
+// at 1920x1080 and 1366x768, with the WebGL backdrop and its frost under the glass, motion on, and
+// a busy stand-in feed: 100 transfers and a new block every
 // second, so the river is full and the block ring pulses. For each line of visible text the check
 // makes all text transparent, takes frames over a few seconds, finds the brightest and the
 // darkest point behind the line in any frame, and asks for WCAG 2.2's 4.5 to 1 against both.
@@ -18,13 +18,13 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { readPng } from "./png";
 
 const NEED = 4.5;
-const QUALITY = process.env.FROSTLINE_QUALITY ?? "high";
 const SIZES: [number, number][] = [
   [1920, 1080],
   [1366, 768],
 ];
-const VIEWS = [...Array.from({ length: 10 }, (_, i) => `scene ${i + 1}`), "console"];
-const SETTLE_MS = 6_500; // scene 10's checks and verdict arrive over about 6 seconds
+// The pages in the nav bar's order (PK8, 10 December), then the console.
+const VIEWS = ["/", "/timing", "/accuracy", "/robustness", "/trial", "/verdict", "/console"];
+const SETTLE_MS = 6_500; // more than the verdict's reveal needs (its checks and verdict, about 3 s)
 const FRAMES = 12;
 const FRAME_GAP_MS = 250;
 const OUT = "test-results/contrast";
@@ -92,7 +92,7 @@ function streamPart(n: number): string {
 }
 
 // The held-out check has no sample to show until it has run, so a made-up answer stands in for
-// it here: scene 8's held-out table is measured too (PK6).
+// it here: the held-out table on the sealed lists page is measured too (PK6).
 const band = (mid: number, lo: number, hi: number) => ({ mid, lo, hi });
 const judged = (right: number, lo: number, hi: number, votes: number, early: number) => ({
   right: band(right, lo, hi),
@@ -153,9 +153,6 @@ async function open(browser: Browser, [width, height]: [number, number]): Promis
     deviceScaleFactor: 1,
     reducedMotion: "no-preference",
   });
-  await context.addInitScript((quality) => {
-    if (location.protocol === "http:") window.localStorage.setItem("frostline.quality", quality);
-  }, QUALITY);
   let n = 0;
   await context.route("**/live/stream", (route) =>
     route.fulfill({
@@ -184,7 +181,7 @@ async function open(browser: Browser, [width, height]: [number, number]): Promis
 /** Every line of visible text: its paint, and its box in the viewport cut to the boxes that clip
  * it. As in the browser, an overflow box clips only what lies in its containing-block chain (a
  * fixed or an absolutely placed box escapes ancestors that are not its containing block), and the
- * body's and the root's overflow belong to the viewport. Story mode's layers are all fixed, so the
+ * body's and the root's overflow belong to the viewport. The pages' layers are all fixed, so the
  * body around them is 0 px high: cutting to it would lose every line. */
 function readLines(page: Page): Promise<Line[]> {
   return page.evaluate(() => {
@@ -347,10 +344,10 @@ async function measure(viewer: Viewer, size: string, view: string): Promise<Row>
   const { page } = viewer;
   await page.goto("about:blank"); // the last view's feed stops before the next one starts
   viewer.restart();
-  await page.goto(view === "console" ? "/console" : `/?scene=${view.split(" ")[1]}`);
+  await page.goto(view);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(SETTLE_MS);
-  const name = `${size}-${view.replace(" ", "-")}`;
+  const name = `${size}-${view === "/" ? "live" : view.slice(1)}`;
   await page.screenshot({ path: `${OUT}/${name}.png` });
   const lines = await readLines(page);
   await page.addStyleTag({ content: HIDE_TEXT });
@@ -389,12 +386,11 @@ async function measure(viewer: Viewer, size: string, view: string): Promise<Row>
 
 test("text keeps 4.5 to 1 over the brightest frames of the backdrop", async ({ browser }) => {
   test.setTimeout(30 * 60_000);
-  expect(["high", "low", "off"], "FROSTLINE_QUALITY").toContain(QUALITY);
   mkdirSync(OUT, { recursive: true });
   const rows: Row[] = [];
   let gpu = "unknown";
   const line = (r: Row) =>
-    `${r.size.padEnd(9)} ${r.view.padEnd(9)} ${String(r.lines).padStart(4)} lines, ` +
+    `${r.size.padEnd(9)} ${r.view.padEnd(13)} ${String(r.lines).padStart(4)} lines, ` +
     `worst ${r.worst === null ? "-" : r.worst.toFixed(2)}, ${r.failing.length} below` +
     (r.failing[0] ? `: "${r.failing[0].text}" ${r.failing[0].contrast}` : "");
   for (const [width, height] of SIZES) {
@@ -413,15 +409,11 @@ test("text keeps 4.5 to 1 over the brightest frames of the backdrop", async ({ b
     await viewer.page.context().close();
   }
   const lines = [
-    `Text contrast over the backdrop's brightest frames (${FRAMES} frames a view, quality ` +
-      `"${QUALITY}"), need ${NEED} to 1`,
+    `Text contrast over the backdrop's brightest frames (${FRAMES} frames a view), need ${NEED} to 1`,
     `GPU: ${gpu}`,
     ...rows.map(line),
   ];
   console.log(`\n${lines.join("\n")}\n`);
-  writeFileSync(
-    `${OUT}/report.json`,
-    `${JSON.stringify({ need: NEED, quality: QUALITY, gpu, rows }, null, 1)}\n`,
-  );
+  writeFileSync(`${OUT}/report.json`, `${JSON.stringify({ need: NEED, gpu, rows }, null, 1)}\n`);
   expect(rows.flatMap((r) => r.failing.map((f) => `${r.size} ${r.view}: ${f.text}`))).toEqual([]);
 });

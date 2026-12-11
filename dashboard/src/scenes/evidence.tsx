@@ -25,7 +25,6 @@ import {
 } from "../lib/evidence";
 import { useReducedMotion, webglAvailable } from "../lib/motion";
 import { PALETTE } from "../lib/palette";
-import { useView } from "../store/view";
 import type { SceneProps } from "./types";
 
 function colourOf(n: EvidenceNode, day: number): string {
@@ -247,7 +246,6 @@ function Key({ colour, children }: { colour: string; children: string }) {
 export function S9Evidence({ def, variant }: SceneProps) {
   const { data, sample, standing } = useEvidence();
   const still = useReducedMotion();
-  const quality = useView((s) => s.quality);
   const story = variant === "story";
   const [day, setDay] = useState(story && !still ? Math.floor(data.start) : 0);
   const [playing, setPlaying] = useState(story && !still);
@@ -268,7 +266,8 @@ export function S9Evidence({ def, variant }: SceneProps) {
   // The read-only API marks no exchanges; the key names a role only when the graph has it.
   const exchanges = data.nodes.some((n) => n.role === "exchange");
   const alone = !sample && data.nodes.length <= 1;
-  const webgl = quality !== "off" && webglAvailable();
+  // With reduced motion the graph is a still drawing (7.3.6), as the backdrop is.
+  const webgl = !still && webglAvailable();
   return (
     <Scene
       def={def}

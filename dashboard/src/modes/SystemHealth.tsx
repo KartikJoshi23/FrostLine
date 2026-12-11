@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { useHealth } from "../data/results";
 import { fmt1, fmtInt, fmtWhen, shortSha, utcTime } from "../lib/format";
 import { useLive } from "../store/live";
-import { feedOf } from "./StatusBar";
+import { feedOf } from "./Header";
 
 type Tone = "ok" | "wait" | "bad";
 

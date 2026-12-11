@@ -1,15 +1,16 @@
 // The frame-rate check of plan 7.3 and 9.6: the built dashboard at the projector's resolution
 // (1920x1080, or FROSTLINE_FPS_SIZE such as 1280x800), on the laptop's own GPU, through the talk:
-// story scenes 1 to 10 moved with Page Down, then the console, at each graphics quality. The
-// target is 60 frames a second on the team laptops (7.3); a view passes at 55 or more, the margin
-// a 60 Hz screen's timing needs. The data are stand-ins like the screen tests' (no result ready,
-// a short made-up recording), so the check needs no API, live service or key.
+// the six pages in the nav bar's order, moved with Page Down as a clicker does, then the console.
+// The dashboard has one way of drawing since 10 December (Prem: no graphics switch), so that one
+// must hold the target everywhere. The target is 60 frames a second on the team laptops (7.3); a
+// view passes at 55 or more, the margin a 60 Hz screen's timing needs. The data are stand-ins like
+// the screen tests' (no result ready, a short made-up recording), so the check needs no API, live
+// service or key.
 //
 //   pnpm fps     builds the dashboard, then prints a table and writes test-results/fps.json
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { QUALITIES, type Quality } from "../src/store/view";
 
 const TARGET = 55;
 const SETTLE_MS = 2_000;
@@ -19,8 +20,17 @@ const [WIDTH = 1920, HEIGHT = 1080] = (process.env.FROSTLINE_FPS_SIZE ?? "1920x1
   .map(Number);
 const BADGE = "Recorded on 2 December 2026, 13:13 UTC";
 
+// The pages in the nav bar's order (PK8, 10 December): name, address.
+const PAGES: [name: string, path: string][] = [
+  ["Live", "/"],
+  ["Timing", "/timing"],
+  ["Accuracy", "/accuracy"],
+  ["Robustness", "/robustness"],
+  ["Trial", "/trial"],
+  ["Verdict", "/verdict"],
+];
+
 interface Row {
-  quality: Quality;
   view: string;
   fps: number;
   slowFrameMs: number; // the 95th percentile of frame times: the slowest 5% take this or longer
@@ -77,14 +87,13 @@ function answer(url: string): unknown {
   return { ready: false, source: null, data: null };
 }
 
-async function open(browser: Browser, quality: Quality): Promise<Page> {
+async function open(browser: Browser): Promise<Page> {
   const context = await browser.newContext({
     baseURL: test.info().project.use.baseURL,
     viewport: { width: WIDTH, height: HEIGHT },
     deviceScaleFactor: 1,
     reducedMotion: "no-preference",
   });
-  await context.addInitScript((q) => window.localStorage.setItem("frostline.quality", q), quality);
   await context.route("**/live/stream", (route) =>
     route.fulfill({
       status: 200,
@@ -135,56 +144,48 @@ async function measure(page: Page): Promise<{ fps: number; slowFrameMs: number }
 test("the dashboard holds the frame-rate target at the projector's resolution", async ({
   browser,
 }) => {
-  test.setTimeout(20 * 60_000);
+  test.setTimeout(10 * 60_000);
   const rows: Row[] = [];
-  let gpu = "unknown";
-  let screen = 0;
-  for (const quality of QUALITIES) {
-    const page = await open(browser, quality);
-    if (quality === QUALITIES[0]) {
-      await page.goto("about:blank");
-      screen = (await measure(page)).fps; // what the screen allows with nothing drawn
-      gpu = await page.evaluate(() => {
-        const gl = document.createElement("canvas").getContext("webgl");
-        const info = gl?.getExtension("WEBGL_debug_renderer_info");
-        return info ? String(gl?.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "no WebGL";
-      });
-    }
-    await page.goto("/?scene=1");
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(SETTLE_MS);
-    rows.push({ quality, view: "scene 1", ...(await measure(page)) });
-    for (let n = 2; n <= 10; n++) {
-      await page.keyboard.press("PageDown");
-      await expect(page).toHaveURL(new RegExp(String.raw`scene=${n}(?!\d)`));
-      rows.push({ quality, view: `scene ${n}`, ...(await measure(page)) }); // the move included
-    }
-    await page.goto("/console");
-    await page.waitForTimeout(SETTLE_MS);
-    rows.push({ quality, view: "console", ...(await measure(page)) });
-    await page.context().close();
+  const page = await open(browser);
+  await page.goto("about:blank");
+  const screen = (await measure(page)).fps; // what the screen allows with nothing drawn
+  const gpu = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return info ? String(gl?.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "no WebGL";
+  });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(SETTLE_MS);
+  rows.push({ view: "Live", ...(await measure(page)) });
+  for (const [name, path] of PAGES.slice(1)) {
+    await page.keyboard.press("PageDown");
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    rows.push({ view: name, ...(await measure(page)) }); // the move included
   }
+  await page.goto("/console");
+  await page.waitForTimeout(SETTLE_MS);
+  rows.push({ view: "console", ...(await measure(page)) });
+  await page.context().close();
 
-  const holds = QUALITIES.find((q) =>
-    rows.filter((r) => r.quality === q).every((r) => r.fps >= TARGET),
-  );
+  const slow = rows.filter((r) => r.fps < TARGET).map((r) => r.view);
   const lines = [
     `Frame rate at ${WIDTH}x${HEIGHT}, ${MEASURE_MS / 1_000} s a view, target ${TARGET}`,
     `GPU: ${gpu}; the screen allows ${screen.toFixed(0)} frames a second`,
     ...rows.map(
       (r) =>
-        `${r.quality.padEnd(5)} ${r.view.padEnd(9)} ${r.fps.toFixed(1).padStart(6)} a second, ` +
+        `${r.view.padEnd(12)} ${r.fps.toFixed(1).padStart(6)} a second, ` +
         `slowest 5%: ${r.slowFrameMs.toFixed(1)} ms`,
     ),
-    holds
-      ? `Use "${holds}": every view holds ${TARGET} frames a second or more`
-      : "No quality setting holds the target in every view",
+    slow.length
+      ? `Below ${TARGET} frames a second: ${slow.join(", ")}`
+      : `Every view holds ${TARGET} frames a second or more`,
   ];
   console.log(`\n${lines.join("\n")}\n`);
   mkdirSync("test-results", { recursive: true });
   writeFileSync(
     "test-results/fps.json",
-    `${JSON.stringify({ size: `${WIDTH}x${HEIGHT}`, gpu, screen, target: TARGET, holds, rows }, null, 1)}\n`,
+    `${JSON.stringify({ size: `${WIDTH}x${HEIGHT}`, gpu, screen, target: TARGET, holds: !slow.length, rows }, null, 1)}\n`,
   );
-  expect(holds, "a quality setting that holds the target in every view").toBeDefined();
+  expect(slow, `views below ${TARGET} frames a second`).toEqual([]);
 });

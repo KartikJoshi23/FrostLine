@@ -1,4 +1,4 @@
-// Screen tests (plan 7.3.6): every scene in both modes, console errors, the wording and
+// Screen tests (plan 7.3.6): every page and the console, console errors, the wording and
 // never-frozen checks, and screenshots compared with each laptop's own baselines (kept out of git,
 // since fonts and GPUs differ between laptops; the first run on a laptop writes them).
 

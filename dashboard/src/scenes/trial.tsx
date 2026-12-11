@@ -8,7 +8,7 @@
 
 import { CircleCheck, CircleDashed, CircleX, KeyRound, Lock, Snowflake } from "lucide-react";
 import { motion } from "motion/react";
-import { Glass, NoValue, Num, Scene } from "../components/ui";
+import { followCursor, Glass, NoValue, Num, Scene } from "../components/ui";
 import { CHECKS, VERDICTS } from "../data/facts";
 import { type HeldOutAnswer, trialDays, useHeldOut, useTrial, useVerdict } from "../data/results";
 import type { Schemas } from "../lib/api";
@@ -302,8 +302,9 @@ export function S8Sealed({ def, variant }: SceneProps) {
         </div>
         <div className="flex min-h-0 min-w-0 flex-col gap-5">
           {/* One row a day from the lock, so the table may outgrow a short screen: it shrinks
-              and scrolls inside its panel, and the panels below keep their size. */}
-          <Glass className="min-h-0 overflow-auto p-5" lift={false} delay={0.06}>
+              and scrolls inside its panel, and the panels below keep their size. On a page it
+              takes the height left, so both columns end on one line (PK8). */}
+          <Glass className="min-h-0 overflow-auto p-5 @4xl:flex-1" lift={false} delay={0.06}>
             {/* Rows of roots and dates need the width (they scroll); the empty table does not. */}
             <table
               className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[46rem]" : ""}`}
@@ -450,7 +451,7 @@ export function S10Verdict({ def, variant }: SceneProps) {
   const passed = (n: number) => verdict?.checks.find((c) => c.n === n)?.passed ?? null;
   const story = variant === "story";
   // On a short screen (1366x768) the checks stand two by two beside the six sentences, and each
-  // check's rule is left to screen readers, so the scene fits above the scene buttons.
+  // check's rule is left to screen readers, so the scene fits on the screen.
   return (
     <Scene
       def={def}
@@ -471,9 +472,11 @@ export function S10Verdict({ def, variant }: SceneProps) {
             <motion.li
               key={c.n}
               className="glass flex flex-col gap-2 p-5"
+              data-glass-delay={slow ? 0.25 + i * 0.4 : 0}
+              onPointerMove={followCursor}
               initial={slow ? { opacity: 0, y: 10 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: slow ? 0.6 + i * 1.1 : 0, duration: slow ? 1.2 : 0 }}
+              transition={{ delay: slow ? 0.25 + i * 0.4 : 0, duration: slow ? 0.7 : 0 }}
             >
               <span className="font-mono text-xs text-mist">Check {c.n}</span>
               <span className="font-display text-2xl">{c.name}</span>
@@ -483,7 +486,7 @@ export function S10Verdict({ def, variant }: SceneProps) {
             </motion.li>
           ))}
         </ol>
-        <Glass className="p-5" lift={false} delay={slow ? 5 : 0}>
+        <Glass className="p-5" lift={false} delay={slow ? 2 : 0}>
           {verdict?.sentence ? (
             <>
               <h3 className="font-display text-xl">The verdict</h3>

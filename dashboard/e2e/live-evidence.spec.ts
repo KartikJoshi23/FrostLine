@@ -1,8 +1,10 @@
-// Scenes 1, 2, 3 and 9 (GS6): their figures checked against what the stand-ins send, their
-// loading, empty and error states, and no text cut off at 1920x1080 or 1366x768. As in
-// dashboard.spec.ts, a stand-in answers /live/stream with made-up recorded messages, and one
-// answers /api/ for the read-only API; the full addresses in them are made up and belong to
-// wallets the messages say Tether froze. No API, live service or key is needed.
+// The views of scenes 1, 2 and 9 (GS6; from 10 December scenes 1 and 2 share the live page "/",
+// and scene 9 is on the trial page "/trial"): their figures checked against what the stand-ins
+// send, and their loading, empty and error states. Then every page, with no text cut off at
+// 1920x1080 or 1366x768. As in dashboard.spec.ts, a stand-in answers /live/stream with made-up
+// recorded messages, and one answers /api/ for the read-only API; the full addresses in them are
+// made up and belong to wallets the messages say Tether froze. No API, live service or key is
+// needed.
 
 import { expect, type Page, type Route, test } from "@playwright/test";
 
@@ -79,7 +81,6 @@ interface Options {
 }
 
 async function open(page: Page, path: string, { live, evidence }: Options = {}) {
-  await page.addInitScript(() => window.localStorage.setItem("frostline.quality", "off"));
   await page.route("**/live/stream", (route) =>
     live === null
       ? route.abort()
@@ -167,61 +168,76 @@ function cutText(page: Page): Promise<string[]> {
   });
 }
 
-/** A line of the scene's own state (role status) holding this text. */
-const status = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
+/** A view on its page: the section its heading names. */
+const region = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+
+/** A line of a view's own state (role status) holding this text. */
+const status = (page: Page, view: string, text: string) =>
+  region(page, view).getByRole("status").filter({ hasText: text });
+
+const TRON = "TRON, right now";
+const WATCH = "Freeze watch";
+const EVIDENCE = "Evidence view";
 
 const band = (page: Page, label: string) =>
-  page.getByRole("listitem").filter({ hasText: label }).first();
+  region(page, TRON).getByRole("listitem").filter({ hasText: label }).first();
 
-test.describe("scene 1", () => {
+test.describe("the live page: TRON, right now (scene 1)", () => {
   test("shows the feed's figures over the last minute, and when the feed stopped", async ({
     page,
   }) => {
-    await open(page, "/?scene=1");
+    await open(page, "/");
+    const tron = region(page, TRON);
     // The still river's <title> holds the same words; the label is the visible one.
     await expect(
-      page.getByText("USDT transfers in the last minute").filter({ visible: true }),
+      tron.getByText("USDT transfers in the last minute").filter({ visible: true }),
     ).toBeVisible();
-    await expect(page.getByText("840", { exact: true })).toBeVisible(); // 20 batches of 42
-    await expect(page.getByText("80,000,001", { exact: true })).toBeVisible();
+    await expect(tron.getByText("840", { exact: true })).toBeVisible(); // 20 batches of 42
+    await expect(tron.getByText("80,000,001", { exact: true })).toBeVisible();
     await expect(band(page, "Under 10 USDT")).toContainText("400");
     await expect(band(page, "10 to 1,000 USDT")).toContainText("300");
     await expect(band(page, "1,000 to 100,000 USDT")).toContainText("120");
     await expect(band(page, "100,000 USDT and over")).toContainText("20");
-    // The stand-in's stream ends after its messages, so the scene must say the feed stopped
+    // The stand-in's stream ends after its messages, so the view must say the feed stopped
     // after the latest of them, the release at 13:15:00.
     await expect(
-      status(page, "The live feed stopped after 13:15:00 UTC: what is shown is from before then."),
+      status(
+        page,
+        TRON,
+        "The live feed stopped after 13:15:00 UTC: what is shown is from before then.",
+      ),
     ).toBeVisible();
-    await expect(page.getByText(/feed covers/)).toHaveCount(0); // 58 seconds: a full minute
+    await expect(tron.getByText(/feed covers/)).toHaveCount(0); // 58 seconds: a full minute
   });
 
   test("says how much of the minute the feed has covered so far", async ({ page }) => {
-    await open(page, "/?scene=1", { live: stream(transfers(3)) });
-    await expect(page.getByText("126", { exact: true })).toBeVisible();
-    await expect(page.getByText("So far the feed covers 7 of the last 60 seconds.")).toBeVisible();
+    await open(page, "/", { live: stream(transfers(3)) });
+    const tron = region(page, TRON);
+    await expect(tron.getByText("126", { exact: true })).toBeVisible();
+    await expect(tron.getByText("So far the feed covers 7 of the last 60 seconds.")).toBeVisible();
   });
 
   test("waits for a live service that does not answer", async ({ page }) => {
-    await open(page, "/?scene=1", { live: null });
-    await expect(status(page, "Waiting for the live service on this laptop.")).toBeVisible();
+    await open(page, "/", { live: null });
+    await expect(status(page, TRON, "Waiting for the live service on this laptop.")).toBeVisible();
   });
 });
 
-test.describe("scene 2", () => {
+test.describe("the live page: freeze watch (scene 2)", () => {
   test("says the feed stopped above the events it received", async ({ page }) => {
-    await open(page, "/?scene=2");
-    await expect(page.getByText("A public vote to freeze T…AAAA started")).toBeVisible();
-    await expect(page.getByText(FROZEN)).toBeVisible();
-    await expect(status(page, "The live feed stopped after 13:15:00 UTC")).toBeVisible();
+    await open(page, "/");
+    const watch = region(page, WATCH);
+    await expect(watch.getByText("A public vote to freeze T…AAAA started")).toBeVisible();
+    await expect(watch.getByText(FROZEN)).toBeVisible();
+    await expect(status(page, WATCH, "The live feed stopped after 13:15:00 UTC")).toBeVisible();
   });
 
   test("waits, with nothing in either list, while the live service does not answer", async ({
     page,
   }) => {
-    await open(page, "/?scene=2", { live: null });
-    await expect(status(page, "Waiting for the live service on this laptop.")).toBeVisible();
-    await expect(page.getByText("Nothing yet.")).toHaveCount(2);
+    await open(page, "/", { live: null });
+    await expect(status(page, WATCH, "Waiting for the live service on this laptop.")).toBeVisible();
+    await expect(region(page, WATCH).getByText("Nothing yet.")).toHaveCount(2);
   });
 
   test("says how many events the choice of kinds hides", async ({ page }) => {
@@ -232,9 +248,9 @@ test.describe("scene 2", () => {
   });
 });
 
-test.describe("scene 9", () => {
+test.describe("the trial page: the evidence view (scene 9)", () => {
   test("counts only what was public on the slider's day", async ({ page }) => {
-    await open(page, "/?scene=9", { evidence: GRAPH });
+    await open(page, "/trial", { evidence: GRAPH });
     const graph = page.getByRole("img", { name: "The as-of graph around one frozen wallet" });
     await expect(page.getByText("At the vote: 3 wallets in view, 2 frozen by then.")).toBeVisible();
     await expect(graph.locator("circle")).toHaveCount(3);
@@ -261,7 +277,7 @@ test.describe("scene 9", () => {
     const answered = new Promise<void>((resolve) => {
       answer = resolve;
     });
-    await open(page, "/?scene=9", {
+    await open(page, "/trial", {
       evidence: async (route: Route) => {
         await answered;
         await route.fulfill({
@@ -271,34 +287,39 @@ test.describe("scene 9", () => {
         });
       },
     });
+    const evidence = region(page, EVIDENCE);
     await expect(
-      page.getByText("Asking the read-only API for a frozen wallet's graph."),
+      evidence.getByText("Asking the read-only API for a frozen wallet's graph."),
     ).toBeVisible();
-    await expect(page.getByText("Sample data — not results")).toBeVisible();
+    await expect(evidence.getByText("Sample data — not results")).toBeVisible();
     answer();
-    await expect(page.getByText("At the vote: 3 wallets in view, 2 frozen by then.")).toBeVisible();
-    await expect(page.getByText("Sample data — not results")).toHaveCount(0);
+    await expect(
+      evidence.getByText("At the vote: 3 wallets in view, 2 frozen by then."),
+    ).toBeVisible();
+    await expect(evidence.getByText("Sample data — not results")).toHaveCount(0);
   });
 
   test("says why it shows the sample: the API has no graph yet", async ({ page }) => {
-    await open(page, "/?scene=9");
+    await open(page, "/trial");
     await expect(
-      status(page, "The read-only API has no evidence graph on this laptop yet"),
+      status(page, EVIDENCE, "The read-only API has no evidence graph on this laptop yet"),
     ).toBeVisible();
-    await expect(page.getByText("Sample data — not results")).toBeVisible();
+    await expect(region(page, EVIDENCE).getByText("Sample data — not results")).toBeVisible();
   });
 
   test("says why it shows the sample: the API does not answer", async ({ page }) => {
-    await open(page, "/?scene=9", {
+    await open(page, "/trial", {
       evidence: (route: Route) => route.fulfill({ status: 500, body: "" }),
     });
-    await expect(status(page, "The read-only API on this laptop is not answering")).toBeVisible();
-    await expect(page.getByText("Sample data — not results")).toBeVisible();
+    await expect(
+      status(page, EVIDENCE, "The read-only API on this laptop is not answering"),
+    ).toBeVisible();
+    await expect(region(page, EVIDENCE).getByText("Sample data — not results")).toBeVisible();
   });
 
   test("says when the frozen wallet has no payment in view", async ({ page }) => {
     const alone = { ...GRAPH, nodes: GRAPH.nodes.slice(0, 1), edges: [] };
-    await open(page, "/?scene=9", { evidence: alone });
+    await open(page, "/trial", { evidence: alone });
     await expect(
       page.getByText(
         "Our data hold no payment to or from this wallet in the 180 days before its vote",
@@ -307,14 +328,16 @@ test.describe("scene 9", () => {
   });
 });
 
-// What each scene shows once drawn: on a cold dev server, Vite reloads the page once after it
-// optimises its dependencies, and a chart can appear seconds after the first load.
-const DRAWN: Record<number, string | RegExp> = {
-  1: "80,000,001",
-  2: "A public vote to freeze T…AAAA started",
-  3: "120 min",
-  9: /which\s+Tether froze/,
-};
+// What each page shows once drawn: on a cold dev server, Vite reloads the page once after it
+// optimises its dependencies, and a chart can appear seconds after the page first loads.
+const DRAWN: [path: string, title: string, drawn: (string | RegExp)[]][] = [
+  ["/", "Live on TRON", ["80,000,001", "A public vote to freeze T…AAAA started"]],
+  ["/timing", "Before the vote", ["120 min", "Per 1,000 warnings"]],
+  ["/accuracy", "The honest count", ["Voted on within 30 days of the warning."]],
+  ["/robustness", "Does it hold up?", ["Set B: look-alike", "Cost to push one over the line"]],
+  ["/trial", "The live trial", ["The held-out check", /which\s+Tether froze/]],
+  ["/verdict", "The verdict", ["Is there any signal against comparable wallets?"]],
+];
 
 for (const [width, height] of [
   [1920, 1080],
@@ -322,11 +345,15 @@ for (const [width, height] of [
 ] as const) {
   test.describe(`at ${width}x${height}`, () => {
     test.use({ viewport: { width, height } });
-    for (const [n, drawn] of Object.entries(DRAWN)) {
-      test(`scene ${n} has no text cut off`, async ({ page }) => {
-        await open(page, `/?scene=${n}`, { evidence: GRAPH });
-        await expect(page.getByText(`Scene ${n} of 10`)).toBeVisible();
-        await expect(page.getByText(drawn).first()).toBeVisible({ timeout: 15_000 });
+    for (const [path, title, drawn] of DRAWN) {
+      test(`the page "${title}" has no text cut off`, async ({ page }) => {
+        await open(page, path, { evidence: GRAPH });
+        await expect(
+          page.getByRole("heading", { level: 1, name: title, exact: true }),
+        ).toBeVisible();
+        for (const d of drawn) {
+          await expect(page.getByText(d).first()).toBeVisible({ timeout: 15_000 });
+        }
         expect(await cutText(page)).toEqual([]);
       });
     }
