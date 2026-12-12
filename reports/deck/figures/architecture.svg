@@ -1,92 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="796" viewBox="0 0 1500 796" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
-<rect x="1.0" y="1" width="266.0" height="676.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><circle cx="36.0" cy="44" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="36.0" y="52" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-<text x="70.0" y="52.0" font-size="28" font-weight="700" fill="#0d2a4a">Data sources</text>
-<text x="70.0" y="85.0" font-size="21" fill="#3c5470">Public and free</text>
-<rect x="16.0" y="172.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="30.0" y="209.0" font-size="24" font-weight="700" fill="#0d2a4a">TRON blockchain</text>
-<text x="30.0" y="240.0" font-size="21" fill="#3c5470">TronGrid API</text>
-<rect x="16.0" y="298.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="30.0" y="335.0" font-size="24" font-weight="700" fill="#0d2a4a">USDT transfers</text>
-<text x="30.0" y="366.0" font-size="21" fill="#3c5470">Google BigQuery</text>
-<rect x="16.0" y="424.0" width="236.0" height="85.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="30.0" y="461.0" font-size="24" font-weight="700" fill="#0d2a4a">Sanctions lists</text>
-<text x="30.0" y="492.0" font-size="21" fill="#3c5470">OFAC, UK, EU, NBCTF</text>
-<rect x="16.0" y="523.0" width="236.0" height="139.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="30.0" y="560.0" font-size="24" font-weight="700" fill="#0d2a4a">Benchmark data</text>
-<text x="30.0" y="591.0" font-size="21" fill="#3c5470">Zenodo</text>
-<path d="M273.0 339.0H301.0" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round"/><path d="M292.0 329.0L303.0 339.0L292.0 349.0" fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="309.0" y="1" width="266.0" height="676.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><circle cx="344.0" cy="44" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="344.0" y="52" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-<text x="378.0" y="52.0" font-size="28" font-weight="700" fill="#0d2a4a">Ingest and</text>
-<text x="378.0" y="86.0" font-size="28" font-weight="700" fill="#0d2a4a">store</text>
-<text x="378.0" y="119.0" font-size="21" fill="#3c5470">Inside free quotas</text>
-<rect x="324.0" y="172.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="338.0" y="209.0" font-size="24" font-weight="700" fill="#0d2a4a">Guarded clients</text>
-<text x="338.0" y="240.0" font-size="21" fill="#3c5470">Quota guard,</text>
-<text x="338.0" y="267.0" font-size="21" fill="#3c5470">byte cap</text>
-<rect x="324.0" y="298.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="338.0" y="335.0" font-size="24" font-weight="700" fill="#0d2a4a">Raw files</text>
-<text x="338.0" y="366.0" font-size="21" fill="#3c5470">Append-only;</text>
-<text x="338.0" y="393.0" font-size="21" fill="#3c5470">JSON lines, Parquet</text>
-<rect x="324.0" y="424.0" width="236.0" height="85.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="338.0" y="461.0" font-size="24" font-weight="700" fill="#0d2a4a">Data checks</text>
-<text x="338.0" y="492.0" font-size="21" fill="#3c5470">Pandera</text>
-<rect x="324.0" y="523.0" width="236.0" height="139.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="338.0" y="560.0" font-size="24" font-weight="700" fill="#0d2a4a">Fingerprints</text>
-<text x="338.0" y="591.0" font-size="21" fill="#3c5470">SHA-256 manifest</text>
-<path d="M581.0 339.0H609.0" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round"/><path d="M600.0 329.0L611.0 339.0L600.0 349.0" fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="617.0" y="1" width="266.0" height="676.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><circle cx="652.0" cy="44" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="652.0" y="52" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-<text x="686.0" y="52.0" font-size="28" font-weight="700" fill="#0d2a4a">Pipeline</text>
-<text x="686.0" y="85.0" font-size="21" fill="#3c5470">Run by Dagster</text>
-<rect x="632.0" y="172.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="646.0" y="209.0" font-size="24" font-weight="700" fill="#0d2a4a">Freeze registry</text>
-<text x="646.0" y="240.0" font-size="21" fill="#3c5470">Every freeze and vote</text>
-<rect x="632.0" y="298.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="646.0" y="335.0" font-size="24" font-weight="700" fill="#0d2a4a">Clean and match</text>
-<text x="646.0" y="366.0" font-size="21" fill="#3c5470">Polars</text>
-<rect x="632.0" y="424.0" width="236.0" height="85.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="646.0" y="461.0" font-size="24" font-weight="700" fill="#0d2a4a">Features</text>
-<text x="646.0" y="492.0" font-size="21" fill="#3c5470">Leakage checks</text>
-<rect x="632.0" y="523.0" width="236.0" height="139.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="646.0" y="560.0" font-size="24" font-weight="700" fill="#0d2a4a">Models</text>
-<text x="646.0" y="591.0" font-size="21" fill="#3c5470">LightGBM, PyTorch,</text>
-<text x="646.0" y="618.0" font-size="21" fill="#3c5470">scikit-learn; MLflow</text>
-<path d="M889.0 339.0H917.0" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round"/><path d="M908.0 329.0L919.0 339.0L908.0 349.0" fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="925.0" y="1" width="266.0" height="676.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><circle cx="960.0" cy="44" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="960.0" y="52" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-<text x="994.0" y="52.0" font-size="28" font-weight="700" fill="#0d2a4a">Lock and lists</text>
-<text x="994.0" y="85.0" font-size="21" fill="#3c5470">Fixed, sealed,</text>
-<text x="994.0" y="112.0" font-size="21" fill="#3c5470">stamped</text>
-<rect x="940.0" y="172.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="954.0" y="209.0" font-size="24" font-weight="700" fill="#0d2a4a">Analysis lock</text>
-<text x="954.0" y="240.0" font-size="21" fill="#3c5470">Before the Test</text>
-<rect x="940.0" y="298.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="954.0" y="335.0" font-size="24" font-weight="700" fill="#0d2a4a">Daily list job</text>
-<text x="954.0" y="366.0" font-size="21" fill="#3c5470">Screen and score</text>
-<rect x="940.0" y="424.0" width="236.0" height="85.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="954.0" y="461.0" font-size="24" font-weight="700" fill="#0d2a4a">Merkle seal</text>
-<text x="954.0" y="492.0" font-size="21" fill="#3c5470">Salted entries</text>
-<rect x="940.0" y="523.0" width="236.0" height="139.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="954.0" y="560.0" font-size="24" font-weight="700" fill="#0d2a4a">Bitcoin stamp</text>
-<text x="954.0" y="591.0" font-size="21" fill="#3c5470">OpenTimestamps</text>
-<path d="M1197.0 339.0H1225.0" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round"/><path d="M1216.0 329.0L1227.0 339.0L1216.0 349.0" fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="1233.0" y="1" width="266.0" height="676.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><circle cx="1268.0" cy="44" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="1268.0" y="52" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
-<text x="1302.0" y="52.0" font-size="28" font-weight="700" fill="#0d2a4a">Serve and</text>
-<text x="1302.0" y="86.0" font-size="28" font-weight="700" fill="#0d2a4a">show</text>
-<text x="1302.0" y="119.0" font-size="21" fill="#3c5470">Results and live</text>
-<text x="1302.0" y="146.0" font-size="21" fill="#3c5470">data</text>
-<rect x="1248.0" y="172.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="1262.0" y="209.0" font-size="24" font-weight="700" fill="#0d2a4a">API</text>
-<text x="1262.0" y="240.0" font-size="21" fill="#3c5470">FastAPI</text>
-<rect x="1248.0" y="298.0" width="236.0" height="112.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="1262.0" y="335.0" font-size="24" font-weight="700" fill="#0d2a4a">Live service</text>
-<text x="1262.0" y="366.0" font-size="21" fill="#3c5470">Server-Sent Events</text>
-<rect x="1248.0" y="424.0" width="236.0" height="85.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="1262.0" y="461.0" font-size="24" font-weight="700" fill="#0d2a4a">Dashboard</text>
-<text x="1262.0" y="492.0" font-size="21" fill="#3c5470">React, TypeScript</text>
-<rect x="1248.0" y="523.0" width="236.0" height="139.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
-<text x="1262.0" y="560.0" font-size="24" font-weight="700" fill="#0d2a4a">AI case notes</text>
-<text x="1262.0" y="591.0" font-size="21" fill="#3c5470">LangGraph agents,</text>
-<text x="1262.0" y="618.0" font-size="21" fill="#3c5470">Qwen on Ollama;</text>
-<text x="1262.0" y="645.0" font-size="21" fill="#3c5470">a person approves</text>
-<path d="M442.0 683.0V708.0H527.5" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/><path d="M1280.5 708.0H1366.0V687.0" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8"/><path d="M1356.0 694.0L1366.0 683.0L1376.0 694.0" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="904.0" y="716.0" font-size="22" text-anchor="middle"><tspan font-weight="700" fill="#2f8fbf">Live path:</tspan><tspan fill="#0d2a4a"> votes, freezes and transfer counts go straight to the dashboard</tspan></text>
-<rect x="1" y="736.0" width="1498" height="58" rx="18" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/><g transform="translate(26 747.0) scale(0.75)" fill="none" stroke="#2f8fbf" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 9-10"/></g><text x="74" y="774.0" font-size="25"><tspan font-weight="700" fill="#2f8fbf">Checks on every change:</tspan><tspan fill="#0d2a4a"> pytest · Ruff · pre-commit hooks · GitHub Actions CI · pinned lock files</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="761" viewBox="0 0 1700 761" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
+<rect x="1.0" y="1.0" width="260.0" height="667.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<circle cx="36.0" cy="36.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="36.0" y="44.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="68.0" y="45.2" font-size="28" font-weight="700" fill="#0d2a4a">Public data</text>
+<rect x="14.0" y="72.0" width="234.0" height="142.3" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(28.0 109.7) scale(0.667)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h30M31 9l7 7-7 7"/><path d="M40 32H10M17 25l-7 7 7 7"/></g>
+<text x="70.0" y="135.2" font-size="25" font-weight="700" fill="#0d2a4a">BigQuery</text>
+<text x="29.0" y="171.5" font-size="22" font-weight="400" fill="#3c5470">USDT transfers</text>
+<rect x="14.0" y="228.3" width="234.0" height="142.3" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(28.0 251.5) scale(0.667)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v36M12 42h24M8 14h32"/><path d="M8 14l-5 12h10zM40 14l-5 12h10z"/></g>
+<text x="70.0" y="277.0" font-size="25" font-weight="700" fill="#0d2a4a">Sanctions lists</text>
+<text x="29.0" y="313.3" font-size="22" font-weight="400" fill="#3c5470">OFAC, UK, EU,</text><text x="29.0" y="342.3" font-size="22" font-weight="400" fill="#3c5470">NBCTF</text>
+<rect x="14.0" y="384.7" width="234.0" height="142.3" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(28.0 407.8) scale(0.667)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9M18 24h14M18 31h14M18 38h9"/></g>
+<text x="70.0" y="433.3" font-size="25" font-weight="700" fill="#0d2a4a">Zenodo</text>
+<text x="29.0" y="469.6" font-size="22" font-weight="400" fill="#3c5470">Published</text><text x="29.0" y="498.6" font-size="22" font-weight="400" fill="#3c5470">benchmark</text>
+<rect x="14.0" y="561.0" width="234.0" height="100.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(28.0 577.5) scale(0.667)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="17" width="24" height="14" rx="7"/><rect x="21" y="17" width="24" height="14" rx="7"/></g>
+<text x="70.0" y="603.0" font-size="25" font-weight="700" fill="#0d2a4a">TronGrid</text>
+<text x="29.0" y="639.3" font-size="22" font-weight="400" fill="#3c5470">Votes and freezes</text>
+<rect x="313.0" y="1.0" width="1068.0" height="359.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<text x="334.0" y="40.0" font-size="20" font-weight="700" letter-spacing="3" fill="#2f8fbf">STUDY PATH</text>
+<rect x="330.0" y="58.0" width="233.0" height="285.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<circle cx="366.0" cy="94.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="366.0" y="102.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<g transform="translate(511.0 76.0) scale(0.750)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="11" rx="15" ry="5"/><path d="M9 11v26c0 3 7 5 15 5s15-2 15-5V11"/><path d="M9 24c0 3 7 5 15 5s15-2 15-5"/></g>
+<text x="346.0" y="153.2" font-size="28" font-weight="700" fill="#0d2a4a">Ingest</text>
+<text x="346.0" y="189.7" font-size="23" font-weight="400" fill="#0d2a4a">Raw files kept,</text><text x="346.0" y="219.7" font-size="23" font-weight="400" fill="#0d2a4a">checked and</text><text x="346.0" y="249.7" font-size="23" font-weight="400" fill="#0d2a4a">fingerprinted</text>
+<text x="346.0" y="292.8" font-size="22" font-weight="600" fill="#2f8fbf">Pandera, SHA-256</text>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M569.0 200.5L591.0 200.5"/><path d="M581.0 190.5L591.0 200.5L581.0 210.5"/></g>
+<rect x="597.0" y="58.0" width="233.0" height="285.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<circle cx="633.0" cy="94.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="633.0" y="102.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<g transform="translate(778.0 76.0) scale(0.750)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="18" width="11" height="11" rx="2"/><rect x="19" y="18" width="11" height="11" rx="2"/><rect x="34" y="18" width="11" height="11" rx="2"/><path d="M15 23h4M30 23h4"/></g>
+<text x="613.0" y="153.2" font-size="28" font-weight="700" fill="#0d2a4a">Pipeline</text>
+<text x="613.0" y="189.7" font-size="23" font-weight="400" fill="#0d2a4a">Registry, matching,</text><text x="613.0" y="219.7" font-size="23" font-weight="400" fill="#0d2a4a">features; a failed</text><text x="613.0" y="249.7" font-size="23" font-weight="400" fill="#0d2a4a">check stops it</text>
+<text x="613.0" y="292.8" font-size="22" font-weight="600" fill="#2f8fbf">Dagster, Polars</text>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M836.0 200.5L858.0 200.5"/><path d="M848.0 190.5L858.0 200.5L848.0 210.5"/></g>
+<rect x="864.0" y="58.0" width="233.0" height="285.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<circle cx="900.0" cy="94.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="900.0" y="102.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<g transform="translate(1045.0 76.0) scale(0.750)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="2.5"/></g>
+<text x="880.0" y="153.2" font-size="28" font-weight="700" fill="#0d2a4a">Model</text>
+<text x="880.0" y="189.7" font-size="23" font-weight="400" fill="#0d2a4a">LightGBM kept,</text><text x="880.0" y="219.7" font-size="23" font-weight="400" fill="#0d2a4a">then every rule</text><text x="880.0" y="249.7" font-size="23" font-weight="400" fill="#0d2a4a">locked</text>
+<text x="880.0" y="292.8" font-size="22" font-weight="600" fill="#2f8fbf">LightGBM, MLflow</text>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M1103.0 200.5L1125.0 200.5"/><path d="M1115.0 190.5L1125.0 200.5L1115.0 210.5"/></g>
+<rect x="1131.0" y="58.0" width="233.0" height="285.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<circle cx="1167.0" cy="94.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="1167.0" y="102.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<g transform="translate(1312.0 76.0) scale(0.750)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l17 10v20L24 44 7 34V14z"/><path d="M16 24l6 6 10-12"/></g>
+<text x="1147.0" y="153.2" font-size="28" font-weight="700" fill="#0d2a4a">Daily list</text>
+<text x="1147.0" y="189.7" font-size="23" font-weight="400" fill="#0d2a4a">Scored, sealed and</text><text x="1147.0" y="219.7" font-size="23" font-weight="400" fill="#0d2a4a">stamped on Bitcoin</text>
+<text x="1147.0" y="292.8" font-size="22" font-weight="600" fill="#2f8fbf">Merkle tree,</text><text x="1147.0" y="321.8" font-size="22" font-weight="600" fill="#2f8fbf">OpenTimestamps</text>
+<rect x="313.0" y="412.0" width="1068.0" height="114.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<circle cx="350.0" cy="469.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="350.0" y="477.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="388.0" y="453.0" font-size="20" font-weight="700" letter-spacing="3" fill="#2f8fbf">EXPLAIN PATH</text>
+<text x="388.0" y="492.2" font-size="28" font-weight="700" fill="#0d2a4a">AI case notes</text>
+<text x="632.0" y="461.6" font-size="24" font-weight="400" fill="#0d2a4a">Three agents draft a note on a</text><text x="632.0" y="492.6" font-size="24" font-weight="400" fill="#0d2a4a">frozen wallet; a person approves it</text>
+<text x="1112.0" y="461.8" font-size="22" font-weight="600" fill="#2f8fbf">LangGraph,</text><text x="1112.0" y="490.8" font-size="22" font-weight="600" fill="#2f8fbf">Qwen on Ollama</text>
+<rect x="313.0" y="554.0" width="1068.0" height="114.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<circle cx="350.0" cy="611.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="350.0" y="619.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="388.0" y="595.0" font-size="20" font-weight="700" letter-spacing="3" fill="#2f8fbf">LIVE PATH</text>
+<text x="388.0" y="634.2" font-size="28" font-weight="700" fill="#0d2a4a">Live service</text>
+<text x="632.0" y="603.6" font-size="24" font-weight="400" fill="#0d2a4a">Votes, freezes and transfer counts,</text><text x="632.0" y="634.6" font-size="24" font-weight="400" fill="#0d2a4a">as they happen</text>
+<text x="1112.0" y="618.3" font-size="22" font-weight="600" fill="#2f8fbf">Server-Sent Events</text>
+<rect x="1433.0" y="1.0" width="266.0" height="667.0" rx="22" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<circle cx="1468.0" cy="36.0" r="20" fill="#0d2a4a" fill-opacity="1" stroke="#0d2a4a" stroke-width="2"/><text x="1468.0" y="44.0" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="1500.0" y="45.2" font-size="28" font-weight="700" fill="#0d2a4a">Dashboard</text>
+<text x="1450.0" y="93.8" font-size="22" font-weight="600" fill="#2f8fbf">React, TypeScript;</text><text x="1450.0" y="122.8" font-size="22" font-weight="600" fill="#2f8fbf">served by FastAPI</text>
+<rect x="1446.0" y="146.0" width="240.0" height="197.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(1460.0 227.5) scale(0.708)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="40" height="27" rx="3"/><path d="M17 42h14M24 34v8"/><path d="M10 26l7-7 6 5 9-9"/></g>
+<text x="1506.0" y="237.0" font-size="25" font-weight="700" fill="#0d2a4a">Results and</text><text x="1506.0" y="269.0" font-size="25" font-weight="700" fill="#0d2a4a">sealed lists</text>
+<rect x="1446.0" y="419.0" width="240.0" height="100.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(1460.0 452.0) scale(0.708)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9M18 24h14M18 31h14M18 38h9"/></g>
+<text x="1506.0" y="461.5" font-size="25" font-weight="700" fill="#0d2a4a">Approved</text><text x="1506.0" y="493.5" font-size="25" font-weight="700" fill="#0d2a4a">notes</text>
+<rect x="1446.0" y="561.0" width="240.0" height="100.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#9cc6de" stroke-opacity="1" stroke-width="1.5"/>
+<g transform="translate(1460.0 594.0) scale(0.708)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M27 4L10 27h13l-3 17 18-24H25z"/></g>
+<text x="1506.0" y="619.5" font-size="25" font-weight="700" fill="#0d2a4a">Live feed</text>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M269.0 200.5L305.0 200.5"/><path d="M295.0 190.5L305.0 200.5L295.0 210.5"/></g>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M269.0 611.0L305.0 611.0" stroke-dasharray="9 9"/><path d="M295.0 601.0L305.0 611.0L295.0 621.0"/></g>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M1389.0 244.5L1425.0 244.5"/><path d="M1415.0 234.5L1425.0 244.5L1415.0 254.5"/></g>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M1389.0 469.0L1425.0 469.0"/><path d="M1415.0 459.0L1425.0 469.0L1415.0 479.0"/></g>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M1389.0 611.0L1425.0 611.0" stroke-dasharray="9 9"/><path d="M1415.0 601.0L1425.0 611.0L1415.0 621.0"/></g>
+<g fill="none" stroke="#2f8fbf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M713.5 349.0L713.5 405.0"/><path d="M703.5 395.0L713.5 405.0L723.5 395.0"/></g>
+<text x="735.5" y="392.8" font-size="22" font-weight="400" fill="#3c5470">facts on frozen wallets</text>
+<rect x="1.0" y="700.0" width="1698.0" height="58.0" rx="18" fill="#f4f9fd" fill-opacity="1" stroke="#2f8fbf" stroke-opacity="0.55" stroke-width="2"/>
+<g transform="translate(26.0 711.0) scale(0.750)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 9-10"/></g>
+<text x="76" y="738.0" font-size="25"><tspan font-weight="700" fill="#2f8fbf">Checks on every change:</tspan><tspan fill="#0d2a4a"> pytest · Ruff · pre-commit hooks · GitHub Actions CI · pinned lock files</tspan></text>
 </svg>

@@ -9,7 +9,7 @@ deck in which every slide is one picture.
 - GS16: writes each slide as one HTML page (slides/s01.html to s14.html), saves it as a
   1920x1080 picture with the same browser (out/, not in git), and puts the 14 pictures into
   FrostLine-Final-Deck-sample.pptx at the repository's root (not in git), with each slide's
-  "Say" from the source in its speaker notes. No transitions or animations.
+  "Say" and "If asked" from the source in its speaker notes. No transitions or animations.
 
 Only free tools: the standard library writes the .pptx (Office Open XML); Python-Markdown and
 Pillow are pinned in uv.lock; the browser is the one on the laptop. Every number on the slides is
@@ -126,28 +126,58 @@ class Step:
 
 
 @dataclass(frozen=True)
-class Part:
-    """One part of the architecture: its name, the tool that runs it, and an icon."""
+class Move:
+    """One step of the solution (S3): its name, what it does, and why."""
 
     name: str
-    tool: str
+    what: str
+    why: str
     icon: str
 
 
 @dataclass(frozen=True)
-class Layer:
-    title: str
-    note: str
-    parts: tuple[Part, ...]
+class Part:
+    """One part of the architecture (S5): its name, what it does or holds, and its tools."""
+
+    name: str
+    does: str
+    tools: str
+    icon: str
 
 
+# S3: the five steps, in the order the speaker tells them
+IDEA = ("The idea:", "score each wallet by how closely it resembles wallets Tether froze before")
 SOLUTION = [
-    Step("Public data", "Freezes, votes and USDT transfers", "data"),
-    Step("Freeze registry", "Every freeze and its public vote", "registry"),
-    Step("Fair comparison", "Matched wallets at the same moment; only data public then", "compare"),
-    Step("Learn and tune", "Models compared, LightGBM kept; rules locked", "lock"),
-    Step("Test once", "The Test months scored once", "target"),
-    Step("Daily sealed list", "Each warning checked 30 days later", "seal"),
+    Move(
+        "Collect",
+        "Freezes, public votes and USDT transfers",
+        "Public data: anyone can check it",
+        "data",
+    ),
+    Move(
+        "Compare",
+        "Later-frozen wallets beside matched wallets",
+        "Alike in size, so behaviour stands out",
+        "compare",
+    ),
+    Move(
+        "Learn",
+        "Models compared on past months; LightGBM kept",
+        "The choice is made before the Test",
+        "model",
+    ),
+    Move(
+        "Lock, then test",
+        "Every rule fixed, then the Test scored once",
+        "No rule can change after the result",
+        "lock",
+    ),
+    Move(
+        "Warn",
+        "One sealed list a day, stamped on Bitcoin",
+        "Sealed first, then checked 30 days later",
+        "seal",
+    ),
 ]
 SEALING = [
     Step("Screen", "The wallets that moved the most USDT in 7 days", "filter"),
@@ -157,70 +187,153 @@ SEALING = [
     Step("Stamp", "Root published, stamped on Bitcoin", "chain"),
     Step("Reveal", "An entry only if Tether freezes the wallet", "eye"),
 ]
-# S5: the system as built (interim report, section 3.8 and its table of tools; pyproject.toml;
-# dashboard/package.json; pipelines/definitions.py; src/frostline/ai/notes.py)
-ARCHITECTURE = [
-    Layer(
-        "Data sources",
-        "Public and free",
-        (
-            Part("TRON blockchain", "TronGrid API", "chain"),
-            Part("USDT transfers", "Google BigQuery", "data"),
-            Part("Sanctions lists", "OFAC, UK, EU, NBCTF", "scale"),
-            Part("Benchmark data", "Zenodo", "doc"),
-        ),
-    ),
-    Layer(
-        "Ingest and store",
-        "Inside free quotas",
-        (
-            Part("Guarded clients", "Quota guard,\nbyte cap", "shield"),
-            Part("Raw files", "Append-only;\nJSON lines, Parquet", "data"),
-            Part("Data checks", "Pandera", "check"),
-            Part("Fingerprints", "SHA-256 manifest", "hash"),
-        ),
-    ),
-    Layer(
+# S5: the system as built, as three paths from the public data to the dashboard (interim report,
+# section 3.8 and its table of tools; pyproject.toml; dashboard/package.json;
+# pipelines/definitions.py; src/frostline/ai/notes.py; src/frostline/live/service.py)
+SOURCES = (
+    Part("BigQuery", "USDT transfers", "", "transfer"),
+    Part("Sanctions lists", "OFAC, UK, EU, NBCTF", "", "scale"),
+    Part("Zenodo", "Published benchmark", "", "doc"),
+    Part("TronGrid", "Votes and freezes", "", "chain"),
+)
+STUDY = (
+    Part("Ingest", "Raw files kept, checked and fingerprinted", "Pandera, SHA-256", "data"),
+    Part(
         "Pipeline",
-        "Run by Dagster",
-        (
-            Part("Freeze registry", "Every freeze and vote", "registry"),
-            Part("Clean and match", "Polars", "filter"),
-            Part("Features", "Leakage checks", "compare"),
-            Part("Models", "LightGBM, PyTorch,\nscikit-learn; MLflow", "model"),
-        ),
+        "Registry, matching, features; a failed check stops it",
+        "Dagster, Polars",
+        "flow",
     ),
-    Layer(
-        "Lock and lists",
-        "Fixed, sealed, stamped",
-        (
-            Part("Analysis lock", "Before the Test", "lock"),
-            Part("Daily list job", "Screen and score", "clock"),
-            Part("Merkle seal", "Salted entries", "tree"),
-            Part("Bitcoin stamp", "OpenTimestamps", "seal"),
-        ),
+    Part("Model", "LightGBM kept, then every rule locked", "LightGBM, MLflow", "lock"),
+    Part(
+        "Daily list", "Scored, sealed and stamped on Bitcoin", "Merkle tree, OpenTimestamps", "seal"
     ),
-    Layer(
-        "Serve and show",
-        "Results and live data",
-        (
-            Part("API", "FastAPI", "api"),
-            Part("Live service", "Server-Sent Events", "bolt"),
-            Part("Dashboard", "React, TypeScript", "screen"),
-            Part("AI case notes", "LangGraph agents,\nQwen on Ollama;\na person approves", "spark"),
-        ),
-    ),
-]
-# what the live service sends on without the pipeline (src/frostline/live/messages.py)
-LIVE_PATH = ("Live path:", "votes, freezes and transfer counts go straight to the dashboard")
+)
+EXPLAIN = Part(
+    "AI case notes",
+    "Three agents draft a note on a frozen wallet; a person approves it",
+    "LangGraph,\nQwen on Ollama",
+    "spark",
+)
+LIVE = Part(
+    "Live service",
+    "Votes, freezes and transfer counts, as they happen",
+    "Server-Sent Events",
+    "bolt",
+)
+PATHS = ("Study path", "Explain path", "Live path")
+HANDOVER = "facts on frozen wallets"  # what the pipeline passes to the AI agents
+SHOWN = ("Results and sealed lists", "Approved notes", "Live feed")  # what each path gives
+SERVED = "React, TypeScript; served by FastAPI"
 CHECKS = ("pytest", "Ruff", "pre-commit hooks", "GitHub Actions CI", "pinned lock files")
+# S7 and S9: the five research questions, how each is answered, and the answers
+QUESTIONS = (
+    (
+        "RQ1",
+        "compare",
+        "How different are later-frozen wallets before the freeze?",
+        "Compare their behaviour with matched wallets",
+    ),
+    (
+        "RQ2",
+        "clock",
+        "How early do the differences show?",
+        "Score them from 90 days to 1 hour before the vote",
+    ),
+    (
+        "RQ3",
+        "flag",
+        "Do they match documented red flags?",
+        "Check the red flags and the transfer networks",
+    ),
+    (
+        "RQ4",
+        "scale",
+        "How much of the signal is sanctions?",
+        "Match every freeze to four public lists; train without them",
+    ),
+    (
+        "RQ5",
+        "route",
+        "How much value reaches an apparent off‑ramp?",
+        "Follow the USDT they send out before the vote",
+    ),
+)
+ANSWERS = (
+    ("RQ1", "compare", "How different?", "Clearly", "Most features differ from matched wallets"),
+    ("RQ2", "clock", "How early?", "90 days", "before the vote, the signal is already there"),
+    ("RQ3", "flag", "Red flags?", "Some", "Bursts of transfers and many counterparties"),
+    (
+        "RQ4",
+        "scale",
+        "Sanctions?",
+        "Little",
+        "At most about 1 in 10 frozen wallets is on a public list",
+    ),
+    (
+        "RQ5",
+        "route",
+        "Off‑ramp?",
+        "Unclear",
+        "Three quarters of the USDT goes to wallets with no label",
+    ),
+)
+BOTTOM_LINE = (
+    "The bottom line",
+    "As a ranking, the model beats simple rules.",
+    "As an alarm at the network's real scale, it does not yet.",
+    "Tested once, under rules locked in advance",
+)
+# S8: the six strands of the review, what each one taught us, and a work that shows it (interim
+# report, section 2)
+STRANDS = (
+    (
+        "Monitoring and blockchain forensics",
+        "When the event is rare, most alarms are wrong",
+        "Axelsson, 2000",
+    ),
+    ("TRON and stablecoins", "Research on TRON data is scarce", "Mao et al., 2025"),
+    ("Freezes as enforcement", "Most of the money leaves before the freeze", "BlockSec, 2025"),
+    (
+        "Early warning of frozen wallets",
+        "Neither TRON tool cuts its data before the vote",
+        "Muhammad et al.; FreezeCheck, 2026",
+    ),
+    (
+        "Honest evaluation of machine learning",
+        "Leaked future data makes results look better",
+        "Kapoor & Narayanan, 2023",
+    ),
+    (
+        "Planted transfers and manipulation",
+        "Anyone can write into a wallet's history",
+        "Tsuchiya et al., 2025",
+    ),
+)
+GAP = (
+    "The gap:",
+    "no test, under rules fixed in advance, of whether a warning before the public vote is "
+    "useful at the network's real scale",
+)
+# S10's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
+# model and for the strongest single number (reports/tables.md, Table 5)
+LEAD = (
+    ("90 days", 84.9, 74.0),
+    ("60 days", 83.4, 73.8),
+    ("30 days", 84.5, 74.5),
+    ("14 days", 84.6, 75.0),
+    ("7 days", 85.1, 75.3),
+    ("3 days", 85.2, 75.8),
+    ("1 day", 87.2, 78.2),
+    ("1 hour", 87.6, 78.9),
+)
 # S6's timeline: each period's name, its dates, its drawn width, and when it was used
 PERIODS = [
     ("Learn", "Jul 2024 to Sep 2025", 500, "before"),
     ("Tune", "Oct to Dec 2025", 210, "before"),
     ("Test", "Jan to Oct 2026", 450, "after"),
     ("Held-out days", "1 Nov to 4 Dec 2026", 290, "after"),
-    ("Live lists", "5 to 14 Dec 2026", 250, "live"),
+    ("Live lists", "to 14 Dec 2026", 250, "live"),
 ]
 STATUS = [
     Step("Data, registry, features", "1 and 2 December", "registry", "done"),
@@ -243,7 +356,7 @@ PAGES = [
     ("The honest count", "Right and wrong warnings at real scale", "target"),
     ("Does it hold up?", "A fair comparison, and planted payments", "shield"),
     ("The live trial", "The sealed daily lists, as a demonstration", "tree"),
-    ("The verdict", "The four checks and the answer", "scale"),
+    ("The verdict", "Checks fixed in advance, and the answer", "scale"),
 ]
 
 # --- small line icons, 48 by 48, drawn in the current colour -------------------------------------
@@ -471,137 +584,237 @@ def palette(dark: bool) -> dict[str, str]:
     }
 
 
-def svg_architecture(dark: bool, wide: int = 1700, icons: bool = True) -> str:
-    """S5: the layers as columns from left to right, each part with the tool that runs it; under
-    them the live path, which skips the pipeline, and the checks that run on every change. Text is
-    measured, so nothing spills."""
-    p = palette(dark)
-    gap, pad, n = 40, 16, len(ARCHITECTURE)
-    col = (wide - gap * (n - 1)) / n
-    box_w = col - 2 * pad
-    icon_px, name_px, tool_px, head_px, note_px = 32, 24, 21, 28, 21
-    text_x = 14 + (icon_px + 12 if icons else 0)
-    room = box_w - text_x - 14
-    head_room = col - 2 * pad - 54
-    heads = [
-        (wrap(layer.title, head_px, head_room, bold=True), wrap(layer.note, note_px, head_room))
-        for layer in ARCHITECTURE
-    ]
-    head_h = 24 + max(len(t) * (head_px + 6) + 6 + len(nt) * (note_px + 6) for t, nt in heads) + 20
-    rows = max(len(layer.parts) for layer in ARCHITECTURE)
-    laid = [
-        [
-            (wrap(pt.name, name_px, room, bold=True), wrap(pt.tool, tool_px, room))
-            for pt in layer.parts
-        ]
-        for layer in ARCHITECTURE
-    ]
-
-    def need(name: list[str], tool: list[str]) -> float:
-        return 13 + len(name) * (name_px + 6) + 4 + len(tool) * (tool_px + 6) + 11
-
-    row_h = [max(need(*laid[c][r]) for c in range(n) if r < len(laid[c])) for r in range(rows)]
-    box_gap = 14
-    panel_h = head_h + sum(row_h) + box_gap * (rows - 1) + pad
-    path_y, bar_y, bar_h = panel_h + 30, panel_h + 58, 58
-    total_h = bar_y + bar_h + 2
-    o = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{total_h:.0f}" '
-        f'viewBox="0 0 {wide} {total_h:.0f}" font-family="{FONT}">'
-    ]
-    for c, layer in enumerate(ARCHITECTURE):
-        x = c * (col + gap)
-        o.append(
-            f'<rect x="{x + 1:.1f}" y="1" width="{col - 2:.1f}" height="{panel_h - 2:.1f}" '
-            f'rx="22" fill="{p["panel"]}" fill-opacity="{p["panel_op"]}" stroke="{p["edge"]}" '
-            f'stroke-opacity="{p["edge_op"]}" stroke-width="2"/>'
-            f'<circle cx="{x + pad + 20:.1f}" cy="44" r="20" fill="{p["num_fill"]}" '
-            f'fill-opacity="{p["num_fill_op"]}" stroke="{p["num_edge"]}" stroke-width="2"/>'
-            f'<text x="{x + pad + 20:.1f}" y="52" font-size="22" font-weight="700" '
-            f'fill="{p["num_text"]}" text-anchor="middle">{c + 1}</text>'
-        )
-        title, note = heads[c]
-        ty = 24.0
-        for line in title:
-            ty += head_px + 6
-            o.append(
-                f'<text x="{x + pad + 54:.1f}" y="{ty - 6:.1f}" font-size="{head_px}" '
-                f'font-weight="700" fill="{p["title"]}">{esc(line)}</text>'
-            )
-        ty += 6
-        for line in note:
-            ty += note_px + 6
-            o.append(
-                f'<text x="{x + pad + 54:.1f}" y="{ty - 6:.1f}" font-size="{note_px}" '
-                f'fill="{p["note"]}">{esc(line)}</text>'
-            )
-        y = float(head_h)
-        for r, (pt, (name, tool)) in enumerate(zip(layer.parts, laid[c], strict=True)):
-            bx = x + pad
-            o.append(
-                f'<rect x="{bx:.1f}" y="{y:.1f}" width="{box_w:.1f}" height="{row_h[r]:.1f}" '
-                f'rx="14" fill="{p["box"]}" fill-opacity="{p["box_op"]}" '
-                f'stroke="{p["box_edge"]}" stroke-opacity="{p["box_edge_op"]}" '
-                'stroke-width="1.5"/>'
-            )
-            if icons:
-                o.append(
-                    f'<g transform="translate({bx + 14:.1f} {y + 15:.1f}) '
-                    f'scale({icon_px / 48:.3f})" fill="none" stroke="{p["icon"]}" '
-                    'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'
-                    f"{ICONS[pt.icon]}</g>"
-                )
-            ty = y + 13
-            for line in name:
-                ty += name_px + 6
-                o.append(
-                    f'<text x="{bx + text_x:.1f}" y="{ty - 6:.1f}" font-size="{name_px}" '
-                    f'font-weight="700" fill="{p["title"]}">{esc(line)}</text>'
-                )
-            ty += 4
-            for line in tool:
-                ty += tool_px + 6
-                o.append(
-                    f'<text x="{bx + text_x:.1f}" y="{ty - 6:.1f}" font-size="{tool_px}" '
-                    f'fill="{p["tool"]}">{esc(line)}</text>'
-                )
-            y += row_h[r] + box_gap
-        if c < n - 1:
-            ay, x1, x2 = panel_h / 2, x + col + 5, x + col + gap - 5
-            o.append(
-                f'<path d="M{x1:.1f} {ay:.1f}H{x2 - 2:.1f}" stroke="{p["arrow"]}" '
-                f'stroke-width="4" stroke-linecap="round"/><path d="M{x2 - 11:.1f} {ay - 10:.1f}'
-                f'L{x2:.1f} {ay:.1f}L{x2 - 11:.1f} {ay + 10:.1f}" fill="none" '
-                f'stroke="{p["arrow"]}" stroke-width="4" stroke-linecap="round" '
-                'stroke-linejoin="round"/>'
-            )
-    # the live path: from the guarded clients (layer 2) straight to the live service (layer 5)
-    x1, x2 = col + gap + col / 2, (n - 1) * (col + gap) + col / 2
-    mid = (x1 + x2) / 2
-    half = (width(LIVE_PATH[0], 22, bold=True) + width(" " + LIVE_PATH[1], 22)) / 2 + 20
-    dash = (
-        f'fill="none" stroke="{p["arrow"]}" stroke-width="3" stroke-linecap="round" '
-        'stroke-linejoin="round"'
+def put(
+    lines: list[str],
+    x: float,
+    y: float,
+    size: int,
+    colour: str,
+    weight: int = 400,
+    step: int = 7,
+) -> str:
+    """Lines of text one under the other; y is the top of the first one."""
+    return "".join(
+        f'<text x="{x:.1f}" y="{y + k * (size + step) + size * 0.9:.1f}" font-size="{size}" '
+        f'font-weight="{weight}" fill="{colour}">{esc(line)}</text>'
+        for k, line in enumerate(lines)
     )
-    o.append(
-        f'<path d="M{x1:.1f} {panel_h + 5:.1f}V{path_y:.1f}H{mid - half:.1f}" {dash} '
-        'stroke-dasharray="8 8"/>'
-        f'<path d="M{mid + half:.1f} {path_y:.1f}H{x2:.1f}V{panel_h + 9:.1f}" {dash} '
-        'stroke-dasharray="8 8"/>'
-        f'<path d="M{x2 - 10:.1f} {panel_h + 16:.1f}L{x2:.1f} {panel_h + 5:.1f}'
-        f'L{x2 + 10:.1f} {panel_h + 16:.1f}" {dash}/>'
-        f'<text x="{mid:.1f}" y="{path_y + 8:.1f}" font-size="22" text-anchor="middle">'
-        f'<tspan font-weight="700" fill="{p["key"]}">{esc(LIVE_PATH[0])}</tspan>'
-        f'<tspan fill="{p["text"]}"> {esc(LIVE_PATH[1])}</tspan></text>'
+
+
+def deep(lines: list[str], size: int, step: int = 7) -> float:
+    return len(lines) * (size + step)
+
+
+def badge(n: int, x: float, y: float, p: dict[str, str], r: int = 20) -> str:
+    """A step's number in a circle; x and y are its left and top."""
+    return (
+        f'<circle cx="{x + r:.1f}" cy="{y + r:.1f}" r="{r}" fill="{p["num_fill"]}" '
+        f'fill-opacity="{p["num_fill_op"]}" stroke="{p["num_edge"]}" stroke-width="2"/>'
+        f'<text x="{x + r:.1f}" y="{y + r + 8:.1f}" font-size="22" font-weight="700" '
+        f'fill="{p["num_text"]}" text-anchor="middle">{n}</text>'
     )
-    o.append(
-        f'<rect x="1" y="{bar_y:.1f}" width="{wide - 2}" height="{bar_h}" rx="18" '
+
+
+def glyph(name: str, x: float, y: float, size: float, colour: str) -> str:
+    return (
+        f'<g transform="translate({x:.1f} {y:.1f}) scale({size / 48:.3f})" fill="none" '
+        f'stroke="{colour}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+        f"{ICONS[name]}</g>"
+    )
+
+
+def panel(x: float, y: float, w: float, h: float, p: dict[str, str], r: int = 22) -> str:
+    return (
+        f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{w - 2:.1f}" height="{h - 2:.1f}" rx="{r}" '
         f'fill="{p["panel"]}" fill-opacity="{p["panel_op"]}" stroke="{p["edge"]}" '
         f'stroke-opacity="{p["edge_op"]}" stroke-width="2"/>'
-        f'<g transform="translate(26 {bar_y + 11:.1f}) scale(0.75)" fill="none" '
-        f'stroke="{p["icon"]}" stroke-width="3.2" stroke-linecap="round" '
-        f'stroke-linejoin="round">{ICONS["shield"]}</g>'
-        f'<text x="74" y="{bar_y + 38:.1f}" font-size="25"><tspan font-weight="700" '
+    )
+
+
+def box(x: float, y: float, w: float, h: float, p: dict[str, str]) -> str:
+    return (
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="16" '
+        f'fill="{p["box"]}" fill-opacity="{p["box_op"]}" stroke="{p["box_edge"]}" '
+        f'stroke-opacity="{p["box_edge_op"]}" stroke-width="1.5"/>'
+    )
+
+
+def arrow(x1: float, y1: float, x2: float, y2: float, colour: str, dashed: bool = False) -> str:
+    """A level arrow to the right, or an upright one down, with an open head."""
+    dash = ' stroke-dasharray="9 9"' if dashed else ""
+    x3, y3 = (x2 - 10, y2 + 10) if y1 == y2 else (x2 + 10, y2 - 10)
+    return (
+        f'<g fill="none" stroke="{colour}" stroke-width="4" stroke-linecap="round" '
+        f'stroke-linejoin="round"><path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}"{dash}/>'
+        f'<path d="M{x2 - 10:.1f} {y2 - 10:.1f}L{x2:.1f} {y2:.1f}L{x3:.1f} {y3:.1f}"/></g>'
+    )
+
+
+def svg_solution(dark: bool) -> str:
+    """S3: the five steps from left to right, each with what it does and why."""
+    p = palette(dark)
+    wide, gap, pad, n = 1700, 40, 24, len(SOLUTION)
+    col = (wide - gap * (n - 1)) / n
+    room = col - 2 * pad
+    name_px, what_px, why_px, tag_px, name_y = 37, 29, 27, 21, 124
+    laid = [
+        (wrap(m.name, name_px, room, True), wrap(m.what, what_px, room), wrap(m.why, why_px, room))
+        for m in SOLUTION
+    ]
+    what_y = name_y + max(deep(a, name_px) for a, _, _ in laid) + 14
+    rule_y = what_y + max(deep(b, what_px, 9) for _, b, _ in laid) + 26
+    why_y = rule_y + 30 + tag_px + 16
+    high = why_y + max(deep(c, why_px, 9) for _, _, c in laid) + 26
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{high:.0f}" '
+        f'viewBox="0 0 {wide} {high:.0f}" font-family="{FONT}">'
+    ]
+    for i, (m, (name, what, why)) in enumerate(zip(SOLUTION, laid, strict=True)):
+        x = i * (col + gap)
+        left = x + pad
+        o.append(panel(x, 0, col, high, p, 26))
+        o.append(badge(i + 1, left, 36, p, 25))
+        o.append(glyph(m.icon, x + col - pad - 60, 31, 60, p["icon"]))
+        o.append(put(name, left, name_y, name_px, p["title"], 700))
+        o.append(put(what, left, what_y, what_px, p["text"], step=9))
+        o.append(
+            f'<path d="M{left:.1f} {rule_y:.1f}H{x + col - pad:.1f}" stroke="{p["edge"]}" '
+            f'stroke-opacity="{p["edge_op"]}" stroke-width="2"/>'
+            f'<text x="{left:.1f}" y="{rule_y + 30 + tag_px * 0.9:.1f}" font-size="{tag_px}" '
+            f'font-weight="700" letter-spacing="3" fill="{p["icon"]}">WHY</text>'
+        )
+        o.append(put(why, left, why_y, why_px, p["tool"], step=9))
+        if i < n - 1:
+            o.append(arrow(x + col + 7, high / 2, x + col + gap - 7, high / 2, p["arrow"]))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def svg_architecture(dark: bool) -> str:
+    """S5: the public data on the left, the dashboard on the right, and the three paths between
+    them; under all of it, the checks. The numbers are the order in which the speaker tells it.
+    Text is measured, so nothing spills."""
+    p = palette(dark)
+    wide, left_w, right_w, gap, pad = 1700, 262, 268, 50, 18
+    mid, mid_w = left_w + gap, wide - left_w - right_w - 2 * gap
+    end = wide - right_w
+    name_px, does_px, tool_px, tag_px, between = 28, 23, 22, 20, 34
+    # the study path's four boxes, all as tall as the fullest one
+    cell = (mid_w - 2 * pad - 3 * between) / 4
+    room = cell - 32
+    laid = [
+        (
+            wrap(s.name, name_px, room, True),
+            wrap(s.does, does_px, room),
+            wrap(s.tools, tool_px, room),
+        )
+        for s in STUDY
+    ]
+    does_y = 16 + 40 + 14 + max(deep(a, name_px) for a, _, _ in laid) + 6
+    tools_y = does_y + max(deep(b, does_px) for _, b, _ in laid) + 14
+    cell_h = tools_y + max(deep(c, tool_px) for _, _, c in laid) + 12
+    cells_y = 58
+    study_h = cells_y + cell_h + pad
+    slim = 116
+    explain_y = study_h + 50
+    live_y = explain_y + slim + 26
+    high = live_y + slim
+    bar_y, bar_h = high + 30, 60
+    total = bar_y + bar_h + 2
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{total:.0f}" '
+        f'viewBox="0 0 {wide} {total:.0f}" font-family="{FONT}">'
+    ]
+
+    def tag(text: str, x: float, y: float) -> str:
+        return (
+            f'<text x="{x:.1f}" y="{y + tag_px * 0.9:.1f}" font-size="{tag_px}" font-weight="700" '
+            f'letter-spacing="3" fill="{p["icon"]}">{esc(text.upper())}</text>'
+        )
+
+    # 1: the public data; its last box stands at the height of the live path it feeds
+    o.append(panel(0, 0, left_w, high, p))
+    o.append(badge(1, 16, 16, p))
+    o.append(put(["Public data"], 68, 20, name_px, p["title"], 700))
+    tops = cells_y + 14
+    each = (live_y - 26 - tops - 2 * 14) / 3
+    places = [(tops + k * (each + 14), each) for k in range(3)] + [(live_y + 8, slim - 16)]
+    for s, (y, h) in zip(SOURCES, places, strict=True):
+        o.append(box(14, y, left_w - 28, h, p))
+        does = wrap(s.does, tool_px, left_w - 28 - 30)
+        block = 34 + 8 + deep(does, tool_px)
+        ty = y + (h - block) / 2 + 2
+        o.append(glyph(s.icon, 28, ty, 32, p["icon"]))
+        o.append(put([s.name], 70, ty + 3, 25, p["title"], 700))
+        o.append(put(does, 29, ty + 34 + 8, tool_px, p["tool"]))
+
+    # 2 to 5: the study path
+    o.append(panel(mid, 0, mid_w, study_h, p))
+    o.append(tag(PATHS[0], mid + pad + 4, 22))
+    for k, (s, (name, does, tools)) in enumerate(zip(STUDY, laid, strict=True)):
+        x = mid + pad + k * (cell + between)
+        o.append(box(x, cells_y, cell, cell_h, p))
+        o.append(badge(k + 2, x + 16, cells_y + 16, p))
+        o.append(glyph(s.icon, x + cell - 16 - 36, cells_y + 18, 36, p["icon"]))
+        o.append(put(name, x + 16, cells_y + 70, name_px, p["title"], 700))
+        o.append(put(does, x + 16, cells_y + does_y, does_px, p["text"]))
+        o.append(put(tools, x + 16, cells_y + tools_y, tool_px, p["key"], 600))
+        if k < 3:
+            ay = cells_y + cell_h / 2
+            o.append(arrow(x + cell + 6, ay, x + cell + between - 6, ay, p["arrow"]))
+
+    # 6 and 7: the explain path and the live path, one slim row each
+    for k, (s, y) in enumerate(((EXPLAIN, explain_y), (LIVE, live_y))):
+        o.append(panel(mid, y, mid_w, slim, p))
+        o.append(badge(6 + k, mid + pad, y + slim / 2 - 20, p))
+        o.append(tag(PATHS[1 + k], mid + 76, y + 24))
+        o.append(put([s.name], mid + 76, y + 24 + tag_px + 12, name_px, p["title"], 700))
+        does = wrap(s.does, does_px + 1, 386)
+        o.append(
+            put(
+                does,
+                mid + 320,
+                y + (slim - deep(does, does_px + 1)) / 2 + 2,
+                does_px + 1,
+                p["text"],
+            )
+        )
+        tools = wrap(s.tools, tool_px, mid_w - 800 - pad)
+        o.append(
+            put(tools, mid + 800, y + (slim - deep(tools, tool_px)) / 2 + 2, tool_px, p["key"], 600)
+        )
+
+    # 8: the dashboard, with what each path gives it at that path's height
+    o.append(panel(end, 0, right_w, high, p))
+    o.append(badge(8, end + 16, 16, p))
+    o.append(put(["Dashboard"], end + 68, 20, name_px, p["title"], 700))
+    served = wrap(SERVED, tool_px, right_w - 36)
+    o.append(put(served, end + 18, 74, tool_px, p["key"], 600))
+    top = 74 + deep(served, tool_px) + 14
+    shown = [(top, cells_y + cell_h - top), (explain_y + 8, slim - 16), (live_y + 8, slim - 16)]
+    for text, name, (y, h) in zip(SHOWN, ("screen", "doc", "bolt"), shown, strict=True):
+        o.append(box(end + 14, y, right_w - 28, h, p))
+        lines = wrap(text, 25, right_w - 28 - 30 - 46, True)
+        o.append(glyph(name, end + 28, y + h / 2 - 17, 34, p["icon"]))
+        o.append(put(lines, end + 74, y + (h - deep(lines, 25)) / 2 + 2, 25, p["title"], 700))
+
+    # the arrows: into each path, from the pipeline to the agents, and on to the dashboard
+    in_y, out_y = cells_y + cell_h / 2, shown[0][0] + shown[0][1] / 2
+    live_mid, explain_mid = live_y + slim / 2, explain_y + slim / 2
+    o.append(arrow(left_w + 7, in_y, mid - 7, in_y, p["arrow"]))
+    o.append(arrow(left_w + 7, live_mid, mid - 7, live_mid, p["arrow"], dashed=True))
+    o.append(arrow(mid + mid_w + 7, out_y, end - 7, out_y, p["arrow"]))
+    o.append(arrow(mid + mid_w + 7, explain_mid, end - 7, explain_mid, p["arrow"]))
+    o.append(arrow(mid + mid_w + 7, live_mid, end - 7, live_mid, p["arrow"], dashed=True))
+    down = mid + pad + cell + between + cell / 2
+    o.append(arrow(down, cells_y + cell_h + 6, down, explain_y - 6, p["arrow"]))
+    o.append(put([HANDOVER], down + 22, study_h + 12, tool_px, p["tool"]))
+
+    # the checks, under everything
+    o.append(panel(0, bar_y, wide, bar_h, p, 18))
+    o.append(glyph("shield", 26, bar_y + 12, 36, p["icon"]))
+    o.append(
+        f'<text x="76" y="{bar_y + 39:.1f}" font-size="25"><tspan font-weight="700" '
         f'fill="{p["key"]}">Checks on every change:</tspan><tspan fill="{p["text"]}"> '
         f"{esc(' · '.join(CHECKS))}</tspan></text>"
     )
@@ -710,38 +923,68 @@ def chart_split(dark: bool, w: int) -> tuple[str, float]:
     return "".join(o), y - 14
 
 
-def chart_dots(dark: bool, w: int) -> tuple[str, float]:
-    """S10, third chart (Table 15): the 61 public votes of the held-out days, 2 caught early."""
+def chart_lead(dark: bool, w: int) -> tuple[str, float]:
+    """S10, first chart (Table 5): how often, in 100, a later-frozen wallet ranks above a matched
+    one at the eight moments before the vote, for the model and for the strongest single number.
+    The bottom of the plot is the coin toss."""
     p = palette(dark)
-    cols = 13
-    step = w / cols
-    o = []
-    for i in range(61):
-        lit = i < 2
-        glow = ' filter="url(#g2)"' if lit and dark else ""
+    plot, foot, floor, roof = 220, 40, 50, 92
+    x0, x1 = 48.0, w - 10.0
+    step = (x1 - x0) / (len(LEAD) - 1)
+
+    def at(v: float) -> float:
+        return plot - (v - floor) / (roof - floor) * plot
+
+    o = [
+        f'<path d="M0 {plot}H{w}" stroke="{p["muted"]}" stroke-opacity=".8" stroke-width="2" '
+        f'stroke-dasharray="7 6"/><text x="{w}" y="{plot - 10}" font-size="20" '
+        f'fill="{p["muted"]}" text-anchor="end">a coin toss: 50</text>'
+    ]
+    for k, (name, colour, weight, drop) in enumerate(
+        (("FrostLine", p["lit"], 5, -18), ("Strongest single number", p["other"], 4, 34))
+    ):
+        pts = [(x0 + i * step, at(row[k + 1])) for i, row in enumerate(LEAD)]
+        path = "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
         o.append(
-            f'<circle cx="{(i % cols + 0.5) * step:.1f}" cy="{(i // cols + 0.5) * step:.1f}" '
-            f'r="{step * 0.34:.1f}" fill="{p["lit"] if lit else p["dim"]}"{glow}/>'
+            f'<path d="M{path}" fill="none" stroke="{colour}" stroke-width="{weight}" '
+            'stroke-linejoin="round" stroke-linecap="round"/>'
         )
-    y = 5 * step + 30
-    for colour, label in ((p["lit"], "caught early"), (p["dim"], "not caught early")):
+        for i in (0, len(LEAD) - 1):
+            x, y = pts[i]
+            o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="{colour}"/>')
         o.append(
-            f'<circle cx="10" cy="{y - 8:.1f}" r="10" fill="{colour}"/>'
-            f'<text x="30" y="{y:.1f}" font-size="22" fill="{p["text"]}">{label}</text>'
+            f'<text x="{x0 - 14:.1f}" y="{pts[0][1] + 8:.1f}" font-size="26" font-weight="700" '
+            f'fill="{p["text"]}" text-anchor="end">{LEAD[0][k + 1]:.0f}</text>'
         )
-        y += 34
-    return "".join(o), y - 26
+        o.append(
+            f'<text x="{pts[1][0]:.1f}" y="{pts[1][1] + drop:.1f}" font-size="21" '
+            f'fill="{p["text"]}">{esc(name)}</text>'
+        )
+    for i in range(len(LEAD)):
+        o.append(
+            f'<path d="M{x0 + i * step:.1f} {plot}v8" stroke="{p["muted"]}" stroke-width="2"/>'
+        )
+    for x, text, anchor in (
+        (x0 - 8, LEAD[0][0], "start"),
+        ((x0 + x1) / 2, "before the public vote", "middle"),
+        (x1 + 8, LEAD[-1][0], "end"),
+    ):
+        o.append(
+            f'<text x="{x:.1f}" y="{plot + 34}" font-size="21" fill="{p["muted"]}" '
+            f'text-anchor="{anchor}">{text}</text>'
+        )
+    return "".join(o), plot + foot
 
 
 def svg_insights() -> str:
     """S10's three charts on white paper, for the PDF."""
-    colw, gap = 360, 60
+    colw, gap = 420, 60
     titles = [
+        "85 in 100: a later-frozen wallet ranks above a matched one, already 90 days before",
         "57.5% against 24.2%: many counterparties in the past 30 days",
         "75.0%: sent out before the vote to wallets with no label",
-        "2 of 61: public votes on the held-out days caught early",
     ]
-    charts = [chart_pair(False, colw), chart_split(False, colw), chart_dots(False, colw)]
+    charts = [chart_lead(False, colw), chart_pair(False, colw), chart_split(False, colw)]
     heads = [wrap(t, 21, colw, bold=True) for t in titles]
     top = max(len(h) for h in heads) * 28 + 22
     height = top + max(h for _, h in charts) + 8
@@ -765,9 +1008,9 @@ def svg_insights() -> str:
 def write_figures() -> None:
     FIGURES.mkdir(exist_ok=True)
     figures = {
-        "solution.svg": svg_flow(SOLUTION, per_row=3),
+        "solution.svg": svg_solution(dark=False),
         "sealing.svg": svg_flow(SEALING, per_row=3),
-        "architecture.svg": svg_architecture(dark=False, wide=1500, icons=False),
+        "architecture.svg": svg_architecture(dark=False),
         "timeline.svg": svg_timeline(dark=False),
         "insights.svg": svg_insights(),
         "status.svg": svg_flow(STATUS, per_row=3),
@@ -782,8 +1025,8 @@ def write_figures() -> None:
 # --- GS15's PDF -----------------------------------------------------------------------------------
 
 PDF_CSS = f"""
-@page {{ size: A4; margin: 14mm 16mm 14mm 16mm; }}
-body {{ font-family: {FONT}; font-size: 10.2pt; line-height: 1.38; color: #10223a; }}
+@page {{ size: A4; margin: 12mm 16mm; }}
+body {{ font-family: {FONT}; font-size: 10.1pt; line-height: 1.37; color: #10223a; }}
 h1 {{ font-size: 22pt; color: #0d2a4a; margin: 0 0 4pt; }}
 h1 + p {{ color: #2f4a66; }}
 h2 {{ font-size: 15pt; color: #0d2a4a; border-bottom: 2px solid #2f8fbf; padding-bottom: 3pt;
@@ -792,7 +1035,8 @@ h1:not(:first-of-type) {{ break-before: page; margin-top: 0; }}
 h2 {{ break-before: page; }}
 h1 + h2 {{ break-before: avoid; margin-top: 12pt; }}
 p {{ margin: 0 0 6pt; }}
-p, li {{ orphans: 3; widows: 3; }}
+p, li {{ break-inside: avoid; }}
+p:has(+ ul), p:has(+ ol) {{ break-after: avoid; }}
 ul, ol {{ padding-left: 18pt; margin: 0 0 7pt; }}
 li {{ margin: 1.5pt 0; }}
 code {{ font-family: Consolas, monospace; font-size: 8.8pt; color: #134b6b; }}
@@ -940,46 +1184,58 @@ def crystal(
     )
 
 
-def frost(rng: random.Random, heavy: bool = False) -> str:
-    """Crystals growing in from the slide's edges."""
+# Where no crystal may grow, as left, top, right, bottom: the title, the content and the foot of a
+# normal slide; the name, the team and the course on the title slide; the words of the last one.
+CLEAR = ((90, 60, 1560, 205), (100, 225, 1820, 990), (90, 1008, 1830, 1062))
+CLEAR_TITLE = ((340, 90, 1580, 530), (140, 630, 1780, 830), (450, 960, 1470, 1020))
+CLEAR_LAST = ((480, 400, 1440, 640),)
+
+
+def free(x: float, y: float, r: float, clear: tuple[tuple[int, int, int, int], ...]) -> bool:
+    """Whether a crystal at x, y with arms of r stays off the slide's text."""
+    return all(
+        math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)) >= r for x0, y0, x1, y1 in clear
+    )
+
+
+def frost(
+    rng: random.Random, clear: tuple[tuple[int, int, int, int], ...], heavy: bool = False
+) -> str:
+    """Crystals growing in from the slide's edges, behind no text."""
     parts = []
-    corners = [(0, 0), (W, 0), (0, H), (W, H)]
-    for cx, cy in corners:
-        for _ in range(3 if heavy else 2):
-            x = cx + rng.uniform(-40, 230) * (1 if cx == 0 else -1)
-            y = cy + rng.uniform(-40, 200) * (1 if cy == 0 else -1)
-            parts.append(
-                crystal(
-                    x,
-                    y,
-                    rng.uniform(46, 120 if heavy else 92),
-                    rng.uniform(0, 60),
-                    rng.uniform(0.10, 0.26),
-                )
-            )
-    for _ in range(6 if heavy else 3):
-        edge = rng.choice(["l", "r"])
-        x = rng.uniform(10, 120) if edge == "l" else W - rng.uniform(10, 120)
-        parts.append(
-            crystal(
-                x,
-                rng.uniform(200, H - 200),
-                rng.uniform(14, 30),
-                rng.uniform(0, 60),
-                rng.uniform(0.12, 0.3),
-            )
-        )
+    for cx, cy in [(0, 0), (W, 0), (0, H), (W, H)]:
+        found = 0
+        for _ in range(400):
+            if found == (3 if heavy else 2):
+                break
+            x = cx + rng.uniform(-60, 230) * (1 if cx == 0 else -1)
+            y = cy + rng.uniform(-60, 200) * (1 if cy == 0 else -1)
+            r = rng.uniform(46, 120 if heavy else 92)
+            if free(x, y, r, clear):
+                found += 1
+                parts.append(crystal(x, y, r, rng.uniform(0, 60), rng.uniform(0.10, 0.26)))
+    found = 0
+    for _ in range(400):
+        if found == (6 if heavy else 3):
+            break
+        x = rng.choice([rng.uniform(10, 120), W - rng.uniform(10, 120)])
+        y, r = rng.uniform(200, H - 200), rng.uniform(14, 30)
+        if free(x, y, r, clear):
+            found += 1
+            parts.append(crystal(x, y, r, rng.uniform(0, 60), rng.uniform(0.12, 0.3)))
     return "".join(parts)
 
 
-def backdrop(seed: int, heavy: bool = False) -> str:
+def backdrop(
+    seed: int, clear: tuple[tuple[int, int, int, int], ...] = CLEAR, heavy: bool = False
+) -> str:
     rng = random.Random(seed)
     return (
         f'<svg class="art" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
         '<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%">'
         '<feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/>'
         '<feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
-        f"{stars(rng)}{frost(rng, heavy)}</svg>"
+        f"{stars(rng)}{frost(rng, clear, heavy)}</svg>"
     )
 
 
@@ -989,9 +1245,11 @@ def page(
     title: str,
     body: str,
     sentence: bool = False,
-    heavy: bool = False,
-    plain: bool = False,
+    clear: tuple[tuple[int, int, int, int], ...] = CLEAR,
 ) -> str:
+    """One slide. The title slide and the last one have no heading and no foot, and more frost;
+    a slide that shows a result carries the sentence of plan 10.2 at its foot."""
+    plain = not title
     head = (
         "" if plain else (f'<div class="kicker">{n:02d} · {esc(kicker)}</div><h1>{esc(title)}</h1>')
     )
@@ -1007,7 +1265,7 @@ def page(
     return (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>FrostLine, slide {n}'
         f'</title><style>{SLIDE_CSS}</style></head><body><div class="slide">'
-        f"{backdrop(n * 7919, heavy)}{head}{body}{foot}</div></body></html>"
+        f"{backdrop(n * 7919, clear, heavy=plain)}{head}{body}{foot}</div></body></html>"
     )
 
 
@@ -1114,7 +1372,7 @@ def s01() -> str:
     art = (
         f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}'
         f"{blocks_chain(560, 118, 8, 64, 38, 0.55)}"
-        f"{crystal(1520, 360, 150, 12, 0.22)}{crystal(380, 330, 90, 40, 0.16)}</svg>"
+        f"{crystal(1718, 372, 128, 12, 0.22)}{crystal(196, 350, 104, 40, 0.16)}</svg>"
     )
     body = (
         art + '<div style="position:absolute;left:0;right:0;top:250px;text-align:center">'
@@ -1129,7 +1387,7 @@ def s01() -> str:
         f'color:{SLATE};letter-spacing:.02em">AI in Finance (MAIB AI 217) · Master of Artificial '
         "Intelligence in Business · Group 2</div>"
     )
-    return page(1, "", "", body, heavy=True, plain=True)
+    return page(1, "", "", body, clear=CLEAR_TITLE)
 
 
 def s02() -> str:
@@ -1183,7 +1441,8 @@ def s02() -> str:
         '<div class="big ice" style="font-size:150px;line-height:1">US$721M</div>'
         '<div style="font-size:52px;font-weight:600;margin-top:6px">of US$808M</div>'
         f'<div style="font-size:30px;color:{SLATE};margin-top:22px;line-height:1.35">had already '
-        "left 151 wallets before Tether froze them (June 2025; BlockSec, 2025)</div></div>"
+        'left 151 wallets before Tether froze them <span style="white-space:nowrap">(June 2025; '
+        "BlockSec, 2025)</span></div></div>"
         '<div style="position:absolute;left:110px;top:690px;width:840px;font-size:31px;'
         'line-height:1.4">A freeze is the <span class="amber">issuer\'s decision</span>; on TRON, '
         "a public vote comes just before it</div>"
@@ -1195,8 +1454,13 @@ def s02() -> str:
 
 
 def s03() -> str:
-    body = flow_html(SOLUTION, 110, 410, 1700, 340, title_px=30, detail_px=25, gap=36, pad=18)
-    return page(3, "Our solution", "From public data to a warning list, checked later", body)
+    lead, rest = IDEA
+    body = (
+        '<div style="position:absolute;left:110px;right:110px;top:244px;font-size:37px;'
+        f'line-height:1.3"><b class="ice">{esc(lead)}</b> {esc(rest)}</div>'
+        f'<div style="position:absolute;left:110px;top:364px">{svg_solution(dark=True)}</div>'
+    )
+    return page(3, "Our solution", "From past freezes to a daily warning list", body)
 
 
 def s04() -> str:
@@ -1242,14 +1506,20 @@ def s04() -> str:
         f"text-transform:uppercase;color:{SLATE}\">How each day's list is sealed</div>"
         + flow_html(SEALING, 110, 656, 1700, 276, title_px=29, detail_px=23, gap=40, pad=20)
     )
-    return page(4, "What is new", "The combination is new, and it changes the answer", body)
+    return page(
+        4,
+        "What is new",
+        "The combination is new, and it changes the answer",
+        body,
+        sentence=True,
+    )
 
 
 def s05() -> str:
     body = (
-        f'<div style="position:absolute;left:110px;top:230px">{svg_architecture(dark=True)}</div>'
+        f'<div style="position:absolute;left:110px;top:226px">{svg_architecture(dark=True)}</div>'
     )
-    return page(5, "Tech architecture", "Working software, end to end", body)
+    return page(5, "Tech architecture", "Three paths from public data to one dashboard", body)
 
 
 def s06() -> str:
@@ -1258,7 +1528,7 @@ def s06() -> str:
         ("transfer", "22.2 million USDT transfers", "BigQuery\nJan 2024 to Oct 2026"),
         ("scale", "Sanctions lists and court labels", "OFAC, UK, EU, NBCTF\nTaiwanese courts"),
         ("doc", "The published benchmark", "Zenodo"),
-        ("route", "Swap and bridge contracts", "List F"),
+        ("route", "Swap and bridge contracts", "The services' own\ndocuments"),
     ]
     cards = "".join(
         '<div class="card" style="flex:1 1 0;min-width:0;padding:22px 24px 20px">'
@@ -1283,157 +1553,103 @@ def s06() -> str:
 
 
 def s07() -> str:
-    strands = [
-        "Monitoring and blockchain forensics",
-        "TRON and stablecoins",
-        "Freezes as enforcement",
-        "Early warning of frozen wallets",
-        "Honest evaluation of machine learning",
-        "Planted transfers, manipulation and sealing",
-    ]
-    pos = [(150, 270), (150, 470), (150, 670), (1290, 270), (1290, 470), (1290, 670)]
-    tiles = "".join(
-        f'<div class="card" style="position:absolute;left:{x}px;top:{y}px;width:480px;height:150px;'
-        f"display:flex;align-items:center;padding:0 30px;box-sizing:border-box;font-size:30px;"
-        'font-weight:600;line-height:1.25"><span class="cyan" '
-        'style="font-size:24px;margin-right:22px;'
-        f'font-weight:700">{i + 1}</span>{esc(s)}</div>'
-        for i, (s, (x, y)) in enumerate(zip(strands, pos, strict=True))
-    )
-    lines = "".join(
-        f'<line x1="960" y1="535" x2="{x + (480 if x < 900 else 0)}" y2="{y + 75}" '
-        f'stroke="{ICE}" stroke-width="2" opacity=".35"/>'
-        for x, y in pos
-    )
-    art = (
-        f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}{lines}'
-        f'<circle cx="960" cy="535" r="170" fill="url(#iceball)" opacity=".35" filter="url(#g2)"/>'
-        f'<circle cx="960" cy="535" r="150" fill="#0b1d3a" stroke="{CYAN}" stroke-width="3"/>'
-        f"{crystal(960, 535, 128, 0, 0.18)}</svg>"
+    cards = "".join(
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:32px 26px;display:flex;'
+        'flex-direction:column">'
+        '<div style="display:flex;justify-content:space-between;align-items:center">'
+        f'<div style="font-size:42px;font-weight:700" class="ice">{q}</div>'
+        f"{icon(ic, 54, CYAN)}</div>"
+        '<div style="font-size:35px;line-height:1.28;margin-top:30px;font-weight:600;'
+        f'min-height:236px">{esc(ask)}</div>'
+        '<div style="border-top:1.5px solid rgba(143,220,255,.28);margin-top:16px;'
+        'padding-top:24px">'
+        f'<div style="font-size:20px;font-weight:700;letter-spacing:.15em;color:{CYAN}">'
+        "HOW WE ANSWER IT</div>"
+        f'<div style="font-size:29px;line-height:1.34;margin-top:14px;color:#c9d9ec">{esc(how)}'
+        "</div></div></div>"
+        for q, ic, ask, how in QUESTIONS
     )
     body = (
-        art
-        + tiles
-        + '<div style="position:absolute;left:810px;top:430px;width:300px;text-align:center">'
-        '<div class="big" style="font-size:120px;line-height:1">37</div>'
-        f'<div style="font-size:32px;color:{ICE};margin-top:6px">works</div></div>'
-        '<div style="position:absolute;left:150px;right:150px;top:870px;text-align:center;'
-        "font-size:33px;"
-        'font-weight:700;line-height:1.35">The gap: no test, under rules fixed in advance, of '
-        "whether a "
-        "warning before the public vote is useful at the network's real scale</div>"
+        '<div style="position:absolute;left:110px;right:110px;top:256px;height:640px;display:flex;'
+        f'gap:22px">{cards}</div>'
     )
-    return page(7, "Literature review", "37 works, six strands, one gap", body)
+    return page(7, "Research questions", "Five questions, unchanged since the proposal", body)
 
 
 def s08() -> str:
-    rqs = [
-        (
-            "RQ1",
-            "compare",
-            "How different are later-frozen wallets before the freeze?",
-            "Different",
-            "clearly, on most features",
-        ),
-        (
-            "RQ2",
-            "clock",
-            "How early do the differences show?",
-            "Early",
-            "already 90 days before the vote",
-        ),
-        (
-            "RQ3",
-            "flag",
-            "Do they match documented red flags?",
-            "Partly",
-            "bursts of transfers, many counterparties",
-        ),
-        (
-            "RQ4",
-            "scale",
-            "How much of the signal is sanctions?",
-            "Little",
-            "at most about 1 in 10 frozen wallets is on a public list",
-        ),
-        (
-            "RQ5",
-            "route",
-            "How much value reaches an apparent off\u2011ramp?",
-            "Unclear",
-            "three quarters goes to wallets with no label",
-        ),
-    ]
-    cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:30px 24px;display:flex;'
-        'flex-direction:column">'
-        '<div style="display:flex;justify-content:space-between;align-items:center">'
-        f'<div style="font-size:40px;font-weight:700" class="ice">{q}</div>'
-        f"{icon(ic, 52, CYAN)}</div>"
-        '<div style="font-size:32px;line-height:1.25;margin-top:24px;font-weight:600;'
-        f'min-height:200px">{esc(t)}</div>'
-        '<div style="border-top:1.5px solid rgba(143,220,255,.28);margin-top:18px;'
-        'padding-top:22px">'
-        f'<div class="big ice" style="font-size:46px;line-height:1.1">{esc(v)}</div>'
-        f'<div style="font-size:28px;line-height:1.3;margin-top:12px">{esc(a)}</div></div></div>'
-        for q, ic, t, v, a in rqs
+    xs, ys, w, h = (110, 1210), (250, 432, 614), 600, 162
+    places = [(x, y) for x in xs for y in ys]
+    tiles = "".join(
+        f'<div class="card" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;'
+        f"height:{h}px;display:flex;flex-direction:column;justify-content:center;padding:0 26px;"
+        'box-sizing:border-box">'
+        f'<div style="font-size:26px;font-weight:650;line-height:1.2"><span class="cyan" '
+        f'style="margin-right:12px">{i + 1}</span>{esc(strand)}</div>'
+        f'<div style="font-size:25px;line-height:1.34;margin-top:10px;color:#c9d9ec">{esc(lesson)} '
+        f'<span class="slate" style="white-space:nowrap">({esc(cite)})</span></div></div>'
+        for i, ((strand, lesson, cite), (x, y)) in enumerate(zip(STRANDS, places, strict=True))
     )
+    lines = "".join(
+        f'<line x1="960" y1="513" x2="{x + (w if x < 900 else 0)}" y2="{y + h / 2:.0f}" '
+        f'stroke="{ICE}" stroke-width="2" opacity=".35"/>'
+        for x, y in places
+    )
+    art = (
+        f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}{lines}'
+        f'<circle cx="960" cy="513" r="168" fill="url(#iceball)" opacity=".35" filter="url(#g2)"/>'
+        f'<circle cx="960" cy="513" r="148" fill="#0b1d3a" stroke="{CYAN}" stroke-width="3"/>'
+        f"{crystal(960, 513, 126, 0, 0.18)}</svg>"
+    )
+    lead, gap = GAP
     body = (
-        '<div style="position:absolute;left:110px;right:110px;top:262px;bottom:140px;display:flex;'
-        f'gap:22px">{cards}</div>'
+        art
+        + tiles
+        + '<div style="position:absolute;left:810px;top:408px;width:300px;text-align:center">'
+        '<div class="big" style="font-size:118px;line-height:1">37</div>'
+        f'<div style="font-size:31px;color:{ICE};margin-top:6px">works, six strands</div></div>'
+        '<div class="card" style="position:absolute;left:110px;right:110px;top:826px;'
+        f'padding:24px 34px;font-size:32px;line-height:1.36;border-left:6px solid {CYAN}">'
+        f'<b class="cyan">{esc(lead)}</b> {esc(gap)}</div>'
     )
-    return page(
-        8,
-        "Research questions",
-        "Five questions, all answered on the Test months",
-        body,
-        sentence=True,
-    )
+    return page(8, "Literature review", "What others have shown, and the gap", body)
 
 
 def s09() -> str:
-    checks = [
-        ("Real", True, "0.851 vs 0.753", "AUROC: our model against the strongest single number"),
-        ("Better", False, "17 vs 14", "Public votes caught early; the gap could be zero"),
-        ("Useful", False, "4.4 in 1,000", "Warnings right, at the network's real scale"),
-        (
-            "Strong",
-            False,
-            "Did not hold",
-            "Real held in all robustness checks; Better in none",
-        ),
-    ]
     cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:26px 28px 30px;'
-        f'border-top:5px solid {CYAN if ok else "rgba(157,176,200,.55)"}">'
-        '<div style="display:flex;align-items:center;justify-content:space-between">'
-        f'<div style="font-size:38px;font-weight:700">{name}</div>'
-        '<div style="display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;'
-        f'letter-spacing:.1em;text-transform:uppercase;color:{CYAN if ok else SLATE}">'
-        f"{icon('check' if ok else 'cross', 26, CYAN if ok else SLATE, 4)}"
-        f"{'Passed' if ok else 'Not passed'}</div></div>"
-        f'<div class="big{" ice" if ok else ""}" style="font-size:50px;margin-top:26px;'
-        f'line-height:1.1;white-space:nowrap">{esc(v)}</div>'
-        f'<div style="font-size:25px;color:{SLATE};margin-top:14px;line-height:1.3">{esc(t)}</div>'
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:28px 26px;display:flex;'
+        'flex-direction:column">'
+        '<div style="display:flex;justify-content:space-between;align-items:center">'
+        f'<div style="font-size:36px;font-weight:700" class="ice">{q}</div>'
+        f"{icon(ic, 50, CYAN)}</div>"
+        f'<div style="font-size:28px;margin-top:16px;color:#c9d9ec">{esc(short)}</div>'
+        f'<div class="big ice" style="font-size:56px;line-height:1.1;margin-top:22px">{esc(big)}'
         "</div>"
-        for name, ok, v, t in checks
+        f'<div style="font-size:29px;line-height:1.32;margin-top:16px">{esc(line)}</div></div>'
+        for q, ic, short, big, line in ANSWERS
     )
+    lead, first, second, aside = BOTTOM_LINE
     body = (
-        '<div style="position:absolute;left:110px;right:110px;top:270px;text-align:center">'
-        '<div style="font-size:84px;font-weight:600;line-height:1.15;color:#f4f9ff;'
-        'text-shadow:0 0 46px rgba(56,214,245,.35)"><span class="cyan">“</span>It is real, but no '
-        "better "
-        'than a checklist.<span class="cyan">”</span></div>'
-        f'<div style="font-size:25px;color:{SLATE};margin-top:14px">One of six verdicts fixed '
-        "before the Test</div></div>"
-        '<div style="position:absolute;left:110px;right:110px;top:540px;display:flex;gap:24px">'
-        f"{cards}</div>"
+        '<div style="position:absolute;left:110px;right:110px;top:250px;height:418px;display:flex;'
+        f'gap:22px">{cards}</div>'
+        '<div class="card" style="position:absolute;left:110px;right:110px;top:706px;'
+        f'padding:30px 40px 32px;border-left:6px solid {CYAN}">'
+        f'<div style="font-size:24px;font-weight:700;letter-spacing:.16em;color:{CYAN};'
+        f'text-transform:uppercase">{esc(lead)}</div>'
+        f'<div style="font-size:39px;font-weight:600;line-height:1.36;margin-top:12px">{esc(first)}'
+        f'<br>{esc(second)}</div><div style="font-size:27px;margin-top:12px" class="slate">'
+        f"{esc(aside)}</div></div>"
     )
-    return page(9, "The verdict", "The Test, scored once under the lock", body, sentence=True)
+    return page(9, "What we found", "A real signal, visible early", body, sentence=True)
 
 
 def s10() -> str:
     cols = [
+        (
+            "85 in 100",
+            "times, already 90 days before the vote, the model ranks a later-frozen wallet above "
+            "a matched one",
+            chart_lead(True, 480),
+        ),
         (
             "57.5%",
             "of later-frozen wallets had many counterparties in the past 30 days, against 24.2% "
@@ -1445,24 +1661,19 @@ def s10() -> str:
             "of the USDT they sent out before the vote went to wallets with no label",
             chart_split(True, 480),
         ),
-        (
-            "2 of 61",
-            "public votes on the held-out days caught early, scored once after the lock",
-            chart_dots(True, 480),
-        ),
     ]
     cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:30px;display:flex;'
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:34px 30px 30px;display:flex;'
         'flex-direction:column">'
-        f'<div class="big ice" style="font-size:76px;line-height:1">{esc(n)}</div>'
-        '<div style="font-size:25px;line-height:1.32;margin-top:16px;min-height:132px">'
+        f'<div class="big ice" style="font-size:78px;line-height:1">{esc(n)}</div>'
+        '<div style="font-size:27px;line-height:1.34;margin-top:20px;min-height:150px">'
         f"{esc(t)}</div>"
-        f'<svg width="480" height="{h:.0f}" style="margin-top:22px;overflow:visible">'
+        f'<svg width="480" height="{h:.0f}" style="margin-top:24px;overflow:visible">'
         f"{GLOW_DEFS}{chart}</svg></div>"
         for n, t, (chart, h) in cols
     )
     body = (
-        '<div style="position:absolute;left:110px;right:110px;top:255px;bottom:190px;display:flex;'
+        '<div style="position:absolute;left:110px;right:110px;top:250px;height:640px;display:flex;'
         f'gap:28px">{cards}</div>'
     )
     return page(10, "Insights", "Three findings that stand out", body, sentence=True)
@@ -1492,8 +1703,8 @@ def s11() -> str:
         + line(
             "repeat",
             "Rerun from raw on a second laptop:",
-            "the data steps reproduced; the model choice did not",
-            "(exploratory; the Test results stand)",
+            "every data step reproduced; the close model choice came out differently",
+            "(exploratory)",
         )
         + "</div>"
     )
@@ -1527,8 +1738,8 @@ def s13() -> str:
     ]
     limits = [
         "The label is a mix: 89.4% of frozen wallets are on none of the four public lists",
-        "Precision is a lower bound: some warned wallets may still be frozen later",
-        "The free API quota limits the daily screen",
+        "Most warnings are wrong at real scale: 4.4 in 1,000 were right, a lower bound",
+        "The free API quota limits the daily screen to 3,000 wallets",
         "The live lists are a demonstration of the method, not a trial",
     ]
 
@@ -1551,7 +1762,7 @@ def s13() -> str:
         'flex-direction:column;gap:28px">'
         f"{block('Fair use', rules, 'shield', ICE)}{block('Limits', limits, 'flag', AMBER)}</div>"
     )
-    return page(13, "Limits and fair use", "What FrostLine does not claim", body)
+    return page(13, "Limits and fair use", "What FrostLine does not claim", body, sentence=True)
 
 
 def s14() -> str:
@@ -1567,7 +1778,7 @@ def s14() -> str:
         'text-shadow:0 0 60px rgba(56,214,245,.65),0 0 120px rgba(56,214,245,.35)">Thank '
         "You</div></div>"
     )
-    return page(14, "", "", body, heavy=True, plain=True)
+    return page(14, "", "", body, clear=CLEAR_LAST)
 
 
 SLIDE_BUILDERS = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14]
@@ -1604,13 +1815,26 @@ def pictures(exe: str, pages: list[Path]) -> list[Path]:
     return out
 
 
-# --- the speaker notes: each slide's "Say" in the source ------------------------------------------
+# --- the speaker notes: each slide's "Say" in the source, then its "If asked" -------------------
 
 
-def says() -> list[str]:
-    text = SOURCE.read_text(encoding="utf-8")
-    found = re.findall(r"^## S(\d+)\..*?^\*\*Say:\*\* (.+?)$", text, re.S | re.M)
-    notes = [say for _, say in sorted(found, key=lambda f: int(f[0]))]
+def says() -> list[list[str]]:
+    """Each slide's notes as paragraphs: what the speaker says, then, where the source has them,
+    the answers to likely questions."""
+    text = SOURCE.read_text(encoding="utf-8").split("\n# Part B")[0]
+    notes = []
+    for section in re.split(r"^## S\d+\. ", text, flags=re.M)[1:]:
+        say = re.search(r"^\*\*Say:\*\* (.+?)$", section, re.M)
+        if not say:
+            raise SystemExit(f"no Say under: {section.splitlines()[0]}")
+        paragraphs = [say.group(1)]
+        if asked := re.search(r"^\*\*If asked:\*\*\n\n((?:- .+\n?)+)", section, re.M):
+            paragraphs.append("If asked:")
+            for line in asked.group(1).strip().splitlines():
+                # the files behind an answer are named in the PDF, not in the notes
+                cited = re.sub(r" \([^()]*`[^()]*\)", "", line[2:])
+                paragraphs.append(cited.replace("**", ""))
+        notes.append(paragraphs)
     if len(notes) != 14:
         raise SystemExit(f"the source gives {len(notes)} slides with a Say, not 14")
     return notes
@@ -1692,7 +1916,7 @@ def runs(text: str) -> str:
     return f'<a:p><a:r><a:rPr lang="en-GB" dirty="0"/><a:t>{esc(text)}</a:t></a:r></a:p>'
 
 
-def write_pptx(pngs: list[Path], notes: list[str], alts: list[str]) -> None:
+def write_pptx(pngs: list[Path], notes: list[list[str]], alts: list[str]) -> None:
     n = len(pngs)
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     parts: dict[str, str | bytes] = {}
@@ -1869,7 +2093,7 @@ def write_pptx(pngs: list[Path], notes: list[str], alts: list[str]) -> None:
             'noGrp="1"/>'
             '</p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody>'
             "<a:bodyPr/>"
-            f"<a:lstStyle/>{runs(note)}</p:txBody></p:sp></p:spTree></p:cSld>"
+            f"<a:lstStyle/>{''.join(map(runs, note))}</p:txBody></p:sp></p:spTree></p:cSld>"
             "<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:notes>"
         )
         parts[f"ppt/notesSlides/_rels/notesSlide{i}.xml.rels"] = rels(
