@@ -163,7 +163,7 @@ export const PAGES: PageDef[] = [
     path: "/trial",
     name: "Trial",
     title: "The live trial",
-    lead: "One sealed list a day since the analysis lock, and what was public around a wallet Tether froze.",
+    lead: "The sealed daily lists, the days without one, and what was public around a wallet Tether froze.",
     icon: Lock,
     scenes: [view(8), view(9)],
     layout: "page-trial",

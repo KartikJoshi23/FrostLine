@@ -396,6 +396,47 @@ test.describe("with results ready", () => {
     expect(errors).toEqual([]);
   });
 
+  test("on the demo laptop the lists show every column, and the run says where its counts are", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    // The day of the talk: no list on 5 to 10 December, one a day from 11 to 14 December with the
+    // last one still waiting for Bitcoin, and no private trial store on this laptop.
+    const day = (d: number) => `2026-12-${String(d).padStart(2, "0")}`;
+    const trial = {
+      kind: "demonstration",
+      label: "so far",
+      lists: [11, 12, 13, 14].map((d) => ({
+        listDate: day(d),
+        cutoff: `${day(d)}T00:00:00Z`,
+        sealUtc: d < 14 ? `${day(d + 1)}T01:20:00Z` : null,
+        root: ROOT,
+        bitcoinBlock: d < 14 ? 979_912 : null,
+        size: 18,
+        daysElapsed: d < 14 ? 14 - d : null,
+        hitsSoFar: d < 14 ? 0 : null,
+        earlyHitsSoFar: d < 14 ? 0 : null,
+      })),
+      daysWithoutList: [5, 6, 7, 8, 9, 10].map(day),
+      funnel: null,
+      reveals: [],
+    };
+    const errors = await open(page, "/trial", { ...MADE_UP, trial });
+    await expect(page.getByRole("row", { name: "10 Dec 2026 No list" })).toBeVisible();
+    const last = page.getByRole("row", { name: /^14 Dec 2026 00:00 UTC Waiting for Bitcoin/ });
+    await expect(last).toBeAttached();
+    await expect(page.getByText(/these counts stay on the laptop that makes the/)).toBeVisible();
+    await expect(page.getByText(/^No run yet/)).toHaveCount(0);
+    const table = page.getByRole("table").first();
+    const cutOff = await table.evaluate((t) => {
+      const panel = t.closest(".overflow-auto");
+      return panel ? panel.scrollWidth - panel.clientWidth : null;
+    });
+    expect(cutOff).toBe(0);
+    await checkRules(page);
+    expect(errors).toEqual([]);
+  });
+
   test("the sealed lists show the held-out check beside the Test months at its line", async ({
     page,
   }) => {

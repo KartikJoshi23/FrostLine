@@ -259,7 +259,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
       variant={variant}
       lead={
         story
-          ? "One list a day from the analysis lock, sealed with a Merkle root and a Bitcoin time stamp. A list is never shown: only the entries of wallets Tether has since frozen are revealed, each with its proof."
+          ? "Each daily list is sealed with a Merkle root and a Bitcoin time stamp. A list is never shown: only the entries of wallets Tether has since frozen are revealed, each with its proof."
           : undefined
       }
     >
@@ -305,14 +305,16 @@ export function S8Sealed({ def, variant }: SceneProps) {
               and scrolls inside its panel, and the panels below keep their size. On a page it
               takes the height left, so both columns end on one line (PK8). */}
           <Glass className="min-h-0 overflow-auto p-5 @4xl:flex-1" lift={false} delay={0.06}>
-            {/* Rows of roots and dates need the width (they scroll); the empty table does not. */}
+            {/* Rows of roots and dates need the width (they scroll); the empty table does not. At
+                1920x1080 the panel holds 42rem, so no column is cut off there: a list keeps to one
+                line and the headings wrap. */}
             <table
-              className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[46rem]" : ""}`}
+              className={`w-full text-left text-sm ${trial.lists.length ? "min-w-[42rem]" : ""}`}
             >
               <thead>
                 <tr className="text-xs text-mist">
                   {cols.map((c) => (
-                    <th key={c} className="pb-2 font-normal">
+                    <th key={c} className="pr-3 pb-1 align-bottom font-normal last:pr-0">
                       {c}
                     </th>
                   ))}
@@ -322,8 +324,8 @@ export function S8Sealed({ def, variant }: SceneProps) {
                 {/* Times on the list's own date are written without the date. */}
                 {days.map(({ date, list: l }) =>
                   l ? (
-                    <tr key={date} className="border-t border-white/5">
-                      <td className="py-1.5 pr-3">{fmtDay(l.listDate)}</td>
+                    <tr key={date} className="whitespace-nowrap border-t border-white/5">
+                      <td className="py-1 pr-3">{fmtDay(l.listDate)}</td>
                       <td className="pr-3 font-mono">{fmtTimeOn(l.listDate, l.cutoff)}</td>
                       <td className="pr-3 font-mono">
                         {l.sealUtc ? (
@@ -356,7 +358,7 @@ export function S8Sealed({ def, variant }: SceneProps) {
                     </tr>
                   ) : (
                     <tr key={date} className="border-t border-white/5">
-                      <td className="py-1.5 pr-3">{fmtDay(date)}</td>
+                      <td className="py-1 pr-3">{fmtDay(date)}</td>
                       <td colSpan={cols.length - 1} className="text-mist">
                         No list
                       </td>
@@ -366,15 +368,15 @@ export function S8Sealed({ def, variant }: SceneProps) {
                 {days.length === 0 && (
                   <tr className="border-t border-white/5">
                     <td colSpan={cols.length} className="py-3 text-mist">
-                      No lists yet. Lists begin at the analysis lock, one a day to 14 December.
-                      Totals stay "so far" until each list's 30 days are over.
+                      No lists yet. Each list is sealed on its own day, to 14 December. Totals stay
+                      "so far" until each list's 30 days are over.
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
             {trial.daysWithoutList.length > 0 && (
-              <p className="mt-3 text-xs text-mist">
+              <p className="mt-2 text-xs text-mist">
                 No list: no root was sealed that day. A day without a list is never filled in later.
               </p>
             )}
@@ -410,8 +412,12 @@ export function S8Sealed({ def, variant }: SceneProps) {
                   ))}
                 </ol>
               ) : (
+                // The counts are in the private trial store, so only the laptop that makes the
+                // lists has them; every other one knows the list by its published root.
                 <p className="mt-2 text-sm text-mist">
-                  No run yet: active, screened, scored and above the line appear here.
+                  {latest
+                    ? "Active, screened, scored and above the line: these counts stay on the laptop that makes the lists."
+                    : "No run yet: active, screened, scored and above the line appear here."}
                 </p>
               )}
             </Glass>
