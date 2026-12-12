@@ -114,7 +114,7 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-# --- the flowcharts, in the order of the source; each step a title and a short detail ---------
+# --- the flowcharts and diagrams, in the order of the source -------------------------------------
 
 
 @dataclass(frozen=True)
@@ -125,61 +125,125 @@ class Step:
     state: str = ""  # for the status timeline: done, running or left
 
 
+@dataclass(frozen=True)
+class Part:
+    """One part of the architecture: its name, the tool that runs it, and an icon."""
+
+    name: str
+    tool: str
+    icon: str
+
+
+@dataclass(frozen=True)
+class Layer:
+    title: str
+    note: str
+    parts: tuple[Part, ...]
+
+
 SOLUTION = [
     Step("Public data", "Freezes, votes and USDT transfers", "data"),
-    Step("Registry and cleaning", "Freeze registry; planted records removed", "registry"),
-    Step("Fair comparison", "87 features, one hour before the vote", "compare"),
-    Step("Learn, Tune, lock", "Rules locked before any Test score", "lock"),
+    Step("Freeze registry", "Every freeze and its public vote", "registry"),
+    Step("Fair comparison", "Matched wallets at the same moment; only data public then", "compare"),
+    Step("Learn and tune", "Models compared, LightGBM kept; rules locked", "lock"),
     Step("Test once", "The Test months scored once", "target"),
-    Step("Sealed daily list", "One warning list a day", "seal"),
-    Step("Checked later", "Each warning judged after 30 days", "clock"),
+    Step("Daily sealed list", "Each warning checked 30 days later", "seal"),
 ]
 SEALING = [
-    Step("Screen", "3,000 wallets that moved the most USDT in 7 days", "filter"),
-    Step("Score", "The locked model", "target"),
-    Step("Salt", "A random salt for each listed wallet", "salt"),
-    Step("Merkle root", "All entries hashed into one root", "tree"),
-    Step("Stamp", "Root published and stamped on Bitcoin", "chain"),
+    Step("Screen", "The wallets that moved the most USDT in 7 days", "filter"),
+    Step("Score", "With the locked model", "target"),
+    Step("Salt", "A random value for each entry", "salt"),
+    Step("Merkle root", "One fingerprint for the whole list", "tree"),
+    Step("Stamp", "Root published, stamped on Bitcoin", "chain"),
     Step("Reveal", "An entry only if Tether freezes the wallet", "eye"),
 ]
+# S5: the system as built (interim report, section 3.8 and its table of tools; pyproject.toml;
+# dashboard/package.json; pipelines/definitions.py; src/frostline/ai/notes.py)
 ARCHITECTURE = [
-    Step(
-        "Public sources", "TronGrid\nBigQuery\nSanctions lists, court labels\nThe benchmark", "data"
+    Layer(
+        "Data sources",
+        "Public and free",
+        (
+            Part("TRON blockchain", "TronGrid API", "chain"),
+            Part("USDT transfers", "Google BigQuery", "data"),
+            Part("Sanctions lists", "OFAC, UK, EU, NBCTF", "scale"),
+            Part("Benchmark data", "Zenodo", "doc"),
+        ),
     ),
-    Step(
+    Layer(
         "Ingest and store",
-        "Daily quota guard\nByte cap on every query\nAppend-only raw files\nSHA-256 fingerprints",
-        "shield",
+        "Inside free quotas",
+        (
+            Part("Guarded clients", "Quota guard,\nbyte cap", "shield"),
+            Part("Raw files", "Append-only;\nJSON lines, Parquet", "data"),
+            Part("Data checks", "Pandera", "check"),
+            Part("Fingerprints", "SHA-256 manifest", "hash"),
+        ),
     ),
-    Step("Pipeline", "Dagster: 20 steps\n24 blocking checks\nPolars\n87 features", "flow"),
-    Step("Models", "LightGBM\nscikit-learn\nPyTorch\nMLflow", "model"),
-    Step("Lock and lists", "Analysis lock\nDaily list job\nMerkle seal\nOpenTimestamps", "lock"),
-    Step(
+    Layer(
+        "Pipeline",
+        "Run by Dagster",
+        (
+            Part("Freeze registry", "Every freeze and vote", "registry"),
+            Part("Clean and match", "Polars", "filter"),
+            Part("Features", "Leakage checks", "compare"),
+            Part("Models", "LightGBM, PyTorch,\nscikit-learn; MLflow", "model"),
+        ),
+    ),
+    Layer(
+        "Lock and lists",
+        "Fixed, sealed, stamped",
+        (
+            Part("Analysis lock", "Before the Test", "lock"),
+            Part("Daily list job", "Screen and score", "clock"),
+            Part("Merkle seal", "Salted entries", "tree"),
+            Part("Bitcoin stamp", "OpenTimestamps", "seal"),
+        ),
+    ),
+    Layer(
         "Serve and show",
-        "Read-only FastAPI\nLive service\nDashboard: six pages\nThree AI agents, a person approves",
-        "screen",
+        "Results and live data",
+        (
+            Part("API", "FastAPI", "api"),
+            Part("Live service", "Server-Sent Events", "bolt"),
+            Part("Dashboard", "React, TypeScript", "screen"),
+            Part("AI case notes", "LangGraph agents,\nQwen on Ollama;\na person approves", "spark"),
+        ),
     ),
 ]
-TIMELINE = [
-    Step("Learn", "1 Jul 2024 to\n30 Sep 2025", "model"),
-    Step("Tune", "1 Oct to\n31 Dec 2025", "tune"),
-    Step("Analysis lock", "5 Dec 2026\nBitcoin block 978,902", "lock"),
-    Step("Test", "1 Jan to 31 Oct 2026\nscored once", "target"),
-    Step("Held-out days", "1 Nov to 4 Dec 2026\nscored once", "eye"),
-    Step("Live lists", "From 5 Dec 2026", "seal"),
+# what the live service sends on without the pipeline (src/frostline/live/messages.py)
+LIVE_PATH = ("Live path:", "votes, freezes and transfer counts go straight to the dashboard")
+CHECKS = ("pytest", "Ruff", "pre-commit hooks", "GitHub Actions CI", "pinned lock files")
+# S6's timeline: each period's name, its dates, its drawn width, and when it was used
+PERIODS = [
+    ("Learn", "Jul 2024 to Sep 2025", 500, "before"),
+    ("Tune", "Oct to Dec 2025", 210, "before"),
+    ("Test", "Jan to Oct 2026", 450, "after"),
+    ("Held-out days", "1 Nov to 4 Dec 2026", 290, "after"),
+    ("Live lists", "5 to 14 Dec 2026", 250, "live"),
 ]
 STATUS = [
-    Step("Registry, benchmark", "1 and 2 December", "registry", "done"),
-    Step("Lock and Test", "5 December", "lock", "done"),
-    Step("Networks, off-ramps, held-out, rerun", "10 December", "target", "done"),
-    Step("Dashboard", "Six pages, 11 December", "screen", "done"),
-    Step("Daily lists", "One a day, to 14 December", "seal", "running"),
+    Step("Data, registry, features", "1 and 2 December", "registry", "done"),
+    Step("Rules locked, Test scored", "5 December", "lock", "done"),
+    Step("Studies and checks", "Held-out days, rerun\n10 December", "target", "done"),
+    Step("Dashboard", "Six pages\n11 December", "screen", "done"),
     Step(
-        "Still to do",
-        "Last checks 13 and 14 Dec\nThis talk 15 Dec\nFinal report\nLists judged after 30 days",
-        "clock",
-        "left",
+        "Daily sealed lists",
+        "One a day\nto 14 December\nJudged after 30 days",
+        "seal",
+        "running",
     ),
+    Step("Final report", "After the talk", "doc", "left"),
+]
+STATE_WORDS = {"done": "Done", "running": "Running", "left": "To do"}
+# S12: the dashboard's six pages (progress.md, section 10, 11 December, 06:28 UTC)
+PAGES = [
+    ("Live on TRON", "USDT transfers and the freeze watch", "bolt"),
+    ("Before the vote", "How early the signal shows", "clock"),
+    ("The honest count", "Right and wrong warnings at real scale", "target"),
+    ("Does it hold up?", "A fair comparison, and planted payments", "shield"),
+    ("The live trial", "The sealed daily lists, as a demonstration", "tree"),
+    ("The verdict", "The four checks and the answer", "scale"),
 ]
 
 # --- small line icons, 48 by 48, drawn in the current colour -------------------------------------
@@ -203,8 +267,13 @@ ICONS = {
     'r="4"/><circle cx="6" cy="40" r="3"/><circle cx="18" cy="40" r="3"/><circle cx="30" '
     'cy="40" r="3"/><circle cx="42" cy="40" r="3"/><path d="M21 11l-6 10M27 11l6 10M10 '
     '28l-3 9M14 28l3 9M34 28l-3 9M38 28l3 9"/>',
-    "chain": '<rect x="3" y="16" width="14" height="14" rx="3"/><rect x="31" y="16" width="14" '
-    'height="14" rx="3"/><rect x="17" y="16" width="14" height="14" rx="3"/>',
+    "chain": '<rect x="3" y="17" width="24" height="14" rx="7"/><rect x="21" y="17" width="24" '
+    'height="14" rx="7"/>',
+    "transfer": '<path d="M8 16h30M31 9l7 7-7 7"/><path d="M40 32H10M17 25l-7 7 7 7"/>',
+    "snow": '<path d="M24 5v38M7.5 14.5l33 19M7.5 33.5l33-19"/><path d="M19 9l5 4 5-4M19 39l5-4 '
+    '5 4"/>',
+    "repeat": '<path d="M39 19A16 16 0 0 0 10 15M9 29a16 16 0 0 0 29 4"/><path d="M9 7v8h8M39 '
+    '41v-8h-8"/>',
     "eye": '<path d="M3 24s8-13 21-13 21 13 21 13-8 13-21 13S3 24 3 24z"/><circle cx="24" cy="24" '
     'r="6"/>',
     "shield": '<path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="M17 24l5 5 '
@@ -227,6 +296,11 @@ ICONS = {
     '6-12 12-12s11 4 12 12M28 32c2-4 4-5 6-5 5 0 8 4 9 11"/>',
     "check": '<path d="M10 25l9 9 19-20"/>',
     "cross": '<path d="M13 13l22 22M35 13L13 35"/>',
+    "api": '<path d="M16 14L6 24l10 10M32 14l10 10-10 10M27 9l-6 30"/>',
+    "bolt": '<path d="M27 4L10 27h13l-3 17 18-24H25z"/>',
+    "spark": '<path d="M24 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4z"/><path d="M39 5v8M35 9h8"/>',
+    "doc": '<path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9M18 24h14M18 31h14M18 38h9"/>',
+    "hash": '<path d="M19 6l-4 36M33 6l-4 36M8 17h34M6 31h34"/>',
 }
 
 
@@ -284,7 +358,7 @@ def svg_flow(
                 "</text>"
             )
             if s.state:
-                word = {"done": "DONE", "running": "RUNNING", "left": "LEFT"}[s.state]
+                word = STATE_WORDS[s.state].upper()
                 out.append(
                     f'<text x="{x + pad + 42:.1f}" y="{y + pad + 22:.1f}" font-size="15" '
                     f'font-weight="700" letter-spacing="2" fill="{PAPER["edge"]}">{word}</text>'
@@ -328,92 +402,362 @@ def svg_flow(
     return "\n".join(out)
 
 
-def svg_insights() -> str:
-    """The three charts of S10, from Tables 12, 13 and 15."""
-    w, h = 1200, 420
-    col = (w - 2 * 40) / 3
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" font-family="{FONT}">']
-    titles = [
-        "Red flags, 7 days before the vote",
-        "Where the USDT sent out goes",
-        "Held-out days: the 61 public votes",
+def palette(dark: bool) -> dict[str, str]:
+    """The colours of a figure: on the slides' dark navy, or on the PDF's white paper."""
+    if dark:
+        return {
+            "panel": "#0c1f3e",
+            "panel_op": "0.78",
+            "edge": ICE,
+            "edge_op": "0.36",
+            "box": "#112b52",
+            "box_op": "0.85",
+            "box_edge": ICE,
+            "box_edge_op": "0.26",
+            "num_fill": CYAN,
+            "num_fill_op": "0.16",
+            "num_edge": CYAN,
+            "num_text": FROST,
+            "title": FROST,
+            "note": SLATE,
+            "tool": "#b9cce2",
+            "icon": CYAN,
+            "arrow": CYAN,
+            "key": ICE,
+            "text": FROST,
+            "muted": SLATE,
+            "before": ICE,
+            "before_op": "0.16",
+            "after": CYAN,
+            "after_op": "0.30",
+            "live": CYAN,
+            "live_op": "0.55",
+            "amber": AMBER,
+            "other": "#6f86a3",
+            "dim": "#3a5479",
+            "lit": CYAN,
+        }
+    return {
+        "panel": "#f4f9fd",
+        "panel_op": "1",
+        "edge": PAPER["edge"],
+        "edge_op": "0.55",
+        "box": "#ffffff",
+        "box_op": "1",
+        "box_edge": "#9cc6de",
+        "box_edge_op": "1",
+        "num_fill": PAPER["num"],
+        "num_fill_op": "1",
+        "num_edge": PAPER["num"],
+        "num_text": "#ffffff",
+        "title": PAPER["title"],
+        "note": PAPER["text"],
+        "tool": PAPER["text"],
+        "icon": PAPER["edge"],
+        "arrow": PAPER["arrow"],
+        "key": PAPER["edge"],
+        "text": PAPER["title"],
+        "muted": PAPER["text"],
+        "before": "#cfe8f5",
+        "before_op": "1",
+        "after": "#8ccbe6",
+        "after_op": "1",
+        "live": PAPER["edge"],
+        "live_op": "1",
+        "amber": PAPER["amber"],
+        "other": "#7d93ab",
+        "dim": PAPER["dim"],
+        "lit": "#0d6e94",
+    }
+
+
+def svg_architecture(dark: bool, wide: int = 1700, icons: bool = True) -> str:
+    """S5: the layers as columns from left to right, each part with the tool that runs it; under
+    them the live path, which skips the pipeline, and the checks that run on every change. Text is
+    measured, so nothing spills."""
+    p = palette(dark)
+    gap, pad, n = 40, 16, len(ARCHITECTURE)
+    col = (wide - gap * (n - 1)) / n
+    box_w = col - 2 * pad
+    icon_px, name_px, tool_px, head_px, note_px = 32, 24, 21, 28, 21
+    text_x = 14 + (icon_px + 12 if icons else 0)
+    room = box_w - text_x - 14
+    head_room = col - 2 * pad - 54
+    heads = [
+        (wrap(layer.title, head_px, head_room, bold=True), wrap(layer.note, note_px, head_room))
+        for layer in ARCHITECTURE
     ]
-    for i, t in enumerate(titles):
-        x = i * (col + 40)
+    head_h = 24 + max(len(t) * (head_px + 6) + 6 + len(nt) * (note_px + 6) for t, nt in heads) + 20
+    rows = max(len(layer.parts) for layer in ARCHITECTURE)
+    laid = [
+        [
+            (wrap(pt.name, name_px, room, bold=True), wrap(pt.tool, tool_px, room))
+            for pt in layer.parts
+        ]
+        for layer in ARCHITECTURE
+    ]
+
+    def need(name: list[str], tool: list[str]) -> float:
+        return 13 + len(name) * (name_px + 6) + 4 + len(tool) * (tool_px + 6) + 11
+
+    row_h = [max(need(*laid[c][r]) for c in range(n) if r < len(laid[c])) for r in range(rows)]
+    box_gap = 14
+    panel_h = head_h + sum(row_h) + box_gap * (rows - 1) + pad
+    path_y, bar_y, bar_h = panel_h + 30, panel_h + 58, 58
+    total_h = bar_y + bar_h + 2
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{total_h:.0f}" '
+        f'viewBox="0 0 {wide} {total_h:.0f}" font-family="{FONT}">'
+    ]
+    for c, layer in enumerate(ARCHITECTURE):
+        x = c * (col + gap)
         o.append(
-            f'<text x="{x:.0f}" y="26" font-size="21" font-weight="700" fill="{PAPER["title"]}">'
-            f"{esc(t)}</text>"
+            f'<rect x="{x + 1:.1f}" y="1" width="{col - 2:.1f}" height="{panel_h - 2:.1f}" '
+            f'rx="22" fill="{p["panel"]}" fill-opacity="{p["panel_op"]}" stroke="{p["edge"]}" '
+            f'stroke-opacity="{p["edge_op"]}" stroke-width="2"/>'
+            f'<circle cx="{x + pad + 20:.1f}" cy="44" r="20" fill="{p["num_fill"]}" '
+            f'fill-opacity="{p["num_fill_op"]}" stroke="{p["num_edge"]}" stroke-width="2"/>'
+            f'<text x="{x + pad + 20:.1f}" y="52" font-size="22" font-weight="700" '
+            f'fill="{p["num_text"]}" text-anchor="middle">{c + 1}</text>'
         )
-    # 1. paired bars: later-frozen (amber) against Set B (slate)
-    flags = [
-        ("Many transfers a day", 47.5, 22.4),
-        ("Many transfers in an hour", 37.3, 15.4),
-        ("Many counterparties", 57.5, 24.2),
-    ]
-    x0, bar_room = 0, col - 70
-    for k, (name, a, b) in enumerate(flags):
-        y = 62 + k * 104
-        o.append(f'<text x="{x0}" y="{y}" font-size="17" fill="{PAPER["text"]}">{esc(name)}</text>')
-        for j, (v, c) in enumerate(((a, PAPER["amber"]), (b, "#7d93ab"))):
-            by = y + 10 + j * 30
+        title, note = heads[c]
+        ty = 24.0
+        for line in title:
+            ty += head_px + 6
             o.append(
-                f'<rect x="{x0}" y="{by}" width="{bar_room * v / 60:.1f}" height="22" rx="4" '
-                f'fill="{c}"/><text x="{x0 + bar_room * v / 60 + 8:.1f}" y="{by + 17}" '
-                f'font-size="17" fill="{PAPER["title"]}">{v}%</text>'
+                f'<text x="{x + pad + 54:.1f}" y="{ty - 6:.1f}" font-size="{head_px}" '
+                f'font-weight="700" fill="{p["title"]}">{esc(line)}</text>'
             )
-    o.append(
-        f'<rect x="{x0}" y="384" width="14" height="14" fill="{PAPER["amber"]}"/>'
-        f'<text x="{x0 + 20}" y="397" font-size="16" fill="{PAPER["text"]}">later-frozen</text>'
-        f'<rect x="{x0 + 130}" y="384" width="14" height="14" fill="#7d93ab"/>'
-        f'<text x="{x0 + 150}" y="397" font-size="16" fill="{PAPER["text"]}">matched (Set B)</text>'
+        ty += 6
+        for line in note:
+            ty += note_px + 6
+            o.append(
+                f'<text x="{x + pad + 54:.1f}" y="{ty - 6:.1f}" font-size="{note_px}" '
+                f'fill="{p["note"]}">{esc(line)}</text>'
+            )
+        y = float(head_h)
+        for r, (pt, (name, tool)) in enumerate(zip(layer.parts, laid[c], strict=True)):
+            bx = x + pad
+            o.append(
+                f'<rect x="{bx:.1f}" y="{y:.1f}" width="{box_w:.1f}" height="{row_h[r]:.1f}" '
+                f'rx="14" fill="{p["box"]}" fill-opacity="{p["box_op"]}" '
+                f'stroke="{p["box_edge"]}" stroke-opacity="{p["box_edge_op"]}" '
+                'stroke-width="1.5"/>'
+            )
+            if icons:
+                o.append(
+                    f'<g transform="translate({bx + 14:.1f} {y + 15:.1f}) '
+                    f'scale({icon_px / 48:.3f})" fill="none" stroke="{p["icon"]}" '
+                    'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'
+                    f"{ICONS[pt.icon]}</g>"
+                )
+            ty = y + 13
+            for line in name:
+                ty += name_px + 6
+                o.append(
+                    f'<text x="{bx + text_x:.1f}" y="{ty - 6:.1f}" font-size="{name_px}" '
+                    f'font-weight="700" fill="{p["title"]}">{esc(line)}</text>'
+                )
+            ty += 4
+            for line in tool:
+                ty += tool_px + 6
+                o.append(
+                    f'<text x="{bx + text_x:.1f}" y="{ty - 6:.1f}" font-size="{tool_px}" '
+                    f'fill="{p["tool"]}">{esc(line)}</text>'
+                )
+            y += row_h[r] + box_gap
+        if c < n - 1:
+            ay, x1, x2 = panel_h / 2, x + col + 5, x + col + gap - 5
+            o.append(
+                f'<path d="M{x1:.1f} {ay:.1f}H{x2 - 2:.1f}" stroke="{p["arrow"]}" '
+                f'stroke-width="4" stroke-linecap="round"/><path d="M{x2 - 11:.1f} {ay - 10:.1f}'
+                f'L{x2:.1f} {ay:.1f}L{x2 - 11:.1f} {ay + 10:.1f}" fill="none" '
+                f'stroke="{p["arrow"]}" stroke-width="4" stroke-linecap="round" '
+                'stroke-linejoin="round"/>'
+            )
+    # the live path: from the guarded clients (layer 2) straight to the live service (layer 5)
+    x1, x2 = col + gap + col / 2, (n - 1) * (col + gap) + col / 2
+    mid = (x1 + x2) / 2
+    half = (width(LIVE_PATH[0], 22, bold=True) + width(" " + LIVE_PATH[1], 22)) / 2 + 20
+    dash = (
+        f'fill="none" stroke="{p["arrow"]}" stroke-width="3" stroke-linecap="round" '
+        'stroke-linejoin="round"'
     )
-    # 2. one bar of 100%: lower 0.2%, up to 25.0%, unlabelled 75.0%
-    x1 = col + 40
+    o.append(
+        f'<path d="M{x1:.1f} {panel_h + 5:.1f}V{path_y:.1f}H{mid - half:.1f}" {dash} '
+        'stroke-dasharray="8 8"/>'
+        f'<path d="M{mid + half:.1f} {path_y:.1f}H{x2:.1f}V{panel_h + 9:.1f}" {dash} '
+        'stroke-dasharray="8 8"/>'
+        f'<path d="M{x2 - 10:.1f} {panel_h + 16:.1f}L{x2:.1f} {panel_h + 5:.1f}'
+        f'L{x2 + 10:.1f} {panel_h + 16:.1f}" {dash}/>'
+        f'<text x="{mid:.1f}" y="{path_y + 8:.1f}" font-size="22" text-anchor="middle">'
+        f'<tspan font-weight="700" fill="{p["key"]}">{esc(LIVE_PATH[0])}</tspan>'
+        f'<tspan fill="{p["text"]}"> {esc(LIVE_PATH[1])}</tspan></text>'
+    )
+    o.append(
+        f'<rect x="1" y="{bar_y:.1f}" width="{wide - 2}" height="{bar_h}" rx="18" '
+        f'fill="{p["panel"]}" fill-opacity="{p["panel_op"]}" stroke="{p["edge"]}" '
+        f'stroke-opacity="{p["edge_op"]}" stroke-width="2"/>'
+        f'<g transform="translate(26 {bar_y + 11:.1f}) scale(0.75)" fill="none" '
+        f'stroke="{p["icon"]}" stroke-width="3.2" stroke-linecap="round" '
+        f'stroke-linejoin="round">{ICONS["shield"]}</g>'
+        f'<text x="74" y="{bar_y + 38:.1f}" font-size="25"><tspan font-weight="700" '
+        f'fill="{p["key"]}">Checks on every change:</tspan><tspan fill="{p["text"]}"> '
+        f"{esc(' · '.join(CHECKS))}</tspan></text>"
+    )
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def svg_timeline(dark: bool) -> str:
+    """S6: the periods in calendar order as one bar, the lock where the live lists begin, and
+    what each part of the bar was used for."""
+    p = palette(dark)
+    wide, height, bar_y, bar_h = 1700, 304, 112, 72
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}" height="{height}" '
+        f'viewBox="0 0 {wide} {height}" font-family="{FONT}">',
+        GLOW_DEFS if dark else "",
+    ]
+    x = 0.0
+    for name, dates, w, phase in PERIODS:
+        fill, op = p[phase], p[phase + "_op"]
+        colour = "#ffffff" if (phase == "live" and not dark) else p["text"]
+        o.append(
+            f'<rect x="{x + 2:.1f}" y="{bar_y}" width="{w - 4:.1f}" height="{bar_h}" rx="12" '
+            f'fill="{fill}" fill-opacity="{op}" stroke="{p["edge"]}" '
+            f'stroke-opacity="{p["edge_op"]}" stroke-width="1.5"/>'
+            f'<text x="{x + w / 2:.1f}" y="{bar_y + 46}" font-size="27" font-weight="700" '
+            f'fill="{colour}" text-anchor="middle">{esc(name)}</text>'
+            f'<text x="{x + w / 2:.1f}" y="{bar_y + bar_h + 36}" font-size="22" '
+            f'fill="{p["muted"]}" text-anchor="middle">{esc(dates)}</text>'
+        )
+        x += w
+    # the lock, on the day the live lists begin
+    lx = sum(w for _, _, w, phase in PERIODS if phase != "live")
+    glow = ' filter="url(#g2)"' if dark else ""
+    o.append(
+        f'<line x1="{lx}" y1="74" x2="{lx}" y2="{bar_y + bar_h + 8}" stroke="{p["arrow"]}" '
+        'stroke-width="3" stroke-dasharray="7 6"/>'
+        f'<circle cx="{lx}" cy="40" r="34" fill="{p["panel"]}" stroke="{p["arrow"]}" '
+        f'stroke-width="3"{glow}/>'
+        f'<g transform="translate({lx - 20} 20) scale(0.833)" fill="none" stroke="{p["arrow"]}" '
+        f'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">{ICONS["lock"]}</g>'
+        f'<text x="{lx - 52}" y="36" font-size="26" font-weight="700" fill="{p["key"]}" '
+        'text-anchor="end">Rules locked on 5 Dec 2026</text>'
+        f'<text x="{lx - 52}" y="66" font-size="22" fill="{p["muted"]}" text-anchor="end">'
+        "before any Test score; stamped on Bitcoin</text>"
+    )
+    # what each part of the bar was used for
+    split = PERIODS[0][2] + PERIODS[1][2]
+    by = bar_y + bar_h + 58
+    for a, b, label in (
+        (0, split, "Used to build and tune the model"),
+        (split, lx, "Scored once, after the lock"),
+    ):
+        o.append(
+            f'<path d="M{a + 6:.1f} {by}v12H{b - 6:.1f}v-12" fill="none" stroke="{p["edge"]}" '
+            'stroke-opacity=".8" stroke-width="2"/>'
+            f'<text x="{(a + b) / 2:.1f}" y="{by + 44}" font-size="23" fill="{p["text"]}" '
+            f'text-anchor="middle">{esc(label)}</text>'
+        )
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def chart_pair(dark: bool, w: int) -> tuple[str, float]:
+    """S10, first chart (Table 12): many counterparties in the past 30 days, 7 days before the
+    vote, in later-frozen wallets and in matched wallets."""
+    p = palette(dark)
+    rows = [("Later-frozen wallets", 57.5, p["amber"]), ("Matched wallets", 24.2, p["other"])]
+    room = w - 96
+    o = []
+    for k, (name, v, colour) in enumerate(rows):
+        y, bar = k * 86, room * v / 60
+        o.append(
+            f'<text x="0" y="{y + 24}" font-size="22" fill="{p["muted"]}">{esc(name)}</text>'
+            f'<rect x="0" y="{y + 36}" width="{bar:.1f}" height="32" rx="6" fill="{colour}"/>'
+            f'<text x="{bar + 12:.1f}" y="{y + 61}" font-size="24" font-weight="700" '
+            f'fill="{p["text"]}">{v}%</text>'
+        )
+    return "".join(o), 2 * 86 - 12
+
+
+def chart_split(dark: bool, w: int) -> tuple[str, float]:
+    """S10, second chart (Table 13): where the USDT sent out before the vote went, by value."""
+    p = palette(dark)
     parts = [
-        (0.2, "#0d6e94", "0.2% lower bound"),
-        (24.8, "#79c7e6", "24.8% more, upper bound 25.0%"),
-        (75.0, PAPER["dim"], "75.0% unlabelled"),
+        (25.0, p["dim"], "25.0%: a named swap or bridge, or a deposit-like wallet"),
+        (75.0, p["lit"], "75.0%: wallets with no label"),
     ]
-    bx = x1
-    for v, c, _ in parts:
-        o.append(f'<rect x="{bx:.1f}" y="80" width="{col * v / 100:.1f}" height="70" fill="{c}"/>')
-        bx += col * v / 100
-    for k, (_, c, label) in enumerate(parts):
+    o, x = [], 0.0
+    for v, colour, _ in parts:
         o.append(
-            f'<rect x="{x1:.0f}" y="{186 + k * 36}" width="16" height="16" fill="{c}"/>'
-            f'<text x="{x1 + 24:.0f}" y="{200 + k * 36}" font-size="17" '
-            f'fill="{PAPER["title"]}">{esc(label)}</text>'
+            f'<rect x="{x:.1f}" y="0" width="{w * v / 100:.1f}" height="58" fill="{colour}" '
+            f'stroke="{p["edge"]}" stroke-opacity="{p["edge_op"]}"/>'
         )
-    o.append(
-        f'<text x="{x1:.0f}" y="330" font-size="16" fill="{PAPER["text"]}">By value; Test months; '
-        "3,065 later-frozen wallets.</text>"
-        f'<text x="{x1:.0f}" y="354" font-size="16" fill="{PAPER["text"]}">Lower: appears to reach '
-        "a service labelled</text>"
-        f'<text x="{x1:.0f}" y="376" font-size="16" fill="{PAPER["text"]}">as an exchange.</text>'
-    )
-    # 3. the 61 votes of the held-out days
-    x2 = 2 * (col + 40)
-    votes = [
-        (2, "#0d6e94", "2 caught early"),
-        (46, "#7d93ab", "46 missed, though scored"),
-        (2, "#b8c6d4", "2 set aside (short history)"),
-        (11, PAPER["dim"], "11 not active"),
+        x += w * v / 100
+    y = 100.0
+    for _, colour, label in reversed(parts):
+        lines = wrap(label, 22, w - 34)
+        o.append(f'<rect x="0" y="{y - 18:.1f}" width="20" height="20" rx="4" fill="{colour}"/>')
+        for k, line in enumerate(lines):
+            o.append(
+                f'<text x="32" y="{y + k * 29:.1f}" font-size="22" fill="{p["text"]}">'
+                f"{esc(line)}</text>"
+            )
+        y += len(lines) * 29 + 14
+    return "".join(o), y - 14
+
+
+def chart_dots(dark: bool, w: int) -> tuple[str, float]:
+    """S10, third chart (Table 15): the 61 public votes of the held-out days, 2 caught early."""
+    p = palette(dark)
+    cols = 13
+    step = w / cols
+    o = []
+    for i in range(61):
+        lit = i < 2
+        glow = ' filter="url(#g2)"' if lit and dark else ""
+        o.append(
+            f'<circle cx="{(i % cols + 0.5) * step:.1f}" cy="{(i // cols + 0.5) * step:.1f}" '
+            f'r="{step * 0.34:.1f}" fill="{p["lit"] if lit else p["dim"]}"{glow}/>'
+        )
+    y = 5 * step + 30
+    for colour, label in ((p["lit"], "caught early"), (p["dim"], "not caught early")):
+        o.append(
+            f'<circle cx="10" cy="{y - 8:.1f}" r="10" fill="{colour}"/>'
+            f'<text x="30" y="{y:.1f}" font-size="22" fill="{p["text"]}">{label}</text>'
+        )
+        y += 34
+    return "".join(o), y - 26
+
+
+def svg_insights() -> str:
+    """S10's three charts on white paper, for the PDF."""
+    colw, gap = 360, 60
+    titles = [
+        "57.5% against 24.2%: many counterparties in the past 30 days",
+        "75.0%: sent out before the vote to wallets with no label",
+        "2 of 61: public votes on the held-out days caught early",
     ]
-    bx = x2
-    for v, c, _ in votes:
-        o.append(f'<rect x="{bx:.1f}" y="80" width="{col * v / 61:.1f}" height="70" fill="{c}"/>')
-        bx += col * v / 61
-    for k, (_, c, label) in enumerate(votes):
-        o.append(
-            f'<rect x="{x2:.0f}" y="{186 + k * 36}" width="16" height="16" fill="{c}"/>'
-            f'<text x="{x2 + 24:.0f}" y="{200 + k * 36}" font-size="17" '
-            f'fill="{PAPER["title"]}">{esc(label)}</text>'
-        )
-    o.append(
-        f'<text x="{x2:.0f}" y="354" font-size="16" fill="{PAPER["text"]}">1 Nov to 4 Dec 2026, '
-        f'scored once</text><text x="{x2:.0f}" y="376" font-size="16" fill="{PAPER["text"]}">'
-        "after the lock.</text>"
-    )
+    charts = [chart_pair(False, colw), chart_split(False, colw), chart_dots(False, colw)]
+    heads = [wrap(t, 21, colw, bold=True) for t in titles]
+    top = max(len(h) for h in heads) * 28 + 22
+    height = top + max(h for _, h in charts) + 8
+    wide = 3 * colw + 2 * gap
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {wide} {height:.0f}" '
+        f'font-family="{FONT}">'
+    ]
+    for i, (head, (body, _)) in enumerate(zip(heads, charts, strict=True)):
+        x = i * (colw + gap)
+        for k, line in enumerate(head):
+            o.append(
+                f'<text x="{x}" y="{24 + k * 28}" font-size="21" font-weight="700" '
+                f'fill="{PAPER["title"]}">{esc(line)}</text>'
+            )
+        o.append(f'<g transform="translate({x} {top})">{body}</g>')
     o.append("</svg>")
     return "\n".join(o)
 
@@ -421,13 +765,16 @@ def svg_insights() -> str:
 def write_figures() -> None:
     FIGURES.mkdir(exist_ok=True)
     figures = {
-        "s05-solution.svg": svg_flow(SOLUTION),
-        "s06-sealing.svg": svg_flow(SEALING, per_row=3),
-        "s07-architecture.svg": svg_flow(ARCHITECTURE, per_row=3),
-        "s08-timeline.svg": svg_flow(TIMELINE, per_row=3),
-        "s10-insights.svg": svg_insights(),
-        "s11-status.svg": svg_flow(STATUS, per_row=3),
+        "solution.svg": svg_flow(SOLUTION, per_row=3),
+        "sealing.svg": svg_flow(SEALING, per_row=3),
+        "architecture.svg": svg_architecture(dark=False, wide=1500, icons=False),
+        "timeline.svg": svg_timeline(dark=False),
+        "insights.svg": svg_insights(),
+        "status.svg": svg_flow(STATUS, per_row=3),
     }
+    for old in FIGURES.glob("*.svg"):
+        if old.name not in figures:
+            old.unlink()
     for name, svg in figures.items():
         (FIGURES / name).write_text(svg + "\n", encoding="utf-8", newline="\n")
 
@@ -435,21 +782,22 @@ def write_figures() -> None:
 # --- GS15's PDF -----------------------------------------------------------------------------------
 
 PDF_CSS = f"""
-@page {{ size: A4; margin: 16mm 16mm 18mm 16mm; }}
-body {{ font-family: {FONT}; font-size: 10.6pt; line-height: 1.45; color: #10223a; }}
+@page {{ size: A4; margin: 14mm 16mm 14mm 16mm; }}
+body {{ font-family: {FONT}; font-size: 10.2pt; line-height: 1.38; color: #10223a; }}
 h1 {{ font-size: 22pt; color: #0d2a4a; margin: 0 0 4pt; }}
 h1 + p {{ color: #2f4a66; }}
 h2 {{ font-size: 15pt; color: #0d2a4a; border-bottom: 2px solid #2f8fbf; padding-bottom: 3pt;
-      margin-top: 18pt; break-after: avoid; }}
+      margin: 0 0 7pt; break-after: avoid; }}
 h1:not(:first-of-type) {{ break-before: page; margin-top: 0; }}
 h2 {{ break-before: page; }}
-h1 + h2 {{ break-before: avoid; }}
+h1 + h2 {{ break-before: avoid; margin-top: 12pt; }}
+p {{ margin: 0 0 6pt; }}
 p, li {{ orphans: 3; widows: 3; }}
-ul, ol {{ padding-left: 18pt; margin: 4pt 0 8pt; }}
-li {{ margin: 2pt 0; }}
-code {{ font-family: Consolas, monospace; font-size: 9pt; color: #134b6b; }}
+ul, ol {{ padding-left: 18pt; margin: 0 0 7pt; }}
+li {{ margin: 1.5pt 0; }}
+code {{ font-family: Consolas, monospace; font-size: 8.8pt; color: #134b6b; }}
 strong {{ color: #0d2a4a; }}
-img {{ display: block; width: 94%; margin: 6pt auto 8pt; break-inside: avoid; }}
+img {{ display: block; width: 94%; margin: 4pt auto 7pt; break-inside: avoid; }}
 .to {{ white-space: nowrap; }}
 """
 
@@ -692,7 +1040,7 @@ def flow_html(
         style += f"padding-left:{pad}px;padding-right:{pad}px;"
         tag = ""
         if states:
-            word = {"done": "Done", "running": "Running", "left": "Left"}[s.state]
+            word = STATE_WORDS[s.state]
             colour = {"done": ICE, "running": CYAN, "left": SLATE}[s.state]
             tag = (
                 f'<div style="font-size:21px;letter-spacing:.14em;text-transform:uppercase;'
@@ -786,32 +1134,23 @@ def s01() -> str:
 
 def s02() -> str:
     # money leaves a wallet along the timeline; the wallet freezes after it has gone
-    rng = random.Random(2)
-    pts = [
-        (1060 + rng.uniform(-40, 40), 330 + rng.uniform(-30, 30)),
-        (1250, 250),
-        (1350, 420),
-        (1180, 520),
-        (1420, 290),
-        (1520, 470),
-        (1300, 600),
-    ]
+    pts = [(1250, 250), (1350, 420), (1150, 590), (1420, 290), (1520, 470), (1300, 600)]
     edges = "".join(
         f'<line x1="1100" y1="430" x2="{x:.0f}" y2="{y:.0f}" stroke="{ICE}" stroke-width="2.2" '
         f'opacity=".35"/>'
-        for x, y in pts[1:]
+        for x, y in pts
     )
     coins = "".join(
         f'<circle cx="{1100 + (x - 1100) * f:.0f}" cy="{430 + (y - 430) * f:.0f}" r="8" '
         f'fill="{CYAN}" '
         f'opacity="{0.9 - f * 0.5:.2f}" filter="url(#g2)"/>'
-        for x, y in pts[1:]
+        for x, y in pts
         for f in (0.45, 0.8)
     )
     nodes = "".join(
         f'<circle cx="{x:.0f}" cy="{y:.0f}" r="20" fill="#0d2342" stroke="{ICE}" '
         f'stroke-width="2.4"/>'
-        for x, y in pts[1:]
+        for x, y in pts
     )
     frozen = (
         f'<circle cx="1640" cy="430" r="76" fill="url(#iceball)" filter="url(#g2)"/>'
@@ -826,94 +1165,124 @@ def s02() -> str:
         f'<circle cx="1640" cy="760" r="12" fill="{AMBER}"/>'
         f'<text x="1100" y="808" fill="{SLATE}" font-size="25" text-anchor="middle">money '
         "leaves</text>"
-        f'<text x="1500" y="808" fill="{SLATE}" font-size="25" text-anchor="middle">public '
+        f'<text x="1520" y="808" fill="{SLATE}" font-size="25" text-anchor="middle">public '
         "vote</text>"
-        f'<text x="1650" y="808" fill="{AMBER}" font-size="25" text-anchor="middle" '
-        'dx="18">freeze</text>'
+        f'<text x="1640" y="808" fill="{AMBER}" font-size="25" text-anchor="middle">'
+        "freeze</text>"
     )
     art = (
         f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}{edges}{coins}{nodes}'
         f'<circle cx="1100" cy="430" r="34" fill="#0d2342" stroke="{CYAN}" stroke-width="3"/>'
-        f'<path d="M1100 430 Q1370 330 1560 430" fill="none" stroke="{SLATE}" stroke-width="2" '
-        f'stroke-dasharray="6 9" opacity=".6"/>{frozen}{timeline}</svg>'
+        f'<path d="M1137 416 Q1370 330 1557 422" fill="none" stroke="{SLATE}" stroke-width="2" '
+        f'stroke-dasharray="6 9" opacity=".6"/>{frozen}'
+        f'<text x="1640" y="546" fill="{SLATE}" font-size="25" text-anchor="middle">the same '
+        f"wallet, later</text>{timeline}</svg>"
     )
     body = (
-        art + '<div style="position:absolute;left:110px;top:270px;width:860px">'
+        art + '<div style="position:absolute;left:110px;top:255px;width:860px">'
         '<div class="big ice" style="font-size:150px;line-height:1">US$721M</div>'
         '<div style="font-size:52px;font-weight:600;margin-top:6px">of US$808M</div>'
-        f'<div style="font-size:30px;color:{SLATE};margin-top:22px;line-height:1.35">had left 151 '
-        "wallets "
-        "before Tether froze them (June 2025; BlockSec, 2025)</div></div>"
-        '<div style="position:absolute;left:110px;top:720px;width:820px;font-size:31px;'
-        'line-height:1.45">'
-        '<div>A freeze is the <span class="amber">issuer\'s decision</span>, and a public vote '
-        "comes before it</div>"
-        '<div style="margin-top:18px">Tested fairly, a published benchmark falls from AUROC '
-        '<span class="ice" style="font-weight:700">0.947</span> to <span class="ice" '
-        'style="font-weight:700">0.871</span></div></div>'
+        f'<div style="font-size:30px;color:{SLATE};margin-top:22px;line-height:1.35">had already '
+        "left 151 wallets before Tether froze them (June 2025; BlockSec, 2025)</div></div>"
+        '<div style="position:absolute;left:110px;top:690px;width:840px;font-size:31px;'
+        'line-height:1.4">A freeze is the <span class="amber">issuer\'s decision</span>; on TRON, '
+        "a public vote comes just before it</div>"
+        '<div class="card" style="position:absolute;left:110px;top:820px;width:780px;'
+        'padding:22px 30px;font-size:31px;line-height:1.35"><b class="ice">Our question:</b> can '
+        "these wallets be told apart earlier, from public data alone?</div>"
     )
     return page(2, "The problem", "Freezes come after the money has moved", body)
 
 
 def s03() -> str:
-    rqs = [
-        (
-            "RQ1",
-            "compare",
-            "How different are later-frozen wallets before the freeze?",
-            "76 of 87 features differ",
-        ),
-        (
-            "RQ2",
-            "clock",
-            "How early do the differences show?",
-            "AUROC 0.849 at 90 days, 0.851 at 7 days",
-        ),
-        ("RQ3", "flag", "Do they match documented red flags?", "3 of 11 red flags more common"),
-        (
-            "RQ4",
-            "scale",
-            "How much of the signal is sanctions?",
-            "7.5% to 10.6% on dated public lists",
-        ),
-        (
-            "RQ5",
-            "route",
-            "How much value reaches an apparent off-ramp?",
-            "0.2% to 25.0% appears to reach an exchange",
-        ),
-    ]
-    cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:30px '
-        '22px;display:flex;flex-direction:column">'
-        f'<div style="display:flex;justify-content:space-between;align-items:center">'
-        f'<div style="font-size:40px;font-weight:700" class="ice">{q}</div>'
-        f"{icon(ic, 52, CYAN)}</div>"
-        '<div style="font-size:31px;line-height:1.25;margin-top:26px;font-weight:600;'
-        f'min-height:200px">{esc(t)}</div>'
-        f'<div style="font-size:28px;line-height:1.3;color:{ICE};margin-top:18px;flex:1">'
-        f"{esc(a)}</div>"
-        '<div style="display:flex;align-items:center;gap:8px;margin-top:24px;font-size:21px;'
-        f"color:{CYAN};"
-        "white-space:nowrap;border:1.5px solid rgba(56,214,245,.45);border-radius:40px;"
-        "padding:8px 12px;"
-        f'align-self:flex-start">{icon("check", 22, CYAN, 4)}Answered: Test months</div></div>'
-        for q, ic, t, a in rqs
-    )
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:270px;bottom:150px;display:flex;'
-        f'gap:22px">{cards}</div>'
-    )
-    return page(
-        3,
-        "Research questions",
-        "Five questions, all answered on the Test months",
-        body,
-        sentence=True,
-    )
+    body = flow_html(SOLUTION, 110, 410, 1700, 340, title_px=30, detail_px=25, gap=36, pad=18)
+    return page(3, "Our solution", "From public data to a warning list, checked later", body)
 
 
 def s04() -> str:
+    cards = [
+        (
+            "target",
+            "An honest test",
+            "Data cut before the vote; matched wallets; wrong warnings counted at real scale",
+        ),
+        (
+            "lock",
+            "Locked in advance",
+            "Rules fixed before any Test score; the lock file stamped on Bitcoin",
+        ),
+        (
+            "seal",
+            "Sealed daily lists",
+            "Sealed before the outcome is known; each warning judged 30 days later",
+        ),
+    ]
+    top = "".join(
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:26px 30px">'
+        f'<div style="display:flex;gap:18px;align-items:center">{icon(ic, 52, CYAN)}'
+        f'<div style="font-size:35px;font-weight:650">{esc(t)}</div></div>'
+        f'<div style="font-size:25px;color:{SLATE};margin-top:14px;line-height:1.32">{esc(d)}</div>'
+        "</div>"
+        for ic, t, d in cards
+    )
+    body = (
+        '<div style="position:absolute;left:110px;right:110px;top:250px;display:flex;gap:28px">'
+        f"{top}</div>"
+        '<div style="position:absolute;left:110px;right:110px;top:462px;display:flex;'
+        'align-items:center;gap:40px">'
+        '<div class="card" style="padding:18px 30px;display:flex;align-items:center;gap:26px">'
+        '<div class="big ice" style="font-size:54px;line-height:1;white-space:nowrap">0.965 → '
+        "0.871</div>"
+        f'<div style="font-size:23px;color:{SLATE};line-height:1.3;white-space:nowrap">a published '
+        "benchmark's AUROC: as reported, then<br>7 days before the vote, against matched wallets"
+        "</div></div>"
+        '<div class="ice" style="font-size:30px;font-weight:600">We found no published tool that '
+        "does all of these.</div></div>"
+        f'<div style="position:absolute;left:110px;top:612px;font-size:24px;letter-spacing:.18em;'
+        f"text-transform:uppercase;color:{SLATE}\">How each day's list is sealed</div>"
+        + flow_html(SEALING, 110, 656, 1700, 276, title_px=29, detail_px=23, gap=40, pad=20)
+    )
+    return page(4, "What is new", "The combination is new, and it changes the answer", body)
+
+
+def s05() -> str:
+    body = (
+        f'<div style="position:absolute;left:110px;top:230px">{svg_architecture(dark=True)}</div>'
+    )
+    return page(5, "Tech architecture", "Working software, end to end", body)
+
+
+def s06() -> str:
+    data = [
+        ("snow", "Freeze and vote events", "TronGrid"),
+        ("transfer", "22.2 million USDT transfers", "BigQuery\nJan 2024 to Oct 2026"),
+        ("scale", "Sanctions lists and court labels", "OFAC, UK, EU, NBCTF\nTaiwanese courts"),
+        ("doc", "The published benchmark", "Zenodo"),
+        ("route", "Swap and bridge contracts", "List F"),
+    ]
+    cards = "".join(
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:22px 24px 20px">'
+        f"{icon(ic, 44, CYAN)}"
+        '<div style="font-size:26px;font-weight:650;line-height:1.2;margin-top:12px">'
+        f"{esc(a)}</div>"
+        f'<div style="font-size:22px;color:{SLATE};margin-top:8px;line-height:1.3;'
+        f'white-space:pre-line">{esc(b)}</div>'
+        "</div>"
+        for ic, a, b in data
+    )
+    body = (
+        '<div style="position:absolute;left:110px;right:110px;top:245px;display:flex;gap:20px">'
+        f"{cards}</div>"
+        f'<div style="position:absolute;left:110px;top:505px">{svg_timeline(dark=True)}</div>'
+        '<div class="card" style="position:absolute;left:110px;right:110px;top:845px;'
+        'padding:20px 30px;font-size:27px;line-height:1.4">The label is a freeze: <span '
+        'class="amber">the issuer\'s decision</span>. Only data public before the vote are used, '
+        "under automated leakage checks.</div>"
+    )
+    return page(6, "Data and formulation", "Public data, and time kept in order", body)
+
+
+def s07() -> str:
     strands = [
         "Monitoring and blockchain forensics",
         "TRON and stablecoins",
@@ -954,265 +1323,132 @@ def s04() -> str:
         "whether a "
         "warning before the public vote is useful at the network's real scale</div>"
     )
-    return page(4, "Literature review", "37 works, six strands, one gap", body)
-
-
-def s05() -> str:
-    body = flow_html(SOLUTION, 110, 390, 1700, 350, title_px=30, detail_px=25, gap=36, pad=18)
-    return page(5, "Our solution", "From public data to a warning list, checked later", body)
-
-
-def s06() -> str:
-    cards = [
-        (
-            "clock",
-            "Before the vote, at real scale",
-            "Data stop one hour before the public vote; wrong warnings counted network-wide",
-        ),
-        (
-            "lock",
-            "Locked in advance",
-            "Rules stamped on Bitcoin before any Test score: block 978,902",
-        ),
-        (
-            "seal",
-            "Sealed daily lists",
-            "Published before anyone can check them; revealed only if frozen",
-        ),
-    ]
-    top = "".join(
-        '<div class="card" style="flex:1 1 0;padding:28px '
-        '32px;display:flex;gap:24px;align-items:flex-start">'
-        f'{icon(ic, 60, CYAN)}<div><div style="font-size:35px;font-weight:650">{esc(t)}</div>'
-        f'<div style="font-size:25px;color:{SLATE};margin-top:10px;line-height:1.3">{esc(d)}</div>'
-        "</div></div>"
-        for ic, t, d in cards
-    )
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:255px;display:flex;gap:28px">'
-        f"{top}</div>"
-        '<div style="position:absolute;left:110px;top:520px;font-size:30px;font-weight:600" '
-        'class="ice">'
-        "We found no published tool that does all of these.</div>"
-        f'<div style="position:absolute;left:110px;top:585px;font-size:24px;letter-spacing:.18em;'
-        f"text-transform:uppercase;color:{SLATE}\">How each day's list is sealed</div>"
-        + flow_html(SEALING, 110, 630, 1700, 310, title_px=29, detail_px=23, gap=40, pad=20)
-    )
-    return page(6, "What is new", "The combination is new, and it changes the answer", body)
-
-
-def s07() -> str:
-    cols = []
-    for i, s in enumerate(ARCHITECTURE):
-        chips = "".join(
-            f'<div style="font-size:23px;line-height:1.25;padding:12px 14px;margin-top:12px;'
-            "border-radius:14px;background:rgba(56,214,245,.07);border:1px solid "
-            'rgba(143,220,255,.22)">'
-            f"{esc(c)}</div>"
-            for c in s.detail.split("\n")
-        )
-        cols.append(
-            f'<div class="card" style="flex:1 1 0;padding:22px 18px">'
-            f'<div style="display:flex;align-items:center;gap:12px">{icon(s.icon, 42, CYAN)}'
-            f'<div style="font-size:21px;color:{CYAN};font-weight:700;letter-spacing:.1em">'
-            f"{i + 1}</div></div>"
-            '<div style="font-size:29px;font-weight:650;margin-top:12px;line-height:1.15;'
-            'min-height:68px">'
-            f"{esc(s.title)}</div>{chips}</div>"
-        )
-    arrow = (
-        f'<div style="flex:0 0 30px;display:flex;align-items:center;justify-content:center">'
-        f'<svg width="30" height="24"><path d="M2 12h20M16 4l9 8-9 8" fill="none" stroke="{CYAN}" '
-        'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-    )
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:250px;height:600px;'
-        'display:flex">' + arrow.join(cols) + "</div>"
-        '<div class="card" style="position:absolute;left:110px;right:110px;top:880px;padding:20px '
-        "30px;"
-        f'font-size:26px;display:flex;align-items:center;gap:18px">{icon("shield", 40, CYAN)}'
-        "<span><b>Checks at every layer:</b> 472 automated tests · Ruff · pre-commit hooks · "
-        "GitHub Actions</span></div>"
-    )
-    return page(7, "Tech architecture", "Working software, in layers", body)
+    return page(7, "Literature review", "37 works, six strands, one gap", body)
 
 
 def s08() -> str:
-    data = [
-        ("data", "Freeze, release and vote events", "TronGrid"),
-        ("chain", "22,186,484 USDT transfers", "Jan 2024 to Oct 2026, BigQuery"),
-        ("scale", "Four dated sanctions lists", "and court labels"),
-        ("target", "The published benchmark", "Early Detection dataset"),
-        ("route", "15 service contracts", "list F: 10 swap, 5 bridge"),
+    rqs = [
+        (
+            "RQ1",
+            "compare",
+            "How different are later-frozen wallets before the freeze?",
+            "Different",
+            "clearly, on most features",
+        ),
+        (
+            "RQ2",
+            "clock",
+            "How early do the differences show?",
+            "Early",
+            "already 90 days before the vote",
+        ),
+        (
+            "RQ3",
+            "flag",
+            "Do they match documented red flags?",
+            "Partly",
+            "bursts of transfers, many counterparties",
+        ),
+        (
+            "RQ4",
+            "scale",
+            "How much of the signal is sanctions?",
+            "Little",
+            "at most about 1 in 10 frozen wallets is on a public list",
+        ),
+        (
+            "RQ5",
+            "route",
+            "How much value reaches an apparent off\u2011ramp?",
+            "Unclear",
+            "three quarters goes to wallets with no label",
+        ),
     ]
-    left = "".join(
-        '<div style="display:flex;gap:20px;align-items:center;margin-bottom:26px">'
-        f"{icon(ic, 54, CYAN)}"
-        f'<div><div style="font-size:28px;font-weight:600">{esc(a)}</div>'
-        f'<div style="font-size:23px;color:{SLATE};margin-top:2px">{esc(b)}</div></div></div>'
-        for ic, a, b in data
-    )
-    # the timeline: six stops on one line, left to right
-    x0, x1, y = 790, 1690, 520
-    stops = []
-    for i, s in enumerate(TIMELINE):
-        x = x0 + i * (x1 - x0) / (len(TIMELINE) - 1)
-        lock = s.icon == "lock"
-        colour = CYAN if lock else ICE
-        dot = (
-            f'<div style="position:absolute;left:{x - 40:.0f}px;top:{y - 40}px;width:80px;'
-            "height:80px;"
-            "border-radius:50%;background:#0b1d3a;border:3px solid "
-            f"{colour};display:flex;align-items:center;"
-            f"justify-content:center;box-shadow:0 0 {50 if lock else 24}px "
-            f'rgba(56,214,245,{0.5 if lock else 0.25})">'
-            f"{icon(s.icon, 40, colour)}</div>"
-        )
-        above = i % 2 == 0
-        label = (
-            f'<div style="position:absolute;left:{x - 110:.0f}px;width:220px;text-align:center;'
-            f'top:{y - 200 if above else y + 62}px">'
-            f'<div style="font-size:28px;font-weight:650;color:{CYAN if lock else FROST}">'
-            f"{esc(s.title)}</div>"
-            f'<div style="font-size:22px;color:{SLATE};white-space:pre-line;margin-top:4px;'
-            'line-height:1.3">'
-            f"{esc(s.detail)}</div></div>"
-        )
-        stops.append(dot + label)
-    line = (
-        f'<svg class="art" width="{W}" height="{H}"><line x1="{x0}" y1="{y}" x2="{x1 + 50}" '
-        f'y2="{y}" '
-        f'stroke="{ICE}" stroke-width="4" opacity=".45"/><path d="M{x1 + 40} {y - 10}l14 10-14 10" '
-        f'fill="none" stroke="{ICE}" stroke-width="4" opacity=".6"/></svg>'
+    cards = "".join(
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:30px 24px;display:flex;'
+        'flex-direction:column">'
+        '<div style="display:flex;justify-content:space-between;align-items:center">'
+        f'<div style="font-size:40px;font-weight:700" class="ice">{q}</div>'
+        f"{icon(ic, 52, CYAN)}</div>"
+        '<div style="font-size:32px;line-height:1.25;margin-top:24px;font-weight:600;'
+        f'min-height:200px">{esc(t)}</div>'
+        '<div style="border-top:1.5px solid rgba(143,220,255,.28);margin-top:18px;'
+        'padding-top:22px">'
+        f'<div class="big ice" style="font-size:46px;line-height:1.1">{esc(v)}</div>'
+        f'<div style="font-size:28px;line-height:1.3;margin-top:12px">{esc(a)}</div></div></div>'
+        for q, ic, t, v, a in rqs
     )
     body = (
-        f'<div style="position:absolute;left:110px;top:270px;width:560px">{left}</div>'
-        + line
-        + "".join(stops)
-        + f'<div class="card" style="position:absolute;left:{x0 - 60}px;right:110px;top:745px;'
-        "padding:24px 30px;"
-        f'font-size:27px;line-height:1.4">The label is a freeze: <span class="amber">the issuer\'s '
-        "decision</span>. Data stop one hour before the public vote. 14 leakage checks pass.</div>"
+        '<div style="position:absolute;left:110px;right:110px;top:262px;bottom:140px;display:flex;'
+        f'gap:22px">{cards}</div>'
     )
-    return page(8, "Data and formulation", "Public data, and time kept in order", body)
+    return page(
+        8,
+        "Research questions",
+        "Five questions, all answered on the Test months",
+        body,
+        sentence=True,
+    )
 
 
 def s09() -> str:
-    stats = [
+    checks = [
+        ("Real", True, "0.851 vs 0.753", "AUROC: our model against the strongest single number"),
+        ("Better", False, "17 vs 14", "Public votes caught early; the gap could be zero"),
+        ("Useful", False, "4.4 in 1,000", "Warnings right, at the network's real scale"),
         (
-            "0.851 vs 0.753",
-            "AUROC 7 days before the vote: our model against the strongest single number",
+            "Strong",
+            False,
+            "Did not hold",
+            "Real held in all robustness checks; Better in none",
         ),
-        ("17 vs 14", "Public votes caught early in the Test months"),
-        ("4.4 in 1,000", "Right warnings, at the line for 1,000 warnings a month"),
     ]
-    tiles = "".join(
-        '<div class="card" style="flex:1 1 0;padding:28px 30px"><div class="big ice" '
-        'style="font-size:64px">'
-        f'{esc(v)}</div><div style="font-size:25px;color:{SLATE};margin-top:12px;line-height:1.3">'
-        f"{esc(t)}</div></div>"
-        for v, t in stats
-    )
-    checks = [("Real", True), ("Better", False), ("Useful", False), ("Strong", False)]
-    pills = "".join(
-        '<div style="display:flex;align-items:center;gap:12px;padding:12px '
-        "26px;border-radius:40px;"
-        f"font-size:28px;font-weight:600;border:2px solid {CYAN if ok else 'rgba(157,176,200,.45)'}"
-        ";"
-        f'color:{FROST if ok else SLATE}">'
-        f"{icon('check' if ok else 'cross', 30, CYAN if ok else SLATE, 4)}"
-        f"{name}{'' if ok else ': not passed'}</div>"
-        for name, ok in checks
+    cards = "".join(
+        '<div class="card" style="flex:1 1 0;min-width:0;padding:26px 28px 30px;'
+        f'border-top:5px solid {CYAN if ok else "rgba(157,176,200,.55)"}">'
+        '<div style="display:flex;align-items:center;justify-content:space-between">'
+        f'<div style="font-size:38px;font-weight:700">{name}</div>'
+        '<div style="display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;'
+        f'letter-spacing:.1em;text-transform:uppercase;color:{CYAN if ok else SLATE}">'
+        f"{icon('check' if ok else 'cross', 26, CYAN if ok else SLATE, 4)}"
+        f"{'Passed' if ok else 'Not passed'}</div></div>"
+        f'<div class="big{" ice" if ok else ""}" style="font-size:50px;margin-top:26px;'
+        f'line-height:1.1;white-space:nowrap">{esc(v)}</div>'
+        f'<div style="font-size:25px;color:{SLATE};margin-top:14px;line-height:1.3">{esc(t)}</div>'
+        "</div>"
+        for name, ok, v, t in checks
     )
     body = (
-        '<div style="position:absolute;left:110px;right:110px;top:250px;text-align:center">'
+        '<div style="position:absolute;left:110px;right:110px;top:270px;text-align:center">'
         '<div style="font-size:84px;font-weight:600;line-height:1.15;color:#f4f9ff;'
         'text-shadow:0 0 46px rgba(56,214,245,.35)"><span class="cyan">“</span>It is real, but no '
         "better "
         'than a checklist.<span class="cyan">”</span></div>'
         f'<div style="font-size:25px;color:{SLATE};margin-top:14px">One of six verdicts fixed '
         "before the Test</div></div>"
-        '<div style="position:absolute;left:110px;right:110px;top:520px;display:flex;gap:26px">'
-        f"{tiles}</div>"
-        f'<div style="position:absolute;left:110px;right:110px;top:830px;display:flex;gap:22px;'
-        f'justify-content:center">{pills}</div>'
+        '<div style="position:absolute;left:110px;right:110px;top:540px;display:flex;gap:24px">'
+        f"{cards}</div>"
     )
     return page(9, "The verdict", "The Test, scored once under the lock", body, sentence=True)
-
-
-def mini_bars() -> str:
-    rows = [
-        ("Many transfers a day", 47.5, 22.4),
-        ("Many transfers in an hour", 37.3, 15.4),
-        ("Many counterparties", 57.5, 24.2),
-    ]
-    out = []
-    for k, (name, a, b) in enumerate(rows):
-        y = k * 92
-        out.append(f'<text x="0" y="{y + 22}" fill="{SLATE}" font-size="22">{esc(name)}</text>')
-        for j, (v, c) in enumerate(((a, AMBER), (b, "#6f86a3"))):
-            yy = y + 32 + j * 26
-            out.append(
-                f'<rect x="0" y="{yy}" width="{v * 7:.0f}" height="20" rx="4" fill="{c}"/>'
-                f'<text x="{v * 7 + 10:.0f}" y="{yy + 18}" fill="{FROST}" '
-                f'font-size="21">{v}%</text>'
-            )
-    out.append(
-        f'<rect x="0" y="289" width="18" height="18" fill="{AMBER}"/><text x="26" y="305" '
-        f'fill="{SLATE}" font-size="21">later-frozen</text><rect x="170" y="289" width="18" '
-        f'height="18" fill="#6f86a3"/><text x="196" y="305" fill="{SLATE}" font-size="21">'
-        "matched (Set B)</text>"
-    )
-    return f'<svg width="480" height="314">{"".join(out)}</svg>'
-
-
-def stacked(parts: list[tuple[float, str, str]], total: float) -> str:
-    out, x = [], 0.0
-    for v, c, _ in parts:
-        w = 480 * v / total
-        out.append(f'<rect x="{x:.1f}" y="0" width="{w:.1f}" height="64" fill="{c}"/>')
-        x += w
-    for k, (_, c, label) in enumerate(parts):
-        out.append(
-            f'<rect x="0" y="{96 + k * 40}" width="18" height="18" fill="{c}"/>'
-            f'<text x="30" y="{113 + k * 40}" fill="{FROST}" font-size="22">{esc(label)}</text>'
-        )
-    return f'<svg width="480" height="{96 + len(parts) * 40}">{"".join(out)}</svg>'
 
 
 def s10() -> str:
     cols = [
         (
-            "4.24",
-            "the odds ratio: many counterparties in 30 days, 57.5% of later-frozen wallets against "
-            "24.2% of matched wallets",
-            mini_bars(),
+            "57.5%",
+            "of later-frozen wallets had many counterparties in the past 30 days, against 24.2% "
+            "of matched wallets",
+            chart_pair(True, 480),
         ),
         (
-            "0.2% to 25.0%",
-            "of the USDT sent out before the vote appears to reach a service labelled as an "
-            "exchange",
-            stacked(
-                [
-                    (0.2, CYAN, "0.2% lower bound"),
-                    (24.8, "#4f8fb3", "24.8% more: upper bound"),
-                    (75.0, "#26364f", "75.0% unlabelled"),
-                ],
-                100,
-            ),
+            "75.0%",
+            "of the USDT they sent out before the vote went to wallets with no label",
+            chart_split(True, 480),
         ),
         (
             "2 of 61",
             "public votes on the held-out days caught early, scored once after the lock",
-            stacked(
-                [
-                    (2, CYAN, "2 caught early"),
-                    (46, "#4f6a8a", "46 missed, though scored"),
-                    (2, "#7d93ab", "2 set aside (short history)"),
-                    (11, "#26364f", "11 not active"),
-                ],
-                61,
-            ),
+            chart_dots(True, 480),
         ),
     ]
     cards = "".join(
@@ -1221,112 +1457,89 @@ def s10() -> str:
         f'<div class="big ice" style="font-size:76px;line-height:1">{esc(n)}</div>'
         '<div style="font-size:25px;line-height:1.32;margin-top:16px;min-height:132px">'
         f"{esc(t)}</div>"
-        f'<div style="margin-top:18px">{chart}</div></div>'
-        for n, t, chart in cols
+        f'<svg width="480" height="{h:.0f}" style="margin-top:22px;overflow:visible">'
+        f"{GLOW_DEFS}{chart}</svg></div>"
+        for n, t, (chart, h) in cols
     )
     body = (
-        '<div style="position:absolute;left:110px;right:110px;top:255px;bottom:120px;display:flex;'
+        '<div style="position:absolute;left:110px;right:110px;top:255px;bottom:190px;display:flex;'
         f'gap:28px">{cards}</div>'
     )
     return page(10, "Insights", "Three findings that stand out", body, sentence=True)
 
 
 def s11() -> str:
-    days = []
-    for d in range(5, 12):
-        on = d == 11
-        days.append(
-            f'<div style="flex:1 1 0;text-align:center;padding:14px 6px;border-radius:16px;'
-            f"border:2px {'solid' if on else 'dashed'} {CYAN if on else 'rgba(157,176,200,.40)'};"
-            f'background:{"rgba(56,214,245,.12)" if on else "transparent"}">'
-            f'<div style="font-size:26px;font-weight:650">{d} Dec</div>'
-            f'<div style="font-size:23px;color:{ICE if on else SLATE};margin-top:4px">'
-            f"{'Sealed, 18 wallets' if on else 'No list'}</div></div>"
+    def line(ic: str, lead: str, rest: str, aside: str = "") -> str:
+        tail = f' <span class="slate">{esc(aside)}</span>' if aside else ""
+        return (
+            '<div class="card" style="padding:22px 30px;display:flex;gap:22px;align-items:center;'
+            f'font-size:27px;line-height:1.35">{icon(ic, 46, CYAN)}<div><b class="ice">'
+            f"{esc(lead)}</b> {esc(rest)}{tail}</div></div>"
         )
+
     body = (
         flow_html(
-            STATUS, 110, 245, 1700, 380, title_px=27, detail_px=22, states=True, gap=40, pad=20
+            STATUS, 110, 255, 1700, 330, title_px=27, detail_px=22, states=True, gap=40, pad=20
         )
-        + '<div style="position:absolute;left:110px;right:110px;top:660px">'
-        f'<div style="font-size:23px;letter-spacing:.16em;text-transform:uppercase;color:{SLATE};'
-        'margin-bottom:12px">The live lists so far · Bitcoin block of 11 December pending</div>'
-        f'<div style="display:flex;gap:14px">{"".join(days)}</div></div>'
-        '<div class="card" style="position:absolute;left:110px;right:110px;top:845px;padding:18px '
-        "28px;"
-        'font-size:25px;line-height:1.35"><b class="ice">Rerun from raw, 10 December:</b> every '
-        "data step "
-        "reproduced; retrained on a second laptop, the neural network would be kept over LightGBM "
-        '<span class="slate">(exploratory; the Test results stand)</span></div>'
+        + '<div style="position:absolute;left:110px;right:110px;top:640px;display:flex;'
+        'flex-direction:column;gap:24px">'
+        + line(
+            "seal",
+            "Live lists:",
+            "publishing began on 11 December; none on 5 to 10 December, each day logged "
+            "and never filled in later",
+        )
+        + line(
+            "repeat",
+            "Rerun from raw on a second laptop:",
+            "the data steps reproduced; the model choice did not",
+            "(exploratory; the Test results stand)",
+        )
+        + "</div>"
     )
-    return page(11, "Where it stands", "Done, running, left", body)
+    return page(11, "Where it stands", "Done, running, still to do", body)
 
 
 def s12() -> str:
-    pages_ = [
-        "Live on TRON",
-        "Before the vote",
-        "The honest count",
-        "Does it hold up?",
-        "The live trial",
-        "The verdict",
-    ]
-    # an illustration of the dashboard: its six page tabs, transfers streaming by, one freeze
-    rng = random.Random(12)
-    river = "".join(
-        f'<circle cx="{rng.uniform(190, 1320):.0f}" '
-        f'cy="{650 + 75 * math.sin(i / 11) + rng.uniform(-30, 30):.0f}" '
-        f'r="{rng.uniform(2.5, 6):.1f}" fill="{CYAN}" opacity="{rng.uniform(0.3, 0.9):.2f}"/>'
-        for i in range(220)
-    )
-    bars = "".join(
-        f'<rect x="{1430 + i * 46}" y="{870 - h}" width="30" height="{h}" rx="5" fill="{ICE}" '
-        f'opacity=".7"/>'
-        for i, h in enumerate([70, 110, 88, 150, 120, 180, 140])
-    )
-    tabs = "".join(
-        f'<rect x="{150 + i * 266}" y="380" width="250" height="54" rx="27" '
-        f'fill="{"rgba(56,214,245,.25)" if i == 0 else "rgba(143,220,255,.07)"}" stroke="{ICE}" '
-        f'stroke-opacity=".4"/><text x="{275 + i * 266}" y="415" fill="{FROST}" font-size="23" '
-        f'text-anchor="middle">{esc(p)}</text>'
-        for i, p in enumerate(pages_)
-    )
-    art = (
-        f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}'
-        f'<rect x="110" y="345" width="1700" height="610" rx="28" fill="#06122a" stroke="{ICE}" '
-        f'stroke-opacity=".45" stroke-width="2" filter="url(#g2)"/>'
-        f'<rect x="110" y="345" width="1700" height="610" rx="28" fill="#071430" stroke="{ICE}" '
-        f'stroke-opacity=".35" stroke-width="1.5"/>{tabs}{river}{bars}'
-        f'<circle cx="900" cy="650" r="20" fill="{AMBER}" filter="url(#g2)"/>'
-        f"{crystal(900, 650, 38, 0, 0.95, '#ffffff', 2.4)}"
-        f'<text x="150" y="915" fill="{SLATE}" font-size="23">live · read-only</text></svg>'
+    tiles = "".join(
+        '<div class="card" style="padding:28px 32px 32px">'
+        '<div style="display:flex;align-items:center;justify-content:space-between">'
+        f"{icon(ic, 56, CYAN)}"
+        '<div style="width:44px;height:44px;border-radius:50%;background:rgba(56,214,245,.16);'
+        f"border:1.5px solid {CYAN};font-size:22px;font-weight:700;display:flex;"
+        f'align-items:center;justify-content:center">{i + 1}</div></div>'
+        f'<div style="font-size:36px;font-weight:650;margin-top:20px">{esc(name)}</div>'
+        f'<div style="font-size:26px;color:{SLATE};margin-top:10px;line-height:1.3">{esc(text)}'
+        "</div></div>"
+        for i, (name, text, ic) in enumerate(PAGES)
     )
     body = (
-        art + '<div style="position:absolute;left:110px;top:250px;font-size:44px;font-weight:600;'
-        'width:1700px">'
-        "The dashboard, live on TRON: six pages, read-only</div>"
+        '<div style="position:absolute;left:110px;right:110px;top:300px;display:grid;'
+        f'grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:30px">{tiles}</div>'
     )
-    return page(12, "Live demo", "Live demo", body)
+    return page(12, "Live demo", "The dashboard, live on TRON", body)
 
 
 def s13() -> str:
     rules = [
         "A freeze is the issuer's decision, not a finding of crime",
-        "No score for any wallet never frozen; list entries stay sealed",
+        "No score is shown for any wallet that was never frozen",
     ]
     limits = [
         "The label is a mix: 89.4% of frozen wallets are on none of the four public lists",
-        "Precision is a lower bound; the held-out counts are small",
+        "Precision is a lower bound: some warned wallets may still be frozen later",
+        "The free API quota limits the daily screen",
         "The live lists are a demonstration of the method, not a trial",
     ]
 
     def block(title: str, items: list[str], ic: str, colour: str) -> str:
         rows = "".join(
-            f'<div style="display:flex;gap:18px;margin-top:22px;font-size:31px;line-height:1.3">'
+            f'<div style="display:flex;gap:18px;margin-top:18px;font-size:30px;line-height:1.3">'
             f'<span style="color:{colour};font-weight:700">—</span><span>{esc(t)}</span></div>'
             for t in items
         )
         return (
-            f'<div class="card" style="padding:30px 40px 34px;border-left:6px solid {colour}">'
+            f'<div class="card" style="padding:28px 40px 32px;border-left:6px solid {colour}">'
             f'<div style="display:flex;gap:16px;align-items:center">{icon(ic, 46, colour)}'
             '<div style="font-size:26px;letter-spacing:.16em;text-transform:uppercase;'
             f"color:{colour};"
