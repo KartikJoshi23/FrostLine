@@ -1026,7 +1026,7 @@ def write_figures() -> None:
 # --- GS15's PDF -----------------------------------------------------------------------------------
 
 PDF_CSS = f"""
-@page {{ size: A4; margin: 12mm 16mm; }}
+@page {{ size: A4; margin: 10mm 16mm; }}
 body {{ font-family: {FONT}; font-size: 10.1pt; line-height: 1.37; color: #10223a; }}
 h1 {{ font-size: 22pt; color: #0d2a4a; margin: 0 0 4pt; }}
 h1 + p {{ color: #2f4a66; }}
@@ -1042,8 +1042,10 @@ ul, ol {{ padding-left: 18pt; margin: 0 0 7pt; }}
 li {{ margin: 1.5pt 0; }}
 code {{ font-family: Consolas, monospace; font-size: 8.8pt; color: #134b6b; }}
 strong {{ color: #0d2a4a; }}
-img {{ display: block; width: 94%; margin: 4pt auto 7pt; break-inside: avoid; }}
+img {{ display: block; width: 90%; margin: 4pt auto 7pt; break-inside: avoid; }}
 .to {{ white-space: nowrap; }}
+.say p {{ margin-bottom: 3pt; }}
+em {{ color: #1f6fa8; }}
 """
 
 
@@ -1052,6 +1054,13 @@ def source_html() -> str:
     body = markdown.markdown(text, extensions=["tables", "sane_lists"])
     # keep each "->" of the written flowcharts whole at a line break
     body = body.replace("-&gt;", '<span class="to">-&gt;</span>')
+    # the words of the talk stand closer together than the rest
+    body = re.sub(
+        r"<p><strong>Say:</strong>.*?(?=\n<p><strong>|\n<h\d|\Z)",
+        lambda m: f'<div class="say">{m[0]}</div>',
+        body,
+        flags=re.S,
+    )
     base = HERE.as_uri() + "/"
     return (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="{base}">'
@@ -1837,23 +1846,29 @@ def pictures(exe: str, pages: list[Path]) -> list[Path]:
 # --- the speaker notes: each slide's "Say" in the source, then its "If asked" -------------------
 
 
+def spoken(text: str) -> list[str]:
+    """A paragraph of the talk for the notes: a cue in square brackets gets a line of its own."""
+    cue, words = re.fullmatch(r"(?:\*(\[.+?\])\* )?(.+)", text).groups()
+    return [cue, words] if cue else [words]
+
+
 def says() -> list[list[str]]:
     """Each slide's notes as paragraphs: what the speaker says, then, where the source has them,
-    the answers to likely questions."""
+    the demo's words and the answers to likely questions."""
     text = SOURCE.read_text(encoding="utf-8").split("\n# Part B")[0]
     notes = []
     for section in re.split(r"^## S\d+\. ", text, flags=re.M)[1:]:
-        say = re.search(r"^\*\*Say:\*\* (.+?)$", section, re.M)
+        # what is said runs over several paragraphs, up to the section's next bold label
+        say = re.search(r"^\*\*Say:\*\* (.+?)(?=\n\n\*\*|\n*\Z)", section, re.M | re.S)
         if not say:
             raise SystemExit(f"no Say under: {section.splitlines()[0]}")
-        paragraphs = [say.group(1)]
+        paragraphs = [line for p in say.group(1).split("\n\n") for line in spoken(p)]
         if demo := re.search(
             r"^\*\*(Then the live demo\b[^*]*)\*\*(.*)\n\n((?:- .+\n?)+)", section, re.M
         ):
             paragraphs.append((demo.group(1) + demo.group(2)).strip())
-            paragraphs += [
-                line[2:].replace("**", "") for line in demo.group(3).strip().splitlines()
-            ]
+            for line in demo.group(3).strip().splitlines():
+                paragraphs += spoken(line[2:])
         if asked := re.search(r"^\*\*If asked:\*\*\n\n((?:- .+\n?)+)", section, re.M):
             paragraphs.append("If asked:")
             for line in asked.group(1).strip().splitlines():
