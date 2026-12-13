@@ -227,7 +227,7 @@ HANDOVER = "facts on frozen wallets"  # what the pipeline passes to the AI agent
 SHOWN = ("Results and sealed lists", "Approved notes", "Live feed")  # what each path gives
 SERVED = "React, TypeScript; served by FastAPI"
 CHECKS = ("pytest", "Ruff", "pre-commit hooks", "GitHub Actions CI", "pinned lock files")
-# S6: the six strands of the review (interim report, section 2): each strand with two of its
+# S7: the six strands of the review (interim report, section 2): each strand with two of its
 # works, what the strand showed, and what FrostLine takes from it
 STRANDS = (
     (
@@ -273,7 +273,7 @@ GAP = (
     "no test, under rules fixed in advance, of whether a warning before the public vote is "
     "useful at the network's real scale",
 )
-# S7: the five research questions (interim report, section 1.4; unchanged since the proposal), what
+# S6: the five research questions (interim report, section 1.4; unchanged since the proposal), what
 # we did to answer each, and its answer in one word and one line
 FINDINGS = (
     (
@@ -324,7 +324,7 @@ BOTTOM_LINE = (
     "As an alarm at the network's real scale, it does not yet.",
     "Tested once, under rules locked in advance. Questions unchanged since the proposal.",
 )
-# S9's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
+# S8's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
 # model and for the strongest single number (reports/tables.md, Table 5)
 LEAD = (
     ("90 days", 84.9, 74.0),
@@ -336,7 +336,7 @@ LEAD = (
     ("1 day", 87.2, 78.2),
     ("1 hour", 87.6, 78.9),
 )
-# S8's timeline: each period's name, its dates, its drawn width, and when it was used
+# S9's timeline: each period's name, its dates, its drawn width, and when it was used
 PERIODS = [
     ("Learn", "Jul 2024 to Sep 2025", 500, "before"),
     ("Tune", "Oct to Dec 2025", 210, "before"),
@@ -824,7 +824,7 @@ def svg_architecture(dark: bool) -> str:
 
 
 def svg_timeline(dark: bool) -> str:
-    """S8: the periods in calendar order as one bar, the lock where the live lists begin, and
+    """S9: the periods in calendar order as one bar, the lock where the live lists begin, and
     what each part of the bar was used for."""
     p = palette(dark)
     wide, height, bar_y, bar_h = 1700, 304, 112, 72
@@ -880,7 +880,7 @@ def svg_timeline(dark: bool) -> str:
 
 
 def chart_pair(dark: bool, w: int) -> tuple[str, float]:
-    """S9, second chart (Table 12): many counterparties in the past 30 days, 7 days before the
+    """S8, second chart (Table 12): many counterparties in the past 30 days, 7 days before the
     vote, in later-frozen wallets and in matched wallets."""
     p = palette(dark)
     rows = [("Later-frozen wallets", 57.5, p["amber"]), ("Matched wallets", 24.2, p["other"])]
@@ -898,7 +898,7 @@ def chart_pair(dark: bool, w: int) -> tuple[str, float]:
 
 
 def chart_split(dark: bool, w: int) -> tuple[str, float]:
-    """S9, third chart (Table 13): where the USDT sent out before the vote went, by value."""
+    """S8, third chart (Table 13): where the USDT sent out before the vote went, by value."""
     p = palette(dark)
     parts = [
         (25.0, p["dim"], "25.0%: a named swap or bridge, or a deposit-like wallet"),
@@ -925,7 +925,7 @@ def chart_split(dark: bool, w: int) -> tuple[str, float]:
 
 
 def chart_lead(dark: bool, w: int) -> tuple[str, float]:
-    """S9, first chart (Table 5): how often, in 100, a later-frozen wallet ranks above a matched
+    """S8, first chart (Table 5): how often, in 100, a later-frozen wallet ranks above a matched
     one at the eight moments before the vote, for the model and for the strongest single number.
     The bottom of the plot is the coin toss."""
     p = palette(dark)
@@ -978,7 +978,7 @@ def chart_lead(dark: bool, w: int) -> tuple[str, float]:
 
 
 def svg_insights() -> str:
-    """S9's three charts on white paper, for the PDF."""
+    """S8's three charts on white paper, for the PDF."""
     colw, gap = 420, 60
     titles = [
         "85 in 100: a later-frozen wallet ranks above a matched one, already 90 days before",
@@ -1266,7 +1266,8 @@ def page(
     return (
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>FrostLine, slide {n}'
         f'</title><style>{SLIDE_CSS}</style></head><body><div class="slide">'
-        f"{backdrop(n * 7919, clear, heavy=plain)}{head}{body}{foot}</div></body></html>"
+        f"{backdrop(FROST_SEED[n] * 7919, clear, heavy=plain)}{head}{body}{foot}"
+        "</div></body></html>"
     )
 
 
@@ -1768,6 +1769,23 @@ SLIDE_BUILDERS = [
     s_solution,
     s_novelty,
     s_architecture,
+    s_findings,
+    s_literature,
+    s_insights,
+    s_data,
+    s_status,
+    s_limits,
+    s_thanks,
+]
+
+# Each slide keeps the frost it was drawn with in the order of 13 December (Kartik moved slides
+# on 13 December without changing them), so a move changes only the slide's number.
+FROST_ORDER = (
+    s_title,
+    s_problem,
+    s_solution,
+    s_novelty,
+    s_architecture,
     s_literature,
     s_findings,
     s_data,
@@ -1775,7 +1793,8 @@ SLIDE_BUILDERS = [
     s_status,
     s_limits,
     s_thanks,
-]
+)
+FROST_SEED = {n: FROST_ORDER.index(b) + 1 for n, b in enumerate(SLIDE_BUILDERS, start=1)}
 
 
 def write_slides() -> list[Path]:
