@@ -6,10 +6,11 @@ deck in which every slide is one picture.
 - GS15: draws the source's flowcharts and charts (figures/*.svg), turns
   FrostLine-Presentation-Source.md into HTML, and prints it to FrostLine-Presentation-Source.pdf
   with a headless Edge or Chrome.
-- GS16: writes each slide as one HTML page (slides/s01.html to s14.html), saves it as a
-  1920x1080 picture with the same browser (out/, not in git), and puts the 14 pictures into
+- GS16: writes each slide as one HTML page (slides/s01.html to s12.html), saves it as a
+  1920x1080 picture with the same browser (out/, not in git), and puts the 12 pictures into
   FrostLine-Final-Deck-sample.pptx at the repository's root (not in git), with each slide's
-  "Say" and "If asked" from the source in its speaker notes. No transitions or animations.
+  "Say", the live demo's cues and "If asked" from the source in its speaker notes. No
+  transitions or animations.
 
 Only free tools: the standard library writes the .pptx (Office Open XML); Python-Markdown and
 Pillow are pinned in uv.lock; the browser is the one on the laptop. Every number on the slides is
@@ -157,7 +158,7 @@ SOLUTION = [
     Move(
         "Compare",
         "Later-frozen wallets beside matched wallets",
-        "Alike in size, so behaviour stands out",
+        "Alike in activity and size, so behaviour stands out",
         "compare",
     ),
     Move(
@@ -226,96 +227,104 @@ HANDOVER = "facts on frozen wallets"  # what the pipeline passes to the AI agent
 SHOWN = ("Results and sealed lists", "Approved notes", "Live feed")  # what each path gives
 SERVED = "React, TypeScript; served by FastAPI"
 CHECKS = ("pytest", "Ruff", "pre-commit hooks", "GitHub Actions CI", "pinned lock files")
-# S7 and S9: the five research questions, how each is answered, and the answers
-QUESTIONS = (
+# S6: the six strands of the review (interim report, section 2): each strand with two of its
+# works, what the strand showed, and what FrostLine takes from it
+STRANDS = (
+    (
+        "Monitoring and blockchain forensics",
+        "Axelsson, 2000; Bank Policy Institute, 2018",
+        "When the event is rare, most alarms are wrong",
+        "Right and wrong warnings counted at the network's real scale",
+    ),
+    (
+        "TRON and stablecoins",
+        "Mao et al., 2025; Li et al., 2025",
+        "TRON is little studied, and its labels are tags or mixed lists",
+        "A freeze registry built from Tether's own contract events",
+    ),
+    (
+        "Freezes as enforcement",
+        "BlockSec, 2025; Wu et al., 2026",
+        "Freezes come late: most of the money has already left",
+        "Warn early: from 90 days to 1 hour before the public vote",
+    ),
+    (
+        "Early warning of frozen wallets",
+        "Muhammad et al., 2026; FreezeCheck, 2026",
+        "Freeze labels can be learned, with data up to the freeze",
+        "Their benchmark rebuilt, then re-tested before the vote",
+    ),
+    (
+        "Honest evaluation of machine learning",
+        "Kapoor & Narayanan, 2023; Hofman et al., 2023",
+        "Leaked future data and after-the-fact choices inflate results",
+        "14 leakage checks; rules locked before any Test score",
+    ),
+    (
+        "Planted transfers and sealing",
+        "Tsuchiya et al., 2025; Gracia, 2026",
+        "Anyone can write into a wallet's history; a forecast can be sealed",
+        "A planted-payment test; daily lists sealed on Bitcoin",
+    ),
+)
+STRAND_HEADS = ("37 works, six strands", "What it showed", "What FrostLine takes from it")
+GAP = (
+    "The gap:",
+    "no test, under rules fixed in advance, of whether a warning before the public vote is "
+    "useful at the network's real scale",
+)
+# S7: the five research questions (interim report, section 1.4; unchanged since the proposal), what
+# we did to answer each, and its answer in one word and one line
+FINDINGS = (
     (
         "RQ1",
         "compare",
         "How different are later-frozen wallets before the freeze?",
-        "Compare their behaviour with matched wallets",
+        "Compared their behaviour with matched wallets",
+        "Clearly",
+        "Most features differ from matched wallets",
     ),
     (
         "RQ2",
         "clock",
         "How early do the differences show?",
-        "Score them from 90 days to 1 hour before the vote",
+        "Scored them from 90 days to 1 hour before the vote",
+        "90 days",
+        "before the vote, the signal is already there",
     ),
     (
         "RQ3",
         "flag",
         "Do they match documented red flags?",
-        "Check the red flags and the transfer networks",
+        "Checked red flags and transfer networks",
+        "Some",
+        "Bursts of transfers and many counterparties",
     ),
     (
         "RQ4",
         "scale",
         "How much of the signal is sanctions?",
-        "Match every freeze to four public lists; train without them",
-    ),
-    (
-        "RQ5",
-        "route",
-        "How much value reaches an apparent off‑ramp?",
-        "Follow the USDT they send out before the vote",
-    ),
-)
-ANSWERS = (
-    ("RQ1", "compare", "How different?", "Clearly", "Most features differ from matched wallets"),
-    ("RQ2", "clock", "How early?", "90 days", "before the vote, the signal is already there"),
-    ("RQ3", "flag", "Red flags?", "Some", "Bursts of transfers and many counterparties"),
-    (
-        "RQ4",
-        "scale",
-        "Sanctions?",
+        "Matched freezes to four public lists; trained without them",
         "Little",
         "At most about 1 in 10 frozen wallets is on a public list",
     ),
     (
         "RQ5",
         "route",
-        "Off‑ramp?",
+        "How much value reaches an apparent off‑ramp?",
+        "Followed the USDT they sent out before the vote",
         "Unclear",
         "Three quarters of the USDT goes to wallets with no label",
     ),
 )
+FINDING_HEADS = ("The question", "What we did", "What we found")
 BOTTOM_LINE = (
     "The bottom line",
     "As a ranking, the model beats simple rules.",
     "As an alarm at the network's real scale, it does not yet.",
-    "Tested once, under rules locked in advance",
+    "Tested once, under rules locked in advance. Questions unchanged since the proposal.",
 )
-# S8: the six strands of the review, what each one taught us, and a work that shows it (interim
-# report, section 2)
-STRANDS = (
-    (
-        "Monitoring and blockchain forensics",
-        "When the event is rare, most alarms are wrong",
-        "Axelsson, 2000",
-    ),
-    ("TRON and stablecoins", "Research on TRON data is scarce", "Mao et al., 2025"),
-    ("Freezes as enforcement", "Most of the money leaves before the freeze", "BlockSec, 2025"),
-    (
-        "Early warning of frozen wallets",
-        "Neither TRON tool cuts its data before the vote",
-        "Muhammad et al.; FreezeCheck, 2026",
-    ),
-    (
-        "Honest evaluation of machine learning",
-        "Leaked future data makes results look better",
-        "Kapoor & Narayanan, 2023",
-    ),
-    (
-        "Planted transfers and manipulation",
-        "Anyone can write into a wallet's history",
-        "Tsuchiya et al., 2025",
-    ),
-)
-GAP = (
-    "The gap:",
-    "no test, under rules fixed in advance, of whether a warning before the public vote is "
-    "useful at the network's real scale",
-)
-# S10's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
+# S9's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
 # model and for the strongest single number (reports/tables.md, Table 5)
 LEAD = (
     ("90 days", 84.9, 74.0),
@@ -327,7 +336,7 @@ LEAD = (
     ("1 day", 87.2, 78.2),
     ("1 hour", 87.6, 78.9),
 )
-# S6's timeline: each period's name, its dates, its drawn width, and when it was used
+# S8's timeline: each period's name, its dates, its drawn width, and when it was used
 PERIODS = [
     ("Learn", "Jul 2024 to Sep 2025", 500, "before"),
     ("Tune", "Oct to Dec 2025", 210, "before"),
@@ -335,6 +344,7 @@ PERIODS = [
     ("Held-out days", "1 Nov to 4 Dec 2026", 290, "after"),
     ("Live lists", "to 14 Dec 2026", 250, "live"),
 ]
+# S10: where the project stands, as a timeline (progress.md, sections 3, 8 and 10)
 STATUS = [
     Step("Data, registry, features", "1 and 2 December", "registry", "done"),
     Step("Rules locked, Test scored", "5 December", "lock", "done"),
@@ -349,15 +359,6 @@ STATUS = [
     Step("Final report", "After the talk", "doc", "left"),
 ]
 STATE_WORDS = {"done": "Done", "running": "Running", "left": "To do"}
-# S12: the dashboard's six pages (progress.md, section 10, 11 December, 06:28 UTC)
-PAGES = [
-    ("Live on TRON", "USDT transfers and the freeze watch", "bolt"),
-    ("Before the vote", "How early the signal shows", "clock"),
-    ("The honest count", "Right and wrong warnings at real scale", "target"),
-    ("Does it hold up?", "A fair comparison, and planted payments", "shield"),
-    ("The live trial", "The sealed daily lists, as a demonstration", "tree"),
-    ("The verdict", "Checks fixed in advance, and the answer", "scale"),
-]
 
 # --- small line icons, 48 by 48, drawn in the current colour -------------------------------------
 
@@ -823,7 +824,7 @@ def svg_architecture(dark: bool) -> str:
 
 
 def svg_timeline(dark: bool) -> str:
-    """S6: the periods in calendar order as one bar, the lock where the live lists begin, and
+    """S8: the periods in calendar order as one bar, the lock where the live lists begin, and
     what each part of the bar was used for."""
     p = palette(dark)
     wide, height, bar_y, bar_h = 1700, 304, 112, 72
@@ -879,7 +880,7 @@ def svg_timeline(dark: bool) -> str:
 
 
 def chart_pair(dark: bool, w: int) -> tuple[str, float]:
-    """S10, first chart (Table 12): many counterparties in the past 30 days, 7 days before the
+    """S9, second chart (Table 12): many counterparties in the past 30 days, 7 days before the
     vote, in later-frozen wallets and in matched wallets."""
     p = palette(dark)
     rows = [("Later-frozen wallets", 57.5, p["amber"]), ("Matched wallets", 24.2, p["other"])]
@@ -897,7 +898,7 @@ def chart_pair(dark: bool, w: int) -> tuple[str, float]:
 
 
 def chart_split(dark: bool, w: int) -> tuple[str, float]:
-    """S10, second chart (Table 13): where the USDT sent out before the vote went, by value."""
+    """S9, third chart (Table 13): where the USDT sent out before the vote went, by value."""
     p = palette(dark)
     parts = [
         (25.0, p["dim"], "25.0%: a named swap or bridge, or a deposit-like wallet"),
@@ -924,7 +925,7 @@ def chart_split(dark: bool, w: int) -> tuple[str, float]:
 
 
 def chart_lead(dark: bool, w: int) -> tuple[str, float]:
-    """S10, first chart (Table 5): how often, in 100, a later-frozen wallet ranks above a matched
+    """S9, first chart (Table 5): how often, in 100, a later-frozen wallet ranks above a matched
     one at the eight moments before the vote, for the model and for the strongest single number.
     The bottom of the plot is the coin toss."""
     p = palette(dark)
@@ -977,7 +978,7 @@ def chart_lead(dark: bool, w: int) -> tuple[str, float]:
 
 
 def svg_insights() -> str:
-    """S10's three charts on white paper, for the PDF."""
+    """S9's three charts on white paper, for the PDF."""
     colw, gap = 420, 60
     titles = [
         "85 in 100: a later-frozen wallet ranks above a matched one, already 90 days before",
@@ -1259,7 +1260,7 @@ def page(
         else (
             '<div class="foot"><span class="sentence">'
             + (esc(SENTENCE) if sentence else "FrostLine · Group 2 · AI in Finance")
-            + f"</span><span>{n} / 14</span></div>"
+            + f"</span><span>{n} / {len(SLIDE_BUILDERS)}</span></div>"
         )
     )
     return (
@@ -1355,7 +1356,7 @@ GLOW_DEFS = (
 )
 
 
-def s01() -> str:
+def s_title(n: int) -> str:
     team = [
         ("Kartik Joshi", "Project Lead, Solution Architect and Lead Developer"),
         ("Prem Kukreja", "Dashboard and DevOps"),
@@ -1387,10 +1388,10 @@ def s01() -> str:
         f'color:{SLATE};letter-spacing:.02em">AI in Finance (MAIB AI 217) · Master of Artificial '
         "Intelligence in Business · Group 2</div>"
     )
-    return page(1, "", "", body, clear=CLEAR_TITLE)
+    return page(n, "", "", body, clear=CLEAR_TITLE)
 
 
-def s02() -> str:
+def s_problem(n: int) -> str:
     # money leaves a wallet along the timeline; the wallet freezes after it has gone
     pts = [(1250, 250), (1350, 420), (1150, 590), (1420, 290), (1520, 470), (1300, 600)]
     edges = "".join(
@@ -1450,20 +1451,20 @@ def s02() -> str:
         'padding:22px 30px;font-size:31px;line-height:1.35"><b class="ice">Our question:</b> can '
         "these wallets be told apart earlier, from public data alone?</div>"
     )
-    return page(2, "The problem", "Freezes come after the money has moved", body)
+    return page(n, "The problem", "Freezes come after the money has moved", body)
 
 
-def s03() -> str:
+def s_solution(n: int) -> str:
     lead, rest = IDEA
     body = (
         '<div style="position:absolute;left:110px;right:110px;top:244px;font-size:37px;'
         f'line-height:1.3"><b class="ice">{esc(lead)}</b> {esc(rest)}</div>'
         f'<div style="position:absolute;left:110px;top:364px">{svg_solution(dark=True)}</div>'
     )
-    return page(3, "Our solution", "From past freezes to a daily warning list", body)
+    return page(n, "Our solution", "From past freezes to a daily warning list", body)
 
 
-def s04() -> str:
+def s_novelty(n: int) -> str:
     cards = [
         (
             "target",
@@ -1507,7 +1508,7 @@ def s04() -> str:
         + flow_html(SEALING, 110, 656, 1700, 276, title_px=29, detail_px=23, gap=40, pad=20)
     )
     return page(
-        4,
+        n,
         "What is new",
         "The combination is new, and it changes the answer",
         body,
@@ -1515,14 +1516,103 @@ def s04() -> str:
     )
 
 
-def s05() -> str:
+def s_architecture(n: int) -> str:
     body = (
         f'<div style="position:absolute;left:110px;top:226px">{svg_architecture(dark=True)}</div>'
     )
-    return page(5, "Tech architecture", "Three paths from public data to one dashboard", body)
+    return page(n, "Tech architecture", "Three paths from public data to one dashboard", body)
 
 
-def s06() -> str:
+def s_literature(n: int) -> str:
+    cols = "display:grid;grid-template-columns:600px 1fr 64px 1fr;align-items:center"
+    heads = (
+        f'<div style="{cols};padding:0 26px">'
+        + "".join(
+            f'<div style="font-size:19px;font-weight:700;letter-spacing:.16em;color:{CYAN};'
+            f'text-transform:uppercase">{esc(h)}</div>'
+            for h in (STRAND_HEADS[0], STRAND_HEADS[1], "", STRAND_HEADS[2])
+        )
+        + "</div>"
+    )
+    rows = "".join(
+        f'<div class="card" style="{cols};padding:10px 26px;min-height:84px;box-sizing:border-box;'
+        'border-radius:20px"><div style="display:flex;align-items:center;gap:18px">'
+        '<div style="flex:0 0 40px;height:40px;border-radius:50%;background:rgba(56,214,245,.16);'
+        f"border:1.5px solid {CYAN};font-size:20px;font-weight:700;display:flex;"
+        f'align-items:center;justify-content:center">{i + 1}</div><div>'
+        f'<div style="font-size:25px;font-weight:650;line-height:1.2">{esc(strand)}</div>'
+        f'<div style="font-size:19px;color:{SLATE};margin-top:5px">{esc(works)}</div></div></div>'
+        f'<div style="font-size:24px;line-height:1.3;color:#dce9f7;padding-right:12px">'
+        f"{esc(showed)}</div>"
+        '<div style="display:flex;justify-content:center"><svg width="40" height="28" '
+        f'viewBox="0 0 40 28"><path d="M2 14h30" stroke="{CYAN}" stroke-width="3.4" '
+        f'stroke-linecap="round"/><path d="M26 5l11 9-11 9" fill="none" stroke="{CYAN}" '
+        'stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+        f'<div style="font-size:24px;line-height:1.3;color:{ICE};font-weight:600">{esc(takes)}'
+        "</div></div>"
+        for i, (strand, works, showed, takes) in enumerate(STRANDS)
+    )
+    lead, gap = GAP
+    body = (
+        '<div style="position:absolute;left:110px;right:110px;top:236px;display:flex;'
+        f'flex-direction:column;gap:10px">{heads}{rows}'
+        '<div class="card" style="margin-top:12px;padding:20px 34px;font-size:29px;'
+        f'line-height:1.36;border-left:6px solid {CYAN}"><b class="cyan">{esc(lead)}</b> '
+        f"{esc(gap)}</div></div>"
+    )
+    return page(n, "Literature review", "What others have shown, and what we build on", body)
+
+
+def s_findings(n: int) -> str:
+    cols = "display:grid;grid-template-columns:150px 500px 420px 1fr;align-items:center"
+    rule = "border-left:1.5px solid rgba(143,220,255,.22);padding-left:22px"
+    heads = (
+        f'<div style="{cols};padding:0 24px">'
+        + "".join(
+            f'<div style="font-size:19px;font-weight:700;letter-spacing:.16em;color:{CYAN};'
+            f'text-transform:uppercase;padding-left:{24 if k >= 2 else 0}px">{esc(h)}</div>'
+            for k, h in enumerate(("", *FINDING_HEADS))
+        )
+        + "</div>"
+    )
+    rows = "".join(
+        f'<div class="card" style="{cols};padding:10px 24px;min-height:92px;box-sizing:border-box;'
+        'border-radius:20px"><div style="display:flex;align-items:center;gap:14px">'
+        f'<div class="ice" style="font-size:30px;font-weight:700">{q}</div>{icon(ic, 40, CYAN)}'
+        '</div><div style="font-size:26px;font-weight:600;line-height:1.25;padding-right:24px">'
+        f"{esc(ask)}</div>"
+        f'<div style="font-size:23px;line-height:1.3;color:#c9d9ec;padding-right:20px;{rule}">'
+        f"{esc(did)}</div>"
+        f'<div style="display:flex;align-items:center;gap:18px;{rule}">'
+        '<div class="big ice" style="font-size:40px;line-height:1;flex:0 0 170px;'
+        f'white-space:nowrap">{esc(word)}</div>'
+        f'<div style="font-size:23px;line-height:1.3">{esc(found)}</div></div></div>'
+        for q, ic, ask, did, word, found in FINDINGS
+    )
+    lead, first, second, aside = BOTTOM_LINE
+    bottom = (
+        '<div class="card" style="margin-top:12px;display:flex;align-items:center;gap:36px;'
+        f'padding:22px 36px;border-left:6px solid {CYAN}"><div style="flex:0 0 380px">'
+        f'<div style="font-size:22px;font-weight:700;letter-spacing:.16em;color:{CYAN};'
+        f'text-transform:uppercase">{esc(lead)}</div>'
+        f'<div class="slate" style="font-size:20px;line-height:1.35;margin-top:10px">{esc(aside)}'
+        '</div></div><div style="font-size:34px;font-weight:600;line-height:1.36">'
+        f"{esc(first)}<br>{esc(second)}</div></div>"
+    )
+    body = (
+        '<div style="position:absolute;left:110px;right:110px;top:236px;display:flex;'
+        f'flex-direction:column;gap:10px">{heads}{rows}{bottom}</div>'
+    )
+    return page(
+        n,
+        "Research questions and findings",
+        "Five questions, and what we found",
+        body,
+        sentence=True,
+    )
+
+
+def s_data(n: int) -> str:
     data = [
         ("snow", "Freeze and vote events", "TronGrid"),
         ("transfer", "22.2 million USDT transfers", "BigQuery\nJan 2024 to Oct 2026"),
@@ -1549,100 +1639,10 @@ def s06() -> str:
         'class="amber">the issuer\'s decision</span>. Only data public before the vote are used, '
         "under automated leakage checks.</div>"
     )
-    return page(6, "Data and formulation", "Public data, and time kept in order", body)
+    return page(n, "Data and formulation", "Public data, and time kept in order", body)
 
 
-def s07() -> str:
-    cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:32px 26px;display:flex;'
-        'flex-direction:column">'
-        '<div style="display:flex;justify-content:space-between;align-items:center">'
-        f'<div style="font-size:42px;font-weight:700" class="ice">{q}</div>'
-        f"{icon(ic, 54, CYAN)}</div>"
-        '<div style="font-size:35px;line-height:1.28;margin-top:30px;font-weight:600;'
-        f'min-height:236px">{esc(ask)}</div>'
-        '<div style="border-top:1.5px solid rgba(143,220,255,.28);margin-top:16px;'
-        'padding-top:24px">'
-        f'<div style="font-size:20px;font-weight:700;letter-spacing:.15em;color:{CYAN}">'
-        "HOW WE ANSWER IT</div>"
-        f'<div style="font-size:29px;line-height:1.34;margin-top:14px;color:#c9d9ec">{esc(how)}'
-        "</div></div></div>"
-        for q, ic, ask, how in QUESTIONS
-    )
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:256px;height:640px;display:flex;'
-        f'gap:22px">{cards}</div>'
-    )
-    return page(7, "Research questions", "Five questions, unchanged since the proposal", body)
-
-
-def s08() -> str:
-    xs, ys, w, h = (110, 1210), (250, 432, 614), 600, 162
-    places = [(x, y) for x in xs for y in ys]
-    tiles = "".join(
-        f'<div class="card" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;'
-        f"height:{h}px;display:flex;flex-direction:column;justify-content:center;padding:0 26px;"
-        'box-sizing:border-box">'
-        f'<div style="font-size:26px;font-weight:650;line-height:1.2"><span class="cyan" '
-        f'style="margin-right:12px">{i + 1}</span>{esc(strand)}</div>'
-        f'<div style="font-size:25px;line-height:1.34;margin-top:10px;color:#c9d9ec">{esc(lesson)} '
-        f'<span class="slate" style="white-space:nowrap">({esc(cite)})</span></div></div>'
-        for i, ((strand, lesson, cite), (x, y)) in enumerate(zip(STRANDS, places, strict=True))
-    )
-    lines = "".join(
-        f'<line x1="960" y1="513" x2="{x + (w if x < 900 else 0)}" y2="{y + h / 2:.0f}" '
-        f'stroke="{ICE}" stroke-width="2" opacity=".35"/>'
-        for x, y in places
-    )
-    art = (
-        f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}{lines}'
-        f'<circle cx="960" cy="513" r="168" fill="url(#iceball)" opacity=".35" filter="url(#g2)"/>'
-        f'<circle cx="960" cy="513" r="148" fill="#0b1d3a" stroke="{CYAN}" stroke-width="3"/>'
-        f"{crystal(960, 513, 126, 0, 0.18)}</svg>"
-    )
-    lead, gap = GAP
-    body = (
-        art
-        + tiles
-        + '<div style="position:absolute;left:810px;top:408px;width:300px;text-align:center">'
-        '<div class="big" style="font-size:118px;line-height:1">37</div>'
-        f'<div style="font-size:31px;color:{ICE};margin-top:6px">works, six strands</div></div>'
-        '<div class="card" style="position:absolute;left:110px;right:110px;top:826px;'
-        f'padding:24px 34px;font-size:32px;line-height:1.36;border-left:6px solid {CYAN}">'
-        f'<b class="cyan">{esc(lead)}</b> {esc(gap)}</div>'
-    )
-    return page(8, "Literature review", "What others have shown, and the gap", body)
-
-
-def s09() -> str:
-    cards = "".join(
-        '<div class="card" style="flex:1 1 0;min-width:0;padding:28px 26px;display:flex;'
-        'flex-direction:column">'
-        '<div style="display:flex;justify-content:space-between;align-items:center">'
-        f'<div style="font-size:36px;font-weight:700" class="ice">{q}</div>'
-        f"{icon(ic, 50, CYAN)}</div>"
-        f'<div style="font-size:28px;margin-top:16px;color:#c9d9ec">{esc(short)}</div>'
-        f'<div class="big ice" style="font-size:56px;line-height:1.1;margin-top:22px">{esc(big)}'
-        "</div>"
-        f'<div style="font-size:29px;line-height:1.32;margin-top:16px">{esc(line)}</div></div>'
-        for q, ic, short, big, line in ANSWERS
-    )
-    lead, first, second, aside = BOTTOM_LINE
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:250px;height:418px;display:flex;'
-        f'gap:22px">{cards}</div>'
-        '<div class="card" style="position:absolute;left:110px;right:110px;top:706px;'
-        f'padding:30px 40px 32px;border-left:6px solid {CYAN}">'
-        f'<div style="font-size:24px;font-weight:700;letter-spacing:.16em;color:{CYAN};'
-        f'text-transform:uppercase">{esc(lead)}</div>'
-        f'<div style="font-size:39px;font-weight:600;line-height:1.36;margin-top:12px">{esc(first)}'
-        f'<br>{esc(second)}</div><div style="font-size:27px;margin-top:12px" class="slate">'
-        f"{esc(aside)}</div></div>"
-    )
-    return page(9, "What we found", "A real signal, visible early", body, sentence=True)
-
-
-def s10() -> str:
+def s_insights(n: int) -> str:
     cols = [
         (
             "85 in 100",
@@ -1676,10 +1676,10 @@ def s10() -> str:
         '<div style="position:absolute;left:110px;right:110px;top:250px;height:640px;display:flex;'
         f'gap:28px">{cards}</div>'
     )
-    return page(10, "Insights", "Three findings that stand out", body, sentence=True)
+    return page(n, "Insights", "Three findings that stand out", body, sentence=True)
 
 
-def s11() -> str:
+def s_status(n: int) -> str:
     def line(ic: str, lead: str, rest: str, aside: str = "") -> str:
         tail = f' <span class="slate">{esc(aside)}</span>' if aside else ""
         return (
@@ -1697,8 +1697,8 @@ def s11() -> str:
         + line(
             "seal",
             "Live lists:",
-            "publishing began on 11 December; none on 5 to 10 December, each day logged "
-            "and never filled in later",
+            "publishing began on 11 December; none on 5 to 10 or 12 December, each day "
+            "logged and never filled in later",
         )
         + line(
             "repeat",
@@ -1708,30 +1708,10 @@ def s11() -> str:
         )
         + "</div>"
     )
-    return page(11, "Where it stands", "Done, running, still to do", body)
+    return page(n, "Where it stands", "Done, running, still to do", body)
 
 
-def s12() -> str:
-    tiles = "".join(
-        '<div class="card" style="padding:28px 32px 32px">'
-        '<div style="display:flex;align-items:center;justify-content:space-between">'
-        f"{icon(ic, 56, CYAN)}"
-        '<div style="width:44px;height:44px;border-radius:50%;background:rgba(56,214,245,.16);'
-        f"border:1.5px solid {CYAN};font-size:22px;font-weight:700;display:flex;"
-        f'align-items:center;justify-content:center">{i + 1}</div></div>'
-        f'<div style="font-size:36px;font-weight:650;margin-top:20px">{esc(name)}</div>'
-        f'<div style="font-size:26px;color:{SLATE};margin-top:10px;line-height:1.3">{esc(text)}'
-        "</div></div>"
-        for i, (name, text, ic) in enumerate(PAGES)
-    )
-    body = (
-        '<div style="position:absolute;left:110px;right:110px;top:300px;display:grid;'
-        f'grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:30px">{tiles}</div>'
-    )
-    return page(12, "Live demo", "The dashboard, live on TRON", body)
-
-
-def s13() -> str:
+def s_limits(n: int) -> str:
     rules = [
         "A freeze is the issuer's decision, not a finding of crime",
         "No score is shown for any wallet that was never frozen",
@@ -1762,10 +1742,10 @@ def s13() -> str:
         'flex-direction:column;gap:28px">'
         f"{block('Fair use', rules, 'shield', ICE)}{block('Limits', limits, 'flag', AMBER)}</div>"
     )
-    return page(13, "Limits and fair use", "What FrostLine does not claim", body, sentence=True)
+    return page(n, "Limits and fair use", "What FrostLine does not claim", body, sentence=True)
 
 
-def s14() -> str:
+def s_thanks(n: int) -> str:
     art = (
         f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}'
         f"{crystal(960, 540, 300, 0, 0.10)}{crystal(330, 300, 120, 20, 0.22)}"
@@ -1778,10 +1758,24 @@ def s14() -> str:
         'text-shadow:0 0 60px rgba(56,214,245,.65),0 0 120px rgba(56,214,245,.35)">Thank '
         "You</div></div>"
     )
-    return page(14, "", "", body, clear=CLEAR_LAST)
+    return page(n, "", "", body, clear=CLEAR_LAST)
 
 
-SLIDE_BUILDERS = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14]
+# The slides in the order of the talk; each is numbered by its place here.
+SLIDE_BUILDERS = [
+    s_title,
+    s_problem,
+    s_solution,
+    s_novelty,
+    s_architecture,
+    s_literature,
+    s_findings,
+    s_data,
+    s_insights,
+    s_status,
+    s_limits,
+    s_thanks,
+]
 
 
 def write_slides() -> list[Path]:
@@ -1789,13 +1783,19 @@ def write_slides() -> list[Path]:
     paths = []
     for n, build in enumerate(SLIDE_BUILDERS, start=1):
         path = SLIDES / f"s{n:02d}.html"
-        path.write_text(build() + "\n", encoding="utf-8", newline="\n")
+        path.write_text(build(n) + "\n", encoding="utf-8", newline="\n")
         paths.append(path)
+    # a slide that was dropped or moved leaves no page behind
+    for old in SLIDES.glob("s*.html"):
+        if old not in paths:
+            old.unlink()
     return paths
 
 
 def pictures(exe: str, pages: list[Path]) -> list[Path]:
     OUT.mkdir(exist_ok=True)
+    for old in OUT.glob("s*.png"):
+        old.unlink()
     out = []
     for p in pages:
         png = OUT / (p.stem + ".png")
@@ -1828,6 +1828,13 @@ def says() -> list[list[str]]:
         if not say:
             raise SystemExit(f"no Say under: {section.splitlines()[0]}")
         paragraphs = [say.group(1)]
+        if demo := re.search(
+            r"^\*\*(Then the live demo\b[^*]*)\*\*(.*)\n\n((?:- .+\n?)+)", section, re.M
+        ):
+            paragraphs.append((demo.group(1) + demo.group(2)).strip())
+            paragraphs += [
+                line[2:].replace("**", "") for line in demo.group(3).strip().splitlines()
+            ]
         if asked := re.search(r"^\*\*If asked:\*\*\n\n((?:- .+\n?)+)", section, re.M):
             paragraphs.append("If asked:")
             for line in asked.group(1).strip().splitlines():
@@ -1835,8 +1842,10 @@ def says() -> list[list[str]]:
                 cited = re.sub(r" \([^()]*`[^()]*\)", "", line[2:])
                 paragraphs.append(cited.replace("**", ""))
         notes.append(paragraphs)
-    if len(notes) != 14:
-        raise SystemExit(f"the source gives {len(notes)} slides with a Say, not 14")
+    if len(notes) != len(SLIDE_BUILDERS):
+        raise SystemExit(
+            f"the source gives {len(notes)} slides with a Say, not {len(SLIDE_BUILDERS)}"
+        )
     return notes
 
 

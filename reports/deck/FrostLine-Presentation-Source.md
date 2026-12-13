@@ -4,9 +4,9 @@
 
 AI in Finance (MAIB AI 217) · Master of Artificial Intelligence in Business · Group 2 · Final presentation, 15 December 2026
 
-This document is the one source for the slide deck of FrostLine's final presentation: 15 minutes, for classmates and faculty who do not know the project. **Part A** is the slide plan: one section for each slide, S1 to S14, in the order of the talk. Each section gives the slide's message in one sentence, what goes on the slide, the numbers it uses with the file each comes from, its flowchart where it has one (drawn, and written as numbered steps), what the speaker says (about one minute) and, where a question is likely, a short answer under "If asked". **Part B** explains every term the slides use. Copy every number, name and label exactly as written here, and add no number, name or claim that is not here. A slide shows only what its "On the slide" list gives: few words, and only the most important numbers. What stands under "Numbers", "Say" and "If asked" is for the speakers and stays off the slide.
+This document is the one source for the slide deck of FrostLine's final presentation: 15 minutes, for classmates and faculty who do not know the project. **Part A** is the slide plan: one section for each slide, S1 to S12, in the order of the talk. Each section gives the slide's message in one sentence, what goes on the slide, the numbers it uses with the file each comes from, its flowchart where it has one (drawn, and written as numbered steps), what the speaker says (about one minute) and, where a question is likely, a short answer under "If asked". **Part B** explains every term the slides use. Copy every number, name and label exactly as written here, and add no number, name or claim that is not here. A slide shows only what its "On the slide" list gives: few words, and only the most important numbers. What stands under "Numbers", "Say" and "If asked" is for the speakers and stays off the slide.
 
-The talk has three parts: the problem and the system (S2 to S6); the study and its results (S7 to S10); where it stands, the live demo and the limits (S11 to S13).
+The talk has three parts: the problem and the system (S2 to S5); the study and its results (S6 to S9); where it stands, the live demo and the limits (S10 and S11). The live demo has no slide of its own: it runs in the browser after S10.
 
 Every result in this deck carries one sentence: **A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.**
 
@@ -63,7 +63,7 @@ Where the numbers come from: the project's repository, branch `main`, on 12 Dece
 
 1. Collect: Freezes, public votes and USDT transfers -> 2. Compare: Later-frozen wallets beside matched wallets -> 3. Learn: Models compared on past months; LightGBM kept -> 4. Lock, then test: Every rule fixed, then the Test scored once -> 5. Warn: One sealed list a day, stamped on Bitcoin
 
-Why, under each step: 1. Public data: anyone can check it. 2. Alike in size, so behaviour stands out. 3. The choice is made before the Test. 4. No rule can change after the result. 5. Sealed first, then checked 30 days later.
+Why, under each step: 1. Public data: anyone can check it. 2. Alike in activity and size, so behaviour stands out. 3. The choice is made before the Test. 4. No rule can change after the result. 5. Sealed first, then checked 30 days later.
 
 **Numbers:**
 
@@ -130,7 +130,115 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 - **Where is the AI?** In two places: LightGBM scores the wallets, and three AI agents draft notes on frozen ones. Code checks every number in a note, a person approves it, and a note never gives a score.
 - **What does it cost to run?** It runs on our laptops and inside free quotas: the code that calls BigQuery and TronGrid stops before their limits.
 
-## S6. Data and formulation
+## S6. The literature review
+
+**Message:** Our review of 37 works in six strands shows what others have established and what FrostLine builds on from each; what is missing is a test, more than a model.
+
+**On the slide:**
+
+- Title: What others have shown, and what we build on
+- Six rows, one for each strand, under three small labels: "37 works, six strands", "What it showed" and "What FrostLine takes from it". Each row has its number, the strand's name with two of its works in small letters under it, what the strand showed in one line, an arrow, and what FrostLine takes from it in one line:
+    1. Monitoring and blockchain forensics (Axelsson, 2000; Bank Policy Institute, 2018): When the event is rare, most alarms are wrong → Right and wrong warnings counted at the network's real scale
+    2. TRON and stablecoins (Mao et al., 2025; Li et al., 2025): TRON is little studied, and its labels are tags or mixed lists → A freeze registry built from Tether's own contract events
+    3. Freezes as enforcement (BlockSec, 2025; Wu et al., 2026): Freezes come late: most of the money has already left → Warn early: from 90 days to 1 hour before the public vote
+    4. Early warning of frozen wallets (Muhammad et al., 2026; FreezeCheck, 2026): Freeze labels can be learned, with data up to the freeze → Their benchmark rebuilt, then re-tested before the vote
+    5. Honest evaluation of machine learning (Kapoor & Narayanan, 2023; Hofman et al., 2023): Leaked future data and after-the-fact choices inflate results → 14 leakage checks; rules locked before any Test score
+    6. Planted transfers and sealing (Tsuchiya et al., 2025; Gracia, 2026): Anyone can write into a wallet's history; a forecast can be sealed → A planted-payment test; daily lists sealed on Bitcoin
+- The gap, in one line under the rows: The gap: no test, under rules fixed in advance, of whether a warning before the public vote is useful at the network's real scale
+
+**The six strands in full** (interim report, sections 2.1 to 2.6): from transaction monitoring to blockchain forensics; TRON and stablecoins in the literature; stablecoin freezes as an enforcement instrument; early warning of frozen and flagged wallets; honest evaluation of machine learning; planted transfers, manipulation, AI assistance and sealing. The slide shortens the last one to "Planted transfers and sealing".
+
+**What each named work showed** (as the interim report, section 2, describes it):
+
+- Axelsson (2000): when the condition is rare, the false-alarm rate, not the detection rate, limits how useful a detector is.
+- Bank Policy Institute (2018): in 2017, nineteen US banks reported about 16 million alerts and a little over 640,000 reports to the authorities, about one report for every 25 alerts.
+- Mao et al. (2025): research on TRON data is scarce; they built a framework that extracts it at scale and saw freeze events, but left their study to future work.
+- Li et al. (2025): an F1 score of 0.95 in detecting crowdsourced laundering, USDT on TRON included, with an explorer's public tags as labels, not freezes. In this strand, labels come from tags, flags or mixed lists, and freezes are at most one source among several.
+- BlockSec (2025): of what 151 wallets frozen in June 2025 had received, 89%, US$721 million of US$808 million, had moved on before the freeze.
+- Wu et al. (2026): on Ethereum, at least 7.3% of blacklisted USDT wallets were already empty when frozen, and the public wait between proposal and execution had a median of 5.3 hours across 116 larger cases.
+- Muhammad et al. (2026), the Early Detection benchmark: models trained on issuer-freeze labels, each frozen wallet observed up to its freeze; reported AUCs of 0.969 for the full model, 0.965 for the behavioural model and 0.850 for logistic regression.
+- FreezeCheck (2026): one hour before the freeze it flagged 95 of 123 frozen wallets, a result that its own method page calls neither an accuracy figure nor a live forecast. Neither TRON tool cuts the data before the public vote, and neither counts its false warnings at each lead time.
+- Kapoor and Narayanan (2023): leakage affected 294 papers in 17 fields.
+- Hofman et al. (2023): fixing the evaluation rules before seeing results guards against choices biased by the results.
+- Tsuchiya et al. (2025): address poisoning, planted transfers from look-alike addresses, was measured at 270 million attempts on Ethereum and BNB Smart Chain.
+- Gracia (2026): seals forecasts with OpenTimestamps on Bitcoin, the protocol FrostLine adopts; such a seal proves that a list existed at a given time, not that it is right.
+
+**What FrostLine takes from each**, and where it is in `main`:
+
+- Right and wrong warnings at the network's real scale: comparison wallets weighted to the network's real mix, and check 3 made at that mix: `docs/analysis-lock.md`, sections 7 and 8; `reports/tables.md`, Table 6.
+- A freeze registry built from the USDT contract's own events: interim report, section 3.2 ("Labels: the freeze registry as built").
+- Warnings from 90 days to 1 hour before the public vote: `docs/analysis-lock.md`, section 3, rule 2.
+- The benchmark rebuilt, then re-tested before the vote: `reports/tables.md`, Tables 1 and 2.
+- Fourteen leakage checks, L1 to L14, and every rule locked before any Test score: `docs/analysis-lock.md`, sections 1 and 4.
+- The planted-payment test, simulated on a copy of the data: `reports/tables.md`, Table 11. The daily lists, sealed and stamped with OpenTimestamps: `docs/analysis-lock.md`, section 11.
+
+**Numbers:** 37 works in six strands: interim report, section 2 ("Literature Survey"): 29 read in full or in the parts that matter, 7 from their summaries, and one industry report that could not be read. The gap: interim report, section 2.8 ("Synthesis and research gap").
+
+**Say:** Before our results: what others have shown, and what we build on. Our review covers 37 works in six strands. Monitoring research shows that when the event is rare, most alarms are wrong, so we count right and wrong warnings at the network's real scale. TRON is little studied, and its labels are tags or mixed lists, so we built our labels from Tether's own freeze events. Freezes come late, after most of the money has left, so we warn early, before the public vote. Two tools already learn freeze labels, with data up to the freeze; we rebuilt the published benchmark and re-tested it before the vote. Leaked data and after-the-fact choices inflate results, so fourteen automated checks guard against leakage, and our rules were locked before the Test. And anyone can write into a wallet's history, so we test planted payments, and we seal our lists on Bitcoin. What we did not find is a test, under rules fixed in advance, of whether a warning before the public vote is useful at the network's real scale. That is the gap FrostLine fills.
+
+**If asked:**
+
+- **Why a tree model, not a neural network?** Tree models are hard to beat on tabular features of blockchain activity (Weber et al., 2019; Grinsztajn et al., 2022). We still tested a neural network and GraphSAGE against LightGBM on the Tune months; GraphSAGE did not beat it and was dropped under its rule (`docs/analysis-lock.md`, section 5).
+- **Where does the AI assistance come from?** Language models now help compliance staff, with a person keeping the final say (Naik et al., 2025). Our agents draft notes only on wallets Tether has frozen, code checks every number, and a person approves each note.
+- **Are you sure no tool does all of this?** Fairly sure for the cut before the vote, the false warnings at each lead time and the freeze batches; less so for the rest. The search was broad but not exhaustive, and a vendor's private system could do it without publishing how (interim report, section 2.8).
+
+## S7. Research questions and what we found
+
+**Message:** Five questions, unchanged since the proposal and answered once under rules locked in advance: the signal is real and visible early; as a ranking it beats simple rules, but as an alarm at the network's real scale it does not yet.
+
+**On the slide:** the title, "Five questions, and what we found", and five rows, one for each research question, under three small labels: "The question", "What we did" and "What we found". Each row has its number and icon, the question in one line, what we did in one line, and the answer as one large word with one line after it:
+
+- RQ1. How different are later-frozen wallets before the freeze?
+    - What we did: Compared their behaviour with matched wallets
+    - What we found: "Clearly", then: Most features differ from matched wallets
+- RQ2. How early do the differences show?
+    - What we did: Scored them from 90 days to 1 hour before the vote
+    - What we found: "90 days", then: before the vote, the signal is already there
+- RQ3. Do they match documented red flags?
+    - What we did: Checked red flags and transfer networks
+    - What we found: "Some", then: Bursts of transfers and many counterparties
+- RQ4. How much of the signal is sanctions?
+    - What we did: Matched freezes to four public lists; trained without them
+    - What we found: "Little", then: At most about 1 in 10 frozen wallets is on a public list
+- RQ5. How much value reaches an apparent off-ramp?
+    - What we did: Followed the USDT they sent out before the vote
+    - What we found: "Unclear", then: Three quarters of the USDT goes to wallets with no label
+- Under the rows, one wide card, "The bottom line": As a ranking, the model beats simple rules. As an alarm at the network's real scale, it does not yet. Beside it, in small print: Tested once, under rules locked in advance. Questions unchanged since the proposal.
+
+**The five questions in full** (interim report, section 1.4, where they are "unchanged from the proposal"):
+
+- RQ1. How different, before the freeze, is the observable activity of later-frozen wallets from that of comparable unfrozen wallets?
+- RQ2. How early before a freeze, if at all, do those differences show up?
+- RQ3. What groups or network structures do frozen wallets form, and do any of them match documented red flags?
+- RQ4. How much of the "frozen" signal reflects sanctions-driven freezes rather than fraud or laundering, and how does that affect any conclusion?
+- RQ5. What share of value reaches an apparent off-ramp before a freeze, and what can and cannot on-chain data reveal about the cross-border leg?
+
+**Numbers** (behind the answers; they stay off the slide):
+
+- How each question is answered: interim report, section 3.10 ("Analysis plan for the research questions").
+- RQ1: 76 of 87 features differ from Set B at 7 days before the vote, after false-discovery control at 5%: `reports/slide_inputs.md`, slide 6 (Table 8; `reports/p5_test.json`).
+- RQ2: the eight moments are 90, 60, 30, 14, 7, 3 and 1 days and 1 hour before the public vote: `docs/analysis-lock.md`, section 3, rule 2. AUROC against Set B 0.849 (0.828 to 0.869) at 90 days and 0.851 (0.832 to 0.869) at 7 days before the vote: `reports/tables.md`, Table 5 (`reports/p5_test.json`).
+- RQ3: 3 of 11 red flags are more common in later-frozen wallets than in Set B, with the whole 95% interval of the odds ratio above 1: transfers a day and transfers in one hour in the last 7 days (bursts), and counterparties in the last 30 days: `reports/tables.md`, Table 12 (`reports/p8_networks.json`). The networks: wallets frozen in one batch fall into the same group of linked wallets more often than chance would give, but weakly: adjusted Rand index 0.121, p 0.001 (Table 12).
+- RQ4: the four public lists are OFAC, the UK, the EU and Israel's NBCTF. 7.5% to 10.6% of the 9,372 ever-frozen wallets are matched to them. This counts every freeze, not only the Test months: `reports/tables.md`, Table 9 (`reports/p6_freeze_types.json`). Trained only on wallets on none of the four lists, the AUROC on all Test freezes is 0.969, against 0.970 when trained on all of them (7 days before the vote, against Set A): Table 10.
+- RQ5: by value, 75.0% of the USDT sent out before the vote goes to wallets with no label; 0.2% to 25.0% reaches a named swap or bridge contract of list F or a deposit-like wallet: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`). List F names no exchange yet (Table 12, the note on A3).
+- As a ranking: 7 days before the vote, AUROC against Set B is 0.851 (0.832 to 0.869) for our model, 0.753 (0.726 to 0.778) for the strongest single number and 0.510 (0.481 to 0.538) for the checklist: `reports/tables.md`, Tables 4 and 5. The interim report, section 4.5: "As a ranking, the model stays well ahead of both simple rules."
+- As an alarm: 17 public votes caught early in the Test months, against 14 for the strongest single number, a difference of 3.0 (-13.0 to 19.0) that could be zero, and 0 for the checklist: Table 4. Of every 1,000 warnings, 4.4 (2.5 to 8.3) were right: Table 6; more than 40 were needed (`docs/analysis-lock.md`, section 8, check 3).
+- The verdict: rule 10 of the analysis lock says that what we may say at the end is one of six sentences fixed before the Test. Ours is "It is real, but no better than a checklist.", where the checklist stands for simple rules in general: `docs/analysis-lock.md`, sections 3 and 9; `reports/tables.md`, Table 4; interim report, section 4.5. The slide puts it in plain words, the speaker says the sentence itself, and the dashboard's sixth page shows it.
+- How rare the event is: about 370 wallets frozen a month, against more than 10 million active stablecoin users on TRON, or roughly 1 in 27,000: interim report, section 1.3 (Invezz, 2026, a sponsored report).
+
+**Say:** Five questions guide the study, unchanged since our proposal, and the model was scored once, under rules locked in advance. One: how different are later-frozen wallets before the freeze? We compared them with matched wallets: clearly different, on most features. Two: how early? We scored each wallet at eight moments, from ninety days to one hour before the public vote: the signal is already there ninety days before. Three: do they match documented red flags, the warning signs that public guidance lists? Some do: bursts of transfers and many counterparties, and wallets frozen together partly form groups in the network. Four: how much is sanctions? We matched every freeze to four public lists: at most about one in ten, and a model trained without those wallets ranks almost as well. Five: where does the money go? We followed the USDT they send out before the vote: three quarters goes to wallets with no label. The bottom line, in the words we fixed before the Test: it is real, but no better than a checklist. Put plainly: as a ranking, the model beats simple rules; as an alarm at the network's real scale, it does not yet, because later-frozen wallets are so rare that most warnings are wrong.
+
+**If asked:**
+
+- **So does it work?** As a ranking, yes: seven days before the vote it puts a later-frozen wallet above a matched one 85 times in 100, against 75 for the strongest single number and 51 for the checklist. As an alarm, not yet: it caught 17 public votes early, against 14 for the strongest single number, a gap that could be chance. We can say both because the rules were fixed before the Test.
+- **How many warnings are right?** At the network's real scale, 4.4 in every 1,000; the bar we set ourselves was more than 40. Only about 1 in 27,000 active users is frozen in a month, so even a good ranking gives mostly wrong warnings.
+- **Then what is it worth?** The signal is there three months before the vote, from public data alone. And the test itself is the contribution: judged the same way, a published benchmark falls from 0.965 to 0.871.
+- **Did it hold on new days?** On the held-out days, 1 November to 4 December, 2 of 61 public votes were caught early; on the Test, 17 of 3,680. Few in both, and the counts are small (`reports/tables.md`, Tables 7 and 15).
+- **Is it only a sanctions signal?** No. Trained only on wallets that are on none of the four lists, the model ranks the Test freezes almost as well: AUROC 0.969, against 0.970 when trained on all (against the population sample).
+- **What networks do they form?** Wallets frozen together partly show up as groups of linked wallets before the vote: more than chance would give, but weakly (adjusted Rand index 0.121, p 0.001).
+- **Can planted payments push a wallet over the line?** Not in our simulation: none of 200 comparison wallets crossed it, with planted payments of up to 10,000 USDT, simulated on a copy of the data (`reports/tables.md`, Table 11; interim report, section 4.8).
+
+## S8. Data and formulation
 
 **Message:** Public data only, a label that is the issuer's decision, and time kept strictly in order, with the rules locked before the Test was scored.
 
@@ -152,106 +260,11 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 - 22.2 million USDT transfers (22,186,484, in 34 monthly files, January 2024 to October 2026): interim report, abstract and sections 3.1 and 3.3; `progress.md`, section 3 (P3).
 - The split dates: interim report, section 3.7 ("Time design, data splits and leakage control"); the held-out days: `reports/tables.md`, Table 15.
 - The swap and bridge contracts: list F, 15 contracts, each from the service's own documentation: `data/raw/SOURCES.md`; `reports/tables.md`, Table 12.
-- The lock, 5 December 2026, and its Bitcoin stamp: `progress.md`, section 8; the times are in S4. The live lists run to 14 December: `progress.md`, section 4 (K1); S11 names the days without one.
+- The lock, 5 December 2026, and its Bitcoin stamp: `progress.md`, section 8; the times are in S4. The live lists run to 14 December: `progress.md`, section 4 (K1); S10 names the days without one.
 
-**Say:** We use five kinds of public data: Tether's freeze and vote events; 22.2 million USDT transfers from Google's public copy of TRON; sanctions lists and court labels; the published benchmark; and fifteen swap and bridge contracts, each from the service's own documents. The label is a freeze, which is the issuer's decision, not a finding of crime. Time is kept strictly in order. Models learn on July 2024 to September 2025, and the last quarter of 2025 tunes them. On 5 December 2026 the rules were locked. Only then were the Test months, January to October 2026, scored, once, and after them the held-out days. The live lists follow, to 14 December. Automated leakage checks stop the pipeline if anything from the future slips in.
+**Say:** These answers rest on five kinds of public data: Tether's freeze and vote events; 22.2 million USDT transfers from Google's public copy of TRON; sanctions lists and court labels; the published benchmark; and fifteen swap and bridge contracts, each from the service's own documents. The label is a freeze, which is the issuer's decision, not a finding of crime. Time is kept strictly in order. Models learn on July 2024 to September 2025, and the last quarter of 2025 tunes them. On 5 December 2026 the rules were locked. Only then were the Test months, January to October 2026, scored, once, and after them the held-out days. The live lists follow, to 14 December. Automated leakage checks stop the pipeline if anything from the future slips in.
 
-## S7. The research questions
-
-**Message:** Five questions, unchanged since the proposal, guide the whole study, and each has its own way of being answered.
-
-**On the slide:** the title, "Five questions, unchanged since the proposal", and five numbered cards. Each card shows the question in one line and, under a thin line with the words "How we answer it", the method in one line.
-
-- RQ1. How different are later-frozen wallets before the freeze? How we answer it: Compare their behaviour with matched wallets
-- RQ2. How early do the differences show? How we answer it: Score them from 90 days to 1 hour before the vote
-- RQ3. Do they match documented red flags? How we answer it: Check the red flags and the transfer networks
-- RQ4. How much of the signal is sanctions? How we answer it: Match every freeze to four public lists; train without them
-- RQ5. How much value reaches an apparent off-ramp? How we answer it: Follow the USDT they send out before the vote
-
-**The five questions in full** (interim report, section 1.4, where they are "unchanged from the proposal"):
-
-- RQ1. How different, before the freeze, is the observable activity of later-frozen wallets from that of comparable unfrozen wallets?
-- RQ2. How early before a freeze, if at all, do those differences show up?
-- RQ3. What groups or network structures do frozen wallets form, and do any of them match documented red flags?
-- RQ4. How much of the "frozen" signal reflects sanctions-driven freezes rather than fraud or laundering, and how does that affect any conclusion?
-- RQ5. What share of value reaches an apparent off-ramp before a freeze, and what can and cannot on-chain data reveal about the cross-border leg?
-
-**Numbers:** the eight moments of RQ2 are 90, 60, 30, 14, 7, 3 and 1 days and 1 hour before the public vote: `docs/analysis-lock.md`, section 3, rule 2. The four public lists of RQ4: OFAC, the UK, the EU and Israel's NBCTF: `reports/tables.md`, Table 9. How each question is answered: interim report, section 3.10 ("Analysis plan for the research questions").
-
-**Say:** Five research questions guide the study, unchanged since our proposal. One: before the freeze, how different are later-frozen wallets from matched wallets? Two: how early do the differences show? We score each wallet at eight moments, from ninety days to one hour before the public vote. Three: do they match documented red flags, the warning signs that public guidance lists, and what networks do they form? Four: how much of the signal is sanctions, rather than other kinds of freeze? We match every freeze to four public lists, and train a model without the listed wallets. Five: how much value reaches an apparent off-ramp, a place where crypto becomes ordinary money? We follow the USDT these wallets send out before the vote. Before our answers: what do others already know?
-
-## S8. The literature review
-
-**Message:** Our review of 37 works in six strands gives six lessons, and shows that what is missing is an honest test, more than a new model.
-
-**On the slide:**
-
-- Title: What others have shown, and the gap
-- In the centre: 37 works, six strands
-- Six numbered tiles around it, each with its strand, the lesson it gave us and a work that shows it:
-    - Tile 1, Monitoring and blockchain forensics: When the event is rare, most alarms are wrong (Axelsson, 2000)
-    - Tile 2, TRON and stablecoins: Research on TRON data is scarce (Mao et al., 2025)
-    - Tile 3, Freezes as enforcement: Most of the money leaves before the freeze (BlockSec, 2025)
-    - Tile 4, Early warning of frozen wallets: Neither TRON tool cuts its data before the vote (Muhammad et al.; FreezeCheck, 2026)
-    - Tile 5, Honest evaluation of machine learning: Leaked future data makes results look better (Kapoor & Narayanan, 2023)
-    - Tile 6, Planted transfers and manipulation: Anyone can write into a wallet's history (Tsuchiya et al., 2025)
-- The gap, in one line under the tiles: The gap: no test, under rules fixed in advance, of whether a warning before the public vote is useful at the network's real scale
-
-**The six strands in full** (interim report, sections 2.1 to 2.6): from transaction monitoring to blockchain forensics; TRON and stablecoins in the literature; stablecoin freezes as an enforcement instrument; early warning of frozen and flagged wallets; honest evaluation of machine learning; planted transfers, manipulation, AI assistance and sealing.
-
-**What each named work showed** (as the interim report describes it):
-
-- Axelsson (2000): when the condition is rare, the false-alarm rate, not the detection rate, limits how useful a detector is.
-- Mao et al. (2025): research on TRON data is scarce; they built a framework that extracts it at scale and saw freeze events, but left their study to future work.
-- BlockSec (2025): of what 151 wallets frozen in June 2025 had received, 89% had moved on before the freeze.
-- Muhammad et al. (2026), the Early Detection benchmark, and FreezeCheck (2026): the two tools for TRON freezes. Neither cuts the data before the public vote, and neither counts its false warnings at each lead time.
-- Kapoor and Narayanan (2023): leakage affected 294 papers in 17 fields.
-- Tsuchiya et al. (2025): address poisoning, planted transfers from look-alike addresses, was measured at 270 million attempts on two other blockchains.
-
-**Numbers:** 37 works in six strands: interim report, section 2 ("Literature Survey"): 29 read in full or in the parts that matter, 7 from their summaries, and one industry report that could not be read. The gap: interim report, section 2.8 ("Synthesis and research gap").
-
-**Say:** Our review covers 37 works in six strands, and each strand gave us one lesson. From transaction monitoring: when the event is rare, most alarms are wrong. On TRON: research is scarce compared with Bitcoin. On freezes: most of the money leaves before the freeze. On early warning: two tools exist for TRON freezes, and neither cuts its data before the public vote. From machine learning: results look better than they are when future information leaks in. And on manipulation: anyone can write transfers into a wallet's history. What we did not find is a test, under rules fixed in advance, of whether a warning before the public vote is useful at the network's real scale. That is the gap FrostLine fills.
-
-## S9. What we found
-
-**Message:** The signal is real and visible early. As a ranking it beats simple rules; as an alarm at the network's real scale, it does not yet.
-
-**On the slide:**
-
-- Above the title: What we found
-- Title: A real signal, visible early
-- Five cards, one for each research question, each with a short question, one large answer and one line:
-    - RQ1. How different? Clearly: Most features differ from matched wallets
-    - RQ2. How early? 90 days before the vote, the signal is already there
-    - RQ3. Red flags? Some: Bursts of transfers and many counterparties
-    - RQ4. Sanctions? Little: At most about 1 in 10 frozen wallets is on a public list
-    - RQ5. Off-ramp? Unclear: Three quarters of the USDT goes to wallets with no label
-- Under the cards, one wide card, "The bottom line": As a ranking, the model beats simple rules. As an alarm at the network's real scale, it does not yet. In small print: Tested once, under rules locked in advance
-
-**Numbers** (behind the answers; they stay off the slide):
-
-- RQ1: 76 of 87 features differ from Set B at 7 days before the vote, after false-discovery control at 5%: `reports/slide_inputs.md`, slide 6 (Table 8; `reports/p5_test.json`).
-- RQ2: AUROC against Set B 0.849 (0.828 to 0.869) at 90 days and 0.851 (0.832 to 0.869) at 7 days before the vote: `reports/tables.md`, Table 5 (`reports/p5_test.json`).
-- RQ3: 3 of 11 red flags are more common in later-frozen wallets than in Set B, with the whole 95% interval of the odds ratio above 1: transfers a day and transfers in one hour in the last 7 days (bursts), and counterparties in the last 30 days: `reports/tables.md`, Table 12 (`reports/p8_networks.json`). The networks: wallets frozen in one batch fall into the same group of linked wallets more often than chance would give, but weakly: adjusted Rand index 0.121, p 0.001 (Table 12).
-- RQ4: 7.5% to 10.6% of the 9,372 ever-frozen wallets are matched to the four dated public lists. This counts every freeze, not only the Test months: `reports/tables.md`, Table 9 (`reports/p6_freeze_types.json`). Trained only on wallets on none of the four lists, the AUROC on all Test freezes is 0.969, against 0.970 when trained on all of them (7 days before the vote, against Set A): Table 10.
-- RQ5: by value, 75.0% of the USDT sent out before the vote goes to wallets with no label; 0.2% to 25.0% reaches a named swap or bridge contract of list F or a deposit-like wallet: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`). List F names no exchange yet (Table 12, the note on A3).
-- As a ranking: 7 days before the vote, AUROC against Set B is 0.851 (0.832 to 0.869) for our model, 0.753 (0.726 to 0.778) for the strongest single number and 0.510 (0.481 to 0.538) for the checklist: `reports/tables.md`, Tables 4 and 5. The interim report, section 4.5: "As a ranking, the model stays well ahead of both simple rules."
-- As an alarm: 17 public votes caught early in the Test months, against 14 for the strongest single number, a difference of 3.0 (-13.0 to 19.0) that could be zero, and 0 for the checklist: Table 4. Of every 1,000 warnings, 4.4 (2.5 to 8.3) were right: Table 6; more than 40 were needed (`docs/analysis-lock.md`, section 8, check 3).
-- The verdict: rule 10 of the analysis lock says that what we may say at the end is one of six sentences fixed before the Test. Ours is "It is real, but no better than a checklist.", where the checklist stands for simple rules in general: `docs/analysis-lock.md`, sections 3 and 9; `reports/tables.md`, Table 4; interim report, section 4.5. The slide puts it in plain words, the speaker says the sentence itself, and the dashboard's sixth page shows it.
-- How rare the event is: about 370 wallets frozen a month, against more than 10 million active stablecoin users on TRON, or roughly 1 in 27,000: interim report, section 1.3 (Invezz, 2026, a sponsored report).
-
-**Say:** Here are our answers. The model was scored once, under rules locked in advance. One: later-frozen wallets are clearly different from matched wallets, on most features. Two: the signal shows early; it is about as strong ninety days before the vote as seven days before. Three: some red flags are more common, namely bursts of transfers and many counterparties, and wallets frozen together partly form groups in the network. Four: sanctions explain little; at most about one in ten frozen wallets is on a public list, and training without those wallets changes almost nothing. Five: where the money ends is unclear; three quarters goes to wallets with no label. The bottom line, in the words we fixed before the Test: it is real, but no better than a checklist. Put plainly: as a ranking, the model beats simple rules; as an alarm at the network's real scale, it does not yet, because later-frozen wallets are so rare that most warnings are wrong.
-
-**If asked:**
-
-- **So does it work?** As a ranking, yes: seven days before the vote it puts a later-frozen wallet above a matched one 85 times in 100, against 75 for the strongest single number and 51 for the checklist. As an alarm, not yet: it caught 17 public votes early, against 14 for the strongest single number, a gap that could be chance. We can say both because the rules were fixed before the Test.
-- **How many warnings are right?** At the network's real scale, 4.4 in every 1,000; the bar we set ourselves was more than 40. Only about 1 in 27,000 active users is frozen in a month, so even a good ranking gives mostly wrong warnings.
-- **Then what is it worth?** The signal is there three months before the vote, from public data alone. And the test itself is the contribution: judged the same way, a published benchmark falls from 0.965 to 0.871.
-- **Did it hold on new days?** On the held-out days, 1 November to 4 December, 2 of 61 public votes were caught early; on the Test, 17 of 3,680. Few in both, and the counts are small (`reports/tables.md`, Tables 7 and 15).
-- **Is it only a sanctions signal?** No. Trained only on wallets that are on none of the four lists, the model ranks the Test freezes almost as well: AUROC 0.969, against 0.970 when trained on all (against the population sample).
-- **What networks do they form?** Wallets frozen together partly show up as groups of linked wallets before the vote: more than chance would give, but weakly (adjusted Rand index 0.121, p 0.001).
-
-## S10. Insights
+## S9. Insights
 
 **Message:** Three findings stand out: the signal is there 90 days before the vote, later-frozen wallets show known red flags, and most of the money they send out goes to wallets with no label.
 
@@ -271,14 +284,14 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 
 **Say:** Three findings stand out. First, how early the signal appears. Ninety days before the vote, the model already ranks a later-frozen wallet above a matched one 85 times in 100; the strongest single number manages 74, and a coin toss would give 50. The line stays almost flat until the last day, so this is not a last-minute effect. Second, red flags: 57.5 percent of later-frozen wallets had dealt with many counterparties over the past thirty days, against 24.2 percent of matched wallets. Third, the money trail: of the USDT these wallets sent out before the vote, three quarters went to wallets with no label, so the chain alone cannot say where it ended or who received it.
 
-## S11. Where it stands
+## S10. Where it stands
 
 **Message:** The study is done and the system runs; the daily sealed lists run to 14 December and are then judged, and the final report is left.
 
 **On the slide:**
 
 - Title: Done, running, still to do; under it, the timeline flowchart below
-- One line: Live lists: publishing began on 11 December; none on 5 to 10 December, each day logged and never filled in later
+- One line: Live lists: publishing began on 11 December; none on 5 to 10 or 12 December, each day logged and never filled in later
 - One line: Rerun from raw on a second laptop: every data step reproduced; the close model choice came out differently (exploratory)
 
 **Flowchart** (left to right, a timeline):
@@ -290,35 +303,28 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 **Numbers:**
 
 - The steps, all in `progress.md`: the registry, 1 December, and the features, 2 December (section 3); the lock, 14:44 UTC, and the Test, 5 December (section 8); the last studies, the held-out check and the rerun, 10 December, and the dashboard, 11 December (section 10); the final report, after the talk (section 4, K8).
-- The live lists: no list on 5, 6, 7, 8, 9 and 10 December; the list of 11 December published: `reports/tables.md`, Table 14 (`trial/2026-12-11/root.json`); `progress.md`, section 8.
+- The live lists: no list on 5, 6, 7, 8, 9 and 10 December; the list of 11 December published: `reports/tables.md`, Table 14 (`trial/2026-12-11/root.json`); no list on 12 December; `progress.md`, section 8.
+- The dashboard's six pages, shown in the live demo after this slide: `progress.md`, section 10 (11 December, 06:28 UTC). Its trial page shows the lists' status, "demonstration", as the lock requires with this verdict (`docs/analysis-lock.md`, section 11).
 - The rerun (10 December): every data step reproduced, and LightGBM gave the same 12 right warnings; the neural network, retrained, gave 15, not 11, so the locked rule would keep it. Exploratory: `reports/p13_rerun.json`; `progress.md`, section 10.
 
-**Say:** Done: the data, the freeze registry and the features by 2 December; the lock and the Test on 5 December; the last studies, the held-out check and a rerun from raw data on 10 December; and the dashboard on 11 December. Running: the daily sealed lists. Publishing began on 11 December, the last day is 14 December, and each list is judged after thirty days. There was no list from 5 to 10 December; each reason is logged, and a missed day is never filled in later. The rerun, on a second laptop, reproduced every data step. Retrained there, the neural network came out just ahead of LightGBM, so the model choice is close; that result is exploratory, and the Test results stand. Left: the final report.
+**Say:** Done: the data, the freeze registry and the features by 2 December; the lock and the Test on 5 December; the last studies, the held-out check and a rerun from raw data on 10 December; and the dashboard on 11 December. Running: the daily sealed lists. Publishing began on 11 December, the last day is 14 December, and each list is judged after thirty days. There was no list from 5 to 10 December, nor on 12 December; each reason is logged, and a missed day is never filled in later. The rerun, on a second laptop, reproduced every data step. Retrained there, the neural network came out just ahead of LightGBM, so the model choice is close; that result is exploratory, and the Test results stand. Left: the final report. Now the system itself, live: the dashboard.
+
+**Then the live demo** (about two minutes, in the browser, with no slide of its own): the dashboard's six pages, in this order.
+
+- Live on TRON: USDT transfers and Tether's freeze votes as they happen
+- Before the vote: how early the signal appears
+- The honest count: right and wrong warnings at the network's real scale
+- Does it hold up?: the fairness checks, and whether planted payments can push a wallet over the warning line
+- The live trial: the sealed daily lists, as a demonstration of the method
+- The verdict: the checks we fixed in advance, and the answer
+- To close the demo: a score is never shown for a wallet that Tether has not frozen. Then back to the slides.
 
 **If asked:**
 
-- **Why no list from 5 to 10 December?** On 6 and 8 December no run was started; on the other four days it stopped before sealing: its session or window ended, or the laptop was switched off.
+- **Why no list from 5 to 10 December, or on 12 December?** On 6, 8 and 12 December no run was started (on 12 December the laptop was asleep when the run was due, and the Windows task did not start it after the laptop woke); on 5, 7, 9 and 10 December it stopped before sealing: its session or window ended, or the laptop was switched off.
 - **Does the rerun change the result?** No. The Test results stand as scored with the locked model files. It shows that the two models are close: LightGBM had 12 right warnings on the Tune months, the neural network 11, then 15 when retrained.
 
-## S12. Live demo
-
-**Message:** The dashboard shows FrostLine working, live on TRON.
-
-**On the slide:**
-
-- Above the title: Live demo
-- Title: The dashboard, live on TRON
-- Six numbered tiles, one for each page, each with its name and one line: Live on TRON: USDT transfers and the freeze watch · Before the vote: how early the signal shows · The honest count: right and wrong warnings at real scale · Does it hold up?: a fair comparison, and planted payments · The live trial: the sealed daily lists, as a demonstration · The verdict: checks fixed in advance, and the answer
-
-**Numbers:** none. The six pages: `progress.md`, section 10 (11 December, 06:28 UTC). The trial page shows the lists' status, "demonstration", as the lock requires with this verdict (`docs/analysis-lock.md`, section 11).
-
-**Say:** Now the live demo. The dashboard has six pages. Live on TRON shows USDT transfers and Tether's freeze votes as they happen. Before the vote shows how early the signal appears. The honest count shows right and wrong warnings at the network's real scale. Does it hold up? shows the fairness checks, and whether planted payments can push a wallet over the warning line. The live trial shows the sealed daily lists, as a demonstration of the method. The verdict shows the checks we fixed in advance, and the answer. A score is never shown for a wallet that Tether has not frozen.
-
-**If asked:**
-
-- **Can planted payments push a wallet over the line?** Not in our simulation: none of 200 comparison wallets crossed it, with planted payments of up to 10,000 USDT, simulated on a copy of the data (`reports/tables.md`, Table 11; interim report, section 4.8).
-
-## S13. Limits and fair use
+## S11. Limits and fair use
 
 **Message:** FrostLine keeps clear rules of fair use, and its limits are stated plainly.
 
@@ -337,7 +343,7 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 
 **Say:** Two rules held throughout. A freeze is the issuer's decision, not a finding of crime. And no score is shown for a wallet that was never frozen: list entries stay sealed unless Tether freezes the wallet. The limits are real. The label is a mix of very different freezes: 89.4 percent of frozen wallets are on none of the four public lists we checked. At the network's real scale, most warnings are wrong: 4.4 in every 1,000 were right, a lower bound, since some warned wallets may still be frozen later. The free TronGrid quota limits the daily screen to 3,000 wallets. And the live lists are a demonstration of the method, not a trial.
 
-## S14. Thank You
+## S12. Thank You
 
 **Message:** The talk ends.
 
@@ -403,7 +409,7 @@ Every term the slides use, in plain words.
 - **Neural network:** a model of layers of simple units; FrostLine's has two hidden layers. It was compared on the Tune months and not kept.
 - **MLflow:** a record of every training run.
 - **Daily screen:** each day, the 3,000 wallets that moved the most USDT in the last 7 days; only these are read and scored.
-- **Live lists (daily sealed lists):** planned as one list a day from the lock, 5 December 2026, to 14 December; publishing began on 11 December (S11). The locked model scores the screened wallets; the wallets it warns are sealed into a Merkle root, which is published and stamped on Bitcoin; an entry is revealed only if Tether freezes that wallet; and each warning is judged 30 days later. A day without a published root is a day without a list, never filled in later.
+- **Live lists (daily sealed lists):** planned as one list a day from the lock, 5 December 2026, to 14 December; publishing began on 11 December (S10). The locked model scores the screened wallets; the wallets it warns are sealed into a Merkle root, which is published and stamped on Bitcoin; an entry is revealed only if Tether freezes that wallet; and each warning is judged 30 days later. A day without a published root is a day without a list, never filled in later.
 - **Merkle tree, Merkle root:** a way to seal a whole list. Its entries are hashed together, two at a time, until one short fingerprint is left, the root. Any change to any entry changes the root, and one entry can later be proven without showing the others.
 - **Salt:** a random value added to each list entry before hashing, so that nobody can test guesses against the published root.
 - **OpenTimestamps:** a free public service that writes a fingerprint into the Bitcoin blockchain, proving that a file existed at that time.
