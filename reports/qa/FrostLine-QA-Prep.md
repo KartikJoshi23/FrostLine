@@ -515,7 +515,9 @@ The steps are. The rerun from raw data on 10 December rebuilt the registry, the 
 
 ## Part F. "Open this file": what each data file holds
 
-**F1. Before opening any file**
+**F1. "Open this Excel file": before opening any file**
+
+There are no Excel files in the project. The tables are Parquet files, a compact format for large tables that is read with code (the command in F4), and a few CSV files, which Excel can open. Excel also holds at most 1,048,576 rows on a sheet, while the cleaned transfer table has 21,925,096. Of the CSV files, show only `data/MANIFEST.csv`; the others come from outside sources, and most hold wallet addresses or names.
 
 Many data files hold full addresses of wallets that were never frozen. Our rules forbid showing those on screen. If asked to open one, say: *"This file holds addresses of wallets that were never frozen, and our rules say we never show those. Here is the same file in our data dictionary, with its columns and row count."* Then open `docs/data-dictionary.md`, or run the command in F4, which shows only the columns and the number of rows.
 
