@@ -1042,9 +1042,9 @@ ul, ol {{ padding-left: 18pt; margin: 0 0 7pt; }}
 li {{ margin: 1.5pt 0; }}
 code {{ font-family: Consolas, monospace; font-size: 8.8pt; color: #134b6b; }}
 strong {{ color: #0d2a4a; }}
-img {{ display: block; width: 90%; margin: 4pt auto 7pt; break-inside: avoid; }}
+img {{ display: block; width: 88%; margin: 3pt auto 6pt; break-inside: avoid; }}
 .to {{ white-space: nowrap; }}
-.say p {{ margin-bottom: 3pt; }}
+.say p {{ margin-bottom: 1.5pt; }}
 em {{ color: #1f6fa8; }}
 """
 

@@ -30,17 +30,17 @@ Where the numbers come from: the project's repository, branch `main`, on 12 Dece
 
 **Numbers:** none.
 
-**Say:** Hi everyone. We're Group 2: Kartik, Prem, Samuel and Gagandeep. And this is our project, FrostLine.
+**Say:** *[Say your own name last, with "and I'm".]* Hi everyone. We're Group 2: Kartik, Prem, Samuel and Gagandeep. And this is our project, FrostLine.
 
-Before we start, three words you'll hear a lot.
+Before we start, there are three words you'll hear a lot.
 
-USDT is a stablecoin, so basically a digital dollar. A company called Tether issues it, and each one is meant to be worth one US dollar.
+USDT is a stablecoin, basically a digital dollar, and a company called Tether issues it.
 
 TRON is one of the blockchains it moves on, and every transfer there is public.
 
 And a freeze is when Tether blocks a wallet, so the USDT inside can't move any more.
 
-So here's our question. Can we spot those wallets before Tether freezes them, using only public data? And how early?
+We wanted to see if we can spot those wallets early, before Tether freezes them.
 
 ## S2. The problem
 
@@ -61,15 +61,17 @@ So here's our question. Can we spot those wallets before Tether freezes them, us
 
 **Say:** Let me show you why this matters.
 
-*[Point at US$721M.]* A company called BlockSec followed 151 wallets that were frozen in June 2025. Together, they had received 808 million dollars. And before the freeze, 721 million of that had already left.
+*[Point at US$721M.]* BlockSec, a security company, followed 151 wallets that were frozen in June 2025. Together, they had received 808 million dollars. And before the freeze, 721 million of that had already left.
 
 So by the time the freeze came, most of the money was gone.
 
-Now, on TRON, a freeze needs two key holders. One proposes it, and a second one confirms it. That proposal is public, so we call it the public vote.
+*[Point at the line on the right: public vote, then freeze.]* Now, on TRON, a freeze needs two approvals. One key holder proposes it, and a second one confirms it. That proposal is public, so we call it the public vote.
 
 The freeze usually comes soon after that. So a warning only helps if it comes before the vote.
 
-A few tools already try to do this. But the way they're tested can make a weak signal look strong, and that's the part we wanted to get right.
+We found two tools that already try this. But the way they're tested can make a weak signal look strong, and that's the part we wanted to get right.
+
+*[Point at "Our question".]* So our question is: can we tell these wallets apart earlier, using only public data?
 
 ## S3. Our solution
 
@@ -97,9 +99,9 @@ The idea is simple. We score each wallet by how much it looks like the wallets T
 
 *[Move along the five cards.]* One, we collect freezes, public votes and USDT transfers. It's all public, so anyone can check our work.
 
-Two, we compare. We take a wallet that was frozen later, and next to it we put wallets that hadn't been frozen, but were just as active and about the same size. That way, what stands out is how they behave.
+Two, we compare. We take a wallet that was frozen later, and next to it we put similar wallets that weren't. They were just as active, and about the same size. So if something stands out, it's how they behave.
 
-Three, the model learns. We tried several, and kept one called LightGBM, which is 400 small decision trees working together.
+Three, the model learns from past months. We tried several models and kept one called LightGBM. It's 400 small decision trees working together.
 
 Four, we lock, and then we test. We wrote down every rule first, and ran the final test once, so we couldn't change our minds after seeing the result.
 
@@ -133,7 +135,7 @@ And five, we warn. We make one list a day, we seal it, and thirty days later we 
 - The published benchmark's AUROC: 0.965 as its authors report it and as we rebuilt it (0.9653); 0.871 (0.8712) when tested seven days before the public vote against matched comparison wallets, one change at a time: `reports/tables.md`, Tables 1 and 2 (`reports/p2_benchmark.json`, `reports/p5_waterfall.json`); interim report, abstract and section 4.2. Most of the fall comes from the matched wallets: 0.9602 with Set A as the comparison, 0.8822 with Set B (Table 2).
 - The rules were locked on 5 December 2026 at 14:44 UTC, before any Test score: `progress.md`, section 8, and section 10 (5 December, evening). The Test result was committed at 15:30 UTC (`a02ab8d`). The lock file's Bitcoin time stamp is in block 978,902, made at 15:56 UTC the same day (mempool.space and blockstream.info, read 12 December 2026). So say "locked before any Test score" and "stamped on Bitcoin the same day", never "stamped before".
 
-**Say:** What's new here? No single part, really. It's the combination, and it changes the answer.
+**Say:** No single part of this is new. What's new is the combination, and it changes the answer.
 
 *[Card 1, then 0.965.]* First, an honest test. There's already a published model for this problem, and it reports a score of 0.965. One is perfect and 0.5 is a coin toss, so that looks great.
 
@@ -141,11 +143,13 @@ We rebuilt it and got the same number. Then we made the test harder: seven days 
 
 *[Point at 0.871.]* It dropped to 0.871. So how you test really matters.
 
-*[Card 2.]* Second, the lock. We put all our rules in one file before we saw any test score, and we stamped it on Bitcoin the same day.
+*[Card 2.]* Second, the lock. We put all our rules in one file before we saw any test score. And we stamped it on Bitcoin the same day, so anyone can check the date.
 
-*[Card 3, then along the six steps.]* Third, the sealed lists. Each day's list becomes one short fingerprint, and that gets stamped on Bitcoin. Nobody can read the list from it, and we can't change the list later. We only open an entry if Tether freezes that wallet.
+*[Card 3, then along the six steps.]* Third, the sealed lists. Each day, the wallets that look most like frozen ones go on a list, and we stamp a short fingerprint of it on Bitcoin.
 
-We found no published tool that does all of these.
+Nobody can read the list from the fingerprint. And if we changed the list later, it wouldn't match. We only open an entry if Tether freezes that wallet.
+
+We found no published tool that does all of this.
 
 ## S5. Tech architecture
 
@@ -169,7 +173,7 @@ Under the Dashboard's name: "React, TypeScript; served by FastAPI". Along the bo
 
 **Say:** Here's how it all fits together. And all of this is built and working.
 
-There are a lot of names here, so don't try to read them all. Just follow the three paths, from left to right.
+There are a lot of names here, so just follow the three paths, from left to right.
 
 *[Top path.]* The top one is the study. Data comes in and gets checked, and then we turn it into features, which are just numbers that describe how a wallet behaves. After that comes the model, and then the daily list. If any check fails on the way, everything stops.
 
@@ -177,7 +181,9 @@ There are a lot of names here, so don't try to read them all. Just follow the th
 
 *[Bottom path.]* The bottom one is live, so it shows votes and freezes as they happen.
 
-*[The bar under the paths.]* And every time we change the code, our tests run on their own.
+*[The dashboard, on the right.]* And all three end in one dashboard, which you'll see soon.
+
+*[The bar at the bottom.]* Every time we change the code, our tests run on their own.
 
 **If asked:**
 
@@ -240,11 +246,11 @@ How much of it is about sanctions? Not much. At most, about one in ten frozen wa
 
 And how much of the money reaches an off-ramp, where crypto becomes normal money? That's unclear, because most of it goes to wallets with no label.
 
-*[Point at the bottom line.]* So, the bottom line. Before the test, we wrote down six possible answers, and we agreed to accept whichever one came out. This is ours: "It is real, but no better than a checklist."
+*[Point at the bottom line.]* So, the bottom line. If you want to rank wallets, the model does beat simple rules. But as an alarm for the whole network, it doesn't yet.
 
-That needs a quick explanation. If you want to rank wallets, the model does beat simple rules. But as an alarm for the whole network, it doesn't yet.
+Freezes are just too rare. In a month, they hit only about one active user in 27,000, so even a good model gets most of its warnings wrong.
 
-The reason is that freezes are so rare. In a month, only about one active user in 27,000 gets frozen, so even a good model gets most of its warnings wrong.
+Before the test, we wrote down six possible answers, and agreed to accept whichever one came out. Ours is: "It is real, but no better than a checklist."
 
 **If asked:**
 
@@ -306,15 +312,15 @@ The reason is that freezes are so rare. In a month, only about one active user i
 
 TRON hasn't been studied much, so we built our own record of freezes, straight from the blockchain.
 
-Freezes come late, so we look early.
+Freezes come late, so we look much earlier.
 
-Two tools already learn from past freezes, but with data right up to the freeze. One of them is the model we rebuilt.
+Two tools already learn from past freezes, but their data can run past the public vote. So we rebuilt one of them, and tested it before the vote.
 
 Results look too good when data from the future leaks in. We run fourteen checks for that.
 
 And anyone can send money to any wallet and change how it looks, so we tested that too.
 
-*[Point at the gap.]* What we didn't find was a test of this. With the rules fixed in advance, does a warning before the vote really help on the whole network? That's the gap we worked on.
+*[Point at the gap.]* What we didn't find was anyone who fixed the rules first, and then tested if an early warning really helps on the whole network. That's the gap we worked on.
 
 **If asked:**
 
@@ -346,7 +352,7 @@ And anyone can send money to any wallet and change how it looks, so we tested th
 
 *[Middle.]* 57.5 percent. More than half of the wallets that got frozen had dealt with a lot of other wallets in the past month. For similar wallets, it was about one in four.
 
-*[Right.]* And 75 percent. That's how much of the money they sent out went to wallets with no label. We can see it move, but we can't see who got it, and we'd rather tell you that than guess.
+*[Right.]* And 75 percent. That's how much of the money they sent out went to wallets with no label. We can see it move, but we can't see who got it. And we'd rather say so than guess.
 
 ## S9. Data and formulation
 
@@ -372,11 +378,17 @@ And anyone can send money to any wallet and change how it looks, so we tested th
 - The swap and bridge contracts: list F, 15 contracts, each from the service's own documentation: `data/raw/SOURCES.md`; `reports/tables.md`, Table 12.
 - The lock, 5 December 2026, and its Bitcoin stamp: `progress.md`, section 8; the times are in S4. The live lists run to 14 December: `progress.md`, section 4 (K1); S10 names the days without one.
 
-**Say:** What's behind these numbers? Five kinds of public data. The two big ones are Tether's own freezes and votes, and 22 million USDT transfers. The other three help us check and compare.
+**Say:** All of this comes from five kinds of public data. The two big ones are Tether's own freezes and votes, and 22 million USDT transfers. The other three help us check and compare.
 
-Now look at this bar. It's time, from left to right.
+This bar shows time, from left to right.
 
-*[Move along the bar.]* The model learned on these months, and we tuned it on these three. Then, on the 5th of December, we locked the rules. After that, we scored the test months, once, and then a few more weeks that we'd kept aside.
+*[Learn, then Tune.]* The model learned on these months, and we tuned it on these three.
+
+*[Jump to the lock, on the right.]* Then, on the 5th of December, we locked the rules.
+
+*[Back to Test, then Held-out days.]* After that, we scored the test months, just once. And then about five more weeks that we'd kept aside.
+
+*[Live lists.]* The last part is our daily lists.
 
 So the model never saw the test while we were building it. And for every wallet, we only use what was public before the vote.
 
@@ -403,11 +415,11 @@ So the model never saw the test while we were building it. And for every wallet,
 - The dashboard's six pages, shown in the live demo after this slide: `progress.md`, section 10 (11 December, 06:28 UTC). Its trial page shows the lists' status, "demonstration", as the lock requires with this verdict (`docs/analysis-lock.md`, section 11).
 - The rerun (10 December): every data step reproduced, and LightGBM gave the same 12 right warnings; the neural network, retrained, gave 15, not 11, so the locked rule would keep it. Exploratory: `reports/p13_rerun.json`; `progress.md`, section 10.
 
-**Say:** So, where are we today? The study is done, and so is the dashboard.
+**Say:** So this is where we are today. The study is done, and so is the dashboard.
 
-Yesterday was the last day for our daily lists. Each one waits thirty days, and then we check it. We didn't get one out every day, though. Some runs didn't start, and some didn't finish. We wrote down why, and we never filled one in later.
+*[Card 5, then the "Live lists" line.]* Yesterday was the last day for our daily lists, and we check each one after thirty days. We didn't get one out every day, though. Some runs didn't start, and some didn't finish. We wrote down why, and we never filled one in later.
 
-We also repeated the work from the raw data, on a second laptop, and every data step came out the same. The choice of model was close, and the second time, a neural network came out slightly ahead. That was only a side check, so our test result stays as it is.
+*[The "Rerun" line.]* We also repeated the work on a second laptop, from the raw data. Every data step came out the same. Only the choice of model was different, because two models were very close. That was just a side check, so our test result stays as it is.
 
 What's left is the final report.
 
@@ -415,13 +427,13 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 **Then the live demo** (about a minute and a half, in the browser, with no slide of its own; keys 1 to 6 change the page):
 
-- *[Press 1 · Live. If the screen says "Recorded", say "This is a recording from TRON" instead.]* This is TRON right now. Every dot is one USDT transfer. On the right, it waits for votes and freezes by Tether. If it's empty, that's normal. Tether doesn't freeze wallets every minute.
-- *[Press 2 · Timing.]* This is why we stop before the vote. This year, the typical gap between the vote and the freeze is 23 minutes. After the vote, there's almost no time left.
-- *[Press 3 · Accuracy.]* This is the honest count. A thousand warnings, one dot each. The four bright ones were right. That's what it looks like when the event is this rare.
-- *[Press 4 · Robustness.]* Can someone trick the model by sending money to a wallet? We simulated it, with up to 10,000 USDT, and not one wallet crossed the warning line.
+- *[Go to the browser with Alt + Tab. Press 1 · Live. If the top right corner says "Recorded", say "This is a recording from TRON" instead. If it says "offline", go straight to page 2.]* This is TRON right now. Every dot is one USDT transfer. On the right, it waits for votes and freezes by Tether. If it's empty, that's normal. Freezes don't happen every minute.
+- *[Press 2 · Timing. Point at "23 minutes", on the left.]* This is why we stop before the vote. This year, the typical gap between the vote and the freeze is just 23 minutes.
+- *[Press 3 · Accuracy.]* This is the honest count. A thousand warnings, one dot each. The four bright ones were right.
+- *[Press 4 · Robustness. Point at the right half.]* Can someone trick the model by sending money to a wallet? We simulated it on 200 wallets, with up to 10,000 USDT, and not one crossed the warning line.
 - *[Press 5 · Trial.]* Here are the sealed lists, one row a day. The days without a list are here too. We don't hide those.
-- *[Press 6 · Verdict.]* And here's our answer again. The checks and the six possible sentences were all fixed before the test. Ours is the highlighted one. We didn't pick it. The result did.
-- *[Go back to PowerPoint.]* Okay, back to the slides.
+- *[Press 6 · Verdict.]* And here's our answer again. We set four checks before the test. One passed, because the signal is real. The other three didn't. That's how we got the highlighted sentence.
+- *[Go back to PowerPoint with Alt + Tab.]* Okay, back to the slides.
 
 **If asked:**
 
@@ -449,11 +461,11 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 A freeze is Tether's decision. It doesn't mean there was a crime, and neither does our score. That's also why we never show a score for a wallet that hasn't been frozen.
 
-There are limits too. Almost nine in ten frozen wallets are on none of the four public lists, and mostly we don't know why Tether froze them.
+There are limits too. Almost nine in ten frozen wallets are on none of the four public lists, so mostly we don't know why Tether froze them.
 
-As you saw, only about four warnings in a thousand were right. That's a minimum, because some of those wallets could still be frozen.
+As you saw, only about four warnings in a thousand were right. That's a minimum, because some of those wallets might get frozen later.
 
-We use a free data service, so each daily list only looks at 3,000 wallets. And it's a demonstration, not a trial.
+We use a free data service, so each daily list only looks at 3,000 wallets. And the lists only show how it works. They don't prove that it works.
 
 If you take one thing away, let it be this. The signal is real, and it's there three months before the vote. It isn't a working alarm yet. And we can say both, because we fixed the rules before we looked.
 
