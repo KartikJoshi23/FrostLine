@@ -255,19 +255,17 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 
 ## S11. Limits and fair use
 
-**Time:** 1:00
+**Time:** 0:50
 
 **In one line:** We say our limits ourselves, before someone asks.
 
 **Two rules of fairness.** A freeze is not proof of a crime. And we never show a score for a wallet that was not frozen: most warnings are wrong, so a score could harm ordinary people.
 
-**Limit 1.** "Frozen" can have many reasons, and we mostly don't know them. 89.4% of frozen wallets are on none of the four public lists.
+**Limit 1.** Most warnings are wrong. Only 4.4 out of 1,000 were right.
 
-**Limit 2.** Most warnings are wrong. Only 4.4 out of 1,000 were right.
+**Limit 2.** The free service lets us check only 3,000 wallets a day.
 
-**Limit 3.** The free service lets us check only 3,000 wallets a day.
-
-**Limit 4.** The daily lists show how the method works. They are not proof that it works.
+**Limit 3.** The daily lists show how the method works. They are not proof that it works.
 
 **Words:**
 

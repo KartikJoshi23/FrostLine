@@ -448,11 +448,10 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 - Title: What FrostLine does not claim
 - Fair use: A freeze is the issuer's decision, not a finding of crime · No score is shown for any wallet that was never frozen
-- Limits: The label is a mix: 89.4% of frozen wallets are on none of the four public lists · Most warnings are wrong at real scale: 4.4 in 1,000 were right, a lower bound · The free API quota limits the daily screen to 3,000 wallets · The live lists are a demonstration of the method, not a trial
+- Limits: Most warnings are wrong at real scale: 4.4 in 1,000 were right, a lower bound · The free API quota limits the daily screen to 3,000 wallets · The live lists are a demonstration of the method, not a trial
 
 **Numbers:**
 
-- 89.4% of the 9,372 ever-frozen wallets are on none of the four public lists: `reports/tables.md`, Table 9.
 - 4.4 (2.5 to 8.3) of every 1,000 warnings were right, at the line for 1,000 warnings a month. It is a lower bound: some wallets not frozen at the time may be frozen later: `reports/tables.md`, Table 6; `docs/analysis-lock.md`, section 9.
 - The daily screen keeps 3,000 wallets because of the TronGrid calls a day it may use: `docs/analysis-lock.md`, section 6.
 - With the Test verdict, the lists are shown as a demonstration of the method, not a trial: `reports/tables.md`, Table 14.
@@ -461,9 +460,7 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 A freeze is Tether's decision. It doesn't mean there was a crime, and neither does our score. That's also why we never show a score for a wallet that hasn't been frozen.
 
-There are limits too. Almost nine in ten frozen wallets are on none of the four public lists, so mostly we don't know why Tether froze them.
-
-As you saw, only about four warnings in a thousand were right. That's a minimum, because some of those wallets might get frozen later.
+There are limits too. As you saw, only about four warnings in a thousand were right. That's a minimum, because some of those wallets might get frozen later.
 
 We use a free data service, so each daily list only looks at 3,000 wallets. And the lists only show how it works. They don't prove that it works.
 

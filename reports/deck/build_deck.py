@@ -1774,8 +1774,8 @@ def s_limits(n: int) -> str:
         "A freeze is the issuer's decision, not a finding of crime",
         "No score is shown for any wallet that was never frozen",
     ]
+    # the label's mix is left to the final report (Kartik, 14 December 2026)
     limits = [
-        "The label is a mix: 89.4% of frozen wallets are on none of the four public lists",
         "Most warnings are wrong at real scale: 4.4 in 1,000 were right, a lower bound",
         "The free API quota limits the daily screen to 3,000 wallets",
         "The live lists are a demonstration of the method, not a trial",
