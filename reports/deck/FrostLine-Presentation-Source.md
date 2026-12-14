@@ -4,9 +4,9 @@
 
 AI in Finance (MAIB AI 217) · Master of Artificial Intelligence in Business · Group 2 · Final presentation, 15 December 2026
 
-This document is the one source for the slide deck of FrostLine's final presentation: a talk of 13 to 14 minutes with the live demo in it, for classmates and faculty who do not know the project. **Part A** is the slide plan: one section for each slide, S1 to S12, in the order of the talk. Each section gives the slide's message in one sentence, what goes on the slide, the numbers it uses with the file each comes from, its flowchart where it has one (drawn, and written as numbered steps), what the speaker says, word for word (a line in square brackets is a cue, not spoken), and, where a question is likely, a short answer under "If asked". **Part B** explains every term the slides use. Copy every number, name and label exactly as written here, and add no number, name or claim that is not here. A slide shows only what its "On the slide" list gives: few words, and only the most important numbers. What stands under "Numbers", "Say" and "If asked" is for the speakers and stays off the slide.
+This document is the one source for the slide deck of FrostLine's final presentation: a talk of 13 to 14 minutes with the live demo in it, for classmates and faculty who do not know the project. **Part A** is the slide plan: one section for each slide, S1 to S13, in the order of the talk. Each section gives the slide's message in one sentence, what goes on the slide, the numbers it uses with the file each comes from, its flowchart where it has one (drawn, and written as numbered steps), what the speaker says, word for word (a line in square brackets is a cue, not spoken), and, where a question is likely, a short answer under "If asked". **Part B** explains every term the slides use. Copy every number, name and label exactly as written here, and add no number, name or claim that is not here. A slide shows only what its "On the slide" list gives: few words, and only the most important numbers. What stands under "Numbers", "Say" and "If asked" is for the speakers and stays off the slide.
 
-The talk has three parts: the problem and the system (S2 to S5); the study and its results (S6 to S9); where it stands, the live demo and the limits (S10 and S11). The live demo has no slide of its own: it runs in the browser after S10.
+The talk has three parts: the problem and the system (S2 to S5); the study and its results (S6 to S9); where it stands, the live demo, the limits and what comes next (S10 to S12). The live demo has no slide of its own: it runs in the browser after S10.
 
 Every result in this deck carries one sentence: **A freeze is an issuer decision. This score measures resemblance to wallets frozen in the past. It is not evidence of wrongdoing.**
 
@@ -469,7 +469,52 @@ We use a free data service, so each daily list only looks at 3,000 wallets. And 
 
 If you take one thing away, let it be this. The signal is real, and it's there three months before the vote. It isn't a working alarm yet. And we can say both, because we fixed the rules before we looked.
 
-## S12. Thank You
+## S12. What comes next
+
+**Message:** After the course, FrostLine is written up as a research paper, then tested in a real trial on the whole network, and tried with a compliance team only if that trial passes; it is not ready to sell, to Tether or anyone else.
+
+**On the slide:**
+
+- Title: Publish, run a real trial, then pilot
+- Over the flowchart: Our pick: a combination, one step at a time
+- Under it, one box: Not now: selling it as a product, to Tether or anyone else · Most warnings are wrong: 4.4 in 1,000 were right · Tether already works with Chainalysis: a task force announced on 12 November 2026 · One data source's licence forbids commercial use
+
+**Flowchart** (left to right; each step starts only once the one before it has passed):
+
+1. Now: Write the research paper: our final report becomes the paper; a preprint first, then peer review; once the last list is judged, in January 2027 -> 2. Next: Run a real trial: every active wallet, every day, not 3,000; find out why wallets are frozen; rules locked in advance, as before -> 3. Only if step 2 passes: Pilot with a compliance team: a review aid for an exchange or the issuer; people decide, and it never blocks anyone on its own; a legal review first, because it would score wallets never frozen
+
+These are options for after the course, not results. None is part of the locked study, and any new analysis would be labelled exploratory until it is locked in its own right.
+
+**Numbers:**
+
+- 4.4 (2.5 to 8.3) of every 1,000 warnings were right, a lower bound: `reports/tables.md`, Table 6; `docs/analysis-lock.md`, section 9.
+- The daily screen keeps 3,000 of the wallets active in the past 7 days, because of the TronGrid calls a day it may use: `docs/analysis-lock.md`, section 6.
+- 89.4% of the 9,372 ever-frozen wallets are on none of the four public lists, so their reasons are unknown: `reports/tables.md`, Table 9.
+- Each list is judged 30 days after its date; the list of 14 December would close on 13 January 2027, and the plan publishes the final totals then: `implementation-plan.md`, section 6.9 ("After 15 December").
+- Tether, TRON and Chainalysis announced a Digital Crime Task Force on 12 November 2026, after the T3 Financial Crime Unit with TRM Labs reportedly ended in August 2026: `Before-the-freeze-Problem-Statement.md`, section 4 (Vardai, 2026).
+- OpenSanctions' list of NBCTF wallets is licensed CC BY-NC 4.0, for non-commercial use only: `data/raw/SOURCES.md`.
+- A UAE supervisory paper says firms should monitor issuer freezes: `Before-the-freeze-Problem-Statement.md`, section 13.
+
+**Say:** So what comes after today? We'd do three things, one at a time.
+
+*[Step 1.]* First, a research paper. The method and the honest count are ready. We just wait for the last list to be judged in January.
+
+*[Step 2.]* Then a real trial: every wallet, every day, not just 3,000, with the rules locked in advance again.
+
+*[Step 3.]* Only if that passes, a pilot with a compliance team, where people make every decision.
+
+*[The box below.]* What we won't do yet is sell it, to Tether or anyone else. Most warnings are still wrong.
+
+**If asked:**
+
+- **Why not sell it now?** At the network's real scale, only 4.4 in 1,000 warnings were right, and the live lists were a demonstration, not a trial. One data source, OpenSanctions, may not be used commercially.
+- **Could Tether use it?** Tether makes the freezes, so a forecast of its own decisions helps it least, and it already works with TRON and Chainalysis in a task force announced on 12 November 2026. What would help the study most is the reason behind each freeze: 89.4% of frozen wallets are on none of the four public lists.
+- **Who would use a pilot?** Firms that decide on every cash-out, such as exchanges; a UAE supervisory paper says they should monitor issuer freezes. It would be a review aid beside the tools they already use, never a reason on its own to block anyone.
+- **Doesn't a pilot break your own rule?** This project never shows a score for a wallet that was never frozen, and that stays. A pilot would score such wallets inside one compliance team, so it needs its own rules, a legal review and a way for people to appeal before it starts.
+- **Where would you publish?** A preprint first, then a peer-reviewed venue on blockchain security or financial technology. The paper rests on the locked rules, the sealed lists, the benchmark that falls from 0.965 to 0.871, and the honest count.
+- **What would a real trial need?** Data on every active wallet every day, from our own TRON node or paid data access, since the free quota covers 3,000 wallets a day; and a bar for success fixed before it starts, as in this study. If it fails, we publish that too.
+
+## S13. Thank You
 
 **Message:** The talk ends.
 

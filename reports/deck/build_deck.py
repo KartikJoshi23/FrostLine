@@ -360,6 +360,49 @@ STATUS = [
 ]
 STATE_WORDS = {"done": "Done", "running": "Running", "left": "To do"}
 
+# S12: what can follow the course (Kartik, 14 December 2026): one path of three steps, each
+# started only once the one before it has passed, and what waits. Options, not results.
+NEXT_PATH = [
+    (
+        "Now",
+        "doc",
+        "Write the research paper",
+        (
+            "Our final report becomes the paper",
+            "A preprint first, then peer review",
+            "Once the last list is judged, in January 2027",
+        ),
+    ),
+    (
+        "Next",
+        "target",
+        "Run a real trial",
+        (
+            "Every active wallet, every day, not 3,000",
+            "Find out why wallets are frozen",
+            "Rules locked in advance, as before",
+        ),
+    ),
+    (
+        "Only if step 2 passes",
+        "people",
+        "Pilot with a compliance team",
+        (
+            "A review aid for an exchange or the issuer",
+            "People decide; it never blocks anyone on its own",
+            "A legal review first: it would score wallets never frozen",
+        ),
+    ),
+]
+NOT_NOW = (
+    "Not now: selling it as a product, to Tether or anyone else",
+    (
+        "Most warnings are wrong: 4.4 in 1,000 were right",
+        "Tether already works with Chainalysis: a task force announced on 12 November 2026",
+        "One data source's licence forbids commercial use",
+    ),
+)
+
 # --- small line icons, 48 by 48, drawn in the current colour -------------------------------------
 
 ICONS = {
@@ -1280,6 +1323,17 @@ def page(
     )
 
 
+def flow_arrow(gap: int) -> str:
+    """The arrow between two steps of a flow."""
+    return (
+        f'<div class="arrow" style="flex-basis:{gap}px"><svg width="{gap - 6}" height="28" '
+        f'viewBox="0 0 40 28"><path d="M2 14h30" '
+        f'stroke="{CYAN}" stroke-width="3.4" stroke-linecap="round"/><path d="M26 5l11 9-11 9" '
+        f'fill="none" stroke="{CYAN}" stroke-width="3.4" stroke-linecap="round" '
+        'stroke-linejoin="round"/></svg></div>'
+    )
+
+
 def flow_html(
     steps: list[Step],
     left: int,
@@ -1292,13 +1346,7 @@ def flow_html(
     gap: int = 46,
     pad: int = 22,
 ) -> str:
-    arrow = (
-        f'<div class="arrow" style="flex-basis:{gap}px"><svg width="{gap - 6}" height="28" '
-        f'viewBox="0 0 40 28"><path d="M2 14h30" '
-        f'stroke="{CYAN}" stroke-width="3.4" stroke-linecap="round"/><path d="M26 5l11 9-11 9" '
-        f'fill="none" stroke="{CYAN}" stroke-width="3.4" stroke-linecap="round" '
-        'stroke-linejoin="round"/></svg></div>'
-    )
+    arrow = flow_arrow(gap)
     cells = []
     for i, s in enumerate(steps):
         style = ""
@@ -1755,6 +1803,52 @@ def s_limits(n: int) -> str:
     return page(n, "Limits and fair use", "What FrostLine does not claim", body, sentence=True)
 
 
+def s_next(n: int) -> str:
+    tags = (CYAN, ICE, SLATE)  # now, next, only if step 2 passes
+    looks = (
+        f"border-color:{CYAN};box-shadow:0 0 60px rgba(56,214,245,.30);",
+        "",
+        "border-style:dashed;background:rgba(10,24,48,.35);",
+    )
+    cells = []
+    for i, (tag, ic, title, lines) in enumerate(NEXT_PATH):
+        rows = "".join(
+            '<div style="display:flex;gap:14px;margin-top:12px;font-size:24px;line-height:1.3;'
+            f'color:#dce9f7"><span style="color:{tags[i]};font-weight:700">—</span>'
+            f"<span>{esc(t)}</span></div>"
+            for t in lines
+        )
+        cells.append(
+            f'<div class="step card" style="{looks[i]}padding:26px 26px 24px">'
+            f'<div class="head"><div class="num">{i + 1}</div>{icon(ic, 46, ICE)}</div>'
+            '<div style="font-size:21px;letter-spacing:.14em;text-transform:uppercase;'
+            f'color:{tags[i]};font-weight:700;margin-bottom:8px">{esc(tag)}</div>'
+            f'<div class="t">{esc(title)}</div>{rows}</div>'
+        )
+    head, reasons = NOT_NOW
+    items = "".join(
+        '<div style="display:flex;gap:16px;font-size:27px;line-height:1.3">'
+        f'<span style="color:{AMBER};font-weight:700">—</span><span>{esc(t)}</span></div>'
+        for t in reasons
+    )
+    body = (
+        f'<div style="position:absolute;left:110px;top:240px;font-size:24px;letter-spacing:.18em;'
+        f'text-transform:uppercase;color:{SLATE}">Our pick: a combination, one step at a time'
+        "</div>"
+        '<div class="flow" style="left:110px;top:284px;width:1700px;height:404px">'
+        + flow_arrow(46).join(cells)
+        + "</div>"
+        '<div class="card" style="position:absolute;left:110px;right:110px;top:732px;'
+        f'padding:26px 40px 30px;border-left:6px solid {AMBER}">'
+        f'<div style="display:flex;gap:16px;align-items:center">{icon("flag", 44, AMBER)}'
+        '<div style="font-size:25px;letter-spacing:.16em;text-transform:uppercase;'
+        f'color:{AMBER};font-weight:700">{esc(head)}</div></div>'
+        '<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:40px;margin-top:18px">'
+        f"{items}</div></div>"
+    )
+    return page(n, "What comes next", "Publish, run a real trial, then pilot", body, sentence=True)
+
+
 def s_thanks(n: int) -> str:
     art = (
         f'<svg class="art" width="{W}" height="{H}">{GLOW_DEFS}'
@@ -1784,11 +1878,13 @@ SLIDE_BUILDERS = [
     s_data,
     s_status,
     s_limits,
+    s_next,
     s_thanks,
 ]
 
 # Each slide keeps the frost it was drawn with in the order of 13 December (Kartik moved slides
-# on 13 December without changing them), so a move changes only the slide's number.
+# on 13 December without changing them, and added "What comes next" on 14 December), so a move
+# changes only the slide's number.
 FROST_ORDER = (
     s_title,
     s_problem,
@@ -1802,6 +1898,7 @@ FROST_ORDER = (
     s_status,
     s_limits,
     s_thanks,
+    s_next,
 )
 FROST_SEED = {n: FROST_ORDER.index(b) + 1 for n, b in enumerate(SLIDE_BUILDERS, start=1)}
 
