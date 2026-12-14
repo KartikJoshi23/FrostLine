@@ -1,0 +1,10 @@
+{
+ "list_date": "2026-12-14",
+ "kind": "live",
+ "data_cutoff_utc": "2026-12-14T00:00:00Z",
+ "sealed_utc": "2026-12-14T16:31:58Z",
+ "size": 2,
+ "root": "709f70368e97b49f481bf0765108965f1c0a03cf5c37a7df2bfb0d23b115e035",
+ "tree": "RFC 6962: SHA-256, leaves prefixed 0x00, nodes 0x01; leaves in the order of their hashes",
+ "leaf": "frostline-entry-v1: compact JSON with sorted keys of format, list_date, rank_band, salt (64 hex characters) and wallet"
+}
