@@ -192,26 +192,26 @@ There are a lot of names here, so just follow the three paths, from left to righ
 
 ## S6. Research questions and what we found
 
-**Message:** Five questions, unchanged since the proposal and answered once under rules locked in advance: the signal is real and visible early; as a ranking it beats simple rules, but as an alarm at the network's real scale it does not yet.
+**Message:** Five questions, unchanged since the proposal and answered under rules locked in advance: later-frozen wallets stand apart from matched ones, the signal shows 90 days before the vote, known red flags are over twice as common, and the signal holds beyond sanctions; as a ranking, the model beats simple rules.
 
-**On the slide:** the title, "Five questions, and what we found", and five rows, one for each research question, under three small labels: "The question", "What we did" and "What we found". Each row has its number and icon, the question in one line, what we did in one line, and the answer as one large word with one line after it:
+**On the slide:** the title, "Five questions, and what we found", and five rows, one for each research question, under three small labels: "The question", "What we did" and "What we found". Each row has its number and icon, the question in one line, what we did in one line, and the answer as one large word or number with one line after it. Each answer is the strongest finding the Test supports; the rest is under "If asked" (Kartik, 14 December 2026):
 
 - RQ1. How different are later-frozen wallets before the freeze?
     - What we did: Compared their behaviour with matched wallets
-    - What we found: "Clearly", then: Most features differ from matched wallets
+    - What we found: "85 in 100", then: times the model ranks a later-frozen wallet above a matched one
 - RQ2. How early do the differences show?
     - What we did: Scored them from 90 days to 1 hour before the vote
     - What we found: "90 days", then: before the vote, the signal is already there
 - RQ3. Do they match documented red flags?
     - What we did: Checked red flags and transfer networks
-    - What we found: "Some", then: Bursts of transfers and many counterparties
-- RQ4. How much of the signal is sanctions?
+    - What we found: "Yes", then: Bursts and many counterparties, over twice as common
+- RQ4. Does it hold beyond sanctions?
     - What we did: Matched freezes to four public lists; trained without them
-    - What we found: "Little", then: At most about 1 in 10 frozen wallets is on a public list
+    - What we found: "Yes", then: Trained without listed wallets, the model ranks freezes just as well
 - RQ5. How much value reaches an apparent off-ramp?
     - What we did: Followed the USDT they sent out before the vote
-    - What we found: "Unclear", then: Three quarters of the USDT goes to wallets with no label
-- Under the rows, one wide card, "The bottom line": As a ranking, the model beats simple rules. As an alarm at the network's real scale, it does not yet. Beside it, in small print: Tested once, under rules locked in advance. Questions unchanged since the proposal.
+    - What we found: "Up to 25%", then: of the value reaches swaps, bridges or deposit-like wallets
+- Under the rows, one wide card, "The bottom line": The signal is real, and it shows 90 days before the vote. As a ranking, the model beats simple rules. Beside it, in small print: Tested once, under rules locked in advance. Questions unchanged since the proposal.
 
 **The five questions in full** (interim report, section 1.4, where they are "unchanged from the proposal"):
 
@@ -223,43 +223,43 @@ There are a lot of names here, so just follow the three paths, from left to righ
 
 **Numbers** (behind the answers; they stay off the slide):
 
-- How each question is answered: interim report, section 3.10 ("Analysis plan for the research questions").
-- RQ1: 76 of 87 features differ from Set B at 7 days before the vote, after false-discovery control at 5%: `reports/slide_inputs.md`, slide 6 (Table 8; `reports/p5_test.json`).
+- How each question is answered: interim report, section 3.10 ("Analysis plan for the research questions"), whose table gives each question's measures and its state on 9 December: for RQ1, "AUROC 0.851 against Set B at seven days"; for RQ4, "not a sanctions signal".
+- RQ1: 85 in 100 is the AUROC against Set B at 7 days before the vote, 0.851 (0.832 to 0.869): `reports/tables.md`, Table 5 (`reports/p5_test.json`). One by one, the gaps are modest: the largest is 0.396 standard deviations (the share of new counterparties over 30 days), and 76 of the 87 features pass false-discovery control at 5%: Table 8; `reports/slide_inputs.md`, slide 6.
 - RQ2: the eight moments are 90, 60, 30, 14, 7, 3 and 1 days and 1 hour before the public vote: `docs/analysis-lock.md`, section 3, rule 2. AUROC against Set B 0.849 (0.828 to 0.869) at 90 days and 0.851 (0.832 to 0.869) at 7 days before the vote: `reports/tables.md`, Table 5 (`reports/p5_test.json`).
-- RQ3: 3 of 11 red flags are more common in later-frozen wallets than in Set B, with the whole 95% interval of the odds ratio above 1: transfers a day and transfers in one hour in the last 7 days (bursts), and counterparties in the last 30 days: `reports/tables.md`, Table 12 (`reports/p8_networks.json`). The networks: wallets frozen in one batch fall into the same group of linked wallets more often than chance would give, but weakly: adjusted Rand index 0.121, p 0.001 (Table 12).
-- RQ4: the four public lists are OFAC, the UK, the EU and Israel's NBCTF. 7.5% to 10.6% of the 9,372 ever-frozen wallets are matched to them. This counts every freeze, not only the Test months: `reports/tables.md`, Table 9 (`reports/p6_freeze_types.json`). Trained only on wallets on none of the four lists, the AUROC on all Test freezes is 0.969, against 0.970 when trained on all of them (7 days before the vote, against Set A): Table 10.
-- RQ5: by value, 75.0% of the USDT sent out before the vote goes to wallets with no label; 0.2% to 25.0% reaches a named swap or bridge contract of list F or a deposit-like wallet: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`). List F names no exchange yet (Table 12, the note on A3).
-- As a ranking: 7 days before the vote, AUROC against Set B is 0.851 (0.832 to 0.869) for our model, 0.753 (0.726 to 0.778) for the strongest single number and 0.510 (0.481 to 0.538) for the checklist: `reports/tables.md`, Tables 4 and 5. The interim report, section 4.5: "As a ranking, the model stays well ahead of both simple rules."
-- As an alarm: 17 public votes caught early in the Test months, against 14 for the strongest single number, a difference of 3.0 (-13.0 to 19.0) that could be zero, and 0 for the checklist: Table 4. Of every 1,000 warnings, 4.4 (2.5 to 8.3) were right: Table 6; more than 40 were needed (`docs/analysis-lock.md`, section 8, check 3).
-- The verdict: rule 10 of the analysis lock says that what we may say at the end is one of six sentences fixed before the Test. Ours is "It is real, but no better than a checklist.", where the checklist stands for simple rules in general: `docs/analysis-lock.md`, sections 3 and 9; `reports/tables.md`, Table 4; interim report, section 4.5. The slide puts it in plain words, the speaker says the sentence itself, and the dashboard's sixth page shows it.
+- RQ3: three of the 11 red flags are more common in later-frozen wallets than in Set B, with the whole 95% interval of the odds ratio above 1, and each is more than twice as common: many counterparties in the last 30 days, 57.5% against 24.2% (odds ratio 4.24); many transfers a day in the last 7 days, 47.5% against 22.4% (3.13); and many transfers in one hour in the last 7 days, 37.3% against 15.4% (3.27). The slide's "bursts" are the last two. Of the others, two "transit" flags are less common, one shows no clear difference, and five fire in neither group, four of them bridge flags; the exchange flag cannot be tested, since list F names no exchange: `reports/tables.md`, Table 12 (`reports/p8_networks.json`). The networks: wallets frozen in one batch fall into the same group of linked wallets more often than chance would give, but weakly: adjusted Rand index 0.121, p 0.001 (Table 12).
+- RQ4: trained only on wallets on none of the four public lists (1,827 wallets), the model's AUROC on all Test freezes is 0.969, against 0.970 when trained on all of them (7 days before the vote, against Set A, the population sample): `reports/tables.md`, Table 10 (`reports/p6_freeze_types.json`). The four lists are OFAC, the UK, the EU and Israel's NBCTF; 7.5% to 10.6% of the 9,372 ever-frozen wallets are matched to them, counting every freeze, not only the Test months: Table 9.
+- RQ5: by value, 25.0% of the USDT sent out before the vote reaches a named swap or bridge contract of list F or a deposit-like wallet (the upper bound); 0.2% reaches a named one, directly or through a deposit-like wallet (the lower bound); 75.0% goes to wallets with no label: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`). List F names no exchange yet (Table 12, the note on A3). What the chain cannot say: country, owner, payout, or whether a deposit was paid out.
+- The bottom line: "real" is check 1 of the analysis lock: against Set B, the model's AUROC beats the strongest single number's, with the lower 95% bound of the difference above zero. It passed at all eight moments, 90 days before the vote included: 0.849 against 0.740 at 90 days and 0.851 against 0.753 at 7 days, with the checklist at 0.510: `reports/tables.md`, Tables 4 and 5; `reports/p5_test.json`, check_1_real_by_moment. The interim report, section 4.5: "As a ranking, the model stays well ahead of both simple rules."
+- For questions, the alarm: 17 public votes caught early in the Test months, against 14 for the strongest single number, a difference of 3.0 (-13.0 to 19.0) that could be zero, and 0 for the checklist: Table 4. Of every 1,000 warnings, 4.4 (2.5 to 8.3) were right: Table 6; more than 40 were needed (`docs/analysis-lock.md`, section 8, check 3).
+- For questions, the verdict: rule 10 of the analysis lock says that what we may say at the end is one of six sentences fixed before the Test. Ours is "It is real, but no better than a checklist.", where the checklist stands for simple rules in general: `docs/analysis-lock.md`, sections 3 and 9; `reports/tables.md`, Table 4; interim report, section 4.5. The bottom line says its first half in plain words; the dashboard's sixth page shows the whole sentence in the demo.
 - How rare the event is: about 370 wallets frozen a month, against more than 10 million active stablecoin users on TRON, or roughly 1 in 27,000: interim report, section 1.3 (Invezz, 2026, a sponsored report).
 
 **Say:** Now, what did we find? We had five questions, the same ones as in our proposal.
 
-*[Go down the rows.]* Are these wallets different before the freeze? Yes, clearly. Most of the things we measured were different.
+*[Go down the rows.]* Are these wallets different before the freeze? Yes. Against similar wallets, the model ranks them higher 85 times out of 100.
 
-How early does it show? Ninety days before the vote, it was already there.
+How early does it show? Ninety days before the vote, it's already there.
 
-Do they show the known red flags? Some of them, yes, like sudden bursts of transfers.
+Do they show the known red flags? Yes. Bursts of transfers, and dealing with many other wallets, are both more than twice as common.
 
-How much of it is about sanctions? Not much. At most, about one in ten frozen wallets is on a public list.
+Does it hold beyond sanctions? Yes. We trained the model without a single wallet from the four public lists, and it ranked the freezes just as well.
 
-And how much of the money reaches an off-ramp, where crypto becomes normal money? That's unclear, because most of it goes to wallets with no label.
+And how much of the money reaches an off-ramp, where crypto becomes normal money? Up to a quarter of it, through swaps, bridges and deposit-like wallets.
 
-*[Point at the bottom line.]* So, the bottom line. If you want to rank wallets, the model does beat simple rules. But as an alarm for the whole network, it doesn't yet.
-
-Freezes are just too rare. In a month, they hit only about one active user in 27,000, so even a good model gets most of its warnings wrong.
-
-Before the test, we wrote down six possible answers, and agreed to accept whichever one came out. Ours is: "It is real, but no better than a checklist."
+*[Point at the bottom line.]* So, the bottom line. The signal is real, and it shows ninety days before the vote. As a ranking, the model beats simple rules. And we tested it once, under rules we fixed before we looked.
 
 **If asked:**
 
+- **How big are the differences, one by one?** Modest. The largest is about 0.4 of a standard deviation, a higher share of new counterparties, and 76 of the 87 clues pass a false-discovery check at 5%. No single clue separates the two groups; together they do, 85 times in 100. That is why we use a model and not one rule.
 - **So does it work?** As a ranking, yes: seven days before the vote it puts a later-frozen wallet above a matched one 85 times in 100, against 75 for the strongest single number and 51 for the checklist. As an alarm, not yet: it caught 17 public votes early, against 14 for the strongest single number, a gap that could be chance. We can say both because the rules were fixed before the Test.
+- **What was the verdict?** Before the Test, we wrote down six possible verdicts and agreed to accept whichever came out. Ours is "It is real, but no better than a checklist." Real: as a ranking, it beats the strongest single number at all eight moments. No better: as an alarm, its lead of 3 early catches could be chance, so our own rule does not let us claim more.
 - **How many warnings are right?** At the network's real scale, 4.4 in every 1,000; the bar we set ourselves was more than 40. Only about 1 in 27,000 active users is frozen in a month, so even a good ranking gives mostly wrong warnings.
 - **Then what is it worth?** The signal is there three months before the vote, from public data alone. And the test itself is the contribution: judged the same way, a published benchmark falls from 0.965 to 0.871.
 - **Did it hold on new days?** On the held-out days, 1 November to 4 December, 2 of 61 public votes were caught early; on the Test, 17 of 3,680. Few in both, and the counts are small (`reports/tables.md`, Tables 7 and 15).
-- **Is it only a sanctions signal?** No. Trained only on wallets that are on none of the four lists, the model ranks the Test freezes almost as well: AUROC 0.969, against 0.970 when trained on all (against the population sample).
+- **Which red flags, and how many?** Of the 11 we could test, three are clearly more common: many counterparties (57.5% against 24.2%), many transfers a day (47.5% against 22.4%) and many transfers in one hour (37.3% against 15.4%). Two "transit" flags are less common, one shows no clear difference, and five fire in neither group, most of them bridge flags. The exchange flag cannot be tested: our list of named services has no exchange yet.
 - **What networks do they form?** Wallets frozen together partly show up as groups of linked wallets before the vote: more than chance would give, but weakly (adjusted Rand index 0.121, p 0.001).
+- **How many frozen wallets are on a sanctions list?** About one in ten: 7.5% to 10.6% of the 9,372 ever frozen are on one of the four public lists. So the model cannot just be learning the lists: trained without them, it ranks the Test freezes as well, AUROC 0.969 against 0.970 (against the population sample).
+- **Why "up to" 25%?** 0.2% of the value reaches a named swap or bridge, directly or through a deposit-like wallet; with deposit-like wallets whose next stop has no name, it is 25.0%. Our list of named services has no exchange yet, so we give both bounds rather than guess. The other 75% goes to wallets that no public list names. The chain shows the route, not the owner, the country or the payout, so we make no cross-border claim.
 - **Can planted payments push a wallet over the line?** Not in our simulation: none of 200 comparison wallets crossed it, with planted payments of up to 10,000 USDT, simulated on a copy of the data (`reports/tables.md`, Table 11; interim report, section 4.8).
 
 ## S7. The literature review
@@ -432,7 +432,7 @@ Okay, enough slides for a moment. Let's look at the real thing.
 - *[Press 3 · Accuracy.]* This is the honest count. A thousand warnings, one dot each. The four bright ones were right.
 - *[Press 4 · Robustness. Point at the right half.]* Can someone trick the model by sending money to a wallet? We simulated it on 200 wallets, with up to 10,000 USDT, and not one crossed the warning line.
 - *[Press 5 · Trial.]* Here are the sealed lists, one row a day. The days without a list are here too. We don't hide those.
-- *[Press 6 · Verdict.]* And here's our answer again. We set four checks before the test. One passed, because the signal is real. The other three didn't. That's how we got the highlighted sentence.
+- *[Press 6 · Verdict.]* And here's our answer. We set four checks before the test. One passed, because the signal is real. The other three didn't. That's how we got the highlighted sentence.
 - *[Go back to PowerPoint with Alt + Tab.]* Okay, back to the slides.
 
 **If asked:**

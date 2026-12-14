@@ -131,27 +131,30 @@ You don't need to remember every tool name. If someone asks, the list below tell
 
 ## S6. Research questions and findings
 
-**Time:** 1:30
+**Time:** 1:15
 
 **In one line:** Five questions, five answers, and one bottom line.
 
-The big blue word in each row is the answer. Say the question, then the answer.
+The big blue word or number in each row is the answer. Say the question, then the answer.
 
-The bottom line is about two different jobs.
+**85 in 100.** Put a wallet that was frozen later next to a similar one that was not. 85 times in 100, the model puts the frozen one higher. A coin toss would give 50.
 
-**Ranking** means putting wallets in order, with the ones most like frozen wallets on top. Our model is good at this.
+**Yes, the red flags show.** Bursts of transfers, and many counterparties, were each more than twice as common in wallets that were frozen later.
 
-**An alarm** has to find the right wallets in the whole network. That is like finding one person in a crowd of 27,000. Even a good model points at many wrong ones.
+**Yes, beyond sanctions.** We trained the model without any wallet from the four public lists, and it still ranked the freezes just as well. So it is not just learning the lists.
 
-**"No better than a checklist":** here, "checklist" means simple rules in general. As an alarm, our model caught 17 votes early, and the strongest single number caught 14. That small gap could be luck, so we don't claim to be better. (The red-flag checklist itself caught none. The sentence was fixed before the test.)
+**Up to 25%.** Up to a quarter of the money they sent out reached a swap, a bridge or a deposit-like wallet before the vote. It is "up to" because we cannot yet name the exchanges.
+
+**The bottom line.** "Real" is check 1 of the four we set before the test. It passed at every moment, from 90 days to 1 hour before the vote. **Ranking** means putting wallets in order, with the ones most like frozen wallets on top. Our model does this better than simple rules.
 
 **Words:**
 
 - **RQ1 to RQ5:** our research questions, 1 to 5.
 - **Red flag:** a known warning sign, such as a sudden burst of payments. Ours come from the FATF, the world body for rules against money laundering.
+- **Counterparty:** a wallet you sent money to, or got money from.
 - **Sanctions list:** a government's public list of blocked names and wallets. We used four: US, UK, EU and Israel.
 - **Off-ramp:** a place where crypto is changed into normal money, such as an exchange.
-- **The network's real scale:** all the active wallets on TRON, where freezes are very rare.
+- **Deposit-like wallet:** it passes almost all its money on to one other wallet.
 
 ## S7. The literature review
 
@@ -261,7 +264,7 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 
 **Two rules of fairness.** A freeze is not proof of a crime. And we never show a score for a wallet that was not frozen: most warnings are wrong, so a score could harm ordinary people.
 
-**Limit 1.** Most warnings are wrong. Only 4.4 out of 1,000 were right.
+**Limit 1.** Most warnings are wrong. Only 4.4 out of 1,000 were right. An alarm has to find the right wallets in the whole network, and that is like finding one person in a crowd of 27,000. Even a good model points at many wrong ones.
 
 **Limit 2.** The free service lets us check only 3,000 wallets a day.
 
@@ -271,6 +274,7 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 
 - **A lower bound:** "at least this many". Some wallets may be frozen later, so the real number can be higher.
 - **API quota:** how much a free service lets us read in one day.
+- **"No better than a checklist":** the sentence on the dashboard's last page, in the demo. Here, "checklist" means simple rules in general. As a ranking, our model beats them (slide 6). As an alarm, it caught 17 votes early, and the strongest single number caught 14. That small gap could be luck, so we don't claim to be better. The red-flag checklist itself caught none. The sentence was fixed before the test.
 
 ## S12. What comes next
 

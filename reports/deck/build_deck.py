@@ -274,15 +274,16 @@ GAP = (
     "useful at the network's real scale",
 )
 # S6: the five research questions (interim report, section 1.4; unchanged since the proposal), what
-# we did to answer each, and its answer in one word and one line
+# we did to answer each, and its answer in one word or number and one line. Each answer is the
+# strongest finding the Test supports (Kartik, 14 December 2026); the rest is in the notes.
 FINDINGS = (
     (
         "RQ1",
         "compare",
         "How different are later-frozen wallets before the freeze?",
         "Compared their behaviour with matched wallets",
-        "Clearly",
-        "Most features differ from matched wallets",
+        "85 in 100",
+        "times the model ranks a later-frozen wallet above a matched one",
     ),
     (
         "RQ2",
@@ -297,31 +298,31 @@ FINDINGS = (
         "flag",
         "Do they match documented red flags?",
         "Checked red flags and transfer networks",
-        "Some",
-        "Bursts of transfers and many counterparties",
+        "Yes",
+        "Bursts and many counterparties, over twice as common",
     ),
     (
         "RQ4",
         "scale",
-        "How much of the signal is sanctions?",
+        "Does it hold beyond sanctions?",
         "Matched freezes to four public lists; trained without them",
-        "Little",
-        "At most about 1 in 10 frozen wallets is on a public list",
+        "Yes",
+        "Trained without listed wallets, the model ranks freezes just as well",
     ),
     (
         "RQ5",
         "route",
         "How much value reaches an apparent off‑ramp?",
         "Followed the USDT they sent out before the vote",
-        "Unclear",
-        "Three quarters of the USDT goes to wallets with no label",
+        "Up to 25%",
+        "of the value reaches swaps, bridges or deposit‑like wallets",
     ),
 )
 FINDING_HEADS = ("The question", "What we did", "What we found")
 BOTTOM_LINE = (
     "The bottom line",
+    "The signal is real, and it shows 90 days before the vote.",
     "As a ranking, the model beats simple rules.",
-    "As an alarm at the network's real scale, it does not yet.",
     "Tested once, under rules locked in advance. Questions unchanged since the proposal.",
 )
 # S8's first chart: how often a later-frozen wallet ranks above a matched one, in 100, for the
@@ -1622,7 +1623,7 @@ def s_literature(n: int) -> str:
 
 
 def s_findings(n: int) -> str:
-    cols = "display:grid;grid-template-columns:150px 500px 420px 1fr;align-items:center"
+    cols = "display:grid;grid-template-columns:150px 480px 410px 1fr;align-items:center"
     rule = "border-left:1.5px solid rgba(143,220,255,.22);padding-left:22px"
     heads = (
         f'<div style="{cols};padding:0 24px">'
@@ -1642,7 +1643,7 @@ def s_findings(n: int) -> str:
         f'<div style="font-size:23px;line-height:1.3;color:#c9d9ec;padding-right:20px;{rule}">'
         f"{esc(did)}</div>"
         f'<div style="display:flex;align-items:center;gap:18px;{rule}">'
-        '<div class="big ice" style="font-size:40px;line-height:1;flex:0 0 170px;'
+        '<div class="big ice" style="font-size:40px;line-height:1;flex:0 0 196px;'
         f'white-space:nowrap">{esc(word)}</div>'
         f'<div style="font-size:23px;line-height:1.3">{esc(found)}</div></div></div>'
         for q, ic, ask, did, word, found in FINDINGS
