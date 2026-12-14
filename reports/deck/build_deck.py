@@ -942,11 +942,12 @@ def chart_pair(dark: bool, w: int) -> tuple[str, float]:
 
 
 def chart_split(dark: bool, w: int) -> tuple[str, float]:
-    """S8, third chart (Table 13): where the USDT sent out before the vote went, by value."""
+    """S8, third chart (Table 13): where the USDT sent out before the vote went, by value. The
+    share reaching a swap, a bridge or a deposit-like wallet is lit (Kartik, 14 December 2026)."""
     p = palette(dark)
     parts = [
-        (25.0, p["dim"], "25.0%: a named swap or bridge, or a deposit-like wallet"),
-        (75.0, p["lit"], "75.0%: wallets with no label"),
+        (25.0, p["lit"], "25.0%: a named swap or bridge, or a deposit-like wallet"),
+        (75.0, p["dim"], "75.0%: wallets with no label"),
     ]
     o, x = [], 0.0
     for v, colour, _ in parts:
@@ -956,7 +957,7 @@ def chart_split(dark: bool, w: int) -> tuple[str, float]:
         )
         x += w * v / 100
     y = 100.0
-    for _, colour, label in reversed(parts):
+    for _, colour, label in parts:
         lines = wrap(label, 22, w - 34)
         o.append(f'<rect x="0" y="{y - 18:.1f}" width="20" height="20" rx="4" fill="{colour}"/>')
         for k, line in enumerate(lines):
@@ -1027,7 +1028,7 @@ def svg_insights() -> str:
     titles = [
         "85 in 100: a later-frozen wallet ranks above a matched one, already 90 days before",
         "57.5% against 24.2%: many counterparties in the past 30 days",
-        "75.0%: sent out before the vote to wallets with no label",
+        "Up to 25%: sent out before the vote to a swap, a bridge or a deposit-like wallet",
     ]
     charts = [chart_lead(False, colw), chart_pair(False, colw), chart_split(False, colw)]
     heads = [wrap(t, 21, colw, bold=True) for t in titles]
@@ -1716,8 +1717,9 @@ def s_insights(n: int) -> str:
             chart_pair(True, 480),
         ),
         (
-            "75.0%",
-            "of the USDT they sent out before the vote went to wallets with no label",
+            "Up to 25%",
+            "of the USDT they sent out before the vote reached a swap, a bridge or a "
+            "deposit-like wallet",
             chart_split(True, 480),
         ),
     ]

@@ -194,7 +194,7 @@ Read each row from left to right: who wrote it, what they showed, what we took f
 
 **57.5% against 24.2%.** Wallets that got frozen had often dealt with many other wallets in one month. That was more than twice as common as in similar wallets.
 
-**75%.** Three out of every four dollars went to wallets we can't put a name on. So we don't know where that money ended up. The other 25% went to known services, or to wallets that work like an exchange's deposit wallet.
+**Up to 25%.** Up to one dollar in four that they sent out before the vote went to a swap, a bridge, or a wallet that works like an exchange's deposit wallet. So the money is moving before the vote. It is "up to" because we cannot yet name the exchanges; the rest went to wallets we can't put a name on.
 
 **Words:**
 
@@ -254,7 +254,7 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 3. 1,000 dots are 1,000 warnings. 4 were right and 996 were wrong. One of the 4 came at least a week before the vote.
 4. The trick test. We added pretend payments to 200 wallets, only on a copy of our data. The answer is 0% at every amount.
 5. Each row is one day. "No list" means that nothing was published that day.
-6. Four checks. Passed: the signal is real. Not passed: clearly better than simple rules, useful enough, and strong under harder conditions.
+6. The four checks, fixed before the test, and their verdict. Passed: real, every time. Not passed: the three for a working alarm.
 
 ## S11. Limits and fair use
 

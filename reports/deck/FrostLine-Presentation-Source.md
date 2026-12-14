@@ -330,13 +330,13 @@ And anyone can send money to any wallet and change how it looks, so we tested th
 
 ## S8. Insights
 
-**Message:** Three findings stand out: the signal is there 90 days before the vote, later-frozen wallets show known red flags, and most of the money they send out goes to wallets with no label.
+**Message:** Three findings stand out: the signal is there 90 days before the vote, later-frozen wallets show known red flags, and up to a quarter of the money they send out before the vote reaches a swap, a bridge or a deposit-like wallet.
 
 **On the slide:** the title, "Three findings that stand out", and three columns, each with one big number, one line and one simple chart.
 
 1. **85 in 100** times, already 90 days before the vote, the model ranks a later-frozen wallet above a matched one. Chart: two lines over the eight moments before the public vote, from 90 days to 1 hour: FrostLine, which starts at 85, and the strongest single number, which starts at 74, both above a dashed line, "a coin toss: 50".
 2. **57.5%** of later-frozen wallets had many counterparties in the past 30 days, against 24.2% of matched wallets. Chart: two bars, 57.5% and 24.2%.
-3. **75.0%** of the USDT they sent out before the vote went to wallets with no label. Chart: one bar, 75.0% wallets with no label and 25.0% a named swap or bridge, or a deposit-like wallet.
+3. **Up to 25%** of the USDT they sent out before the vote reached a swap, a bridge or a deposit-like wallet. Chart: one bar, with 25.0% a named swap or bridge, or a deposit-like wallet, lit, and 75.0% wallets with no label, dimmed.
 
 ![Charts: the three insights](figures/insights.svg)
 
@@ -344,7 +344,7 @@ And anyone can send money to any wallet and change how it looks, so we tested th
 
 - How early: AUROC against Set B at the eight moments, our model and the strongest single number: 90 days 0.849 and 0.740; 60 days 0.834 and 0.738; 30 days 0.845 and 0.745; 14 days 0.846 and 0.750; 7 days 0.851 and 0.753; 3 days 0.852 and 0.758; 1 day 0.872 and 0.782; 1 hour 0.876 and 0.789: `reports/tables.md`, Table 5 (`reports/p5_test.json`). In plain words, an AUROC of 0.849 is 85 times in 100.
 - Many counterparties: distinct counterparties in the past 30 days above the 90th percentile of the comparison wallets in the Learn months, measured 7 days before the vote: 57.5% of later-frozen wallets against 24.2% of Set B; odds ratio 4.24 (3.43 to 5.17): `reports/tables.md`, Table 12 (`reports/p8_networks.json`); `src/frostline/evaluate/networks.py`.
-- The money trail, Test months, 3,065 later-frozen wallets: by value, 75.0% to wallets with no label; 0.2% (lower bound) to 25.0% (upper bound) reaches a named swap or bridge contract of list F, directly or through a deposit-like wallet, or a deposit-like wallet whose onward destination is not named. What the chain cannot say: country, owner, payout, or whether a deposit was paid out: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`); `src/frostline/evaluate/offramp.py`.
+- The money trail, Test months, 3,065 later-frozen wallets: by value, 0.2% (lower bound) to 25.0% (upper bound) reaches a named swap or bridge contract of list F, directly or through a deposit-like wallet, or a deposit-like wallet whose onward destination is not named; 75.0% goes to wallets with no label. What the chain cannot say: country, owner, payout, or whether a deposit was paid out: `reports/tables.md`, Table 13 (`reports/p8_offramp.json`); `src/frostline/evaluate/offramp.py`.
 
 **Say:** Back to our own results. Three numbers stood out.
 
@@ -352,7 +352,12 @@ And anyone can send money to any wallet and change how it looks, so we tested th
 
 *[Middle.]* 57.5 percent. More than half of the wallets that got frozen had dealt with a lot of other wallets in the past month. For similar wallets, it was about one in four.
 
-*[Right.]* And 75 percent. That's how much of the money they sent out went to wallets with no label. We can see it move, but we can't see who got it. And we'd rather say so than guess.
+*[Right.]* And up to 25 percent. That much of the money they sent out before the vote reached a swap, a bridge or a deposit-like wallet. The money moves before the vote, and that's why a warning has to come early.
+
+**If asked:**
+
+- **Why "up to"?** 0.2% of the value reaches a named swap or bridge, directly or through a deposit-like wallet; with deposit-like wallets whose next stop has no name, it is 25.0%. Our list of named services has no exchange yet, so we give both bounds rather than guess.
+- **And the other 75%?** It goes to wallets with no label in our data. The chain shows the route, not the owner, the country or the payout, so we make no cross-border claim.
 
 ## S9. Data and formulation
 
@@ -432,7 +437,7 @@ Okay, enough slides for a moment. Let's look at the real thing.
 - *[Press 3 · Accuracy.]* This is the honest count. A thousand warnings, one dot each. The four bright ones were right.
 - *[Press 4 · Robustness. Point at the right half.]* Can someone trick the model by sending money to a wallet? We simulated it on 200 wallets, with up to 10,000 USDT, and not one crossed the warning line.
 - *[Press 5 · Trial.]* Here are the sealed lists, one row a day. The days without a list are here too. We don't hide those.
-- *[Press 6 · Verdict.]* And here's our answer. We set four checks before the test. One passed, because the signal is real. The other three didn't. That's how we got the highlighted sentence.
+- *[Press 6 · Verdict.]* Our four checks, fixed before the test. The signal passed the one for being real, at every moment and under every harder condition. The other three ask for a working alarm, and we're not there yet.
 - *[Go back to PowerPoint with Alt + Tab.]* Okay, back to the slides.
 
 **If asked:**
