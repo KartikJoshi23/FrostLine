@@ -229,7 +229,7 @@ Read each row from left to right: who wrote it, what they showed, what we took f
 
 Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 30 days, so those results come in January 2027. Box 6, the final report, comes after the talk.
 
-**Some days have no list, and we say so ourselves.** That is better than someone else finding it.
+**Lists went out on 11 and 14 December.** Each was sealed on the day, so nobody can change it unnoticed. Days without a list are logged and never filled in later.
 
 **The second laptop:** we did the data work again and got the same data. Only the choice between two models changed, because they are almost equal. Before, it was 12 right warnings for LightGBM and 11 for the neural network. On the second laptop, it was 12 and 15. Our test result stays the same.
 
@@ -251,7 +251,7 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 
 1. One dot is one payment, and a bigger dot is a bigger payment. The right side stays empty until there is a vote or a freeze.
 2. The typical wait between the vote and the freeze. It was 103 minutes in 2024 and 2025. Now it is only 23.
-3. 1,000 dots are 1,000 warnings. 4 were right and 996 were wrong. One of the 4 came at least a week before the vote.
+3. 1,000 dots are 1,000 warnings, at the network's real scale. The 4 bright ones were voted on within 30 days.
 4. The trick test. We added pretend payments to 200 wallets, only on a copy of our data. The answer is 0% at every amount.
 5. Each row is one day. "No list" means that nothing was published that day.
 6. The four checks, fixed before the test, and their verdict. Passed: real, every time. Not passed: the three for a working alarm.

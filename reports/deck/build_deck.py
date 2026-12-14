@@ -353,7 +353,7 @@ STATUS = [
     Step("Dashboard", "Six pages\n11 December", "screen", "done"),
     Step(
         "Daily sealed lists",
-        "One a day\nto 14 December\nJudged after 30 days",
+        "To 14 December\nJudged after 30 days",
         "seal",
         "running",
     ),
@@ -1758,8 +1758,8 @@ def s_status(n: int) -> str:
         + line(
             "seal",
             "Live lists:",
-            "publishing began on 11 December; none on 5 to 10 or 12 December, each day "
-            "logged and never filled in later",
+            "published on 11 and 14 December, each sealed on the day; every day logged, none "
+            "filled in later",
         )
         + line(
             "repeat",

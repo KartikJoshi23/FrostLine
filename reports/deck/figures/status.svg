@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 423" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 398" font-family="'Segoe UI', 'Segoe UI Variable Display', 'Helvetica Neue', Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#2f8fbf"/></marker></defs>
 <rect x="0.0" y="2.0" width="377.3" height="167.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
 <circle cx="34.0" cy="36.0" r="16" fill="#0d2a4a"/><text x="34.0" y="42.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">1</text>
@@ -22,24 +22,23 @@
 <text x="840.7" y="120.0" font-size="19" fill="#3c5470">Held-out days, rerun</text>
 <text x="840.7" y="145.0" font-size="19" fill="#3c5470">10 December</text>
 <path d="M1011.3 173.0 V199.0 H188.7 V225.0" fill="none" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
-<rect x="0.0" y="229.0" width="377.3" height="192.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
+<rect x="0.0" y="229.0" width="377.3" height="167.0" rx="16" fill="#eef7fc" stroke="#2f8fbf" stroke-width="2"/>
 <circle cx="34.0" cy="263.0" r="16" fill="#0d2a4a"/><text x="34.0" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">4</text>
 <text x="60.0" y="269.0" font-size="15" font-weight="700" letter-spacing="2" fill="#2f8fbf">DONE</text>
 <g transform="translate(325.3 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="40" height="27" rx="3"/><path d="M17 42h14M24 34v8"/><path d="M10 26l7-7 6 5 9-9"/></g>
 <text x="18.0" y="314.0" font-size="23" font-weight="700" fill="#0d2a4a">Dashboard</text>
 <text x="18.0" y="347.0" font-size="19" fill="#3c5470">Six pages</text>
 <text x="18.0" y="372.0" font-size="19" fill="#3c5470">11 December</text>
-<line x1="381.3" y1="325.0" x2="407.3" y2="325.0" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
-<rect x="411.3" y="229.0" width="377.3" height="192.0" rx="16" fill="#e6fbff" stroke="#2f8fbf" stroke-width="2"/>
+<line x1="381.3" y1="312.5" x2="407.3" y2="312.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="411.3" y="229.0" width="377.3" height="167.0" rx="16" fill="#e6fbff" stroke="#2f8fbf" stroke-width="2"/>
 <circle cx="445.3" cy="263.0" r="16" fill="#0d2a4a"/><text x="445.3" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">5</text>
 <text x="471.3" y="269.0" font-size="15" font-weight="700" letter-spacing="2" fill="#2f8fbf">RUNNING</text>
 <g transform="translate(736.7 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l17 10v20L24 44 7 34V14z"/><path d="M16 24l6 6 10-12"/></g>
 <text x="429.3" y="314.0" font-size="23" font-weight="700" fill="#0d2a4a">Daily sealed lists</text>
-<text x="429.3" y="347.0" font-size="19" fill="#3c5470">One a day</text>
-<text x="429.3" y="372.0" font-size="19" fill="#3c5470">to 14 December</text>
-<text x="429.3" y="397.0" font-size="19" fill="#3c5470">Judged after 30 days</text>
-<line x1="792.7" y1="325.0" x2="818.7" y2="325.0" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
-<rect x="822.7" y="229.0" width="377.3" height="192.0" rx="16" fill="#f7f9fb" stroke="#2f8fbf" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="429.3" y="347.0" font-size="19" fill="#3c5470">To 14 December</text>
+<text x="429.3" y="372.0" font-size="19" fill="#3c5470">Judged after 30 days</text>
+<line x1="792.7" y1="312.5" x2="818.7" y2="312.5" stroke="#2f8fbf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="822.7" y="229.0" width="377.3" height="167.0" rx="16" fill="#f7f9fb" stroke="#2f8fbf" stroke-width="2" stroke-dasharray="7 6"/>
 <circle cx="856.7" cy="263.0" r="16" fill="#0d2a4a"/><text x="856.7" y="269.0" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">6</text>
 <text x="882.7" y="269.0" font-size="15" font-weight="700" letter-spacing="2" fill="#2f8fbf">TO DO</text>
 <g transform="translate(1148.0 245.0) scale(0.72)" fill="none" stroke="#2f8fbf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9M18 24h14M18 31h14M18 38h9"/></g>

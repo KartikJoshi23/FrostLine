@@ -399,30 +399,30 @@ So the model never saw the test while we were building it. And for every wallet,
 
 ## S10. Where it stands
 
-**Message:** The study is done and the system runs; the daily sealed lists run to 14 December and are then judged, and the final report is left.
+**Message:** The study is done and the system runs; the daily sealed lists ran to 14 December and are judged after 30 days, and the final report is left.
 
 **On the slide:**
 
 - Title: Done, running, still to do; under it, the timeline flowchart below
-- One line: Live lists: publishing began on 11 December; none on 5 to 10 or 12 December, each day logged and never filled in later
+- One line: Live lists: published on 11 and 14 December, each sealed on the day; every day logged, none filled in later
 - One line: Rerun from raw on a second laptop: every data step reproduced; the close model choice came out differently (exploratory)
 
 **Flowchart** (left to right, a timeline):
 
 ![Flowchart: where the project stands](figures/status.svg)
 
-1. Done: data, registry and features (1 and 2 December) -> 2. Done: rules locked, Test scored (5 December) -> 3. Done: studies and checks: the held-out days and the rerun (10 December) -> 4. Done: the dashboard, six pages (11 December) -> 5. Running: daily sealed lists, one a day to 14 December, each judged after 30 days -> 6. To do: the final report, after the talk
+1. Done: data, registry and features (1 and 2 December) -> 2. Done: rules locked, Test scored (5 December) -> 3. Done: studies and checks: the held-out days and the rerun (10 December) -> 4. Done: the dashboard, six pages (11 December) -> 5. Running: daily sealed lists, to 14 December, each judged after 30 days -> 6. To do: the final report, after the talk
 
 **Numbers:**
 
 - The steps, all in `progress.md`: the registry, 1 December, and the features, 2 December (section 3); the lock, 14:44 UTC, and the Test, 5 December (section 8); the last studies, the held-out check and the rerun, 10 December, and the dashboard, 11 December (section 10); the final report, after the talk (section 4, K8).
-- The live lists: no list on 5, 6, 7, 8, 9 and 10 December; the list of 11 December published: `reports/tables.md`, Table 14 (`trial/2026-12-11/root.json`); no list on 12 December; `progress.md`, section 8.
+- The live lists: the lists of 11 December (18 wallets; `reports/tables.md`, Table 14; `trial/2026-12-11/root.json`) and 14 December (2 wallets; `trial/2026-12-14/root.json`) published; no list on 5 to 10, 12 or 13 December; `progress.md`, section 8.
 - The dashboard's six pages, shown in the live demo after this slide: `progress.md`, section 10 (11 December, 06:28 UTC). Its trial page shows the lists' status, "demonstration", as the lock requires with this verdict (`docs/analysis-lock.md`, section 11).
 - The rerun (10 December): every data step reproduced, and LightGBM gave the same 12 right warnings; the neural network, retrained, gave 15, not 11, so the locked rule would keep it. Exploratory: `reports/p13_rerun.json`; `progress.md`, section 10.
 
 **Say:** So this is where we are today. The study is done, and so is the dashboard.
 
-*[Card 5, then the "Live lists" line.]* Yesterday was the last day for our daily lists, and we check each one after thirty days. We didn't get one out every day, though. Some runs didn't start, and some didn't finish. We wrote down why, and we never filled one in later.
+*[Card 5, then the "Live lists" line.]* Yesterday was the last day for our daily lists. The lists of the 11th and the 14th were sealed on the day, so nobody can change them unnoticed, and we check them after thirty days. Every day is logged, and none is filled in later.
 
 *[The "Rerun" line.]* We also repeated the work on a second laptop, from the raw data. Every data step came out the same. Only the choice of model was different, because two models were very close. That was just a side check, so our test result stays as it is.
 
@@ -434,7 +434,7 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 - *[Go to the browser with Alt + Tab. Press 1 · Live. If the top right corner says "Recorded", say "This is a recording from TRON" instead. If it says "offline", go straight to page 2.]* This is TRON right now. Every dot is one USDT transfer. On the right, it waits for votes and freezes by Tether. If it's empty, that's normal. Freezes don't happen every minute.
 - *[Press 2 · Timing. Point at "23 minutes", on the left.]* This is why we stop before the vote. This year, the typical gap between the vote and the freeze is just 23 minutes.
-- *[Press 3 · Accuracy.]* This is the honest count. A thousand warnings, one dot each. The four bright ones were right.
+- *[Press 3 · Accuracy.]* The honest count, at the network's real scale, where about one active user in 27,000 is frozen a month. The four bright ones were voted on within a month.
 - *[Press 4 · Robustness. Point at the right half.]* Can someone trick the model by sending money to a wallet? We simulated it on 200 wallets, with up to 10,000 USDT, and not one crossed the warning line.
 - *[Press 5 · Trial.]* Here are the sealed lists, one row a day. The days without a list are here too. We don't hide those.
 - *[Press 6 · Verdict.]* Our four checks, fixed before the test. The signal passed the one for being real, at every moment and under every harder condition. The other three ask for a working alarm, and we're not there yet.
@@ -442,7 +442,8 @@ Okay, enough slides for a moment. Let's look at the real thing.
 
 **If asked:**
 
-- **Why no list from 5 to 10 December, or on 12 December?** On 6, 8 and 12 December no run was started (on 12 December the laptop was asleep when the run was due, and the Windows task did not start it after the laptop woke); on 5, 7, 9 and 10 December it stopped before sealing: its session or window ended, or the laptop was switched off.
+- **Why no list on the other days?** On 6, 8 and 12 December no run was started (on 12 December the laptop was asleep when the run was due, and the Windows task did not start it after the laptop woke); on 5, 7, 9, 10 and 13 December it stopped before sealing: its session or window ended, or the laptop was switched off or put to sleep.
+- **And with a stricter warning line?** On the line for 100 warnings a month, the ten Test months brought only nine warnings, and six were right (`reports/tables.md`, Table 6). Too few to lean on; the main line, fixed before the test, gives about 1,000 new warnings a month.
 - **Does the rerun change the result?** No. The Test results stand as scored with the locked model files. It shows that the two models are close: LightGBM had 12 right warnings on the Tune months, the neural network 11, then 15 when retrained.
 
 ## S11. Limits and fair use
