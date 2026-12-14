@@ -730,11 +730,13 @@ body {
     color: var(--color-mist);
   }
 
-  /* The opening: a dark screen, one block pulse, the name forms out of frost (7.3.3). */
+  /* The opening: a dark screen, one block pulse, the name forms out of frost (7.3.3). It is drawn
+     at the top of the page (scenes/live.tsx), over the pages (10) and under the header (40), so
+     the feed's state shows and the nav bar opens any page while it plays. */
   .opening {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 30;
     display: grid;
     place-items: center;
     background: var(--color-night-900);

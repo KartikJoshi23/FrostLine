@@ -8,6 +8,7 @@ import gsap from "gsap";
 import { ArrowRightLeft, Ban, Box, CircleAlert, Clock, Snowflake, Sun, Vote } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
 import { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Glass, Num, Scene, Stat } from "../components/ui";
 import { rng } from "../data/sample";
 import { type FeedNote, feedNote, secondsCovered } from "../lib/feed";
@@ -46,7 +47,10 @@ function FeedLine({ note }: { note: FeedNote }) {
 
 let openedOnce = false;
 
-/** The opening: a dark screen, one block pulse, then the name forms out of frost (7.3.3). */
+/** The opening: a dark screen, one block pulse, then the name forms out of frost (7.3.3). It is
+ * drawn at the top of the page, beside the header: a page's parts rise into place moved by a
+ * transform, and inside a moving part a fixed layer fills that part's box only, so the opening
+ * was a dark box in the left view for its first half-second (14 December). */
 function Opening() {
   const still = useReducedMotion();
   const root = useRef<HTMLButtonElement>(null);
@@ -79,7 +83,7 @@ function Opening() {
     { scope: root, dependencies: [done] },
   );
   if (done) return null;
-  return (
+  return createPortal(
     <button
       ref={root}
       type="button"
@@ -89,7 +93,8 @@ function Opening() {
     >
       <span className="open-ring" />
       <span className="open-name font-display">FrostLine</span>
-    </button>
+    </button>,
+    document.body,
   );
 }
 

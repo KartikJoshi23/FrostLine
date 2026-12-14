@@ -330,7 +330,10 @@ for (const [i, { path, name, views }] of PAGES.entries()) {
     expect(text).toContain(STANDARD);
     expect(text.includes(SAMPLE)).toBe(SAMPLE_PAGES.includes(n));
     const file = path === "/" ? "live" : path.slice(1);
-    await expect(page).toHaveScreenshot(`${file}.png`, { animations: "disabled" });
+    // The test browser draws in software: a page's first screenshot takes up to 4 s and a page
+    // settles about 4.5 s after it opens, so writing a laptop's first picture, which needs two
+    // screenshots alike, did not fit in the default 5 s (14 December).
+    await expect(page).toHaveScreenshot(`${file}.png`, { animations: "disabled", timeout: 15_000 });
     expect(errors).toEqual([]);
   });
 }
@@ -655,6 +658,30 @@ test.describe("with WebGL and motion", () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test("the opening fills the screen under the header from its start, and a click skips it", async ({
+    page,
+  }) => {
+    const errors = await open(page, "/");
+    const opening = page.getByRole("button", { name: "Skip the opening" });
+    await expect(opening).toBeVisible();
+    // A page's parts rise into place, each moved by a transform, and a fixed layer inside a moving
+    // part is drawn in that part's box only: the opening was a dark box in the left view for its
+    // first half-second (14 December).
+    for (let i = 0; i < 6; i += 1) {
+      expect(await opening.boundingBox()).toEqual({ x: 0, y: 0, width: 1600, height: 900 });
+      await page.waitForTimeout(100);
+    }
+    // The header stays over it: the feed's state shows, and the nav bar opens any page.
+    await page.getByRole("link", { name: "Timing", exact: true }).click({
+      trial: true,
+      timeout: 2_000,
+    });
+    await opening.click();
+    await expect(opening).toBeHidden();
+    await expect(title(page, 1)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 
   test("the evidence view draws a result's graph with WebGL without errors", async ({ page }) => {
     // The graph changes from the sample to the API's once the answer arrives; software WebGL
