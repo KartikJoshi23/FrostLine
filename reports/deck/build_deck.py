@@ -360,46 +360,46 @@ STATUS = [
 ]
 STATE_WORDS = {"done": "Done", "running": "Running", "left": "To do"}
 
-# S12: what can follow the course (Kartik, 14 December 2026): one path of three steps, each
-# started only once the one before it has passed, and what waits. Options, not results.
+# S12: what comes next (Kartik, 14 December 2026): the same method on more stablecoins, one system
+# for all of them, and a research paper alongside. Plans, not results.
 NEXT_PATH = [
     (
-        "Now",
-        "doc",
-        "Write the research paper",
+        "Done",
+        "seal",
+        "USDT on TRON",
         (
-            "Our final report becomes the paper",
-            "A preprint first, then peer review",
-            "Once the last list is judged, in January 2027",
+            "Built and tested in this project",
+            "Data cut before the vote; matched wallets",
+            "Rules locked first; sealed daily lists",
         ),
     ),
     (
         "Next",
-        "target",
-        "Run a real trial",
+        "route",
+        "More stablecoins",
         (
-            "Every active wallet, every day, not 3,000",
-            "Find out why wallets are frozen",
-            "Rules locked in advance, as before",
+            "USDT on Ethereum, where a freeze also waits in public first",
+            "Other stablecoins whose issuer can freeze",
+            "The same honest test on each",
         ),
     ),
     (
-        "Only if step 2 passes",
-        "people",
-        "Pilot with a compliance team",
+        "Then",
+        "screen",
+        "One system for all of them",
         (
-            "A review aid for an exchange or the issuer",
-            "People decide; it never blocks anyone on its own",
-            "A legal review first: it would score wallets never frozen",
+            "A data plug-in for each chain and issuer",
+            "Every active wallet, every day",
+            "One dashboard for every coin",
         ),
     ),
 ]
-NOT_NOW = (
-    "Not now: selling it as a product, to Tether or anyone else",
+ALONGSIDE = (
+    "Alongside: one research paper",
     (
-        "Most warnings are wrong: 4.4 in 1,000 were right",
-        "Tether already works with Chainalysis: a task force announced on 12 November 2026",
-        "One data source's licence forbids commercial use",
+        "Does the signal hold across chains and issuers?",
+        "Starts from our final report",
+        "A preprint, then peer review",
     ),
 )
 
@@ -1804,10 +1804,10 @@ def s_limits(n: int) -> str:
 
 
 def s_next(n: int) -> str:
-    tags = (CYAN, ICE, SLATE)  # now, next, only if step 2 passes
+    tags = (ICE, CYAN, SLATE)  # done, next, then
     looks = (
-        f"border-color:{CYAN};box-shadow:0 0 60px rgba(56,214,245,.30);",
         "",
+        f"border-color:{CYAN};box-shadow:0 0 60px rgba(56,214,245,.30);",
         "border-style:dashed;background:rgba(10,24,48,.35);",
     )
     cells = []
@@ -1825,28 +1825,25 @@ def s_next(n: int) -> str:
             f'color:{tags[i]};font-weight:700;margin-bottom:8px">{esc(tag)}</div>'
             f'<div class="t">{esc(title)}</div>{rows}</div>'
         )
-    head, reasons = NOT_NOW
+    head, points = ALONGSIDE
     items = "".join(
         '<div style="display:flex;gap:16px;font-size:27px;line-height:1.3">'
-        f'<span style="color:{AMBER};font-weight:700">—</span><span>{esc(t)}</span></div>'
-        for t in reasons
+        f'<span style="color:{CYAN};font-weight:700">—</span><span>{esc(t)}</span></div>'
+        for t in points
     )
     body = (
-        f'<div style="position:absolute;left:110px;top:240px;font-size:24px;letter-spacing:.18em;'
-        f'text-transform:uppercase;color:{SLATE}">Our pick: a combination, one step at a time'
-        "</div>"
-        '<div class="flow" style="left:110px;top:284px;width:1700px;height:404px">'
+        '<div class="flow" style="left:110px;top:256px;width:1700px;height:410px">'
         + flow_arrow(46).join(cells)
         + "</div>"
-        '<div class="card" style="position:absolute;left:110px;right:110px;top:732px;'
-        f'padding:26px 40px 30px;border-left:6px solid {AMBER}">'
-        f'<div style="display:flex;gap:16px;align-items:center">{icon("flag", 44, AMBER)}'
+        '<div class="card" style="position:absolute;left:110px;right:110px;top:712px;'
+        f'padding:26px 40px 30px;border-left:6px solid {CYAN}">'
+        f'<div style="display:flex;gap:16px;align-items:center">{icon("doc", 44, CYAN)}'
         '<div style="font-size:25px;letter-spacing:.16em;text-transform:uppercase;'
-        f'color:{AMBER};font-weight:700">{esc(head)}</div></div>'
-        '<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:40px;margin-top:18px">'
+        f'color:{CYAN};font-weight:700">{esc(head)}</div></div>'
+        '<div style="display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;margin-top:18px">'
         f"{items}</div></div>"
     )
-    return page(n, "What comes next", "Publish, run a real trial, then pilot", body, sentence=True)
+    return page(n, "What comes next", "From USDT on TRON to many stablecoins", body)
 
 
 def s_thanks(n: int) -> str:

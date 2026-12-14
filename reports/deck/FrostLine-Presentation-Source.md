@@ -471,48 +471,43 @@ If you take one thing away, let it be this. The signal is real, and it's there t
 
 ## S12. What comes next
 
-**Message:** After the course, FrostLine is written up as a research paper, then tested in a real trial on the whole network, and tried with a compliance team only if that trial passes; it is not ready to sell, to Tether or anyone else.
+**Message:** Next, FrostLine's honest test goes to other stablecoins that an issuer can freeze, starting with USDT on Ethereum, and then into one system for all of them, with a research paper written alongside.
 
 **On the slide:**
 
-- Title: Publish, run a real trial, then pilot
-- Over the flowchart: Our pick: a combination, one step at a time
-- Under it, one box: Not now: selling it as a product, to Tether or anyone else · Most warnings are wrong: 4.4 in 1,000 were right · Tether already works with Chainalysis: a task force announced on 12 November 2026 · One data source's licence forbids commercial use
+- Title: From USDT on TRON to many stablecoins
+- Under the flowchart, one bar: Alongside: one research paper · Does the signal hold across chains and issuers? · Starts from our final report · A preprint, then peer review
 
-**Flowchart** (left to right; each step starts only once the one before it has passed):
+**Flowchart** (left to right):
 
-1. Now: Write the research paper: our final report becomes the paper; a preprint first, then peer review; once the last list is judged, in January 2027 -> 2. Next: Run a real trial: every active wallet, every day, not 3,000; find out why wallets are frozen; rules locked in advance, as before -> 3. Only if step 2 passes: Pilot with a compliance team: a review aid for an exchange or the issuer; people decide, and it never blocks anyone on its own; a legal review first, because it would score wallets never frozen
+1. Done: USDT on TRON: built and tested in this project; data cut before the vote, matched wallets; rules locked first, sealed daily lists -> 2. Next: More stablecoins: USDT on Ethereum, where a freeze also waits in public first; other stablecoins whose issuer can freeze; the same honest test on each -> 3. Then: One system for all of them: a data plug-in for each chain and issuer; every active wallet, every day; one dashboard for every coin
 
-These are options for after the course, not results. None is part of the locked study, and any new analysis would be labelled exploratory until it is locked in its own right.
+These are plans for after the course, not results. Nothing is built or tested beyond USDT on TRON, and any new analysis would be labelled exploratory until it is locked in its own right.
 
 **Numbers:**
 
-- 4.4 (2.5 to 8.3) of every 1,000 warnings were right, a lower bound: `reports/tables.md`, Table 6; `docs/analysis-lock.md`, section 9.
-- The daily screen keeps 3,000 of the wallets active in the past 7 days, because of the TronGrid calls a day it may use: `docs/analysis-lock.md`, section 6.
-- 89.4% of the 9,372 ever-frozen wallets are on none of the four public lists, so their reasons are unknown: `reports/tables.md`, Table 9.
-- Each list is judged 30 days after its date; the list of 14 December would close on 13 January 2027, and the plan publishes the final totals then: `implementation-plan.md`, section 6.9 ("After 15 December").
-- Tether, TRON and Chainalysis announced a Digital Crime Task Force on 12 November 2026, after the T3 Financial Crime Unit with TRM Labs reportedly ended in August 2026: `Before-the-freeze-Problem-Statement.md`, section 4 (Vardai, 2026).
-- OpenSanctions' list of NBCTF wallets is licensed CC BY-NC 4.0, for non-commercial use only: `data/raw/SOURCES.md`.
-- A UAE supervisory paper says firms should monitor issuer freezes: `Before-the-freeze-Problem-Statement.md`, section 13.
+- On Ethereum, the public wait between a freeze's proposal and its execution had a median of 5.3 hours across 116 larger cases: Wu et al. (2026), arXiv:2603.27739, as in S7's numbers.
+- Other blockchains and tokens were out of this study's scope: `Before-the-freeze-Problem-Statement.md`, section 11.
+- Each new chain needs its own data pull, its own registry of freezes and its own lock; nothing beyond TRON is built: `reports/qa/FrostLine-QA-Prep.md`, G22.
+- StableAML (Juvinski et al., 2026) studies stablecoin wallets on Ethereum with a random split of its wallets: interim report, section 2; `reports/qa/FrostLine-QA-Prep.md`, Parts E and I.
+- The final totals of the live lists come once the last list is judged, in January 2027: `implementation-plan.md`, section 6.9 ("After 15 December").
 
-**Say:** So what comes after today? We'd do three things, one at a time.
+**Say:** So where does this go next? We built and tested it on one stablecoin, on one chain.
 
-*[Step 1.]* First, a research paper. The method and the honest count are ready. We just wait for the last list to be judged in January.
+*[Card 2.]* Next, we'd take the same honest test to other stablecoins. USDT on Ethereum comes first, because there too a freeze is proposed in public before it happens. Then other stablecoins whose issuer can freeze a wallet.
 
-*[Step 2.]* Then a real trial: every wallet, every day, not just 3,000, with the rules locked in advance again.
+*[Card 3.]* Then we'd see if one system can cover all of them: a plug-in for each chain, every active wallet, every day, and one dashboard.
 
-*[Step 3.]* Only if that passes, a pilot with a compliance team, where people make every decision.
-
-*[The box below.]* What we won't do yet is sell it, to Tether or anyone else. Most warnings are still wrong.
+*[The bar below.]* And alongside, a research paper that asks one question: does the signal hold across chains and issuers?
 
 **If asked:**
 
-- **Why not sell it now?** At the network's real scale, only 4.4 in 1,000 warnings were right, and the live lists were a demonstration, not a trial. One data source, OpenSanctions, may not be used commercially.
-- **Could Tether use it?** Tether makes the freezes, so a forecast of its own decisions helps it least, and it already works with TRON and Chainalysis in a task force announced on 12 November 2026. What would help the study most is the reason behind each freeze: 89.4% of frozen wallets are on none of the four public lists.
-- **Who would use a pilot?** Firms that decide on every cash-out, such as exchanges; a UAE supervisory paper says they should monitor issuer freezes. It would be a review aid beside the tools they already use, never a reason on its own to block anyone.
-- **Doesn't a pilot break your own rule?** This project never shows a score for a wallet that was never frozen, and that stays. A pilot would score such wallets inside one compliance team, so it needs its own rules, a legal review and a way for people to appeal before it starts.
-- **Where would you publish?** A preprint first, then a peer-reviewed venue on blockchain security or financial technology. The paper rests on the locked rules, the sealed lists, the benchmark that falls from 0.965 to 0.871, and the honest count.
-- **What would a real trial need?** Data on every active wallet every day, from our own TRON node or paid data access, since the free quota covers 3,000 wallets a day; and a bar for success fixed before it starts, as in this study. If it fails, we publish that too.
+- **Which other coins?** Only coins whose issuer can freeze a wallet, so stablecoins. Bitcoin and Ether have no issuer, so there is no freeze to predict. On Ethereum, Tether's freezes also wait in public between proposal and execution: a median of 5.3 hours across 116 larger cases (Wu et al., 2026).
+- **Hasn't Ethereum been studied already?** StableAML (Juvinski et al., 2026) studies stablecoin wallets on Ethereum, but it split its wallets at random. What we would add is the honest test: data cut before the vote, and matched wallets. On TRON, that test took a published score from 0.965 to 0.871.
+- **Can one system really cover several chains?** That is what step 3 would find out. Each chain needs its own data pull, its own registry of freezes and its own lock; the features, the models, the sealing and the dashboard could mostly be shared. We have not built it yet.
+- **What would the paper add?** The method, the results on TRON, the benchmark's fall from 0.965 to 0.871, and whether the signal carries over to another chain and issuer. The final totals of the live lists come in January 2027.
+- **Could it become a product?** Perhaps later, as a review aid for compliance teams, with people making every decision. First the wider test has to show that the warnings are precise enough: at the network's real scale, 4.4 in 1,000 were right (Table 6).
+- **Could Tether use it?** Tether already works with TRON and Chainalysis in a task force announced on 12 November 2026. What would help the research most is the reason behind each freeze, which Tether does not publish.
 
 ## S13. Thank You
 

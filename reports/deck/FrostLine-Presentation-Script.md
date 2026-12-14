@@ -274,7 +274,26 @@ Boxes 1 to 4 are finished. Box 5 is the daily lists. Each one is checked after 3
 - **A lower bound:** "at least this many". Some wallets may be frozen later, so the real number can be higher.
 - **API quota:** how much a free service lets us read in one day.
 
-## S12. Thank You
+## S12. What comes next
+
+**Time:** 0:40
+
+**In one line:** Next, the same honest test on more stablecoins, in one system, with a research paper along the way.
+
+**Step 1, done.** Everything in this talk is about USDT on TRON: one stablecoin on one blockchain.
+
+**Step 2, next.** The same test on other stablecoins. USDT on Ethereum comes first, because there too Tether proposes a freeze in public before it happens. Then other stablecoins whose issuer can freeze wallets. Bitcoin is not on the list: nobody can freeze it, so there is nothing to predict.
+
+**Step 3, then.** One system for all of them: one data plug-in for each blockchain, every active wallet checked every day, and one dashboard.
+
+**The bar at the bottom.** A research paper, written along the way. Its question: does the early signal hold on other blockchains and for other issuers? Our final report is its first draft.
+
+**Words:**
+
+- **Plug-in:** a part that connects the system to the data of one more blockchain.
+- **Preprint, peer review:** a preprint is a paper shared openly first; in peer review, other researchers check it before it is published.
+
+## S13. Thank You
 
 **Time:** 0:05
 
